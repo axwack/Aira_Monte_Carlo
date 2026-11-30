@@ -53,6 +53,7 @@ test("for the owner it lists the FAFSA tax years and prices a conversion", () =>
   act(() => { [...m.container.querySelectorAll("button")].find((b) => b.textContent === "Print The Full Analysis").click(); });
   expect(document.body.textContent).toContain("College Aid And Roth Conversion Analysis");
   expect(document.body.textContent).toContain("Why Growth Alone Does Not Change The Answer");
+  expect(document.body.textContent).toContain("Range Of Outcomes If The Tax Comes From Savings");
   act(() => { [...document.body.querySelectorAll(".college-print button")].find((b) => b.textContent === "Close").click(); });
   expect(document.body.querySelector(".college-print")).toBeNull();
   expect(m.container.textContent).toContain("Part of the College Pass");

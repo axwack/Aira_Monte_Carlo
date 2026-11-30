@@ -81,3 +81,38 @@ export function collegeAidRows({ children, incomeFor, taxFor, household, suggest
   }
   return rows;
 }
+
+/**
+ * Range of outcomes for converting `conv` now at a cost of `cost` (tax + aid lost),
+ * when that cost would otherwise stay in savings. Yearly returns are lognormal:
+ * ln(1 + r) ~ N(m, s), matched to an arithmetic mean `mean` and volatility `vol`.
+ * Both accounts get the same return each year, so only the savings account's
+ * yearly tax on its gains (`gainTax`) and the later tax rate separate them.
+ * Returns the advantage of converting in future dollars at the 10th/50th/90th
+ * percentile and the share of paths where converting comes out ahead.
+ */
+export function lognormalConversionRange({ conv, cost, laterRate, years, mean = 0.06, vol = 0.15, gainTax = 0.15, paths = 2000, seed = 1 }) {
+  const s = Math.sqrt(Math.log(1 + (vol * vol) / ((1 + mean) * (1 + mean))));
+  const m = Math.log(1 + mean) - (s * s) / 2;
+  let state = seed >>> 0;
+  const rand = () => {                         // mulberry32: seeded, so the printout is repeatable
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const normal = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+  const adv = [];
+  for (let p = 0; p < paths; p++) {
+    let ira = 1, savings = 1;
+    for (let y = 0; y < years; y++) {
+      const r = Math.exp(m + s * normal()) - 1;
+      ira *= 1 + r;
+      savings *= 1 + (r > 0 ? r * (1 - gainTax) : r);   // gains taxed each year; losses aren't refunded
+    }
+    adv.push(conv * ira * laterRate - cost * savings);
+  }
+  adv.sort((a, b) => a - b);
+  const at = (q) => adv[Math.min(adv.length - 1, Math.floor(q * adv.length))];
+  return { p10: at(0.1), p50: at(0.5), p90: at(0.9), winShare: adv.filter((a) => a > 0).length / adv.length };
+}

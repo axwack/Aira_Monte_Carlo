@@ -6759,6 +6759,7 @@ const modeDescs = {
           mfj={(params?.filingStatus || "mfj") !== "single"}
           firstYear={CURRENT_YEAR}
           saved={params?.college}
+          currentAge={params?.currentAge}
           pinIncome={(yr) => {
             const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr && o.w2 !== undefined);
             return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), gains: 0, conversion: 0 } : null;

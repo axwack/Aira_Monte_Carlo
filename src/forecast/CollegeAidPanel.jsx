@@ -38,7 +38,7 @@ export function PaidBadge({ onClick }) {
     : <span style={style} title="Part of the College Pass">Paid</span>;
 }
 
-export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor }) {
+export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor, currentAge }) {
   const [assetsOverride, setAssetsOverride] = useState(saved?.assetsOverride ?? null);
   const [pricingOpen, setPricingOpen] = useState(false);
   const [aidHelpOpen, setAidHelpOpen] = useState(false);
@@ -83,7 +83,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {reportOpen && (
         <CollegeReport rows={rows} children={children} household={household} laterPct={laterPct} bracket={bracket}
-          firstYear={firstYear} onClose={() => setReportOpen(false)} />
+          firstYear={firstYear} currentAge={currentAge} onClose={() => setReportOpen(false)} />
       )}
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {pricingOpen && (
