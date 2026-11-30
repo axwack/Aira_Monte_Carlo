@@ -107,6 +107,7 @@ import { track } from "./analytics.js";
 import { solveRetirementDate, GEMINI_MODELS, DEFAULT_GEMINI_MODEL, AiUsageBadge, BILLING_ENABLED /*, AiraAITab — hidden pending test */ } from "./ai/ai-analysis.js";
 import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessModal, useStripeReturn, useRestoreReturn, useCreditBalance, useReportUnlocked, useReportCapability , getStoredJWT, MIN_CREDITS_TO_RUN, LOW_BALANCE_WARN_AT, getStoredRecoveryLink } from "./billing/credits.js";
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
+import { useFeatureAccess } from "./billing/featureAccess.js";
 import PrintReport from "./report/PrintReport.jsx";
 import { AGE_LIMITS } from './data/ageLimits.js';
 import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,ReferenceDot,Legend,RadarChart,PolarGrid,PolarAngleAxis,PolarRadiusAxis,Radar,PieChart,Pie,Cell,} from "recharts";
@@ -6264,12 +6265,14 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
   const [cyFamilySize,  setCyFamilySize]  = useState(4);
   const [cyFafsaAssets, setCyFafsaAssets] = useState(0);
   const [cyBizNW,       setCyBizNW]       = useState(0);
-  // College is not on sale yet: only the server-verified owner sees it (open the
-  // app with ?aira_admin=1 and let the admin panel connect). A URL flag alone
-  // could be read from the public code. The dev server has no /api/admin, so
+  // College is not on sale yet. It shows for the server-verified owner (open the
+  // app with ?aira_admin=1), or with a signed access link the owner made with
+  // the private key on their machine (scripts/college-key.mjs); /api/access
+  // checks the signature on Cloudflare. The dev server has no functions, so
   // `npm start` shows it too; production builds drop that branch.
   const ownerVerified = useOwnerVerified();
-  const collegeOn = ownerVerified || process.env.NODE_ENV === "development";
+  const collegeLink = useFeatureAccess("college");
+  const collegeOn = ownerVerified || collegeLink || process.env.NODE_ENV === "development";
 
   // Fill the calculator from the saved pin for the selected year. Runs when the
   // year changes and when pins change (profile import, Save to Lifetime Ladder),
