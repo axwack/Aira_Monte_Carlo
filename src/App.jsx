@@ -6264,7 +6264,12 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
   const [cyFamilySize,  setCyFamilySize]  = useState(4);
   const [cyFafsaAssets, setCyFafsaAssets] = useState(0);
   const [cyBizNW,       setCyBizNW]       = useState(0);
-  const collegeOn = (() => { try { return new URLSearchParams(window.location.search).get("college") === "1"; } catch { return false; } })();
+  // College is not on sale yet: only the server-verified owner sees it (open the
+  // app with ?aira_admin=1 and let the admin panel connect). A URL flag alone
+  // could be read from the public code. The dev server has no /api/admin, so
+  // `npm start` shows it too; production builds drop that branch.
+  const ownerVerified = useOwnerVerified();
+  const collegeOn = ownerVerified || process.env.NODE_ENV === "development";
 
   // Fill the calculator from the saved pin for the selected year. Runs when the
   // year changes and when pins change (profile import, Save to Lifetime Ladder),
@@ -6540,7 +6545,7 @@ const modeDescs = {
           size="sm"
           options={[
             ["thisyear", "Tax Room"],
-            // Hidden until it is a paid feature: open with ?college=1.
+            // Owner-only until the College Pass is on sale.
             ...(collegeOn ? [["college", <>College <PaidBadge /></>]] : []),
             ["optimized", "Conversion Plan"],
             ["taxes", "Taxes"],

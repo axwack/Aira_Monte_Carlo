@@ -1,7 +1,14 @@
-/** College tab: hidden without ?college=1; with it, renders and prices a conversion. */
+/** College tab: owner-only (server-verified) until it is on sale; renders, prices, saves. */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { RothLadder } from "./App";
+
+// The real check pings /api/admin with the admin secret; stand in for its answer.
+let mockOwner = false;
+jest.mock("./billing/admin-panel.js", () => ({
+  ...jest.requireActual("./billing/admin-panel.js"),
+  useOwnerVerified: () => mockOwner,
+}));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -25,15 +32,16 @@ function setInput(el, value) {
   el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-test("College tab stays hidden without the URL parameter", () => {
-  window.history.pushState({}, "", "/");
+test("College tab stays hidden from everyone but the verified owner, even with the old URL flag", () => {
+  mockOwner = false;
+  window.history.pushState({}, "", "/?college=1");
   const m = mount();
   expect(tabNamed(m.container, "College Paid")).toBeUndefined();
   m.done();
 });
 
-test("with ?college=1 it lists the FAFSA tax years and prices a conversion", () => {
-  window.history.pushState({}, "", "/?college=1");
+test("for the owner it lists the FAFSA tax years and prices a conversion", () => {
+  mockOwner = true;
   const m = mount();
   act(() => { tabNamed(m.container, "College Paid").click(); });
   const y = new Date().getFullYear() + 1;            // first fall defaults to next year
@@ -52,7 +60,7 @@ test("with ?college=1 it lists the FAFSA tax years and prices a conversion", () 
 });
 
 test("parents' assets come from the profile's cash and taxable accounts, with an override", () => {
-  window.history.pushState({}, "", "/?college=1");
+  mockOwner = true;
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -75,7 +83,7 @@ test("parents' assets come from the profile's cash and taxable accounts, with an
 });
 
 test("College inputs save to the profile and come back on the next visit", () => {
-  window.history.pushState({}, "", "/?college=1");
+  mockOwner = true;
   const saves = [];
   const onAssumptionChange = (k, v) => saves.push([k, v]);
   const render = (params) => {
