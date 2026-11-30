@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom";
+import { lognormalConversionRange } from "./collegeAid";
 
 /**
  * Printable College aid and Roth conversion analysis (part of the College Pass).
@@ -36,7 +37,7 @@ const CSS = `
 }
 `;
 
-export default function CollegeReport({ rows, children, household, laterPct, bracket, firstYear, onClose }) {
+export default function CollegeReport({ rows, children, household, laterPct, bracket, firstYear, currentAge, onClose }) {
   const live = rows.filter((r) => r.taxYear >= firstYear);
   const thisYear = rows.find((r) => r.taxYear === firstYear);
   const best = thisYear?.best || { conv: 0, saving: 0 };
@@ -44,6 +45,12 @@ export default function CollegeReport({ rows, children, household, laterPct, bra
   const typed = live.filter((r) => r.conv > 0);
   const tot = typed.reduce((t, r) => ({ conv: t.conv + r.conv, tax: t.tax + r.convTax, aid: t.aid + r.aidLost }), { conv: 0, tax: 0, aid: 0 });
   const lastYear = rows.length ? rows[rows.length - 1].taxYear : null;
+  // Range of outcomes: the suggestion for this year, else the conversions entered.
+  const subject = best.conv > 0
+    ? { conv: best.conv, cost: (laterPct / 100) * best.conv - best.saving, label: `the suggested ${money(best.conv)} for ${firstYear}` }
+    : tot.conv > 0 ? { conv: tot.conv, cost: tot.tax + tot.aid, label: `the ${money(tot.conv)} you entered` } : null;
+  const years = Math.max(1, 75 - (currentAge || 50));   // until required withdrawals start at 75
+  const range = subject ? lognormalConversionRange({ ...subject, laterRate: laterPct / 100, years }) : null;
 
   return ReactDOM.createPortal(
     <div className="college-print" role="dialog" aria-modal="true" aria-label="College Analysis">
@@ -111,6 +118,22 @@ export default function CollegeReport({ rows, children, household, laterPct, bra
           <tbody>{children.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.start}</td><td>{c.years}</td><td>{money(c.coa)}</td></tr>)}</tbody>
         </table>
         <p>Family size {household.familySize}; parents&apos; cash and investments {money(household.assets)}; business net worth {money(household.businessNetWorth)}.</p>
+
+        {range && (
+          <>
+            <h2>Range Of Outcomes If The Tax Comes From Savings</h2>
+            <p>
+              For {subject.label}: converting costs {money(subject.cost)} now. If you don&apos;t convert, that money stays in savings, where part
+              of each year&apos;s gain goes to tax, and the IRA is taxed at {laterPct}% when you take it out. Simulated over 2,000 market paths with
+              lognormal yearly returns (6% average, 15% volatility, 15% tax on savings gains), {years} years until required withdrawals start at 75:
+            </p>
+            <table>
+              <thead><tr><th>Advantage Of Converting In {years} Years</th><th>Poor Markets (10th)</th><th>Typical (Median)</th><th>Strong Markets (90th)</th><th>Paths Where Converting Wins</th></tr></thead>
+              <tbody><tr><td className="cp-left">Future dollars</td><td>{money(range.p10)}</td><td>{money(range.p50)}</td><td>{money(range.p90)}</td><td>{Math.round(range.winShare * 100)}%</td></tr></tbody>
+            </table>
+            <p>Both accounts earn the same return in each path, so markets alone don&apos;t pick a winner; the yearly tax on savings gains and your later tax rate do.</p>
+          </>
+        )}
 
         <h2>Why Growth Alone Does Not Change The Answer</h2>
         <p>

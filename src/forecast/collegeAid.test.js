@@ -1,4 +1,4 @@
-import { fafsaIncomeYears, collegeAidRows, bestConversion } from "./collegeAid";
+import { fafsaIncomeYears, collegeAidRows, bestConversion, lognormalConversionRange } from "./collegeAid";
 import { parentContribution } from "./fafsaSai";
 
 test("each aid year reads income from two years earlier; siblings share a tax year", () => {
@@ -60,4 +60,16 @@ test("rows carry the suggestion when asked", () => {
     suggest: { laterRate: 0.22, bracketTopFor: () => 150_000 },
   });
   expect(row.best.conv).toBe(10_000);
+});
+
+test("lognormal range: with no tax on savings gains the years cancel; taxed savings tip it to the Roth", () => {
+  // Owner's example: $4,096 for $901 of aid lost, later rate equal to the cost rate.
+  const base = { conv: 4096, cost: 901, laterRate: 901 / 4096, years: 18 };
+  const even = lognormalConversionRange({ ...base, gainTax: 0 });
+  expect(Math.abs(even.p10)).toBeLessThan(1e-6);
+  expect(Math.abs(even.p90)).toBeLessThan(1e-6);
+  const taxed = lognormalConversionRange({ ...base, gainTax: 0.15 });
+  expect(taxed.p50).toBeGreaterThan(0);
+  expect(taxed.winShare).toBeGreaterThan(0.9);
+  expect(lognormalConversionRange({ ...base, gainTax: 0.15 })).toEqual(taxed);   // seeded: repeatable
 });
