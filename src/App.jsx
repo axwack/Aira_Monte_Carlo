@@ -6915,16 +6915,33 @@ const modeDescs = {
                   </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 20px", fontSize: "var(--fs-label)" }}>
                 <div>
-                  <div style={{ color: "var(--text-secondary)", marginBottom: 2, fontSize: "var(--fs-small)" }}>Tax Year &amp; Income</div>
-                  <div style={{ color: "var(--text-faint)", marginBottom: 6, fontSize: "var(--fs-small)", lineHeight: 1.5 }}>
-                    Enter <strong style={{ color: "var(--text-secondary)" }}>gross</strong> annual wages, not take-home pay: the W-2 Box 1 figure
-                    (salary minus pre-tax 401(k) and health premiums). Do not subtract income tax, FICA or other withholding.
-                    Self-employed: net profit.
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                    <div style={{ color: "var(--text-primary)", fontSize: "var(--fs-body)", fontWeight: 700 }}>Your Income</div>
+                    <InfoModal
+                      title="What To Enter As Income"
+                      accent="var(--accent-gold)"
+                      maxWidth={520}
+                      trigger={<span style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>▸ What To Enter</span>}
+                    >
+                      <ModalP>
+                        <Em>W-2 Wages:</Em> gross yearly wages, not take-home pay. Use the W-2 Box 1 figure (salary minus
+                        pre-tax 401(k) and health premiums). Do not subtract income tax, FICA or other withholding.
+                        Self-employed: your net profit.
+                      </ModalP>
+                      <ModalP>
+                        <Em>Social Security Benefits Received:</Em> the yearly benefit you are paid (SSA-1099 box 5),
+                        not the Social Security tax taken from your pay. Enter 0 if you are not collecting yet.
+                      </ModalP>
+                      <ModalP>
+                        <Em>Rental / Airbnb:</Em> net rental income after expenses and depreciation (Schedule E).
+                        <Em> Other Income:</Em> interest, dividends, pensions and anything else taxable.
+                      </ModalP>
+                    </InfoModal>
                   </div>
                   {[
                     ["Tax Year",          cyYear,   setCyYear,   false, 2026, 2060],
                     ["W-2 Wages (Gross, Box 1)", cyW2, setCyW2,   true],
-                    ["Social Security",   cySS,     setCySS,     true],
+                    ["Social Security Benefits Received", cySS, setCySS, true],
                     ["Rental / Airbnb",   cyRental, setCyRental, true],
                     ["Other Income",      cyOther,  setCyOther,  true],
                   ].map(([lbl, val, setter, isDollar, mn, mx]) => (
@@ -6941,7 +6958,7 @@ const modeDescs = {
                   ))}
                 </div>
                 <div>
-                  <div style={{ color: "var(--text-secondary)", marginBottom: 6, fontSize: "var(--fs-small)" }}>Limits</div>
+                  <div style={{ color: "var(--text-primary)", marginBottom: 6, fontSize: "var(--fs-body)", fontWeight: 700 }}>Limits</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", ...rowSep }}>
                     <span style={{ color: "var(--accent-gold)" }}>Max Tax To Pay (Defaults To Your Cash)</span>
                     <input
