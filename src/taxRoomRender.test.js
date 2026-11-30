@@ -69,3 +69,25 @@ test("Tax Room FAFSA assets fill in from the profile's cash and taxable accounts
   act(() => { root.unmount(); });
   container.remove();
 });
+
+test("Tax Room entries save to the profile as you type and come back on reload", () => {
+  const saves = [];
+  const render = (params) => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} onAssumptionChange={(k, v) => saves.push([k, v])} />); });
+    act(() => { [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Tax Room").click(); });
+    const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim() === label).parentElement.querySelector("input");
+    return { container, row, done: () => { act(() => root.unmount()); container.remove(); } };
+  };
+  const a = render(P);
+  act(() => { setInput(a.row("W-2 Wages (Gross, Box 1)"), 76_905); });
+  const saved = saves.filter(([k]) => k === "taxRoom").pop()[1];
+  expect(saved.byYear[saved.year].w2).toBe(76_905);
+  a.done();
+
+  const b = render({ ...P, taxRoom: saved });
+  expect(b.row("W-2 Wages (Gross, Box 1)").value).toBe("76905");
+  b.done();
+});

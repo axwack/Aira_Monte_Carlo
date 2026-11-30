@@ -6243,7 +6243,10 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
 
   // Current-Year Calculator state
   const currentCalYear = new Date().getFullYear() + 1; // plan for next year by default
-  const [cyYear,   setCyYear]   = useState(currentCalYear);
+  // Tax Room entries save to the profile as you type (params.taxRoom), so they
+  // survive a reload and go out with Export. Income is kept per tax year.
+  const savedTR = params?.taxRoom || {};
+  const [cyYear,   setCyYear]   = useState(savedTR.year ?? currentCalYear);
   const [cyW2,     setCyW2]     = useState(0);
   const [cySS,     setCySS]     = useState(0);
   const [cyRental, setCyRental] = useState(0);
@@ -6261,16 +6264,16 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
   // Optional limits on the conversion: an income (AGI) ceiling, and the FAFSA
   // inputs that turn this year's AGI into an aid cost two years later.
   const [cyIncomeCap,   setCyIncomeCap]   = useState(0);
-  const [cyFafsa,       setCyFafsa]       = useState(false);
-  const [cyFamilySize,  setCyFamilySize]  = useState(4);
+  const [cyFafsa,       setCyFafsa]       = useState(savedTR.fafsa ?? false);
+  const [cyFamilySize,  setCyFamilySize]  = useState(savedTR.familySize ?? 4);
   // FAFSA counts cash and taxable investments (not retirement accounts or the home):
   // default to the profile's cash + taxable balances, with an override.
   const profileFafsaAssets = (params?.accounts || [])
     .filter((a) => a.category === "cash" || a.category === "taxable")
     .reduce((t, a) => t + (a.balance || 0), 0);
-  const [cyFafsaAssetsOverride, setCyFafsaAssets] = useState(null);
+  const [cyFafsaAssetsOverride, setCyFafsaAssets] = useState(savedTR.fafsaAssetsOverride ?? null);
   const cyFafsaAssets = cyFafsaAssetsOverride ?? profileFafsaAssets;
-  const [cyBizNW,       setCyBizNW]       = useState(0);
+  const [cyBizNW,       setCyBizNW]       = useState(savedTR.bizNW ?? 0);
   // College is not on sale yet. It shows for the server-verified owner (open the
   // app with ?aira_admin=1), or with a signed access link the owner made with
   // the private key on their machine (scripts/college-key.mjs); /api/access
@@ -6293,10 +6296,24 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
     if (pin.incomeCap !== undefined) setCyIncomeCap(pin.incomeCap);
   };
   useEffect(() => {
-    loadPinIntoCalculator((params?.conversionOverrides || []).find(o => Number(o.year) === Number(cyYear)));
+    // What you last typed for this year wins over an older Save to Lifetime Ladder pin.
+    const draft = params?.taxRoom?.byYear?.[cyYear];
+    loadPinIntoCalculator(draft || (params?.conversionOverrides || []).find(o => Number(o.year) === Number(cyYear)));
     // pins and year are the triggers; the setters are stable
     // eslint-disable-next-line
   }, [cyYear, params?.conversionOverrides]);
+
+  // Save every Tax Room edit to the profile (skipping the first render, which only loads).
+  const taxRoomMounted = useRef(false);
+  useEffect(() => {
+    if (!taxRoomMounted.current) { taxRoomMounted.current = true; return; }
+    onAssumptionChange?.("taxRoom", {
+      year: cyYear,
+      byYear: { ...(params?.taxRoom?.byYear || {}), [cyYear]: { w2: cyW2, ss: cySS, rental: cyRental, other: cyOther, sgov: cySGOVOverride ?? undefined, incomeCap: cyIncomeCap } },
+      fafsa: cyFafsa, familySize: cyFamilySize, fafsaAssetsOverride: cyFafsaAssetsOverride, bizNW: cyBizNW,
+    });
+    // eslint-disable-next-line
+  }, [cyYear, cyW2, cySS, cyRental, cyOther, cySGOVOverride, cyIncomeCap, cyFafsa, cyFamilySize, cyFafsaAssetsOverride, cyBizNW]);
 
   // Depend on `params` itself, never an enumerated subset of its fields.
   // These four memos each used to carry their own hand-maintained field
@@ -18238,6 +18255,7 @@ export default function AiRAForecaster() {
       cssEndYear: assumptions.cssEndYear || null,
       conversionOverrides: assumptions.conversionOverrides || [],
       college: assumptions.college || null,   // College tab inputs; not read by the engines
+      taxRoom: assumptions.taxRoom || null,   // Tax Room inputs; not read by the engines
       preRetireEq: assumptions.preRetireEq,
       preRetireReturn: assumptions.preRetireReturn ?? null,
       postRetireEq: assumptions.postRetireEq,
@@ -18363,8 +18381,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   // object itself would mark perfectly good results stale — visibly, right
   // after entering from the landing page.
   const paramsSig = useMemo(() => {
-    // College tab inputs do not affect the forecast, so editing them must not mark it stale.
-    try { const { college: _c, ...rest } = params; return JSON.stringify(rest); } catch { return String(Date.now()); }
+    // College and Tax Room inputs do not affect the forecast, so editing them must not mark it stale.
+    try { const { college: _c, taxRoom: _t, ...rest } = params; return JSON.stringify(rest); } catch { return String(Date.now()); }
   }, [params]);
   sigRef.current = paramsSig;
 
