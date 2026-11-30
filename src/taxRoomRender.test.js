@@ -30,12 +30,13 @@ test("Tax Room renders, stops at the income limit, and shows the FAFSA aid cost"
 
   const tab = [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Tax Room");
   act(() => { tab.click(); });
-  expect(container.textContent).toContain("Stop Income (AGI) At");
+  expect(container.textContent).toContain("Stop At Income (AGI)");
+  expect(container.textContent).toContain("Stop At Top Of Bracket");
 
-  const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim() === label).parentElement.querySelector("input");
+  const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim().startsWith(label)).parentElement.querySelector("input");
   act(() => { setInput(row("Social Security Benefits Received"), 60_000); });
   act(() => { setInput(row("Other Income"), 30_000); });
-  act(() => { setInput(row("Stop Income (AGI) At"), 100_000); });
+  act(() => { setInput(row("Stop At Income (AGI)"), 100_000); });
   expect(container.textContent).toContain("Limited by your $100,000 income (AGI) limit.");
   const agi = Number(container.textContent.match(/income \(AGI\) \$([\d,]+)/)[1].replace(/,/g, ""));
   expect(agi).toBeLessThanOrEqual(100_000);
@@ -60,7 +61,7 @@ test("Tax Room FAFSA assets fill in from the profile's cash and taxable accounts
   act(() => { root.render(<RothLadder params={p} onSaveConversionOverride={() => {}} />); });
   act(() => { [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Tax Room").click(); });
   act(() => { [...container.querySelectorAll("label")].find((l) => l.textContent.includes("Child In College")).querySelector("input").click(); });
-  const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim() === label).parentElement.querySelector("input");
+  const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim().startsWith(label)).parentElement.querySelector("input");
   expect(row("Parents' Cash + Investments").value).toBe("346603");
   act(() => { setInput(row("Parents' Cash + Investments"), 10_000); });
   expect(container.textContent).toContain("Overridden");
@@ -78,7 +79,7 @@ test("Tax Room entries save to the profile as you type and come back on reload",
     const root = createRoot(container);
     act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} onAssumptionChange={(k, v) => saves.push([k, v])} />); });
     act(() => { [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Tax Room").click(); });
-    const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim() === label).parentElement.querySelector("input");
+    const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim().startsWith(label)).parentElement.querySelector("input");
     return { container, row, done: () => { act(() => root.unmount()); container.remove(); } };
   };
   const a = render(P);
