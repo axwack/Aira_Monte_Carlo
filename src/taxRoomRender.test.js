@@ -44,7 +44,28 @@ test("Tax Room renders, stops at the income limit, and shows the FAFSA aid cost"
   const fafsa = [...container.querySelectorAll("label")].find((l) => l.textContent.includes("Child In College"));
   act(() => { fafsa.querySelector("input").click(); });
   expect(container.textContent).toMatch(/Estimated FAFSA aid cost for \d{4}-\d{2}: SAI \+\$/);
+  // FAFSA assets default to the profile's cash + taxable accounts (none here: only pre-tax).
+  expect(row("Parents' Cash + Investments").value).toBe("0");
+  expect(container.textContent).toContain("From your profile's cash and taxable accounts");
 
+  act(() => { root.unmount(); });
+  container.remove();
+});
+
+test("Tax Room FAFSA assets fill in from the profile's cash and taxable accounts, with an override", () => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const p = { ...P, accounts: [...P.accounts, { id: "3", category: "cash", balance: 46_603 }, { id: "4", category: "taxable", balance: 300_000 }] };
+  act(() => { root.render(<RothLadder params={p} onSaveConversionOverride={() => {}} />); });
+  act(() => { [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Tax Room").click(); });
+  act(() => { [...container.querySelectorAll("label")].find((l) => l.textContent.includes("Child In College")).querySelector("input").click(); });
+  const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim() === label).parentElement.querySelector("input");
+  expect(row("Parents' Cash + Investments").value).toBe("346603");
+  act(() => { setInput(row("Parents' Cash + Investments"), 10_000); });
+  expect(container.textContent).toContain("Overridden");
+  act(() => { [...container.querySelectorAll("button")].find((b) => b.textContent === "Reset To Profile").click(); });
+  expect(row("Parents' Cash + Investments").value).toBe("346603");
   act(() => { root.unmount(); });
   container.remove();
 });
