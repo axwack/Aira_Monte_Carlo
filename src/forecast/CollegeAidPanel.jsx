@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { collegeAidRows, fafsaIncomeYears } from "./collegeAid";
 import HelpPage from "../HelpPage";
 import { ABOUT_FEATURES } from "../about";
+import CollegeReport from "./CollegeReport";
 
 /**
  * College tab: which tax years count for FAFSA, and what a Roth conversion in
@@ -41,6 +42,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const [assetsOverride, setAssetsOverride] = useState(saved?.assetsOverride ?? null);
   const [pricingOpen, setPricingOpen] = useState(false);
   const [aidHelpOpen, setAidHelpOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [children, setChildren] = useState(saved?.children || [{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }]);
   const [hh, setHousehold] = useState(saved?.household || { familySize: 4, businessNetWorth: 0 });
   const household = { ...hh, assets: assetsOverride ?? profileAssets };
@@ -79,6 +81,10 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {reportOpen && (
+        <CollegeReport rows={rows} children={children} household={household} laterPct={laterPct} bracket={bracket}
+          firstYear={firstYear} onClose={() => setReportOpen(false)} />
+      )}
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {pricingOpen && (
         <HelpPage entries={ABOUT_FEATURES} initialId="pricing" onClose={() => setPricingOpen(false)} />
@@ -105,13 +111,19 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                 <div style={{ color: "var(--text-secondary)", lineHeight: 1.55, marginTop: 4 }}>
                   {b.conv > 0
                     ? <>Converting {money(b.conv)} in {firstYear} saves about {money(b.saving)} against converting it later at {laterPct}%, after the tax and any aid it costs.</>
-                    : <>Converting in {firstYear} costs more than converting later at {laterPct}%: each dollar adds tax and raises your Student Aid Index, which lowers aid.</>}
+                    : <>At a {laterPct}% tax rate later, converting in {firstYear} gains nothing: each dollar costs at least that much now in tax and lost aid. A higher rate later changes the answer.</>}
                   {" "}Your {firstYear} income sets the SAI for {thisYear.students.map((s) => `${s.name} ${s.aidYear}`).join(" and ")}: {money(o.sai0)} with no conversion,
                   against a cost of attendance of {money(Math.max(...thisYear.students.map((s) => s.coa)))}.
                   {o.sai0 >= Math.max(...thisYear.students.map((s) => s.coa)) && " Your SAI is already above the cost, so there is no need-based aid to lose and only tax counts."}
                 </div>
+                {b.conv > 0 && (
+                  <div style={{ marginTop: 6, fontWeight: 700, color: "var(--text-primary)" }}>
+                    Worth converting if your tax rate later is above {((laterPct / 100 - b.saving / b.conv) * 100).toFixed(1)}%.
+                  </div>
+                )}
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
-                  Uses the {firstYear} income in the table below. Change the later tax rate or the bracket to see how the number moves.
+                  Uses the {firstYear} income in the table below. Change the later tax rate or the bracket to see how the number moves.{" "}
+                  <button type="button" className="sb-edit" onClick={() => setReportOpen(true)}>Print The Full Analysis</button>
                 </div>
               </>
             );
@@ -238,7 +250,8 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         {tot.conv > 0 && (
           <div style={{ marginTop: 8, color: "var(--text-secondary)" }}>
             Converting {money(tot.conv)} in these years costs {money(tot.tax)} in tax and {money(tot.aid)} in aid:{" "}
-            <strong>{Math.round(((tot.tax + tot.aid) / tot.conv) * 100)}¢ per dollar</strong>.
+            <strong>{Math.round(((tot.tax + tot.aid) / tot.conv) * 100)}¢ per dollar</strong>. Worth converting if your tax rate
+            later is above {(((tot.tax + tot.aid) / tot.conv) * 100).toFixed(1)}%.
           </div>
         )}
       </div>

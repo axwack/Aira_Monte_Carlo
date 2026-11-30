@@ -49,6 +49,12 @@ test("for the owner it lists the FAFSA tax years and prices a conversion", () =>
   act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 2}"]`), 90_000); });
   act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y - 2}"]`), 30_000); });
   expect(m.container.textContent).toMatch(/Converting \$30,000 in these years costs \$[\d,]+ in tax and \$[\d,]+ in aid/);
+  expect(m.container.textContent).toMatch(/Worth converting if your tax rate\s+later is above \d+\.\d%/);
+  act(() => { [...m.container.querySelectorAll("button")].find((b) => b.textContent === "Print The Full Analysis").click(); });
+  expect(document.body.textContent).toContain("College Aid And Roth Conversion Analysis");
+  expect(document.body.textContent).toContain("Why Growth Alone Does Not Change The Answer");
+  act(() => { [...document.body.querySelectorAll(".college-print button")].find((b) => b.textContent === "Close").click(); });
+  expect(document.body.querySelector(".college-print")).toBeNull();
   expect(m.container.textContent).toContain("Part of the College Pass");
   expect(m.container.textContent).toMatch(/Suggested: (convert \$[\d,]+ over these years|no conversion in these years)/);
   const use = [...m.container.querySelectorAll("button")].find((b) => b.textContent === "Use Suggested Conversions");

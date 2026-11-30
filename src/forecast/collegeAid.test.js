@@ -30,6 +30,7 @@ test("aid lost is the drop in need, capped by cost of attendance, summed over st
   expect(row.aidLost).toBe(2 * (row.sai1 - row.sai0));   // both still show need
   expect(row.convTax).toBe(8_000);
   expect(row.cost).toBe(8_000 + row.aidLost);
+  expect(row.breakEven).toBeCloseTo((8_000 + row.aidLost) / 40_000);   // cost per converted dollar
 });
 
 test("no aid lost when the SAI is already above the cost of attendance", () => {
