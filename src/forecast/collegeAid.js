@@ -116,3 +116,26 @@ export function lognormalConversionRange({ conv, cost, laterRate, years, mean = 
   const at = (q) => adv[Math.min(adv.length - 1, Math.floor(q * adv.length))];
   return { p10: at(0.1), p50: at(0.5), p90: at(0.9), winShare: adv.filter((a) => a > 0).length / adv.length };
 }
+
+export const EMPTY_INCOME = { wages: 0, other: 0, gains: 0, conversion: 0 };
+
+/**
+ * The College analysis from saved inputs: the one builder both the College tab
+ * and the main report use, so the two never show different numbers.
+ * `saved` is the shape stored in params.college.
+ */
+export function buildCollegeAnalysis({ saved = {}, firstYear, profileAssets = 0, pinIncome = () => null, taxFor, bracketTopFor, mfj }) {
+  const children = saved.children || [{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }];
+  const hh = saved.household || { familySize: 4, businessNetWorth: 0 };
+  const household = { ...hh, assets: saved.assetsOverride ?? profileAssets };
+  const laterPct = saved.laterPct ?? 22;
+  const bracket = saved.bracket ?? 0.22;
+  const income = saved.income || {};
+  // Typed in the College tab first, then a year saved in Tax Room, then zeros.
+  const incomeFor = (y) => income[y] || pinIncome(y) || EMPTY_INCOME;
+  const rows = collegeAidRows({
+    children, incomeFor, taxFor, household: { ...household, mfj },
+    suggest: bracketTopFor ? { laterRate: laterPct / 100, bracketTopFor: (y) => bracketTopFor(y, bracket) } : undefined,
+  });
+  return { rows, children, household, laterPct, bracket, incomeFor };
+}

@@ -10,6 +10,19 @@ import { lognormalConversionRange } from "./collegeAid";
 const money = (n) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString()}`;
 const pct = (r) => (r == null ? "–" : `${(r * 100).toFixed(1)}%`);
 
+const BODY_CSS = `
+.college-body { font-family: var(--font-sans, Arial, Helvetica, sans-serif); color: #0f172a; }
+.college-body h1 { font-size: 22px; margin: 0 0 4px; }
+.college-body h2 { font-size: 15px; margin: 22px 0 6px; border-bottom: 2px solid #0d9488; padding-bottom: 3px; }
+.college-body p, .college-body li { font-size: 12px; line-height: 1.5; margin: 4px 0; }
+.college-body .cp-meta { font-size: 11px; color: #475569; }
+.college-body .cp-answer { font-size: 16px; font-weight: 700; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 10px 12px; margin: 12px 0; }
+.college-body table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.college-body th, .college-body td { border: 1px solid #cbd5e1; padding: 3px 5px; font-size: 10px; text-align: right; }
+.college-body th:first-child, .college-body td:first-child, .college-body .cp-left { text-align: left; }
+.college-body .cp-foot { margin-top: 24px; font-size: 10px; color: #475569; display: flex; justify-content: space-between; }
+`;
+
 const CSS = `
 .college-print { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: #fff; color: #0f172a;
   font-family: Arial, Helvetica, sans-serif; }
@@ -19,15 +32,6 @@ const CSS = `
   font-size: 14px; font-weight: 600; background: #fff; color: #0d9488; }
 .college-print .cp-bar .cp-primary { background: #0d9488; color: #fff; }
 .college-print .cp-page { max-width: 7.5in; margin: 0 auto; padding: 24px 16px 48px; }
-.college-print h1 { font-size: 22px; margin: 0 0 4px; }
-.college-print h2 { font-size: 15px; margin: 22px 0 6px; border-bottom: 2px solid #0d9488; padding-bottom: 3px; }
-.college-print p, .college-print li { font-size: 12px; line-height: 1.5; margin: 4px 0; }
-.college-print .cp-meta { font-size: 11px; color: #475569; }
-.college-print .cp-answer { font-size: 16px; font-weight: 700; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 10px 12px; margin: 12px 0; }
-.college-print table { width: 100%; border-collapse: collapse; margin: 6px 0; }
-.college-print th, .college-print td { border: 1px solid #cbd5e1; padding: 3px 5px; font-size: 10px; text-align: right; }
-.college-print th:first-child, .college-print td:first-child, .college-print .cp-left { text-align: left; }
-.college-print .cp-foot { margin-top: 24px; font-size: 10px; color: #475569; display: flex; justify-content: space-between; }
 @media print {
   @page { size: letter portrait; margin: 0.5in; }
   body > *:not(.college-print) { display: none !important; }
@@ -37,7 +41,8 @@ const CSS = `
 }
 `;
 
-export default function CollegeReport({ rows, children, household, laterPct, bracket, firstYear, currentAge, onClose }) {
+/** The analysis itself, with its own styles: used by the printout below and inside the main report. */
+export function CollegeAnalysisBody({ rows, children, household, laterPct, bracket, firstYear, currentAge }) {
   const live = rows.filter((r) => r.taxYear >= firstYear);
   const thisYear = rows.find((r) => r.taxYear === firstYear);
   const best = thisYear?.best || { conv: 0, saving: 0 };
@@ -52,14 +57,9 @@ export default function CollegeReport({ rows, children, household, laterPct, bra
   const years = Math.max(1, 75 - (currentAge || 50));   // until required withdrawals start at 75
   const range = subject ? lognormalConversionRange({ ...subject, laterRate: laterPct / 100, years }) : null;
 
-  return ReactDOM.createPortal(
-    <div className="college-print" role="dialog" aria-modal="true" aria-label="College Analysis">
-      <style>{CSS}</style>
-      <div className="cp-bar">
-        <button type="button" className="cp-primary" onClick={() => window.print?.()}>Print / Save As PDF</button>
-        <button type="button" onClick={onClose}>Close</button>
-      </div>
-      <div className="cp-page">
+  return (
+    <div className="college-body">
+      <style>{BODY_CSS}</style>
         <h1>College Aid And Roth Conversion Analysis</h1>
         <div className="cp-meta">Prepared {new Date().toLocaleDateString()} · Federal Student Aid Index, 2027-28 formula · Illustrative, not tax or financial advice</div>
 
@@ -154,7 +154,19 @@ export default function CollegeReport({ rows, children, household, laterPct, bra
           <li>The 2027-28 federal tables are used for every year until newer ones are published.</li>
         </ul>
         <div className="cp-foot"><span>AiRA College Planner</span><span>Illustrative</span></div>
+    </div>
+  );
+}
+
+export default function CollegeReport({ onClose, ...analysis }) {
+  return ReactDOM.createPortal(
+    <div className="college-print" role="dialog" aria-modal="true" aria-label="College Analysis">
+      <style>{CSS}</style>
+      <div className="cp-bar">
+        <button type="button" className="cp-primary" onClick={() => window.print?.()}>Print / Save As PDF</button>
+        <button type="button" onClick={onClose}>Close</button>
       </div>
+      <div className="cp-page"><CollegeAnalysisBody {...analysis} /></div>
     </div>,
     document.body
   );
