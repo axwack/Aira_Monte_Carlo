@@ -27,28 +27,55 @@ export function fafsaIncomeYears(children) {
 
 const sai = (hh) => Math.max(SAI_2027_28.saiFloor, parentContribution(hh).contribution);
 
+/** One tax year with `conv` converted: AGI, SAI before/after, aid lost, tax, total cost. */
+export function yearOutcome({ taxYear, students, inc, conv, taxFor, household }) {
+  const base = taxFor(taxYear, inc, 0);
+  const withC = conv > 0 ? taxFor(taxYear, inc, conv) : base;
+  const hh = { ...household, income: base.magi, fedTaxPaid: base.fedTax, earned: inc.wages || 0 };
+  const sai0 = sai(hh);
+  const sai1 = conv > 0 ? sai({ ...hh, income: withC.magi, fedTaxPaid: withC.fedTax }) : sai0;
+  const need = (s) => students.reduce((t, st) => t + Math.max(0, st.coa - s), 0);
+  const aidLost = need(sai0) - need(sai1);
+  const convTax = withC.totalTax - base.totalTax;
+  return { agi: withC.magi, taxable: withC.taxableIncome, sai0, sai1, aidLost, convTax, cost: convTax + aidLost };
+}
+
+/**
+ * The conversion that saves the most for one tax year: converting X now costs
+ * tax + aid lost; converting it later costs laterRate * X. Picks the X (up to the
+ * top of the chosen bracket) with the biggest saving, in $1,000 steps, so it sees
+ * the point where the SAI passes the cost of attendance and aid stops shrinking.
+ */
+export function bestConversion({ taxYear, students, inc, taxFor, household, laterRate, bracketTop, step = 1_000 }) {
+  let best = { conv: 0, saving: 0 };
+  for (let x = step; x <= 2_000_000; x += step) {
+    const o = yearOutcome({ taxYear, students, inc, conv: x, taxFor, household });
+    if (o.taxable > bracketTop) break;
+    const saving = laterRate * x - o.cost;
+    if (saving > best.saving) best = { conv: x, saving };
+  }
+  return best;
+}
+
 /**
  * One row per FAFSA tax year.
  * @param {object} o
  * @param {Array<{name,start,years,coa}>} o.children  start = calendar year of the first fall term
  * @param {(year:number) => {wages,other,gains,conversion}} o.incomeFor
- * @param {(year:number, income:object, conversion:number) => {magi,fedTax,totalTax}} o.taxFor
+ * @param {(year:number, income:object, conversion:number) => {magi,fedTax,totalTax,taxableIncome}} o.taxFor
  * @param {{mfj,familySize,assets,businessNetWorth}} o.household
+ * @param {{laterRate:number, bracketTopFor:(year:number)=>number}} [o.suggest]  adds `best` to each row
  */
-export function collegeAidRows({ children, incomeFor, taxFor, household }) {
+export function collegeAidRows({ children, incomeFor, taxFor, household, suggest }) {
   const rows = [];
   for (const [taxYear, students] of fafsaIncomeYears(children)) {
     const inc = incomeFor(taxYear);
     const conv = Math.max(0, inc.conversion || 0);
-    const base = taxFor(taxYear, inc, 0);
-    const withC = conv > 0 ? taxFor(taxYear, inc, conv) : base;
-    const hh = { ...household, income: base.magi, fedTaxPaid: base.fedTax, earned: inc.wages || 0 };
-    const sai0 = sai(hh);
-    const sai1 = conv > 0 ? sai({ ...hh, income: withC.magi, fedTaxPaid: withC.fedTax }) : sai0;
-    const need = (s) => students.reduce((t, st) => t + Math.max(0, st.coa - s), 0);
-    const aidLost = need(sai0) - need(sai1);
-    const convTax = withC.totalTax - base.totalTax;
-    rows.push({ taxYear, students, conv, agi: withC.magi, sai0, sai1, aidLost, convTax, cost: convTax + aidLost });
+    const o = yearOutcome({ taxYear, students, inc, conv, taxFor, household });
+    const best = suggest
+      ? bestConversion({ taxYear, students, inc, taxFor, household, laterRate: suggest.laterRate, bracketTop: suggest.bracketTopFor(taxYear) })
+      : null;
+    rows.push({ taxYear, students, conv, ...o, best });
   }
   return rows;
 }

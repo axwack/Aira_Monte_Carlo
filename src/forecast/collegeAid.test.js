@@ -1,4 +1,4 @@
-import { fafsaIncomeYears, collegeAidRows } from "./collegeAid";
+import { fafsaIncomeYears, collegeAidRows, bestConversion } from "./collegeAid";
 import { parentContribution } from "./fafsaSai";
 
 test("each aid year reads income from two years earlier; siblings share a tax year", () => {
@@ -15,7 +15,7 @@ test("each aid year reads income from two years earlier; siblings share a tax ye
 // Flat 20% tax stand-in: keeps the test about the aid math, not the tax code.
 const taxFor = (_y, inc, conv) => {
   const magi = (inc.wages || 0) + (inc.other || 0) + (inc.gains || 0) + conv;
-  return { magi, fedTax: 0.2 * magi, totalTax: 0.2 * magi };
+  return { magi, taxableIncome: magi, fedTax: 0.2 * magi, totalTax: 0.2 * magi };
 };
 const household = { mfj: true, familySize: 4, assets: 0, businessNetWorth: 0 };
 
@@ -39,4 +39,24 @@ test("no aid lost when the SAI is already above the cost of attendance", () => {
   expect(row.sai0).toBeGreaterThan(5_000);
   expect(row.aidLost).toBe(0);
   expect(row.cost).toBe(row.convTax);
+});
+
+test("suggests no conversion while each dollar would cost aid, and fills the bracket once aid is gone", () => {
+  const args = { taxYear: 2026, taxFor, household, laterRate: 0.22, bracketTop: 150_000 };
+  const inc = { wages: 90_000 };
+  // Big need: each converted dollar loses aid on top of the 20% tax, so it costs more than 22% later.
+  expect(bestConversion({ ...args, inc, students: [{ coa: 90_000 }] }).conv).toBe(0);
+  // SAI already above the cost of attendance: only tax, 20% < 22%, so fill to the bracket top.
+  const rich = bestConversion({ ...args, inc: { wages: 140_000 }, students: [{ coa: 5_000 }] });
+  expect(rich.conv).toBe(10_000);
+  expect(rich.saving).toBeCloseTo(0.02 * 10_000);
+});
+
+test("rows carry the suggestion when asked", () => {
+  const children = [{ name: "A", start: 2028, years: 1, coa: 5_000 }];
+  const [row] = collegeAidRows({
+    children, incomeFor: () => ({ wages: 140_000 }), taxFor, household,
+    suggest: { laterRate: 0.22, bracketTopFor: () => 150_000 },
+  });
+  expect(row.best.conv).toBe(10_000);
 });
