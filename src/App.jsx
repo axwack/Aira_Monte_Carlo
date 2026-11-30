@@ -6263,7 +6263,13 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
   const [cyIncomeCap,   setCyIncomeCap]   = useState(0);
   const [cyFafsa,       setCyFafsa]       = useState(false);
   const [cyFamilySize,  setCyFamilySize]  = useState(4);
-  const [cyFafsaAssets, setCyFafsaAssets] = useState(0);
+  // FAFSA counts cash and taxable investments (not retirement accounts or the home):
+  // default to the profile's cash + taxable balances, with an override.
+  const profileFafsaAssets = (params?.accounts || [])
+    .filter((a) => a.category === "cash" || a.category === "taxable")
+    .reduce((t, a) => t + (a.balance || 0), 0);
+  const [cyFafsaAssetsOverride, setCyFafsaAssets] = useState(null);
+  const cyFafsaAssets = cyFafsaAssetsOverride ?? profileFafsaAssets;
   const [cyBizNW,       setCyBizNW]       = useState(0);
   // College is not on sale yet. It shows for the server-verified owner (open the
   // app with ?aira_admin=1), or with a signed access link the owner made with
@@ -7000,7 +7006,13 @@ const modeDescs = {
                   ))}
                   {cyFafsa && (
                     <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 4 }}>
-                      Cash + investments as FAFSA counts them: not retirement accounts or your home.
+                      {cyFafsaAssetsOverride == null
+                        ? <>From your profile&apos;s cash and taxable accounts ({fmtN(profileFafsaAssets)}). Edit to override. </>
+                        : <>Overridden; your profile&apos;s cash and taxable accounts total {fmtN(profileFafsaAssets)}.{" "}
+                            <button type="button" onClick={() => setCyFafsaAssets(null)}
+                              style={{ background: "none", border: "none", color: "var(--accent-teal)", cursor: "pointer", fontSize: "var(--fs-small)", textDecoration: "underline", padding: 0, fontFamily: "inherit" }}>
+                              Reset To Profile</button>{" "}</>}
+                      FAFSA does not count retirement accounts or your home.
                     </div>
                   )}
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
