@@ -37,7 +37,9 @@ export function yearOutcome({ taxYear, students, inc, conv, taxFor, household })
   const need = (s) => students.reduce((t, st) => t + Math.max(0, st.coa - s), 0);
   const aidLost = need(sai0) - need(sai1);
   const convTax = withC.totalTax - base.totalTax;
-  return { agi: withC.magi, taxable: withC.taxableIncome, sai0, sai1, aidLost, convTax, cost: convTax + aidLost };
+  const cost = convTax + aidLost;
+  // Break-even later tax rate: converting pays off only if you'd pay more than this per dollar later.
+  return { agi: withC.magi, taxable: withC.taxableIncome, sai0, sai1, aidLost, convTax, cost, breakEven: conv > 0 ? cost / conv : null };
 }
 
 /**
