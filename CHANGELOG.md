@@ -2,6 +2,19 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## Unreleased (since 1.3.0): Tax Room limits, IRMAA fixes, FAFSA, billing
+
+- NEW: Tax Room can cap a Roth conversion by income or by tax. "Stop Income (AGI) At" keeps adjusted gross income, conversion included, under a number you enter. "Max Tax To Pay" (the old cash field, still defaulting to your cash) caps the tax. The suggestion fills your target bracket and stops at the first limit, and says which one stopped it.
+- NEW: Tax Room FAFSA estimate. Tick "Child In College" to see how much the conversion raises the Student Aid Index for the aid year two years out (2026 income counts for 2028-29). Uses the federal 2027-28 formula; CSS Profile schools use their own.
+- FIXED: Tax Room understated the tax and income of a conversion when Social Security was only partly taxable: a conversion makes up to 85 cents more Social Security taxable per dollar. All Tax Room figures now come from the same tax calculation as the plan.
+- FIXED: Tax Room's IRMAA-Safe filled the 22% bracket, which for a couple is about $246,000 of MAGI, over the $218,000 IRMAA line. It now stops at the line from age 63.
+- FIXED: With cash short, Tax Room scaled the conversion down in a straight line and always converted less than the cash could pay for. It now finds the exact amount.
+- FIXED: IRMAA-Safe treated the $218,000 IRMAA line as a taxable-income ceiling, overshooting by the standard deduction (about $33,000 for a couple), in Monte Carlo and the yearly schedule.
+- FIXED: Monte Carlo ignored the IRMAA guard for 22% and 24% conversion targets, and did not count the extra taxable Social Security a conversion creates when checking the IRMAA line.
+- FIXED (billing): one customer record per email; a failed Stripe webhook is retried instead of lost; an AI call that overdraws credits drains the balance to 0 instead of leaving free calls; sign-ins from a merged customer record keep working.
+- CHANGED: Help entries no longer show the read time, source and verified date under the title. The IRMAA help entry explains IRMAA-Safe, the guard, MAGI and the Social Security effect.
+- KNOWN: The yearly schedule (engine) still sizes IRMAA-capped conversions before the Social Security effect, and the Roth Conversions tab and the schedule size IRMAA-Safe differently before age 63. Both are with the engine owner.
+
 ## 1.3.0 — Home screen: the inputs come first
 
 - CHANGED: Plan basics is at the top of the left side, right under Configure. The five main inputs show next to your answer on a first run.
