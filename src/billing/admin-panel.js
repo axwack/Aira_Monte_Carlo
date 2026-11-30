@@ -148,7 +148,7 @@ const S = {
     cursor: "pointer", userSelect: "none",
   },
   body:  { padding: "12px 14px" },
-  label: { fontSize: 10, color: "#64748b", marginBottom: 3, textTransform: "uppercase", letterSpacing: "0.05em" },
+  label: { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 3 },
   input: {
     width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)",
     borderRadius: 6, padding: "6px 8px", color: "#e2e8f0", fontSize: 12, outline: "none",

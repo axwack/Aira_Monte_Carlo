@@ -17,8 +17,8 @@ export function careerProgress(startDate, target, now = new Date()) {
 function NameLine({ name }) {
   if (!name) return null;
   return (
-    <div style={{ fontSize: 18, color: "var(--accent-teal)", marginTop: 2, fontWeight: 600 }}>
-      📋 {name}
+    <div style={{ fontSize: "var(--fs-h1)", color: "var(--accent-teal)", marginTop: 2, fontWeight: 700 }}>
+      {name}
     </div>
   );
 }
@@ -41,7 +41,7 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
       <div data-testid="countdown-card">
         <h2 className="sb-title">Retirement Countdown</h2>
         <NameLine name={name} />
-        <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.5 }}>
           Add your date of birth to see a meaningful retirement countdown.
         </div>
         {onConfigure && (
@@ -58,12 +58,12 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
     <div data-testid="countdown-card">
       <h2 className="sb-title">Retirement Countdown</h2>
       <NameLine name={name} />
-      <div style={{ marginTop: 6, fontSize: 12, color: "var(--text-secondary)" }}>
-        <div style={{ color: "var(--accent-teal)", fontWeight: 700, fontFamily: "'JetBrains Mono',monospace" }}>
+      <div style={{ marginTop: 6, fontSize: "var(--fs-label)", color: "var(--text-secondary)" }}>
+        <div style={{ color: "var(--accent-teal)", fontWeight: 700, fontFamily: "var(--font-mono)" }}>
           {d.heading}
         </div>
         {d.detail && (
-          <div style={{ fontSize: 18, fontWeight: 800, color: "var(--text-primary, #f0fdfa)", marginTop: 4 }}>
+          <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--text-primary, #f0fdfa)", marginTop: 4 }}>
             {d.detail}
           </div>
         )}
@@ -86,7 +86,7 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 3 }}>
             <span>Career since {parseCalendarDate(employerStartDate).getFullYear()}</span>
-            <span style={{ color: "var(--accent-teal)", fontWeight: 600 }}>{pct.toFixed(1)}% done</span>
+            <span style={{ color: "var(--accent-teal)", fontWeight: 700 }}>{pct.toFixed(1)}% done</span>
           </div>
         </>
       )}

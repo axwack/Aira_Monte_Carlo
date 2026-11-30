@@ -932,11 +932,11 @@ export function AiUsageBadge({ style }) {
   const usage = useAiUsage();
   if (usage.callCount === 0) return null;
   return (
-    <div style={{ fontSize: 11, color: "#64748b", display: "flex", alignItems: "center", gap: 8, ...style }}>
+    <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", display: "flex", alignItems: "center", gap: 8, ...style }}>
       <span>Session: {usage.callCount} call{usage.callCount === 1 ? "" : "s"} · {formatTokens(usage.totalTokens)} tokens · ~{formatCost(usage.totalCostUsd)}</span>
       <button
         onClick={resetAiUsage}
-        style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "#94a3b8", borderRadius: 4, padding: "1px 6px", fontSize: 10, cursor: "pointer" }}
+        style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "var(--text-muted)", borderRadius: 4, padding: "1px 6px", fontSize: "var(--fs-small)", cursor: "pointer" }}
       >reset</button>
     </div>
   );
@@ -966,7 +966,7 @@ export function AIAnalysisPanel({ values, mcResults }) {
     }
   }, [values, mcResults]);
 
-  const gradeColor = { A: "#86efac", B: "#a3e635", C: "#fbbf24", D: "#fb923c", F: "#f87171" };
+  const gradeColor = { A: "var(--positive)", B: "var(--positive)", C: "var(--accent-gold)", D: "var(--accent-gold)", F: "var(--negative)" };
 
   const panelStyle = {
     padding: "1rem",
@@ -978,37 +978,37 @@ export function AIAnalysisPanel({ values, mcResults }) {
   return (
     <div style={panelStyle}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "#818cf8", textTransform: "uppercase", letterSpacing: "0.1em" }}>
+        <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-teal)" }}>
           Aira AI Analysis
         </div>
         <button
           onClick={runAnalysis}
           disabled={loading}
-          style={{ background: "#3730a3", border: "none", color: "#e0e7ff", borderRadius: 6, padding: "4px 14px", fontSize: 12, cursor: loading ? "wait" : "pointer" }}
+          style={{ background: "var(--accent-teal)", border: "none", color: "var(--text-primary)", borderRadius: 6, padding: "4px 14px", fontSize: "var(--fs-label)", cursor: loading ? "wait" : "pointer" }}
         >
           {loading ? "Analyzing…" : health ? "Re-analyze" : "Analyze Plan"}
         </button>
       </div>
 
       {error && (
-        <div style={{ color: "#f87171", fontSize: 12, marginBottom: 8 }}>
+        <div style={{ color: "var(--negative)", fontSize: "var(--fs-label)", marginBottom: 8 }}>
           Error: {error}
         </div>
       )}
 
       {health && (<>
         <div style={{ marginBottom: 12 }}>
-          <span style={{ fontSize: 28, fontWeight: 700, color: gradeColor[health.grade] || "#e2e8f0" }}>
+          <span style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: gradeColor[health.grade] || "var(--text-primary)" }}>
             {health.grade}
           </span>
-          <span style={{ fontSize: 14, color: "#94a3b8", marginLeft: 8 }}>
+          <span style={{ fontSize: "var(--fs-body)", color: "var(--text-muted)", marginLeft: 8 }}>
             {health.score}/100
           </span>
-          <p style={{ fontSize: 12, color: "#cbd5e1", margin: "6px 0 8px" }}>{health.summary}</p>
+          <p style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", margin: "6px 0 8px" }}>{health.summary}</p>
           {health.flags?.length > 0 && (
             <ul style={{ margin: 0, paddingLeft: 16 }}>
               {health.flags.map((f, i) => (
-                <li key={i} style={{ fontSize: 12, color: "#fbbf24", marginBottom: 3 }}>{f}</li>
+                <li key={i} style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", marginBottom: 3 }}>{f}</li>
               ))}
             </ul>
           )}
@@ -1017,13 +1017,13 @@ export function AIAnalysisPanel({ values, mcResults }) {
       </>)}
 
       {narr && (
-        <div style={{ fontSize: 12, color: "#94a3b8", whiteSpace: "pre-wrap", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 10 }}>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", whiteSpace: "pre-wrap", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 10 }}>
           {narr}
         </div>
       )}
 
       {mcResults && (
-        <p style={{ fontSize: 11, color: "#475569", margin: "8px 0 0" }}>
+        <p style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", margin: "8px 0 0" }}>
           MC engine: {(mcResults.rate * 100).toFixed(1)}% success · ${Math.round(mcResults.term.p50).toLocaleString()} median terminal
         </p>
       )}
@@ -1053,22 +1053,20 @@ const sectionStyle = {
 };
 
 const sectionHeaderStyle = {
-  fontSize: 11,
+  fontSize: "var(--fs-body)",
   fontWeight: 700,
-  color: "#818cf8",
-  textTransform: "uppercase",
-  letterSpacing: "0.1em",
+  color: "var(--text-primary)",
   marginBottom: 10,
 };
 
 const aiButtonStyle = (disabled) => ({
-  background: disabled ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #7c3aed, #a78bfa)",
+  background: disabled ? "rgba(255,255,255,0.05)" : "var(--accent)",
   border: "none",
-  color: disabled ? "#475569" : "white",
+  color: disabled ? "var(--text-faint)" : "var(--bg-base)",
   borderRadius: 6,
   padding: "5px 14px",
-  fontSize: 12,
-  fontWeight: 600,
+  fontSize: "var(--fs-label)",
+  fontWeight: 700,
   cursor: disabled ? "not-allowed" : "pointer",
 });
 
@@ -1077,7 +1075,7 @@ function HealthAndNarrativeSection({ values, mcResults }) {
   const [narr, setNarr] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const gradeColor = { A: "#86efac", B: "#a3e635", C: "#fbbf24", D: "#fb923c", F: "#f87171" };
+  const gradeColor = { A: "var(--positive)", B: "var(--positive)", C: "var(--accent-gold)", D: "var(--accent-gold)", F: "var(--negative)" };
 
   const run = useCallback(async () => {
     setLoading(true); setError(null);
@@ -1094,27 +1092,27 @@ function HealthAndNarrativeSection({ values, mcResults }) {
   return (
     <div style={sectionStyle}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={sectionHeaderStyle}>📊 Plan Health &amp; Narrative</div>
+        <div style={sectionHeaderStyle}>Plan Health &amp; Narrative</div>
         <button onClick={run} disabled={loading} style={aiButtonStyle(loading)}>
           {loading ? "Analyzing…" : health ? "Re-analyze" : "Analyze Plan"}
         </button>
       </div>
-      {error && <div style={{ color: "#f87171", fontSize: 12, marginBottom: 8 }}>Error: {error}</div>}
+      {error && <div style={{ color: "var(--negative)", fontSize: "var(--fs-label)", marginBottom: 8 }}>Error: {error}</div>}
       {health && (<>
         <div style={{ marginBottom: 12 }}>
-          <span style={{ fontSize: 28, fontWeight: 700, color: gradeColor[health.grade] || "#e2e8f0" }}>{health.grade}</span>
-          <span style={{ fontSize: 14, color: "#94a3b8", marginLeft: 8 }}>{health.score}/100</span>
-          <p style={{ fontSize: 12, color: "#cbd5e1", margin: "6px 0 8px" }}>{health.summary}</p>
+          <span style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: gradeColor[health.grade] || "var(--text-primary)" }}>{health.grade}</span>
+          <span style={{ fontSize: "var(--fs-body)", color: "var(--text-muted)", marginLeft: 8 }}>{health.score}/100</span>
+          <p style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", margin: "6px 0 8px" }}>{health.summary}</p>
           {health.flags?.length > 0 && (
             <ul style={{ margin: 0, paddingLeft: 16 }}>
-              {health.flags.map((f, i) => <li key={i} style={{ fontSize: 12, color: "#fbbf24", marginBottom: 3 }}>{f}</li>)}
+              {health.flags.map((f, i) => <li key={i} style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", marginBottom: 3 }}>{f}</li>)}
             </ul>
           )}
         </div>
         <AiOutputNotice />
       </>)}
       {narr && (
-        <div style={{ fontSize: 12, color: "#94a3b8", whiteSpace: "pre-wrap", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 10 }}>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", whiteSpace: "pre-wrap", borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 10 }}>
           {narr}
         </div>
       )}
@@ -1135,11 +1133,11 @@ function HealthAndNarrativeSection({ values, mcResults }) {
 function AiOutputNotice() {
   return (
     <div style={{
-      marginTop: 10, fontSize: 10.5, lineHeight: 1.55, color: "#94a3b8",
+      marginTop: 10, fontSize: 10.5, lineHeight: 1.55, color: "var(--text-muted)",
       background: "rgba(251,191,36,0.06)", border: "1px solid rgba(251,191,36,0.22)",
       borderRadius: 6, padding: "7px 10px",
     }}>
-      <strong style={{ color: "#fbbf24" }}>AI-generated — not financial advice.</strong>{" "}
+      <strong style={{ color: "var(--accent-gold)" }}>AI-generated — not financial advice.</strong>{" "}
       Produced by a language model from the figures you entered. It can be wrong or
       incomplete, cannot see your full circumstances, and is not a recommendation to
       buy, sell, hold, convert, or withdraw. Verify anything you plan to act on with a
@@ -1162,18 +1160,18 @@ function RothStrategySection({ values }) {
   return (
     <div style={sectionStyle}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={sectionHeaderStyle}>🔄 Roth Conversion Strategy</div>
+        <div style={sectionHeaderStyle}>Roth Conversion Strategy</div>
         <button onClick={run} disabled={loading} style={aiButtonStyle(loading)}>
           {loading ? "Evaluating…" : out ? "Re-evaluate" : "Evaluate"}
         </button>
       </div>
-      {error && <div style={{ color: "#f87171", fontSize: 12, marginBottom: 8 }}>Error: {error}</div>}
+      {error && <div style={{ color: "var(--negative)", fontSize: "var(--fs-label)", marginBottom: 8 }}>Error: {error}</div>}
       {out && (<>
-        <div style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.6 }}>
-          <div style={{ marginBottom: 6 }}><strong style={{ color: "#a78bfa" }}>Assessment:</strong> {out.assessment}</div>
-          <div style={{ marginBottom: 6 }}><strong style={{ color: "#a78bfa" }}>Considerations:</strong> {out.conversionAdvice}</div>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6 }}>
+          <div style={{ marginBottom: 6 }}><strong style={{ color: "var(--accent-teal)" }}>Assessment:</strong> {out.assessment}</div>
+          <div style={{ marginBottom: 6 }}><strong style={{ color: "var(--accent-teal)" }}>Considerations:</strong> {out.conversionAdvice}</div>
           {out.suggestedAnnualAmount > 0 && (
-            <div><strong style={{ color: "#a78bfa" }}>Suggested annual conversion:</strong> ${out.suggestedAnnualAmount.toLocaleString()}</div>
+            <div><strong style={{ color: "var(--accent-teal)" }}>Suggested annual conversion:</strong> ${out.suggestedAnnualAmount.toLocaleString()}</div>
           )}
         </div>
         <AiOutputNotice />
@@ -1204,28 +1202,28 @@ function WithdrawalStrategySection({ values, mcResults, onApplyWithdrawal }) {
   return (
     <div style={sectionStyle}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={sectionHeaderStyle}>💸 Withdrawal Strategy</div>
+        <div style={sectionHeaderStyle}>Withdrawal Strategy</div>
         <button onClick={run} disabled={loading} style={aiButtonStyle(loading)}>
           {loading ? "Analyzing…" : out ? "Re-analyze" : "Suggest"}
         </button>
       </div>
-      {error && <div style={{ color: "#f87171", fontSize: 12, marginBottom: 8 }}>Error: {error}</div>}
+      {error && <div style={{ color: "var(--negative)", fontSize: "var(--fs-label)", marginBottom: 8 }}>Error: {error}</div>}
       {out && (<>
-        <div style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.6 }}>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6 }}>
           <div style={{ marginBottom: 6 }}>
-            <strong style={{ color: "#a78bfa" }}>Current:</strong> {current}
+            <strong style={{ color: "var(--accent-teal)" }}>Current:</strong> {current}
             {" → "}
-            <strong style={{ color: isDifferent ? "#86efac" : "#94a3b8" }}>Recommended: {out.recommended}</strong>
+            <strong style={{ color: isDifferent ? "var(--positive)" : "var(--text-muted)" }}>Recommended: {out.recommended}</strong>
           </div>
-          <div style={{ marginBottom: 6 }}><strong style={{ color: "#a78bfa" }}>Reason:</strong> {out.reason}</div>
+          <div style={{ marginBottom: 6 }}><strong style={{ color: "var(--accent-teal)" }}>Reason:</strong> {out.reason}</div>
           {out.projectedRateImprovement && out.projectedRateImprovement !== "N/A" && (
-            <div style={{ marginBottom: 8 }}><strong style={{ color: "#a78bfa" }}>Projected improvement:</strong> {out.projectedRateImprovement}</div>
+            <div style={{ marginBottom: 8 }}><strong style={{ color: "var(--accent-teal)" }}>Projected improvement:</strong> {out.projectedRateImprovement}</div>
           )}
           {isDifferent && onApplyWithdrawal && (
             <button onClick={apply} disabled={applied} style={{
               ...aiButtonStyle(applied),
-              background: applied ? "rgba(134,239,172,0.2)" : "linear-gradient(135deg, #16a34a, #4ade80)",
-              color: applied ? "#86efac" : "white",
+              background: applied ? "rgba(134,239,172,0.2)" : "var(--positive)",
+              color: applied ? "var(--positive)" : "var(--bg-base)",
             }}>
               {applied ? "✓ Applied" : `Apply "${out.recommended}"`}
             </button>
@@ -1250,14 +1248,14 @@ function RetirementDateSection({ values, mcResults }) {
   return (
     <div style={sectionStyle}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={sectionHeaderStyle}>🎯 Retirement Date Analysis</div>
+        <div style={sectionHeaderStyle}>Retirement Date Analysis</div>
         <button onClick={run} disabled={loading} style={aiButtonStyle(loading)}>
           {loading ? "Analyzing…" : out ? "Re-analyze" : "Analyze"}
         </button>
       </div>
-      {error && <div style={{ color: "#f87171", fontSize: 12, marginBottom: 8 }}>Error: {error}</div>}
+      {error && <div style={{ color: "var(--negative)", fontSize: "var(--fs-label)", marginBottom: 8 }}>Error: {error}</div>}
       {out && (<>
-        <div style={{ fontSize: 12, color: "#94a3b8", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
           {out.narrative}
         </div>
         <AiOutputNotice />
@@ -1292,39 +1290,39 @@ function ChatSection({ values, mcResults }) {
   return (
     <div style={sectionStyle}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={sectionHeaderStyle}>💬 Chat with Aira</div>
+        <div style={sectionHeaderStyle}>Chat with Aira</div>
         {history.length > 0 && (
-          <button onClick={() => setHistory([])} style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "#94a3b8", borderRadius: 4, padding: "2px 8px", fontSize: 11, cursor: "pointer" }}>
+          <button onClick={() => setHistory([])} style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "var(--text-muted)", borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", cursor: "pointer" }}>
             Clear
           </button>
         )}
       </div>
       <div style={{ maxHeight: 360, overflowY: "auto", marginBottom: 10, paddingRight: 4 }}>
         {history.length === 0 && (
-          <div style={{ fontSize: 12, color: "#475569", fontStyle: "italic", padding: "8px 0" }}>
+          <div style={{ fontSize: "var(--fs-label)", color: "var(--text-faint)", fontStyle: "italic", padding: "8px 0" }}>
             Ask Aira anything about your plan — e.g. "What's my biggest risk?" or "Should I delay Social Security?"
           </div>
         )}
         {history.map((m, i) => (
           <div key={i} style={{
-            background: m.role === "user" ? "rgba(99,102,241,0.08)" : "rgba(255,255,255,0.03)",
-            border: "1px solid " + (m.role === "user" ? "rgba(99,102,241,0.2)" : "rgba(255,255,255,0.06)"),
+            background: m.role === "user" ? "var(--tint-white-04)" : "rgba(255,255,255,0.03)",
+            border: "1px solid " + (m.role === "user" ? "var(--divider)" : "rgba(255,255,255,0.06)"),
             borderRadius: 8,
             padding: "8px 12px",
             marginBottom: 8,
-            fontSize: 12,
-            color: m.role === "user" ? "#c7d2fe" : "#cbd5e1",
+            fontSize: "var(--fs-label)",
+            color: m.role === "user" ? "var(--accent-teal)" : "var(--text-secondary)",
             whiteSpace: "pre-wrap",
             lineHeight: 1.6,
           }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: m.role === "user" ? "#818cf8" : "#a78bfa", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+            <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: m.role === "user" ? "var(--text-secondary)" : "var(--accent-teal)", marginBottom: 4 }}>
               {m.role === "user" ? "You" : "Aira"}
             </div>
             {m.content}
           </div>
         ))}
         {loading && (
-          <div style={{ fontSize: 11, color: "#a78bfa", padding: "4px 0", fontStyle: "italic" }}>Aira is thinking…</div>
+          <div style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", padding: "4px 0", fontStyle: "italic" }}>Aira is thinking…</div>
         )}
       </div>
       <div style={{ display: "flex", gap: 8 }}>
@@ -1340,8 +1338,8 @@ function ChatSection({ values, mcResults }) {
             border: "1px solid rgba(255,255,255,0.1)",
             borderRadius: 6,
             padding: "6px 12px",
-            color: "#e2e8f0",
-            fontSize: 12,
+            color: "var(--text-primary)",
+            fontSize: "var(--fs-label)",
             outline: "none",
           }}
         />
@@ -1358,8 +1356,8 @@ export function AiraAITab({ values, mcResults, onApplyWithdrawal }) {
   if (!values || !mcResults) {
     return (
       <div style={{ ...sectionStyle, textAlign: "center", padding: "40px 20px" }}>
-        <div style={{ fontSize: 14, color: "#94a3b8", marginBottom: 8 }}>🎲 Monte Carlo not run yet</div>
-        <div style={{ fontSize: 12, color: "#64748b" }}>Press ▶ Run Monte Carlo to unlock AI analysis.</div>
+        <div style={{ fontSize: "var(--fs-body)", color: "var(--text-muted)", marginBottom: 8 }}>Monte Carlo not run yet</div>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-faint)" }}>Press ▶ Run Monte Carlo to unlock AI analysis.</div>
       </div>
     );
   }
@@ -1372,11 +1370,11 @@ export function AiraAITab({ values, mcResults, onApplyWithdrawal }) {
           borderRadius: 8,
           padding: "10px 14px",
           marginBottom: 12,
-          fontSize: 12,
-          color: "#fbbf24",
+          fontSize: "var(--fs-label)",
+          color: "var(--accent-gold)",
         }}>
-          🔒 No Gemini API key set. AI features fall back to rules-based output. {" "}
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "#fbbf24", textDecoration: "underline" }}>
+          No Gemini API key set. AI features fall back to rules-based output. {" "}
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-gold)", textDecoration: "underline" }}>
             Get a free key
           </a>
           {" "}then add it in Profile → Assumptions.

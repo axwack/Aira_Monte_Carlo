@@ -50,7 +50,7 @@ test("names the dollar basis count, and admits what it is not showing", () => {
 
 test("the empty state says none are saved", () => {
   const { text, unmount } = mount({ checkpoints: [] });
-  expect(text()).toContain("none saved yet");
+  expect(text()).toContain("None saved yet");
   unmount();
 });
 

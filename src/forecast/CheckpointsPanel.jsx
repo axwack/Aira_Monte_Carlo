@@ -1,3 +1,4 @@
+import SectionHeader from "../SectionHeader";
 import React, { useState } from "react";
 import { ageFromDob, parseCalendarDate } from "../engine/ages.js";
 import { selectPortfolioAtAge } from "../engine/mcSelectors.js";
@@ -11,8 +12,8 @@ import { selectPortfolioAtAge } from "../engine/mcSelectors.js";
  *
  * WHAT CHANGED WHEN IT MOVED
  * --------------------------
- *  1. The three emoji-only row buttons (✏️ 🗑️ 📍) now carry text labels and
- *     `aria-label`s. Emoji alone is not an accessible name, and "📍" told a
+ *  1. The three emoji-only row buttons () now carry text labels and
+ *     `aria-label`s. Emoji alone is not an accessible name, and "" told a
  *     screen-reader user nothing about rolling every balance forward.
  *  2. "Set baseline" asks first, and says what it will do. It rewrites every
  *     account balance, so a one-click action next to Edit/Delete was a trap.
@@ -105,25 +106,8 @@ export default function CheckpointsPanel({
 
   return (
     <div className="chart-card" style={{ marginBottom: 12 }}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10,
-          cursor: "pointer", padding: "10px 0", background: "transparent", border: "none",
-          borderBottom: "1px solid rgba(255,255,255,0.07)", marginBottom: open ? 14 : 0, fontFamily: "inherit" }}
-      >
-        <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flexWrap: "wrap" }}>
-          <span aria-hidden="true" style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", display: "inline-block", transform: open ? "rotate(90deg)" : "none", transition: "transform 120ms ease" }}>▶</span>
-          <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-teal)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
-            Portfolio checkpoints (actual vs. forecast)
-          </span>
-          <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
-            {checkpoints.length ? `${checkpoints.length} saved` : "none saved yet"}
-          </span>
-        </span>
-        <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{open ? "Hide" : "Show"}</span>
-      </button>
+      <SectionHeader label="Portfolio Checkpoints: Actual Vs. Forecast" open={open} onToggle={() => setOpen((o) => !o)}
+        hint={checkpoints.length ? `${checkpoints.length} saved` : "None saved yet"} />
 
       {open && (
         <>
@@ -174,7 +158,7 @@ export default function CheckpointsPanel({
 
           {checkpoints.length > 0 && (
             <div style={{ overflowX: "auto", marginTop: 12 }}>
-              <table className="nw-table" style={{ fontSize: 14 }}>
+              <table className="nw-table" style={{ fontSize: "var(--fs-body)" }}>
                 <thead>
                   <tr>
                     <th>Date</th><th>Actual</th><th>MC Median</th><th>vs Forecast</th>
@@ -207,7 +191,7 @@ export default function CheckpointsPanel({
                     const noteText = cp.note ? ` Note: "${cp.note}".` : "";
                     const narrative = `At ${narrativeAge} on ${cp.date ? new Date(`${cp.date}T00:00:00`).toLocaleDateString() : "—"}, your portfolio was ${fmtDollar(cp.value)} — ${vsText}.${noteText} ${growthText}`;
 
-                    const rowBtn = { background: "none", border: "none", cursor: "pointer", fontSize: 12, padding: "2px 4px" };
+                    const rowBtn = { background: "none", border: "none", cursor: "pointer", fontSize: "var(--fs-label)", padding: "2px 4px" };
 
                     return (
                       <React.Fragment key={cp.id}>
@@ -216,17 +200,17 @@ export default function CheckpointsPanel({
                           <td>
                             <span aria-hidden="true" style={{ marginRight: 4, fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{isExpanded ? "▼" : "▶"}</span>
                             {cp.date ? new Date(`${cp.date}T00:00:00`).toLocaleDateString() : "—"}
-                            {cp.note && <span style={{ marginLeft: 6, fontSize: 14, color: "var(--text-muted)" }}>· {cp.note}</span>}
+                            {cp.note && <span style={{ marginLeft: 6, fontSize: "var(--fs-body)", color: "var(--text-muted)" }}>· {cp.note}</span>}
                           </td>
-                          <td style={{ fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(cp.value)}</td>
+                          <td style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</td>
                           <td style={{ color: "var(--text-muted)" }}>{p50AtAge > 0 ? fmtDollar(p50AtAge) : "—"}</td>
-                          <td style={{ color: deltaColor, fontFamily: "'JetBrains Mono',monospace" }}>
+                          <td style={{ color: deltaColor, fontFamily: "var(--font-mono)" }}>
                             {delta !== null ? (delta >= 0 ? "+" : "") + fmtDollar(delta) : "—"}
                             {delta !== null && p50AtAge > 0 && (
                               <span style={{ fontSize: "var(--fs-small)", marginLeft: 4 }}>({delta >= 0 ? "+" : ""}{(delta / p50AtAge * 100).toFixed(1)}%)</span>
                             )}
                           </td>
-                          <td style={{ color: growthColor, fontFamily: "'JetBrains Mono',monospace" }}>
+                          <td style={{ color: growthColor, fontFamily: "var(--font-mono)" }}>
                             {(growthAbs >= 0 ? "+" : "") + fmtDollar(growthAbs)}
                             <span style={{ fontSize: "var(--fs-small)", marginLeft: 4 }}>({growthAbs >= 0 ? "+" : ""}{(growthPct * 100).toFixed(1)}%)</span>
                           </td>
@@ -248,16 +232,16 @@ export default function CheckpointsPanel({
                               <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
                                 <button type="button" style={{ ...rowBtn, color: "var(--text-muted)" }}
                                   aria-label={`Edit the ${cp.date} checkpoint`} onClick={() => startEdit(cp)}>
-                                  <span aria-hidden="true">✏️</span> Edit
+                                  <span aria-hidden="true"></span> Edit
                                 </button>
                                 <button type="button" style={{ ...rowBtn, color: "var(--text-muted)" }}
                                   aria-label={`Delete the ${cp.date} checkpoint`} onClick={() => onDelete?.(cp.id)}>
-                                  <span aria-hidden="true">🗑️</span> Delete
+                                  <span aria-hidden="true"></span> Delete
                                 </button>
                                 <button type="button" style={{ ...rowBtn, color: "var(--accent-teal)" }}
                                   aria-label={`Set the plan baseline from the ${cp.date} checkpoint, resetting every account balance to ${fmtDollar(cp.value)}`}
                                   onClick={() => setConfirmingBaselineId(cp.id)}>
-                                  <span aria-hidden="true">📍</span> Set baseline
+                                  <span aria-hidden="true"></span> Set baseline
                                 </button>
                               </span>
                             )}
@@ -270,7 +254,7 @@ export default function CheckpointsPanel({
                                   one side. border-left >1px on a callout is the
                                   detector's "side-tab" tell, and the tint already
                                   separates this from the row above it. */}
-                              <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.7, fontStyle: "italic",
+                              <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.7, fontStyle: "italic",
                                 background: "rgba(99,102,241,0.07)", border: "1px solid rgba(99,102,241,0.16)",
                                 borderRadius: 8, padding: "10px 12px" }}>
                                 {narrative}
@@ -278,25 +262,25 @@ export default function CheckpointsPanel({
                               <div style={{ display: "flex", gap: 16, marginTop: 10, flexWrap: "wrap" }}>
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
                                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Snapshot value</div>
-                                  <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(cp.value)}</div>
+                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#e2e8f0", fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</div>
                                 </div>
                                 {p50AtAge > 0 && (
                                   <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
                                     <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>vs Median forecast</div>
-                                    <div style={{ fontSize: 14, fontWeight: 700, color: deltaColor, fontFamily: "'JetBrains Mono',monospace" }}>
+                                    <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: deltaColor, fontFamily: "var(--font-mono)" }}>
                                       {delta >= 0 ? "+" : ""}{fmtDollar(delta)} ({delta >= 0 ? "+" : ""}{(delta / p50AtAge * 100).toFixed(1)}%)
                                     </div>
                                   </div>
                                 )}
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
                                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Growth since snapshot</div>
-                                  <div style={{ fontSize: 14, fontWeight: 700, color: growthColor, fontFamily: "'JetBrains Mono',monospace" }}>
+                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: growthColor, fontFamily: "var(--font-mono)" }}>
                                     {growthAbs >= 0 ? "+" : ""}{fmtDollar(growthAbs)} ({growthAbs >= 0 ? "+" : ""}{(growthPct * 100).toFixed(1)}%)
                                   </div>
                                 </div>
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
                                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Current portfolio</div>
-                                  <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(currentPort)}</div>
+                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#e2e8f0", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</div>
                                 </div>
                               </div>
                             </td>

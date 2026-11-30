@@ -83,6 +83,7 @@ import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yea
 import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
+import SectionHeader, { SECTION_TITLE_STYLE } from "./SectionHeader";
 import { parseNumericEntry } from "./parseNumericEntry";
 import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
 import DateField from "./DateField";
@@ -128,7 +129,7 @@ import { irmaaTableFor } from './data/irmaa2027.js';
  * IRS Publication 590‑B (PDF) – see Appendix B (pages 46‑60)  https://www.irs.gov/pub/irs-pdf/p590b.pdf
  * Capital Group's joint life table – excerpt for ages 55‑80 https://www.capitalgroup.com/individual/service-and-support/rmd/how-to-calculate/irs-joint-life-table.html
 
-🔢 Please see the disclaimer below. This is an app to help you with retirement planning but not financial advice.
+Please see the disclaimer below. This is an app to help you with retirement planning but not financial advice.
  * 
  */
 
@@ -230,7 +231,7 @@ export const MC_PATHS = 3000;            // Monte Carlo stochastic paths
 export const STRESS_PATHS = 2000;        // 2000–2012 sequence-risk stress paths
 export const MC_PATHS_LABEL = MC_PATHS.toLocaleString();      // "3,000"
 export const STRESS_PATHS_LABEL = STRESS_PATHS.toLocaleString(); // "2,000"
-// Bounds for the user-adjustable path count (MC tab → ⚙ Advanced Settings).
+// Bounds for the user-adjustable path count (MC tab → Advanced Settings).
 // The floor keeps a percentile band statistically meaningful; the ceiling is
 // where a main-thread run stops feeling instant.
 export const MC_PATH_MIN = 500;
@@ -683,7 +684,7 @@ export const BLANK_PROFILE = {
   reGrowthRate: 3.0,            // annual home/RE appreciation rate (%)
   useJointRmdTable: false,      // default: use Uniform Lifetime table
   cashRealReturn: 3.0,          // default return for cash/HYSA (percent)
-  // ── Monte Carlo simulation mechanics (edited in the MC tab's ⚙ Advanced
+  // ── Monte Carlo simulation mechanics (edited in the MC tab's Advanced
   // Settings, not in Profile). Both defaults reproduce the previous
   // behaviour EXACTLY: MC_PATHS paths over the whole 1928–2025 history. That
   // matters — an absent field must not change any existing result, so
@@ -776,56 +777,56 @@ const ANALOGUES = [
   {
     min: 95,
     text: "As reliable as a commercial flight landing safely",
-    emoji: "✈️",
+    emoji: "",
     color: "var(--positive)",
   },
   {
     min: 95,
     text: "A tour pro sinking a three-foot putt",
     stat: "≈99%",
-    emoji: "⛳",
+    emoji: "",
     color: "var(--positive)",
   },
   {
     min: 95,
     text: "A next-day weather forecast being right",
     stat: "≈95%",
-    emoji: "☀️",
+    emoji: "",
     color: "var(--positive)",
   },
   {
     min: 90,
     text: "Odds a 50-year-old reaches age 65 — F-You Money territory",
     stat: "≈9 in 10",
-    emoji: "💪",
+    emoji: "",
     color: "var(--positive)",
   },
   {
     min: 90,
     text: "An NFL kicker making an extra point",
     stat: "≈94%",
-    emoji: "🏈",
+    emoji: "",
     color: "var(--positive)",
   },
   {
     min: 90,
     text: "A full year of driving without a collision claim",
     stat: "≈94%",
-    emoji: "🚗",
+    emoji: "",
     color: "var(--positive)",
   },
   {
     min: 85,
     text: "Not flipping three heads in a row",
     stat: "87.5%",
-    emoji: "🪙",
+    emoji: "",
     color: "#6ee7b7",
   },
   {
     min: 85,
     text: "A U.S. high-school freshman graduating on time",
     stat: "≈87%",
-    emoji: "🎓",
+    emoji: "",
     color: "#6ee7b7",
   },
   {
@@ -839,89 +840,89 @@ const ANALOGUES = [
     min: 80,
     text: "Avoiding a 1 on a single die roll",
     stat: "≈83%",
-    emoji: "🎲",
+    emoji: "",
     color: "var(--accent-gold)",
   },
   {
     min: 80,
     text: "Staying dry when the forecast says 20% chance of rain",
     stat: "80%",
-    emoji: "☔",
+    emoji: "",
     color: "var(--accent-gold)",
   },
   {
     min: 75,
     text: "About the odds an NBA player makes a free throw",
     stat: "≈78%",
-    emoji: "🏀",
+    emoji: "",
     color: "var(--accent-gold)",
   },
   {
     min: 75,
     text: "A U.S. flight arriving on time",
     stat: "≈78%",
-    emoji: "🛫",
+    emoji: "",
     color: "var(--accent-gold)",
   },
   {
     min: 75,
     text: "Not drawing a spade from a full deck",
     stat: "75%",
-    emoji: "♠️",
+    emoji: "",
     color: "var(--accent-gold)",
   },
   {
     min: 70,
     text: "Odds a new business survives its first two years",
     stat: "≈70%",
-    emoji: "🏢",
+    emoji: "",
     color: "var(--chart-7)",
   },
   {
     min: 70,
     text: "Not flipping two heads in a row",
     stat: "75%",
-    emoji: "🪙",
+    emoji: "",
     color: "var(--chart-7)",
   },
   {
     min: 60,
     text: "Graduating college within six years of starting",
     stat: "≈64%",
-    emoji: "🎓",
+    emoji: "",
     color: "var(--chart-3)",
   },
   {
     min: 60,
     text: "Rolling 3 or higher on a single die",
     stat: "≈67%",
-    emoji: "🎲",
+    emoji: "",
     color: "var(--chart-3)",
   },
   {
     min: 50,
     text: "A literal coin flip — retirement shouldn't be one",
     stat: "50%",
-    emoji: "🪙",
+    emoji: "",
     color: "var(--chart-1)",
   },
   {
     min: 50,
     text: "Guessing a card's color correctly",
     stat: "50%",
-    emoji: "🎴",
+    emoji: "",
     color: "var(--chart-1)",
   },
   {
     min: 0,
     text: "Worse than a coin flip — plan needs structural changes, not luck",
-    emoji: "😰",
+    emoji: "",
     color: "var(--negative)",
   },
   {
     min: 0,
     text: "Lower spending, later retirement, or different allocation beat hoping for good markets",
-    emoji: "⚠️",
+    emoji: "",
     color: "var(--negative)",
   },
 ];
@@ -3210,10 +3211,10 @@ function SimMethodModal({ params, withdrawalStrategy, strategyHowItWorks = STRAT
             AiRA also applies <strong style={{ color: "var(--accent-gold)" }}>{getStrategyDescription(withdrawalStrategy)}</strong>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-            <div><div style={{ color: "var(--text-primary)", fontWeight: 600, marginBottom: 3 }}>1. Accumulation (ages {params.currentAge}–{params.retireAge})</div>Each path draws a random paired S&amp;P 500 + bond year, blended by glide path. Contributions added annually.</div>
-            <div><div style={{ color: "var(--text-primary)", fontWeight: 600, marginBottom: 3 }}>2. Retirement spending</div>Fresh random returns each year. {params.smile !== false ? "Blanchett smile curve." : "Flat real spending."} SS{params.ab > 0 ? " and rental" : ""} income offsets draws.</div>
-            <div><div style={{ color: "var(--text-primary)", fontWeight: 600, marginBottom: 3 }}>3. {getStrategyLabel(strat)} {strat === "gk" ? "guardrails" : "strategy"}</div>{strategyHowItWorks[strat] || strategyHowItWorks.gk}</div>
-            <div><div style={{ color: "var(--text-primary)", fontWeight: 600, marginBottom: 3 }}>4. Survival check</div>Balance above $0 through age {params.endAge} = success. The fan chart shows the 10th–90th percentile spread.</div>
+            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>1. Accumulation (ages {params.currentAge}–{params.retireAge})</div>Each path draws a random paired S&amp;P 500 + bond year, blended by glide path. Contributions added annually.</div>
+            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>2. Retirement spending</div>Fresh random returns each year. {params.smile !== false ? "Blanchett smile curve." : "Flat real spending."} SS{params.ab > 0 ? " and rental" : ""} income offsets draws.</div>
+            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>3. {getStrategyLabel(strat)} {strat === "gk" ? "guardrails" : "strategy"}</div>{strategyHowItWorks[strat] || strategyHowItWorks.gk}</div>
+            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>4. Survival check</div>Balance above $0 through age {params.endAge} = success. The fan chart shows the 10th–90th percentile spread.</div>
           </div>
           <div style={{ marginTop: 14, background: "var(--tint-teal-600-08)", border: "1px solid var(--tint-teal-600-25)", borderRadius: 8, padding: "12px 14px" }}>
             <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)", marginBottom: 6 }}>Why this beats a single projection</div>
@@ -3358,7 +3359,7 @@ function AllocationDonut({ accounts, onEdit }) {
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: d.color, flexShrink: 0 }} />
                 {d.label}
               </span>
-              <span style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono',monospace" }}>
+              <span style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                 {((d.value / total) * 100).toFixed(0)}%
               </span>
             </div>
@@ -3412,7 +3413,7 @@ function RotatingAnalogue({ rate, endAge }) {
       title={pool.length > 1 ? "Click for another comparison" : undefined}
     >
       <span key={idx} className="analogue-fade" style={{ display: "inline" }}>
-        {a.emoji} “{a.text}{a.stat ? ` (${a.stat})` : ""}.” — your plan: {fmtPct(rate)} to age {endAge}.
+        “{a.text}{a.stat ? ` (${a.stat})` : ""}.” — your plan: {fmtPct(rate)} to age {endAge}.
       </span>
       {pool.length > 1 && (
         <span style={{ marginLeft: 8, whiteSpace: "nowrap" }}>
@@ -3508,7 +3509,7 @@ function MCBandTable({ pcts, inf, useReal, ssAge, rmdAge, currentAge, endAge, ho
             The percentile spread of{" "}
             {/* The RUN's path count, not the MC_PATHS constant. This sentence
                 said "3,000" no matter what was run, so after the path count
-                became user-adjustable (⚙ Advanced Settings) it described a
+                became user-adjustable (Advanced Settings) it described a
                 simulation the reader was not looking at. A caption that names a
                 number has to read the same value the table's own count column
                 does. */}
@@ -3555,14 +3556,14 @@ function MCBandTable({ pcts, inf, useReal, ssAge, rmdAge, currentAge, endAge, ho
                       }}
                     >
                       <td style={{ textAlign: "left", whiteSpace: "nowrap" }}>
-                        {d.age}{isSS && " 🏛️"}{isRMD && " 📋"}
+                        {d.age}{isSS && " (SS)"}{isRMD && " (RMD)"}
                       </td>
                       <td>{currentAge != null ? yr : "—"}</td>
                       {/* Band badge sits INSIDE the Still Funded cell: it is the
                           same number, labelled with the app's band vocabulary —
                           not a fourth success metric, and not a column of its
                           own (that would just be the same figure twice). */}
-                      <td style={{ fontWeight: 600 }}>
+                      <td style={{ fontWeight: 700 }}>
                         <span style={{ color: fundedColor(d.alive ?? 1) }}>
                           {d.alive != null ? `${(d.alive * 100).toFixed(1)}%` : "—"}
                         </span>
@@ -3608,7 +3609,7 @@ function MCBandTable({ pcts, inf, useReal, ssAge, rmdAge, currentAge, endAge, ho
               <span style={{ width: 8, height: 8, borderRadius: 2, background: rateColor(0) }} />
               Critical (below {Math.round(MC_BAND_ELEVATED * 100)}%)
             </span>
-            <span style={{ color: "var(--text-faint)" }}>· 🏛️ Social Security starts · 📋 RMDs begin</span>
+            <span style={{ color: "var(--text-faint)" }}>· (SS) Social Security starts · (RMD) RMDs begin</span>
           </div>
         </>
       )}
@@ -3733,7 +3734,7 @@ function SectorBadge({ age }) {
             padding: "2px 10px",
             fontSize: "var(--fs-small)",
             color: cur.color,
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: "pointer",
           }}
         >
@@ -3765,14 +3766,14 @@ function SectorBadge({ age }) {
                     real pill (not an em-dash text suffix that dropped to its own
                     line and read as a floating dash). */}
                 <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, minWidth: 0, flex: "1 1 auto" }}>
-                  <span style={{ fontSize: "var(--fs-label)", fontWeight: 800, color: s.color }}>{s.n}</span>
+                  <span style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: s.color }}>{s.n}</span>
                   {isCur && (
-                    <span style={{ fontSize: "var(--fs-small)", fontWeight: 800, letterSpacing: 0.4,
+                    <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, letterSpacing: 0.4,
                       color: s.color, background: withAlpha(s.color, "22"), border: `1px solid ${withAlpha(s.color, "55")}`,
                       borderRadius: 999, padding: "1px 7px", lineHeight: 1.55, whiteSpace: "nowrap" }}>You are here</span>
                   )}
                 </span>
-                <span style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: "var(--text-muted)", whiteSpace: "nowrap", flexShrink: 0 }}>{s.range}</span>
+                <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-muted)", whiteSpace: "nowrap", flexShrink: 0 }}>{s.range}</span>
               </div>
               {s.desc}
             </div>
@@ -3938,30 +3939,30 @@ const CSS = `
   .hdr { background:var(--bg-hdr); border-bottom:1px solid var(--divider); padding:10px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; backdrop-filter:blur(16px); }
   h1.logo { margin:0; }
   .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .logo { font-size:25px; font-weight:800; letter-spacing:-0.03em; color:#eaf1ff; }
+  .logo { font-size:25px; font-weight:700; letter-spacing:-0.03em; color:#eaf1ff; }
   .logo-sub { color:var(--chart-2); font-weight:400; font-size:16px; margin-left:6px; }
-  .mbtn { padding:5px 13px; border-radius:7px; border:1px solid var(--card-border); cursor:pointer; font-size:11px; font-family:var(--font-sans); font-weight:500; transition:all 0.2s; background:transparent; color:var(--text-secondary); }
+  .mbtn { padding:5px 13px; border-radius:7px; border:1px solid var(--card-border); cursor:pointer; font-size:var(--fs-small); font-family:var(--font-sans); font-weight:400; transition:all 0.2s; background:transparent; color:var(--text-secondary); }
   .mbtn:hover { color:var(--text-primary); border-color:var(--divider); }
   .mbtn.on { background:var(--accent); border-color:transparent; color:var(--bg-base); }
   .mbtn:disabled { opacity:0.4; cursor:not-allowed; }
   /* Thin divider separating the utility buttons from the support CTA. */
   .hdiv { width:1px; height:20px; background:var(--divider); margin:0 3px; flex-shrink:0; }
   /* Buy-me-a-coffee — the one prominent, filled support CTA in the header. */
-  .coffee-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 15px; border-radius:8px; border:none; background:#ffdd00; color:#1a1a1a; font-size:12px; font-weight:800; font-family:var(--font-sans); letter-spacing:-0.01em; text-decoration:none; cursor:pointer; white-space:nowrap; transition:filter 0.15s; }
+  .coffee-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 15px; border-radius:8px; border:none; background:#ffdd00; color:#1a1a1a; font-size:12px; font-weight:700; font-family:var(--font-sans); letter-spacing:-0.01em; text-decoration:none; cursor:pointer; white-space:nowrap; transition:filter 0.15s; }
   .coffee-btn:hover { filter:brightness(1.06); }
   /* ── Visitor landing (first-screen hero) ── */
   .landing { min-height:100vh; background:var(--bg-base); display:flex; flex-direction:column; align-items:center; padding:clamp(26px,6vw,60px) 20px 60px; overflow-y:auto; }
   .lp-wrap { width:100%; max-width:760px; }
   .lp-brand { display:flex; align-items:center; justify-content:space-between; margin-bottom:clamp(30px,6vw,52px); }
-  .lp-eyebrow { font-size:13px; font-weight:600; color:var(--accent); margin-bottom:16px; }
-  .lp-answer { font-size:clamp(29px,6vw,50px); font-weight:500; line-height:1.05; letter-spacing:-0.03em; color:var(--text-primary); margin:0; }
-  .lp-age { color:var(--accent-teal); font-family:'JetBrains Mono',monospace; }
+  .lp-eyebrow { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:16px; }
+  .lp-answer { font-size:clamp(29px,6vw,50px); font-weight:400; line-height:1.05; letter-spacing:-0.03em; color:var(--text-primary); margin:0; }
+  .lp-age { color:var(--accent-teal); font-family:var(--font-mono); }
   .lp-answer.short .lp-age { color:var(--accent-gold); }
   .lp-sub { margin-top:16px; font-size:16px; color:var(--text-secondary); max-width:54ch; line-height:1.55; }
   .lp-panel { margin-top:28px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:22px; }
   .lp-row { display:grid; grid-template-columns:1fr auto; align-items:baseline; }
-  .lp-label { font-size:14px; color:var(--text-secondary); font-weight:600; }
-  .lp-val { font-size:16px; font-weight:500; color:var(--text-primary); font-family:'JetBrains Mono',monospace; }
+  .lp-label { font-size:14px; color:var(--text-secondary); font-weight:700; }
+  .lp-val { font-size:16px; font-weight:400; color:var(--text-primary); font-family:var(--font-mono); }
   /* Typed hero readout. A fixed 14ch width + right alignment keeps the grid's
      right edge steady as the value grows — $250,000,000 must not shove the label. */
   .lp-val-input { width:14ch; text-align:right; background:transparent; border:1px solid transparent; border-radius:6px; padding:2px 6px; cursor:text; }
@@ -3971,16 +3972,16 @@ const CSS = `
   .landing input[type=range].lp-range { -webkit-appearance:none; appearance:none; display:block; width:100%; height:6px; border-radius:100px; background:var(--divider); outline:none; margin:7px 0 18px; cursor:pointer; }
   .landing input[type=range].lp-range::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%; background:var(--accent); border:3px solid var(--bg-base); cursor:pointer; }
   .landing input[type=range].lp-range::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:var(--accent); border:3px solid var(--bg-base); cursor:pointer; }
-  .lp-cta { display:inline-flex; align-items:center; gap:9px; margin-top:26px; padding:15px 30px; border:none; border-radius:12px; background:var(--accent); color:var(--bg-base); font-size:17px; font-weight:600; font-family:var(--font-sans); cursor:pointer; transition:filter 0.15s; }
+  .lp-cta { display:inline-flex; align-items:center; gap:9px; margin-top:26px; padding:15px 30px; border:none; border-radius:12px; background:var(--accent); color:var(--bg-base); font-size:17px; font-weight:700; font-family:var(--font-sans); cursor:pointer; transition:filter 0.15s; }
   .lp-cta:hover { filter:brightness(1.1); }
   .lp-skip { display:block; margin-top:15px; background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; font-family:var(--font-sans); text-decoration:underline; padding:0; }
   .lp-skip:hover { color:var(--text-secondary); }
   .lp-site { width:100%; max-width:1080px; }
   .lp-top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:clamp(28px,5vw,56px); flex-wrap:wrap; }
   .lp-nav { display:flex; align-items:center; gap:18px; font-size:14px; white-space:nowrap; }
-  .lp-nav a { color:var(--text-secondary); text-decoration:none; font-weight:600; }
+  .lp-nav a { color:var(--text-secondary); text-decoration:none; font-weight:700; }
   .lp-nav a:hover { color:var(--text-primary); }
-  .lp-nav-btn { padding:9px 18px; border-radius:10px; border:1px solid var(--card-border); background:var(--card-bg); color:var(--text-primary); font-size:14px; font-weight:600; font-family:var(--font-sans); cursor:pointer; }
+  .lp-nav-btn { padding:9px 18px; border-radius:10px; border:1px solid var(--card-border); background:var(--card-bg); color:var(--text-primary); font-size:14px; font-weight:700; font-family:var(--font-sans); cursor:pointer; }
   .lp-nav-btn:hover { border-color:var(--accent); }
   .lp-hero { display:grid; grid-template-columns:1fr; gap:36px; align-items:start; }
   @media (min-width:900px) { .lp-hero { grid-template-columns:1fr 1fr; gap:48px; } }
@@ -3988,11 +3989,11 @@ const CSS = `
   .lp-micro { margin-top:14px; font-size:13px; color:var(--text-muted); }
   .lp-facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:32px; max-width:520px; }
   .lp-facts div { background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }
-  .lp-facts b { font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:500; color:var(--accent-teal); }
+  .lp-facts b { font-family:var(--font-mono); font-size:22px; font-weight:400; color:var(--accent-teal); }
   .lp-facts span { font-size:12px; color:var(--text-muted); line-height:1.35; }
   .lp-btnrow { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   .lp-btnrow .lp-cta { margin-top:26px; }
-  .lp-ghost { margin-top:26px; padding:14px 22px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text-primary); font-size:16px; font-weight:600; font-family:var(--font-sans); cursor:pointer; }
+  .lp-ghost { margin-top:26px; padding:14px 22px; border-radius:12px; border:1px solid var(--card-border); background:transparent; color:var(--text-primary); font-size:16px; font-weight:700; font-family:var(--font-sans); cursor:pointer; }
   .lp-ghost:hover { border-color:var(--accent); }
   .lp-btnrow .lp-cta-sm { padding:13px 26px; font-size:16px; }
   .lp-q { font-size:clamp(26px,4vw,38px); font-weight:700; line-height:1.12; letter-spacing:-0.01em; color:var(--text-primary); margin:0; outline:none; }
@@ -4003,8 +4004,8 @@ const CSS = `
   .lp-ring { position:relative; width:150px; height:150px; margin:8px auto 0; }
   .lp-ring-arc { transition:stroke-dashoffset 0.4s ease; }
   .lp-ring-num { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  .lp-ring-num b { font-family:'JetBrains Mono',monospace; font-size:38px; font-weight:500; color:var(--text-primary); line-height:1; }
-  .lp-ring-num span { font-size:11px; color:var(--text-muted); font-weight:600; margin-top:4px; }
+  .lp-ring-num b { font-family:var(--font-mono); font-size:38px; font-weight:400; color:var(--text-primary); line-height:1; }
+  .lp-ring-num span { font-size:var(--fs-small); color:var(--text-muted); font-weight:700; margin-top:4px; }
   .lp-dots { display:flex; gap:8px; margin-top:18px; }
   .lp-dots span { width:10px; height:10px; border-radius:50%; background:var(--tint-white-06); }
   .lp-dots span.on { background:var(--accent); }
@@ -4058,7 +4059,7 @@ const CSS = `
   .layout { display:grid; grid-template-columns:340px minmax(0, 1fr); height:calc(100vh - 56px); overflow:hidden; }
   .sidebar { border-right:1px solid var(--tint-white-08); padding:14px 12px; overflow-y:auto; background:rgba(10,15,30,0.78); display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
   .sb-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:var(--radius-card); padding:13px 12px; }
-  .sb-title { font-size:var(--fs-label); font-weight:600; color:var(--text-muted); margin:0 0 10px; }
+  .sb-title { font-size:var(--fs-label); font-weight:700; color:var(--text-muted); margin:0 0 10px; }
   .sl-row { display:flex; flex-direction:column; gap:6px; margin-bottom:13px; }
   .sl-nudge-btn { width:24px; height:24px; border-radius:5px; border:1px solid var(--tint-white-12); background:var(--tint-white-06); color:var(--text-secondary); cursor:pointer; font-size:14px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0; transition:all 0.15s; flex-shrink:0; line-height:1; user-select:none; }
   .sl-nudge-btn:hover:not(:disabled) { background:var(--tint-white-15); color:#ffffff; border-color:rgba(255,255,255,0.28); transform:scale(1.06); }
@@ -4068,11 +4069,11 @@ const CSS = `
   .sl-val-input { width:auto; min-width:70px; max-width:120px; text-align:center; background:rgba(15,23,42,0.65); border:1px solid var(--tint-white-12); border-radius:5px; padding:2px 6px; cursor:text; }
   .sl-val-input:hover { border-color:rgba(255,255,255,0.22); background:var(--tint-white-08); }
   .sl-val-input:focus { outline:none; border-color:var(--positive); background:rgba(90,209,240,0.12); color:var(--text-primary); box-shadow:0 0 0 2px var(--tint-sky-25); }
-  .sl-label { font-size:12px; color:var(--text-secondary); font-weight:600; }
-  .sl-val { font-size:12px; font-weight:700; text-align:right; color:var(--text-primary); font-family:'JetBrains Mono',monospace; }
+  .sl-label { font-size:12px; color:var(--text-secondary); font-weight:700; }
+  .sl-val { font-size:12px; font-weight:700; text-align:right; color:var(--text-primary); font-family:var(--font-mono); }
   .tog-row { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; gap:8px; flex-wrap:nowrap; }
   .sb-card > .tog-row:last-child { margin-bottom:0; }
-  .tog-label { font-size:12px; line-height:18px; color:var(--text-secondary); font-weight:500; flex:1; min-width:0; }
+  .tog-label { font-size:12px; line-height:18px; color:var(--text-secondary); font-weight:400; flex:1; min-width:0; }
   .tog { width:34px; height:18px; border:0; padding:0; border-radius:9px; cursor:pointer; position:relative; transition:background 0.2s; flex-shrink:0; }
   .tok { position:absolute; top:2px; width:14px; height:14px; border-radius:50%; background:white; transition:left 0.2s; box-shadow:0 1px 3px var(--tint-black-40); }
   .run-btn { width:100%; padding:10px; background:var(--accent); border:none; border-radius:6px; color:var(--bg-base); font-size:13px; font-weight:700; cursor:pointer; font-family:var(--font-sans); transition:all 0.2s; letter-spacing:-0.01em; flex-shrink:0; }
@@ -4098,10 +4099,10 @@ const CSS = `
      so this changes nothing for ordinary block boxes — it only removes the
      content-based floor for the specific flex/grid items that have one. */
   .main * { min-width:0; }
-  .flag-w { border-left:3px solid var(--accent-gold); background:var(--bg-warning); padding:7px 12px; font-size:12px; color:#fde68a; border-radius:0 8px 8px 0; margin-bottom:4px; font-weight:500; }
-  .flag-i { border-left:3px solid #38bdf8; background:rgba(56,189,248,0.08); color:#bae6fd; border-radius:0 8px 8px 0; padding:7px 12px; font-size:12px; margin-bottom:4px; font-weight:500; }
+  .flag-w { border-left:3px solid var(--accent-gold); background:var(--bg-warning); padding:7px 12px; font-size:12px; color:#fde68a; border-radius:0 8px 8px 0; margin-bottom:4px; font-weight:400; }
+  .flag-i { border-left:3px solid #38bdf8; background:rgba(56,189,248,0.08); color:#bae6fd; border-radius:0 8px 8px 0; padding:7px 12px; font-size:12px; margin-bottom:4px; font-weight:400; }
   /* ── Help / About body — the info-modal kit's rhythm, authored in HTML ──
-     The ❓ Help modal and its cards render authored HTML from about.js via
+     The Help modal and its cards render authored HTML from about.js via
      dangerouslySetInnerHTML, so they cannot use the JSX kit directly
      (ModalLede / ModalP / Em / ModalNote). These classes ARE that kit, in
      CSS, at the same values: change them together, or the help copy grows a
@@ -4128,7 +4129,7 @@ const CSS = `
   .help-note--method { --note-accent: var(--accent-teal); background:var(--tint-sky-07);
     border-top-color:var(--tint-sky-20); border-right-color:var(--tint-sky-20);
     border-bottom-color:var(--tint-sky-20); border-left:3px solid var(--note-accent); }
-  .help-note-icon { color:var(--note-accent); font-weight:800; flex-shrink:0; line-height:1.6; }
+  .help-note-icon { color:var(--note-accent); font-weight:700; flex-shrink:0; line-height:1.6; }
   /* auto-fit (not a fixed 4-column count) so a row with fewer cards than
      the column count STRETCHES to fill the width instead of leaving empty
      gaps — a fixed repeat(4,1fr) left a lone 5th card stranded on its own
@@ -4137,8 +4138,8 @@ const CSS = `
      from getting too narrow to read before wrapping. */
   .metrics { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:9px; }
   .met { background:var(--tint-white-04); border:1px solid var(--tint-white-09); border-radius:10px; padding:13px 15px; }
-  .ml { font-size:var(--fs-small); color:var(--text-muted); margin-bottom:7px; font-weight:600; }
-  .mv { font-size:22px; font-weight:800; font-family:'JetBrains Mono',monospace; line-height:1; }
+  .ml { font-size:var(--fs-small); color:var(--text-muted); margin-bottom:7px; font-weight:700; }
+  .mv { font-size:22px; font-weight:700; font-family:var(--font-mono); line-height:1; }
   .ms { font-size:12px; color:var(--text-muted); margin-top:5px; }
   .analogue { background:var(--tint-white-03); border:1px solid var(--tint-white-08); border-radius:10px; padding:12px 16px; font-size:13px; color:var(--text-secondary); font-style:italic; }
   .analogue-fade { animation: analogueFade 0.6s ease; }
@@ -4146,7 +4147,7 @@ const CSS = `
   .recomputing { animation: recomputePulse 1.15s ease-in-out infinite; }
   @keyframes recomputePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
   .tabs { display:flex; gap:2px; border-bottom:1px solid var(--tint-white-10); flex-wrap:wrap; }
-  .tab { flex:1; min-width:72px; padding:10px 6px; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; background:transparent; cursor:pointer; font-size:13px; font-family:var(--font-sans); color:var(--text-muted); transition:color 0.15s, border-color 0.15s, background 0.15s; font-weight:500; white-space:nowrap; letter-spacing:-0.01em; border-radius:7px 7px 0 0; position:relative; overflow:hidden; }
+  .tab { flex:1; min-width:72px; padding:10px 6px; border:none; border-bottom:2px solid transparent; margin-bottom:-1px; background:transparent; cursor:pointer; font-size:13px; font-family:var(--font-sans); color:var(--text-muted); transition:color 0.15s, border-color 0.15s, background 0.15s; font-weight:400; white-space:nowrap; letter-spacing:-0.01em; border-radius:7px 7px 0 0; position:relative; overflow:hidden; }
   .tab:hover { color:var(--text-muted); background:var(--tint-white-03); }
   /* The active tab's teal underline used to stop at that button's own width, so
      the "you are here" marker read as a short dash floating under one label
@@ -4161,10 +4162,10 @@ const CSS = `
      reads as connected to the panel below, plus the teal/green highlighter
      underline that was already carrying the state. The tint is one step of
      the same accent so the tab and its panel look like one surface. */
-  .tab.on { color:var(--accent-teal); border-bottom-color:var(--accent-teal); font-weight:600; background:color-mix(in srgb, var(--accent-teal) 12%, transparent); }
+  .tab.on { color:var(--accent-teal); border-bottom-color:var(--accent-teal); font-weight:700; background:color-mix(in srgb, var(--accent-teal) 12%, transparent); }
   .tab.on::after { transform:scaleX(1); }
   .chart-card { background:var(--tint-white-03); border:1px solid var(--tint-white-08); border-radius:11px; padding:15px 17px; }
-  .ct { font-size:18px; color:var(--text-muted); margin-bottom:12px; font-weight:500; }
+  .ct { font-size:18px; color:var(--text-muted); margin-bottom:12px; font-weight:400; }
   .ct-sub { font-size:11.5px; color:var(--text-muted); line-height:1.5; margin:-8px 0 10px; }
   .leg { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
   .li { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-muted); }
@@ -4183,13 +4184,13 @@ const CSS = `
      This is the same "one table, different lenses" idea as the reference app's
      Main / Growth / Withdrawals / Tax tabs. */
   .wf-views { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
-  .wf-views button { padding:4px 12px; font-size:11px; font-weight:600; border-radius:999px; cursor:pointer;
+  .wf-views button { padding:4px 12px; font-size:var(--fs-small); font-weight:700; border-radius:999px; cursor:pointer;
     border:1px solid var(--card-border); background:transparent; color:var(--text-secondary);
     font-family:var(--font-sans); transition:all 0.15s; }
   .wf-views button:hover { color:var(--text-primary); }
   .wf-views button.on { background:color-mix(in srgb, var(--accent-teal) 16%, transparent);
     border-color:color-mix(in srgb, var(--accent-teal) 45%, transparent); color:var(--accent-teal); }
-  .wf-grp { font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:0.14em;
+  .wf-grp { font-size:var(--fs-small); font-weight:700;
     color:var(--text-muted); text-align:center; padding:6px 6px 4px; white-space:nowrap;
     border-bottom:1px solid var(--divider); }
   .wf-grp-s { color:var(--accent-gold); }
@@ -4210,20 +4211,20 @@ const CSS = `
   .wf-tbl[data-view="bal"] [data-cg="draw"],
   .wf-tbl[data-view="bal"] [data-cg="conv"],
   .wf-tbl[data-view="bal"] [data-cg="tax"],
-  .wf-tbl[data-view="bal"] [data-cg="risk"] { display:none; }  .roth-tbl th { font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; padding:7px 8px; text-align:right; border-bottom:1px solid var(--tint-white-09); }
+  .wf-tbl[data-view="bal"] [data-cg="risk"] { display:none; }  .roth-tbl th { font-size:var(--fs-small); font-weight:700; color:var(--text-muted); padding:7px 8px; text-align:right; border-bottom:1px solid var(--tint-white-09); }
   .roth-tbl th:first-child { text-align:left; }
-  .roth-tbl td { padding:9px 8px; border-bottom:1px solid var(--tint-white-05); text-align:right; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-primary); }
+  .roth-tbl td { padding:9px 8px; border-bottom:1px solid var(--tint-white-05); text-align:right; font-family:var(--font-mono); font-size:12px; color:var(--text-primary); }
   .roth-tbl td:first-child { text-align:left; font-family:var(--font-sans); color:var(--text-primary); }
   .gold { background:var(--tint-amber-07); }
   .gk-bar { background:rgba(14,165,233,0.07); border:1px solid rgba(14,165,233,0.2); border-radius:9px; padding:11px 15px; font-size:12px; color:#bae6fd; }
-  .cfg-btn { display:block; width:100%; margin:0 0 12px; padding:9px 12px; border:0; border-radius:8px; background:var(--accent-teal); color:#04201c; font-size:13px; font-weight:800; letter-spacing:0.02em; cursor:pointer; text-align:center; }
+  .cfg-btn { display:block; width:100%; margin:0 0 12px; padding:9px 12px; border:0; border-radius:8px; background:var(--accent-teal); color:#04201c; font-size:13px; font-weight:700; letter-spacing:0.02em; cursor:pointer; text-align:center; }
   .cfg-btn:hover { filter:brightness(1.08); }
   .cfg-btn:focus-visible, .sb-edit:focus-visible, .donut-btn:focus-visible, .tog:focus-visible, .info-trig:focus-visible, .sb-title[role=button]:focus-visible { outline:2px solid var(--accent-teal); outline-offset:2px; }
   .cfg-launch { margin:0; min-height:44px; flex-shrink:0; }
   .cfg-launch:active { transform:translateY(1px); }
   .cfg-launch[aria-current] { background:transparent; color:var(--accent-teal); box-shadow:inset 0 0 0 1.5px var(--accent-teal); }
   .assume-row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; width:100%; padding:7px 0; border:0; border-top:1px solid var(--tint-white-06); background:none; color:var(--text-primary); font:inherit; font-size:12px; text-align:left; cursor:pointer; }
-  .assume-row span:last-child { color:var(--accent-teal); font-size:11px; font-weight:600; text-decoration:underline; flex-shrink:0; }
+  .assume-row span:last-child { color:var(--accent-teal); font-size:var(--fs-small); font-weight:700; text-decoration:underline; flex-shrink:0; }
   .assume-row:focus-visible { outline:2px solid var(--accent-teal); outline-offset:2px; }
   .gap-row { display:flex; align-items:baseline; gap:9px; width:100%; padding:9px 13px; border:1px solid var(--tint-amber-35); border-radius:9px; background:var(--tint-amber-07); color:var(--text-secondary); font:inherit; font-size:12.5px; line-height:1.5; text-align:left; cursor:pointer; }
   .gap-row > span:first-child, .gap-row strong { color:var(--accent-gold); }
@@ -4232,17 +4233,17 @@ const CSS = `
   .gap-more { color:var(--accent-gold); font-weight:700; white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
   .donut-btn { padding:0; border:0; background:none; border-radius:50%; cursor:pointer; flex-shrink:0; }
   .donut-btn:hover { filter:brightness(1.2); }
-  .sb-edit { background:none; border:0; padding:0; color:var(--accent-teal); font-size:10px; font-weight:600; text-decoration:underline; cursor:pointer; }
+  .sb-edit { background:none; border:0; padding:0; color:var(--accent-teal); font-size:var(--fs-small); font-weight:700; text-decoration:underline; cursor:pointer; }
   .progress-bar { height:5px; background:var(--tint-white-08); border-radius:3px; overflow:hidden; margin-top:6px; }
   .progress-fill { height:100%; background:var(--accent); border-radius:3px; transition:width 1s; }
   .nw-table { width:100%; border-collapse:collapse; font-size:12px; }
-  .nw-table th { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; padding:7px 8px; border-bottom:1px solid var(--tint-white-09); text-align:right; font-weight:700; }
+  .nw-table th { font-size:var(--fs-small); color:var(--text-muted); padding:7px 8px; border-bottom:1px solid var(--tint-white-09); text-align:right; font-weight:700; }
   .nw-table th:first-child { text-align:left; }
-  .nw-table td { padding:8px 8px; border-bottom:1px solid var(--tint-white-04); text-align:right; font-family:'JetBrains Mono',monospace; color:var(--text-primary); }
+  .nw-table td { padding:8px 8px; border-bottom:1px solid var(--tint-white-04); text-align:right; font-family:var(--font-mono); color:var(--text-primary); }
   .nw-table td:first-child { text-align:left; font-family:var(--font-sans); color:var(--text-primary); }
   .wizard-mobile-steps { display:none; }
   .ap-col { background:var(--tint-white-03); border:1px solid var(--tint-white-08); border-radius:10px; padding:14px; }
-  .ap-hdr { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:11px; }
+  .ap-hdr { font-size:var(--fs-small); font-weight:700; margin-bottom:11px; }
   .ap-item { font-size:12px; padding:6px 0; border-bottom:1px solid var(--tint-white-05); color:var(--text-secondary); }
   .ms-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; margin-top:2px; }
   .ms-line { width:2px; background:var(--tint-white-08); margin:0 4px; }
@@ -4292,7 +4293,7 @@ const CSS = `
   @media (max-width: 768px) {
     .hdr { padding:8px 12px; gap:6px; flex-wrap:wrap; }
     .logo-sub { display:none; }
-    .mbtn { padding:4px 9px; font-size:10px; }
+    .mbtn { padding:4px 9px; font-size:var(--fs-small); }
     .layout { grid-template-columns:1fr; height:auto; overflow:visible; }
     .sidebar { border-right:none; border-bottom:1px solid var(--tint-white-06); max-height:220px; overflow-y:auto; min-height:unset; padding:10px; flex-direction:row; flex-wrap:wrap; gap:8px; }
     .sb-card { padding:10px; }
@@ -4301,22 +4302,22 @@ const CSS = `
     .metrics { grid-template-columns:1fr 1fr; }
     .sl-row { grid-template-columns:1fr 88px; }
     .tabs { gap:2px; }
-    .tab { min-width:56px; padding:6px 4px; font-size:10px; }
+    .tab { min-width:56px; padding:6px 4px; font-size:var(--fs-small); }
     .wizard-grid { grid-template-columns:1fr !important; }
     .wizard-sidebar { display:none !important; }
     .wizard-panel { border-radius:0 !important; }
     .wizard-mobile-steps { display:block !important; }
     .metrics .met { padding:10px 12px; }
     .metrics .mv { font-size:17px; }
-    .roth-tbl { font-size:11px; }
+    .roth-tbl { font-size:var(--fs-small); }
     .roth-tbl th, .roth-tbl td { padding:6px 5px; }
-    .nw-table { font-size:11px; }
+    .nw-table { font-size:var(--fs-small); }
     .nw-table th, .nw-table td { padding:6px 5px; }
   }
   @media (max-width: 480px) {
     .metrics { grid-template-columns:1fr; }
     .tabs { gap:1px; }
-    .tab { min-width:44px; font-size:9px; padding:5px 3px; }
+    .tab { min-width:44px; font-size:var(--fs-small); padding:5px 3px; }
     .hdr { justify-content:center; }
   }
 `;
@@ -4461,9 +4462,9 @@ const TaxYearTip = ({ active, payload, label }) => {
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
-            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "left", paddingBottom: 4, fontWeight: 500 }}>Type</th>
-            <th style={{ fontSize: "var(--fs-small)", color: "var(--chart-4)", textAlign: "right", paddingBottom: 4, fontWeight: 500, paddingLeft: 12 }}>With Conv</th>
-            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "right", paddingBottom: 4, fontWeight: 500, paddingLeft: 8 }}>Without</th>
+            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "left", paddingBottom: 4, fontWeight: 400 }}>Type</th>
+            <th style={{ fontSize: "var(--fs-small)", color: "var(--chart-4)", textAlign: "right", paddingBottom: 4, fontWeight: 400, paddingLeft: 12 }}>With Conv</th>
+            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "right", paddingBottom: 4, fontWeight: 400, paddingLeft: 8 }}>Without</th>
           </tr>
         </thead>
         <tbody>
@@ -4511,9 +4512,9 @@ const IncYearTip = ({ active, payload, label }) => {
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
-            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "left", paddingBottom: 4, fontWeight: 500 }}>Source</th>
-            <th style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", textAlign: "right", paddingBottom: 4, fontWeight: 500, paddingLeft: 12 }}>With Conv</th>
-            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "right", paddingBottom: 4, fontWeight: 500, paddingLeft: 8 }}>Without</th>
+            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "left", paddingBottom: 4, fontWeight: 400 }}>Source</th>
+            <th style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", textAlign: "right", paddingBottom: 4, fontWeight: 400, paddingLeft: 12 }}>With Conv</th>
+            <th style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "right", paddingBottom: 4, fontWeight: 400, paddingLeft: 8 }}>Without</th>
           </tr>
         </thead>
         <tbody>
@@ -4648,7 +4649,7 @@ function AboutButton() {
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:18 }}>
           <div>
-            <div style={{ fontSize: "var(--fs-h2)", fontWeight:800, color:"var(--text-primary)", letterSpacing:"-0.3px" }}>
+            <div style={{ fontSize: "var(--fs-h2)", fontWeight:700, color:"var(--text-primary)", letterSpacing:"-0.3px" }}>
               {ABOUT_PRODUCT.name}
             </div>
             <div style={{ fontSize: "var(--fs-small)", color:"var(--text-faint)", marginTop:3 }}>v{APP_VERSION}</div>
@@ -4680,12 +4681,11 @@ function AboutButton() {
                 <a key={l.label} href={l.url} target={l.url.startsWith("mailto:") ? "_self" : "_blank"} rel="noreferrer"
                   style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px",
                     background:"var(--row-highlight)", border:"1px solid var(--tint-white-08)",
-                    borderRadius:9, color:"var(--text-primary)", fontSize: "var(--fs-body)", fontWeight:600,
+                    borderRadius:9, color:"var(--text-primary)", fontSize: "var(--fs-body)", fontWeight: 700,
                     textDecoration:"none", transition:"background 0.15s" }}
                   onMouseEnter={e => e.currentTarget.style.background="rgba(96,165,250,0.12)"}
                   onMouseLeave={e => e.currentTarget.style.background="var(--row-highlight)"}
                 >
-                  <span style={{ fontSize: "var(--fs-h2)" }}>{l.icon}</span>
                   <span>{l.label}</span>
                   <span style={{ marginLeft:"auto", color:"var(--text-faint)", fontSize: "var(--fs-small)" }}>↗</span>
                 </a>
@@ -4724,7 +4724,7 @@ function AboutButton() {
         {/* Tab 1 — The App */}
         {tab === 1 && (
           <div>
-            <div style={{ fontSize: "var(--fs-body)", color:"var(--chart-2)", fontWeight:600, marginBottom:10 }}>
+            <div style={{ fontSize: "var(--fs-body)", color:"var(--chart-2)", fontWeight: 700, marginBottom:10 }}>
               {ABOUT_PRODUCT.tagline}
             </div>
             <p style={{ fontSize: "var(--fs-body)", color:"var(--text-secondary)", lineHeight:1.75, margin:"0 0 18px" }}>
@@ -4747,7 +4747,7 @@ function AboutButton() {
         <button onClick={() => setOpen(false)}
           style={{ marginTop:22, width:"100%", background:"rgba(96,165,250,0.08)",
             border:"1px solid rgba(96,165,250,0.25)", borderRadius:8, padding:"9px 0",
-            color:"var(--chart-2)", fontSize: "var(--fs-body)", fontWeight:600, cursor:"pointer" }}>
+            color:"var(--chart-2)", fontSize: "var(--fs-body)", fontWeight: 700, cursor:"pointer" }}>
           Close
         </button>
       </div>
@@ -4854,7 +4854,7 @@ function ModalNote({ children, accent = "var(--accent-gold)", icon = "→" }) {
   return (
     <div style={{ display: "flex", gap: 9, background: withAlpha(accent, "12"), border: `1px solid ${withAlpha(accent, "33")}`,
       borderLeft: `3px solid ${accent}`, borderRadius: 8, padding: "10px 12px", marginTop: 4 }}>
-      <span aria-hidden="true" style={{ color: accent, fontWeight: 800, flexShrink: 0, lineHeight: 1.5 }}>{icon}</span>
+      <span aria-hidden="true" style={{ color: accent, fontWeight: 700, flexShrink: 0, lineHeight: 1.5 }}>{icon}</span>
       <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6 }}>{children}</div>
     </div>
   );
@@ -4902,8 +4902,8 @@ function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWid
           <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
             <span aria-hidden="true" style={{ display:"inline-flex", alignItems:"center", justifyContent:"center",
               width:28, height:28, borderRadius:8, background:withAlpha(accent, "1a"),
-              border:`1px solid ${withAlpha(accent, "44")}`, color:accent, fontSize: "var(--fs-body)", fontWeight:800, flexShrink:0 }}>ⓘ</span>
-            <div style={{ fontSize: "var(--fs-h2)", fontWeight:800, color:"var(--text-primary)", lineHeight:1.3,
+              border:`1px solid ${withAlpha(accent, "44")}`, color:accent, fontSize: "var(--fs-body)", fontWeight:700, flexShrink:0 }}>ⓘ</span>
+            <div style={{ fontSize: "var(--fs-h2)", fontWeight:700, color:"var(--text-primary)", lineHeight:1.3,
               borderBottom:`2.5px solid ${accent}`, paddingBottom:4 }}>{title}</div>
           </div>
           <button onClick={() => setOpen(false)} aria-label="Close"
@@ -4915,7 +4915,7 @@ function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWid
         <button onClick={() => setOpen(false)}
           style={{ marginTop:20, width:"100%", background:withAlpha(accent, "22"),
             border:`1px solid ${withAlpha(accent, "44")}`, borderRadius:8, padding:"8px 0",
-            color:accent, fontSize: "var(--fs-body)", fontWeight:600, cursor:"pointer", flexShrink: 0 }}>
+            color:accent, fontSize: "var(--fs-body)", fontWeight: 700, cursor:"pointer", flexShrink: 0 }}>
           Got it
         </button>
       </div>
@@ -5104,7 +5104,7 @@ const [draft, setDraft] = useState(null);
               width: `${pct}%`,
               height: 6,
               borderRadius: 3,
-              background: accent || "linear-gradient(90deg,#0d9488,var(--positive))",
+              background: accent || "var(--positive)",
             }}
           />
           <div
@@ -5223,7 +5223,7 @@ const [draft, setDraft] = useState(null);
             width: `${pct}%`,
             height: 6,
             borderRadius: 3,
-            background: accent || "linear-gradient(90deg,#0d9488,var(--positive))",
+            background: accent || "var(--positive)",
             boxShadow: "0 0 10px var(--tint-sky-30)",
           }}
         />
@@ -5675,8 +5675,8 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
             };
             return (
               <div style={{ display: "flex", gap: "2px 18px", flexWrap: "wrap", fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-                {goalLine("🚀", "Trigger", earlyRetireTarget, "var(--chart-9)")}
-                {goalLine("🎯", "Reassess", portfolioGoal, "var(--accent-gold)")}
+                {goalLine("", "Trigger", earlyRetireTarget, "var(--chart-9)")}
+                {goalLine("", "Reassess", portfolioGoal, "var(--accent-gold)")}
               </div>
             );
           })()}
@@ -5730,9 +5730,9 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
           <Tooltip content={<Tip />} />
 
           {/* Vertical reference lines (D-Day, SS, RMD) */}
-          <ReferenceLine yAxisId="port" x={retireAge} stroke="var(--accent-gold)" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "D-Day (Retirement Date)", fill: "var(--accent-gold)", fontSize: "var(--fs-small)", fontWeight: 600, position: "top" }} />
-          <ReferenceLine yAxisId="port" x={ssAge} stroke="#c084fc" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "SS", fill: "#c084fc", fontSize: "var(--fs-small)", fontWeight: 600, position: "top" }} />
-          <ReferenceLine yAxisId="port" x={rmdAge} stroke="var(--positive)" strokeWidth={1} strokeDasharray="4 3" label={{ value: "RMD", fill: "var(--positive)", fontSize: "var(--fs-small)", fontWeight: 600, position: "top" }} />
+          <ReferenceLine yAxisId="port" x={retireAge} stroke="var(--accent-gold)" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "D-Day (Retirement Date)", fill: "var(--accent-gold)", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
+          <ReferenceLine yAxisId="port" x={ssAge} stroke="#c084fc" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "SS", fill: "#c084fc", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
+          <ReferenceLine yAxisId="port" x={rmdAge} stroke="var(--positive)" strokeWidth={1} strokeDasharray="4 3" label={{ value: "RMD", fill: "var(--positive)", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
 
           {/* Fan areas and percentile lines */}
           <Area yAxisId="port" type="monotone" dataKey="p90" stroke={FAN_COLORS["90th"]} strokeWidth={1} strokeDasharray="4 2" fill="url(#g90v5)" dot={false} name="90th" legendType="none" />
@@ -5843,7 +5843,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
             strokeWidth={2.5}
             strokeDasharray="0"
             label={{
-              value: `🎯 Reassess $${Math.round(portfolioGoal).toLocaleString()}`,
+              value: `Reassess $${Math.round(portfolioGoal).toLocaleString()}`,
               fill: "var(--bg-base)",
               fontSize: "var(--fs-label)",
               fontWeight: 700,
@@ -5858,7 +5858,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
             strokeWidth={2.5}
             strokeDasharray="0"
             label={{
-              value: `🚀 Trigger $${Math.round(earlyRetireTarget).toLocaleString()}`,
+              value: `Trigger $${Math.round(earlyRetireTarget).toLocaleString()}`,
               fill: "#fff",
               fontSize: "var(--fs-label)",
               fontWeight: 700,
@@ -5950,7 +5950,7 @@ function categorizeCarveouts(carveouts, yr, inf) {
  * lump-sum pension landing in a retirement year. It was missing from this
  * list entirely, so the one surface a user goes to for "where does my money
  * come from" was the only one that dropped it: the engine row carries it,
- * and the Withdrawal Plan table already marks it (+💰). It's not
+ * and the Withdrawal Plan table already marks it (+). It's not
  * double-counted against Savings Drawdown — the waterfall deposits an
  * inflow into its bucket and computes the year's draw separately, so the
  * two are independent money-in figures. */
@@ -6077,7 +6077,7 @@ function ReconLine({ label, value, color }) {
         <span style={{ width: 8, height: 8, borderRadius: 2, background: color, display: "inline-block", flexShrink: 0 }} />
         {label}
       </div>
-      <div style={{ color: "var(--text-secondary)", fontFamily: "'JetBrains Mono',monospace" }}>
+      <div style={{ color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>
         {value < 0 ? `−${fmtDollar(Math.abs(value))}` : fmtDollar(value)}
       </div>
     </div>
@@ -6153,12 +6153,12 @@ function IncomeExpenseStack({ title, subtitle, data, categories, hoverYr, hoverR
                   {value === 0 && zeroNotes[key] && <span style={{ display: "block", fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{zeroNotes[key]}</span>}
                 </span>
               </div>
-              <div style={{ color: "var(--text-primary)", fontFamily: "'JetBrains Mono',monospace" }}>{value === 0 && (zeroNotes[key] || dashKeys.includes(key)) ? "—" : fmtDollar(value)}</div>
+              <div style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{value === 0 && (zeroNotes[key] || dashKeys.includes(key)) ? "—" : fmtDollar(value)}</div>
             </div>
           ))}
           <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid var(--tint-white-08)", marginTop: 8, paddingTop: 6, fontWeight: 700 }}>
             <div style={{ color: "var(--text-primary)" }}>Total</div>
-            <div style={{ color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(total)}</div>
+            <div style={{ color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{fmtDollar(total)}</div>
           </div>
 
           {recon && (
@@ -6172,7 +6172,7 @@ function IncomeExpenseStack({ title, subtitle, data, categories, hoverYr, hoverR
               <ReconLine label="− Other income (SS, rental, pension, one-off, conversion)" value={-recon.otherIncome} color="#7c3aed" />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--tint-white-08)", marginTop: 6, paddingTop: 6, fontWeight: 700 }}>
                 <div style={{ color: "var(--chart-11)" }}>= Drawn from savings</div>
-                <div style={{ color: "var(--chart-11)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(recon.draw)}</div>
+                <div style={{ color: "var(--chart-11)", fontFamily: "var(--font-mono)" }}>{fmtDollar(recon.draw)}</div>
               </div>
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 8, lineHeight: 1.5 }}>
                 “Drawn from savings” is the green <strong style={{ color: "var(--chart-11)" }}>Savings &amp; 401(k)/IRA Drawdown</strong> bar above, including RMDs and the tax the draws themselves cause. These lines add up exactly, so the two charts have the same total every year.
@@ -6488,8 +6488,8 @@ const modeDescs = {
               <span
                 style={{
                   color: c,
-                  fontFamily: "'JetBrains Mono',monospace",
-                  fontWeight: 500,
+                  fontFamily: "var(--font-mono)",
+                  fontWeight: 400,
                 }}
               >
                 {v}
@@ -6627,7 +6627,7 @@ const modeDescs = {
         <span
           style={{ width: 8, height: 8, borderRadius: 4, background: domColor }}
         />
-        <span style={{ color: domColor, fontWeight: 600 }}>
+        <span style={{ color: domColor, fontWeight: 700 }}>
           Domicile: {domLabel}
         </span>
         <span style={{ color: "var(--text-faint)" }}>
@@ -6643,9 +6643,9 @@ const modeDescs = {
         const _past     = convRows.filter(r => r.yr < _cy).length;
         return (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 6, display: "flex", gap: 16, alignItems: "center" }}>
-            <span>📌 <strong style={{ color: "var(--accent-gold)" }}>{_pinned} pinned</strong> — anchored to real income data</span>
-            <span>🔮 <strong style={{ color: "var(--accent-teal)" }}>{_forecast} forecasted</strong> — optimizer projection</span>
-            {_past > 0 && <span>📅 <strong style={{ color: "var(--text-faint)" }}>{_past} past</strong> — historical</span>}
+            <span><strong style={{ color: "var(--accent-gold)" }}>{_pinned} pinned</strong> — anchored to real income data</span>
+            <span><strong style={{ color: "var(--accent-teal)" }}>{_forecast} forecasted</strong> — optimizer projection</span>
+            {_past > 0 && <span><strong style={{ color: "var(--text-faint)" }}>{_past} past</strong> — historical</span>}
           </div>
         );
       })()}
@@ -6664,7 +6664,7 @@ const modeDescs = {
           <div className="ms">during plan window</div>
         </div>
         <div className="met" style={{ border: convRows.filter(r => r.capReason?.startsWith("manual")).length > 0 ? "1px solid rgba(244,211,94,0.3)" : undefined }}>
-          <div className="ml">📌 Pinned / 🔮 Forecast</div>
+          <div className="ml">Pinned / Forecast</div>
           <div className="mv" style={{ fontSize: "var(--fs-body)" }}>
             <span style={{ color: "var(--accent-gold)" }}>{convRows.filter(r => r.capReason?.startsWith("manual") && r.yr >= new Date().getFullYear()).length}</span>
             <span style={{ color: "var(--text-faint)" }}> / </span>
@@ -6712,7 +6712,7 @@ const modeDescs = {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
-            <div style={{ fontSize: "var(--fs-label)", fontWeight: 600, color: "var(--accent-teal)" }}>
+            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)" }}>
               Recommended Conversion — Year 1: {fmtDollar(conversionPlan.recommendedSchedule[0]?.amount || 0)}
             </div>
             <div style={{ color: "var(--text-muted)" }}>
@@ -6882,7 +6882,7 @@ const modeDescs = {
         const inputStyle = {
           width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f",
           color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)",
-          fontFamily: "'JetBrains Mono',monospace", textAlign: "right",
+          fontFamily: "var(--font-mono)", textAlign: "right",
         };
         const rowSep = { borderBottom: "1px solid var(--tint-white-04)", padding: "5px 0" };
 
@@ -6894,7 +6894,7 @@ const modeDescs = {
               accent="var(--accent-gold)"
               maxWidth={560}
               trigger={
-                <span style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)", fontWeight: 600 }}>
+                <span style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)", fontWeight: 700 }}>
                   ▸ How Tax Room and the Lifetime Ladder Work Together
                 </span>
               }
@@ -6931,7 +6931,7 @@ const modeDescs = {
                       title="What To Enter As Income"
                       accent="var(--accent-gold)"
                       maxWidth={520}
-                      trigger={<span style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>▸ What To Enter</span>}
+                      trigger={<span style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 700 }}>▸ What To Enter</span>}
                     >
                       <ModalP>
                         <Em>W-2 Wages:</Em> gross yearly wages, not take-home pay. Use the W-2 Box 1 figure (salary minus
@@ -6974,7 +6974,7 @@ const modeDescs = {
                       title="How The Limits Work"
                       accent="var(--accent-gold)"
                       maxWidth={520}
-                      trigger={<span style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>▸ How Limits Work</span>}
+                      trigger={<span style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 700 }}>▸ How Limits Work</span>}
                     >
                       <ModalP>
                         The suggested conversion fills your income up to the limits below and stops at whichever one it
@@ -7081,7 +7081,7 @@ const modeDescs = {
                   ].map(([lbl, val, col]) => (
                     <tr key={lbl}>
                       <td style={{ color: "var(--text-secondary)" }}>{lbl}</td>
-                      <td style={{ color: col, textAlign: "right", fontFamily: "'JetBrains Mono',monospace" }}>{val}</td>
+                      <td style={{ color: col, textAlign: "right", fontFamily: "var(--font-mono)" }}>{val}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -7114,12 +7114,12 @@ const modeDescs = {
                   ].map(([bracket, top, room, tax]) => (
                     <tr key={bracket} style={{ background: bracket === targetLabel ? "var(--tint-teal-600-08)" : undefined }}>
                       <td style={{ color: bracket === targetLabel ? "var(--accent-teal)" : "var(--text-secondary)", fontWeight: bracket === targetLabel ? 700 : 400 }}>{bracket}</td>
-                      <td style={{ fontFamily: "'JetBrains Mono',monospace" }}>{fmtN(top)}</td>
-                      <td style={{ color: room > 0 ? "var(--text-primary)" : "var(--text-faint)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtN(room)}</td>
-                      <td style={{ color: "var(--chart-1)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtN(tax.fedInc)}</td>
-                      <td style={{ color: stateBr ? "var(--chart-3)" : "var(--positive)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtN(tax.stInc)}</td>
-                      <td style={{ color: "var(--chart-1)", fontFamily: "'JetBrains Mono',monospace", fontWeight: 700 }}>{fmtN(tax.total)}</td>
-                      <td style={{ color: "var(--text-secondary)", fontFamily: "'JetBrains Mono',monospace" }}>
+                      <td style={{ fontFamily: "var(--font-mono)" }}>{fmtN(top)}</td>
+                      <td style={{ color: room > 0 ? "var(--text-primary)" : "var(--text-faint)", fontFamily: "var(--font-mono)" }}>{fmtN(room)}</td>
+                      <td style={{ color: "var(--chart-1)", fontFamily: "var(--font-mono)" }}>{fmtN(tax.fedInc)}</td>
+                      <td style={{ color: stateBr ? "var(--chart-3)" : "var(--positive)", fontFamily: "var(--font-mono)" }}>{fmtN(tax.stInc)}</td>
+                      <td style={{ color: "var(--chart-1)", fontFamily: "var(--font-mono)", fontWeight: 700 }}>{fmtN(tax.total)}</td>
+                      <td style={{ color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>
                         {room > 0 ? ((tax.total / room) * 100).toFixed(1) + "%" : "—"}
                       </td>
                     </tr>
@@ -7175,7 +7175,7 @@ const modeDescs = {
                             How The Student Aid Index Works</button></>
                       )}
                     </div>
-                    <div style={{ background: "var(--bg-warning)", border: "1px solid rgba(244,211,94,0.25)", borderRadius: 8, padding: "10px 14px", fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>
+                    <div style={{ background: "var(--bg-warning)", border: "1px solid rgba(244,211,94,0.25)", borderRadius: 8, padding: "10px 14px", fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 700 }}>
                       Give this to your CPA: Convert {fmtN(recConv)} from pretax to Roth in {cyYear}. {cyCpaTax}
                     </div>
                   </>
@@ -7190,8 +7190,8 @@ const modeDescs = {
                   <>
                     {cyPin && (
                       <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 8, background: "rgba(167,139,250,0.08)", border: "1px solid var(--tint-violet-400-30)", borderRadius: 8, padding: "8px 12px" }}>
-                        <span style={{ fontSize: "var(--fs-label)", color: "var(--accent-purple)", fontWeight: 600, flex: 1 }}>
-                          📌 Pinned for {cyYear}: {fmtN(cyPin.amount)}
+                        <span style={{ fontSize: "var(--fs-label)", color: "var(--accent-purple)", fontWeight: 700, flex: 1 }}>
+                          Pinned for {cyYear}: {fmtN(cyPin.amount)}
                         </span>
                         {onRemoveConversionOverride && (
                           <button
@@ -7270,9 +7270,9 @@ const modeDescs = {
               </BarChart>
             </ResponsiveContainer>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", margin: "8px 0 4px", display: "flex", gap: 14, flexWrap: "wrap" }}>
-              <span>📌 <span style={{ color: "var(--accent-gold)" }}>Amber</span> = pinned from Tax Room or manual entry</span>
-              <span>🔮 <span style={{ color: "var(--accent-teal)" }}>Default</span> = optimizer projection</span>
-              <span>📅 <span style={{ color: "var(--text-faint)" }}>Gray</span> = historical (already past)</span>
+              <span><span style={{ color: "var(--accent-gold)" }}>Amber</span> = pinned from Tax Room or manual entry</span>
+              <span><span style={{ color: "var(--accent-teal)" }}>Default</span> = optimizer projection</span>
+              <span><span style={{ color: "var(--text-faint)" }}>Gray</span> = historical (already past)</span>
               <span style={{ marginLeft: "auto", color: "var(--text-muted)" }}>
                 Net→Roth basis:{" "}
                 {params?.taxFunding === "from_conv"
@@ -7310,10 +7310,10 @@ const modeDescs = {
                     ? "rgba(244,211,94,0.07)"
                     : undefined;
                   const sourceLabel = isPast
-                    ? <span style={{ color: "var(--text-faint)", fontSize: "var(--fs-small)" }}>📅 Past</span>
+                    ? <span style={{ color: "var(--text-faint)", fontSize: "var(--fs-small)" }}>Past</span>
                     : isPinned
                     ? <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <span style={{ color: "var(--accent-gold)", fontWeight: 700, fontSize: "var(--fs-small)" }}>📌 Pinned</span>
+                        <span style={{ color: "var(--accent-gold)", fontWeight: 700, fontSize: "var(--fs-small)" }}>Pinned</span>
                         <button
                           onClick={() => {
                             setCyYear(r.yr);
@@ -7322,7 +7322,7 @@ const modeDescs = {
                           }}
                           title={`Edit pin for ${r.yr} in calculator`}
                           style={{ background: "rgba(167,139,250,0.15)", border: "1px solid var(--tint-violet-400-30)", color: "var(--accent-purple)", borderRadius: 4, cursor: "pointer", fontSize: "var(--fs-small)", padding: "1px 5px", fontFamily: "inherit", lineHeight: 1.4 }}
-                        >✏</button>
+                        >Edit</button>
                         {onRemoveConversionOverride && (
                           <button
                             onClick={() => onRemoveConversionOverride(r.yr)}
@@ -7330,7 +7330,7 @@ const modeDescs = {
                           >×</button>
                         )}
                       </span>
-                    : <span style={{ color: "var(--text-faint)", fontSize: "var(--fs-small)" }}>🔮 Forecast</span>;
+                    : <span style={{ color: "var(--text-faint)", fontSize: "var(--fs-small)" }}>Forecast</span>;
                   return (
                   <tr
                     key={r.yr}
@@ -7374,7 +7374,7 @@ const modeDescs = {
                           : r.margR >= 0.22
                           ? "var(--accent-teal)"
                           : "var(--positive)",
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                       title="Δ(fed+state+IRMAA) / conversion"
                     >
@@ -7383,7 +7383,7 @@ const modeDescs = {
                     <td style={{ color: "var(--text-secondary)" }}>
                       {(r.effR * 100).toFixed(1)}%
                     </td>
-                    <td style={{ color: isPast ? "#334155" : "var(--accent-teal)", fontWeight: 600 }}>
+                    <td style={{ color: isPast ? "#334155" : "var(--accent-teal)", fontWeight: 700 }}>
                       {fmtDollar(
                         params?.taxFunding === "from_conv"
                           ? Math.max(0, r.conv - r.fedT - (isNoTaxState ? 0 : r.stT))
@@ -7450,8 +7450,8 @@ const modeDescs = {
                   </div>
                   {orphaned.map(o => (
                     <div key={o.year} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                      <span style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", fontFamily: "'JetBrains Mono',monospace", flex: 1 }}>
-                        📌 {o.year} — pinned at {fmtDollar(Number(o.amount))} → effective: $0
+                      <span style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", fontFamily: "var(--font-mono)", flex: 1 }}>
+                        {o.year} — pinned at {fmtDollar(Number(o.amount))} → effective: $0
                       </span>
                       {onRemoveConversionOverride && (
                         <button
@@ -7666,7 +7666,7 @@ const modeDescs = {
           });
 
         const tblBox  = { flex: "0 0 250px", background: "var(--card-bg)", borderRadius: 8, border: "1px solid var(--tint-white-07)", overflow: "hidden" };
-        const tblHead = { padding: "7px 10px", borderBottom: "1px solid var(--tint-white-07)", fontSize: "var(--fs-small)", fontWeight: 600, color: "var(--text-secondary)", display: "flex", justifyContent: "space-between" };
+        const tblHead = { padding: "7px 10px", borderBottom: "1px solid var(--tint-white-07)", fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)", display: "flex", justifyContent: "space-between" };
 
         const ltRow = (color, label, optVal, curVal) => (
           <tr style={{ borderBottom: "1px solid var(--tint-white-04)" }}>
@@ -7676,7 +7676,7 @@ const modeDescs = {
                 <span style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>{label}</span>
               </div>
             </td>
-            <td style={{ padding: "5px 8px", textAlign: "right", fontSize: "var(--fs-label)", color: "var(--text-primary)", fontWeight: 500 }}>{fmtDollar(optVal)}</td>
+            <td style={{ padding: "5px 8px", textAlign: "right", fontSize: "var(--fs-label)", color: "var(--text-primary)", fontWeight: 400 }}>{fmtDollar(optVal)}</td>
             <td style={{ padding: "5px 8px", textAlign: "right", fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>{fmtDollar(curVal)}</td>
           </tr>
         );
@@ -7818,8 +7818,8 @@ const modeDescs = {
                 <th style={{ color: "var(--text-secondary)" }}>CUR Rate</th>
                 <th style={{ borderLeft: "2px solid rgba(255,111,122,0.4)", color: "var(--chart-1)" }}>OPT Tax</th>
                 <th style={{ color: "var(--text-secondary)" }}>CUR Tax</th>
-                <th style={{ borderLeft: "2px solid rgba(52,211,153,0.4)", color: "var(--positive)" }}>OPT RMD</th>
-                <th style={{ color: "var(--text-secondary)" }}>CUR RMD</th>
+                <th style={{ borderLeft: "2px solid rgba(52,211,153,0.4)", color: "var(--positive)" }}>Opt RMD</th>
+                <th style={{ color: "var(--text-secondary)" }}>Cur RMD</th>
               </tr>
             </thead>
             <tbody>
@@ -8003,11 +8003,11 @@ function YearEndBody({ room, days, year, compact }) {
         <>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
             <span>Room to top of {room.marginalBracket != null ? "your target" : ""} bracket</span>
-            <strong style={{ color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace" }}>{money(room.bracketRoom)}</strong>
+            <strong style={{ color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{money(room.bracketRoom)}</strong>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
             <span>Room before the IRMAA cliff (MAGI)</span>
-            <strong style={{ color: "var(--accent-purple)", fontFamily: "'JetBrains Mono',monospace" }}>{money(room.irmaaRoom)}</strong>
+            <strong style={{ color: "var(--accent-purple)", fontFamily: "var(--font-mono)" }}>{money(room.irmaaRoom)}</strong>
           </div>
           <div style={{
             display: "flex", justifyContent: "space-between", gap: 8, marginTop: 4,
@@ -8017,7 +8017,7 @@ function YearEndBody({ room, days, year, compact }) {
               Convertible now{" "}
               <span style={{ color: "var(--text-muted)" }}>({room.bindingConstraint === "irmaa" ? "IRMAA binds" : "bracket binds"})</span>
             </span>
-            <strong style={{ color: "var(--positive)", fontFamily: "'JetBrains Mono',monospace" }}>{money(room.conversionRoom)}</strong>
+            <strong style={{ color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{money(room.conversionRoom)}</strong>
           </div>
           {room.alreadyConverted > 0 && (
             <div style={{ fontSize: compact ? 9 : 10, color: "var(--text-muted)", marginTop: 3 }}>
@@ -8179,7 +8179,7 @@ function LandmineTip({ emoji, label, detail, color }) {
       onMouseEnter={open}
       onMouseLeave={close}
     >
-      {emoji}
+      <span aria-hidden="true" style={{ color }}>●</span>
       {show && pos && typeof document !== "undefined" && ReactDOM.createPortal(
         <div style={{
           position: "fixed", left: pos.left, top: pos.top, bottom: pos.bottom,
@@ -8191,7 +8191,7 @@ function LandmineTip({ emoji, label, detail, color }) {
           maxHeight: "70vh", overflowY: "auto",
         }}>
           <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: color || "var(--text-primary)", marginBottom: 5 }}>
-            {emoji} {label}
+            {label}
           </div>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.6 }}>{detail}</div>
         </div>,
@@ -8239,7 +8239,7 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
   // Bucket 3 both resolve to postRetireEq, which IS the portfolio-wide
   // retirement return, and cash already earns cashRealReturn in every mode).
   // Time-horizon buckets live on as an organizing/planning view in the
-  // 🧺 Buckets tab, which is where they belong — they are an investing and
+  // Buckets tab, which is where they belong — they are an investing and
   // behavioral frame, not a withdrawal-ordering rule.
   const MODES = [
     ["tax_reactive", "Tax-reactive", true],
@@ -8265,7 +8265,7 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
           </label>
         ))}
         {mode !== "custom" && (
-          <span style={{ marginLeft: "auto", fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontFamily: "'JetBrains Mono',monospace" }}>
+          <span style={{ marginLeft: "auto", fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>
             {effective.map((b) => BUCKET_LABELS[b]).join(" → ")}
           </span>
         )}
@@ -8275,7 +8275,7 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
           {customOrder.map((b, i) => (
             <div key={b} style={{ display: "flex", alignItems: "center", gap: 6, background: "#0a1628", border: "1px solid #1e3a5f", borderRadius: 7, padding: "5px 8px" }}>
-              <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", fontWeight: 700, fontFamily: "'JetBrains Mono',monospace" }}>{i + 1}</span>
+              <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", fontWeight: 700, fontFamily: "var(--font-mono)" }}>{i + 1}</span>
               <span style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)" }}>{BUCKET_LABELS[b]}</span>
               <button style={arrow(i === 0)} disabled={i === 0} onClick={() => move(i, -1)} title="Move earlier">▲</button>
               <button style={arrow(i === customOrder.length - 1)} disabled={i === customOrder.length - 1} onClick={() => move(i, 1)} title="Move later">▼</button>
@@ -8324,7 +8324,7 @@ function SourcingGuardrails({ p, onAssumptionChange, summary }) {
       <label style={lbl} title="AiRA will not draw your Roth below this balance — protects tax-free funds during market downturns.">
         Keep Roth above $
         <input type="number" value={p.rothEmergencyReserve ?? 0} onChange={(e) => set("rothEmergencyReserve", Number(e.target.value) || 0)} min={0} max={2_000_000} step={10_000}
-          style={{ ...ctl, width: 110, fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+          style={{ ...ctl, width: 110, fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
       </label>
@@ -8373,7 +8373,7 @@ function SourcingGuardrails({ p, onAssumptionChange, summary }) {
               <input type="number" value={p.sepp72tStartAge ?? p.retireAge ?? 55}
                 onChange={(e) => set("sepp72tStartAge", Number(e.target.value) || null)}
                 min={30} max={59} step={1} disabled={!p.sepp72t}
-                style={{ ...ctl, width: 60, fontFamily: "'JetBrains Mono',monospace", textAlign: "right",
+                style={{ ...ctl, width: 60, fontFamily: "var(--font-mono)", textAlign: "right",
                          opacity: p.sepp72t ? 1 : 0.4 }}
                 onFocus={selectAllOnFocus} />
               {p.sepp72t && (
@@ -8600,7 +8600,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
                 >
                   <p style={{ margin: "0 0 10px" }}>The dropdown above is a <strong>PREVIEW</strong>. Changing it redraws the year-by-year table on this page so you can compare strategies — it does not change your plan, and it does not re-run the Monte Carlo.</p>
                   <p style={{ margin: "0 0 10px" }}><strong>TO ACTUALLY CHANGE YOUR PLAN: </strong>Pick a strategy in the dropdown, then click the yellow "Use ... in my plan" button that appears just below it. That is the only place in the app that saves your strategy — there is no strategy setting in the Profile tab.</p>
-                  <p style={{ margin: 0 }}>ONCE SAVED, it drives everything: the Monte Carlo success rate, the Net Worth summary card on the home page, and every projection tab. Until you click it, all of those keep using your saved strategy — which is why the home card can show a different strategy than this dropdown. Your saved plan currently uses <strong style={{ color: "var(--text-primary)" }}>{getStrategyLabel(withdrawalStrategy)}</strong>.</p>
+                  <p style={{ margin: 0 }}>Once saved, it drives everything: the Monte Carlo success rate, the Net Worth summary card on the home page, and every projection tab. Until you click it, all of those keep using your saved strategy — which is why the home card can show a different strategy than this dropdown. Your saved plan currently uses <strong style={{ color: "var(--text-primary)" }}>{getStrategyLabel(withdrawalStrategy)}</strong>.</p>
                 </InfoModal>
               </span>
             ) : (
@@ -8623,7 +8623,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
                     if (p.withdrawalStrategyMigratedFrom) onAssumptionChange("withdrawalStrategyMigratedFrom", null);
                   }}
                   style={{
-                    padding: "7px 16px", fontSize: "var(--fs-label)", fontWeight: 800, borderRadius: 6,
+                    padding: "7px 16px", fontSize: "var(--fs-label)", fontWeight: 700, borderRadius: 6,
                     border: "none", background: "var(--accent-gold)", color: "#0d1b2a",
                     cursor: "pointer", whiteSpace: "nowrap",
                     boxShadow: "0 2px 10px var(--tint-amber-35)",
@@ -8767,12 +8767,12 @@ function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
   const section = { background: "var(--row-highlight)", border: "1px solid var(--tint-white-08)", borderRadius: 9, padding: 14, marginBottom: 12 };
   const secHead = { fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-faint)", marginBottom: 10 };
   const tbl = { width: "100%", borderCollapse: "collapse", fontSize: "var(--fs-label)" };
-  const thC = { textAlign: "right", color: "var(--text-faint)", fontWeight: 600, fontSize: "var(--fs-small)", padding: "4px 6px", borderBottom: "1px solid var(--tint-white-10)" };
+  const thC = { textAlign: "right", color: "var(--text-faint)", fontWeight: 700, fontSize: "var(--fs-small)", padding: "4px 6px", borderBottom: "1px solid var(--tint-white-10)" };
   const tdL = { textAlign: "left", color: "var(--text-secondary)", padding: "5px 6px" };
-  const tdR = { textAlign: "right", fontFamily: "'JetBrains Mono',monospace", color: "var(--text-primary)", padding: "5px 6px", whiteSpace: "nowrap" };
+  const tdR = { textAlign: "right", fontFamily: "var(--font-mono)", color: "var(--text-primary)", padding: "5px 6px", whiteSpace: "nowrap" };
   const balCell = { flex: 1, textAlign: "center", padding: "8px 4px" };
   const balLbl = { fontSize: "var(--fs-small)", color: "var(--text-faint)" };
-  const balVal = { fontSize: "var(--fs-body)", fontWeight: 700, fontFamily: "'JetBrains Mono',monospace", color: "var(--text-primary)", marginTop: 3 };
+  const balVal = { fontSize: "var(--fs-body)", fontWeight: 700, fontFamily: "var(--font-mono)", color: "var(--text-primary)", marginTop: 3 };
 
   // Income-source rows, assembled only from row fields. A source with no
   // dollars this year is dropped, so a 2031 RMD-free year doesn't render a
@@ -8823,7 +8823,7 @@ function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
           {dollarBasis ? ` · ${dollarBasis}` : ""}
         </div>
         <div style={{ border: "1px solid var(--positive)", borderRadius: 8, padding: "6px 12px", textAlign: "right", background: "rgba(16,185,129,0.07)" }}>
-          <div style={{ fontSize: "var(--fs-h2)", fontWeight: 800, color: "var(--positive)", fontFamily: "'JetBrains Mono',monospace" }}>{money(afterTax)}</div>
+          <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{money(afterTax)}</div>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--positive)" }}>After tax</div>
         </div>
       </div>
@@ -8927,7 +8927,7 @@ function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
           </div>
           <div style={{ display: "flex", height: 26, borderRadius: 6, overflow: "hidden", marginBottom: 6, background: "var(--tint-white-05)" }}>
             {bracketFill.map((f) => (
-              <div key={f.rate} title={`${Math.round(f.rate * 100)}% bracket — ${money(f.amt)} taxed here`} style={{ width: `${(f.amt / ti) * 100}%`, background: bracketColor(f.rate), display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-small)", fontWeight: 800, color: "#04120a", minWidth: 24 }}>
+              <div key={f.rate} title={`${Math.round(f.rate * 100)}% bracket — ${money(f.amt)} taxed here`} style={{ width: `${(f.amt / ti) * 100}%`, background: bracketColor(f.rate), display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-small)", fontWeight: 700, color: "#04120a", minWidth: 24 }}>
                 {Math.round(f.rate * 100)}%
               </div>
             ))}
@@ -9063,7 +9063,7 @@ function WaterfallPlanView({ p, result }) {
 
   // Operator cells — visually wire the withdrawal columns into the equation they satisfy
   const opThStyle = { padding: "0 3px", color: "var(--text-faint)", fontWeight: 400, fontSize: "var(--fs-small)", textAlign: "center" };
-  const opTdStyle = { padding: "0 3px", color: "var(--text-faint)", fontWeight: 600, fontSize: "var(--fs-label)", textAlign: "center" };
+  const opTdStyle = { padding: "0 3px", color: "var(--text-faint)", fontWeight: 700, fontSize: "var(--fs-label)", textAlign: "center" };
 
   const btnStyle = (active) => ({
     padding: "5px 14px", fontSize: "var(--fs-label)", borderRadius: 6, border: "none",
@@ -9087,7 +9087,7 @@ function WaterfallPlanView({ p, result }) {
     "Roth Conversion": Math.round(r.conversionAmount),
   }));
 
-  // earlyPenalty wasn't included here, so a row could show BOTH the ⛔ early-
+  // earlyPenalty wasn't included here, so a row could show BOTH the early-
   // withdrawal-penalty icon (gated on r.earlyPenalty > 0, below) AND the ✓
   // "no landmines" checkmark side by side — contradictory, and it also meant
   // the row didn't get the red highlight every other landmine type gets.
@@ -9261,7 +9261,7 @@ function WaterfallPlanView({ p, result }) {
         )}
           LEGEND:
         <div style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", marginBottom: 8, lineHeight: 1.5 }}>
-         ⚡ SS Torpedo &nbsp;|&nbsp; 💊 IRMAA triggered &nbsp;|&nbsp; 📋 RMDs active &nbsp;|&nbsp;
+         SS Torpedo &nbsp;|&nbsp; IRMAA triggered &nbsp;|&nbsp; RMDs active &nbsp;|&nbsp;
           Bracket cap reason shown in Pre-Tax column
           <br />
           Columns read left→right in draw order. Funding identity each year: <strong>Income + Cash + Taxable + Pre-Tax (incl. RMD)  + Roth = Spending + Housing + Carveouts + Planned one-off expenses + Fed/State/IRMAA taxes</strong> (Income = Social Security + Pension/Other + Annuity/Rental — All of it offsets spending before any draw) (Any RMD forced out beyond that need is reinvested into Taxable — hover the Pre-Tax cell for the split). Hover the Spending cell for that year's full need breakdown. In a Roth-conversion year, Cash/Taxable/Pre-Tax also carry a small <span style={{ color: "var(--accent-purple)" }}>+conv $X</span> badge — the share of that year's conversion tax paid from that account. Total Draw and the identity above include it.
@@ -9326,10 +9326,10 @@ function WaterfallPlanView({ p, result }) {
               <ThInfo data-cg="risk" tip={"What share of the portfolio this year's DRAW represents: Total Draw ÷ the portfolio at the START of the year.\n\nNot your spending rate. If income covers most of your spending, this stays low even when spending is high — which is the point of the column.\n\nGreen means within ±20% of your first-year rate, the Guyton-Klinger guardrail band. Amber = well below it, red = well above."}>WR <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>(of draw)</span></ThInfo>
               <th data-cg="risk">
                 <LandmineTip
-                  emoji="💣"
+                  emoji=""
                   label="Tax Landmines"
                   color="var(--chart-1)"
-                  detail="Hidden tax traps that quietly increase your bill. ⚡ SS Torpedo — too much income makes 85% of Social Security taxable. 💊 IRMAA — income above ~$218,000 MFJ triggers Medicare premium surcharges. 📋 RMD — forced pretax distributions create mandatory taxable income you cannot defer. Hover each row icon for year-specific details."
+                  detail="Hidden tax traps that quietly increase your bill. SS Torpedo — too much income makes 85% of Social Security taxable. IRMAA — income above ~$218,000 MFJ triggers Medicare premium surcharges. RMD — forced pretax distributions create mandatory taxable income you cannot defer. Hover each row icon for year-specific details."
                 />
                 {" "}Landmines
               </th>
@@ -9426,13 +9426,13 @@ function WaterfallPlanView({ p, result }) {
                   {r.eventCost > 0 && (
                     // Visible cue — hover-only disclosure is unreachable on touch.
                     <span style={{ color: "#fb7185", fontSize: "var(--fs-small)", marginLeft: 3 }}
-                          title={`Includes ${fmtDollar(r.eventCost)} of planned one-off spending`}>+📌</span>
+                          title={`Includes ${fmtDollar(r.eventCost)} of planned one-off spending`}>+</span>
                   )}
                   {/* Visible, not hover-only: this cell isn't the number the
                       user typed — the spending curve has re-scaled it. A
                       user suspected exactly this and had no way to see it. */}
                   {r.smileFactor != null && Math.abs(r.smileFactor - 1) >= 0.005 && (
-                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "'JetBrains Mono',monospace" }}
+                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "var(--font-mono)" }}
                           title={`Spending curve: your ${fmtDollar(r.smileBase)} target × ${r.smileFactor.toFixed(3)} for age ${r.age}. Turn it off with "Smile spending" in the sidebar Options.`}>
                       {r.smileFactor > 1 ? "+" : "−"}{Math.abs(Math.round((r.smileFactor - 1) * 1000) / 10)}%
                     </span>
@@ -9479,7 +9479,7 @@ function WaterfallPlanView({ p, result }) {
                     ? fmtDollar((r.fixedIncomeTotal || 0) + (r.otherIncome || 0))
                     : "—"}
                   {/* The amount renders on screen, not only in the tooltip.
-                      This used to be a bare "+💰" next to a "—", so a year
+                      This used to be a bare "+" next to a "—", so a year
                       in which six figures arrived read as a year with no
                       money in it, and the balance on the right jumped with
                       nothing on the row accounting for it. A user reported
@@ -9492,9 +9492,9 @@ function WaterfallPlanView({ p, result }) {
                       it's a deposit, and the funding identity in the header
                       needs to keep reading true. */}
                   {r.eventInflow > 0 && (
-                    <span style={{ color: "var(--positive)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}
+                    <span style={{ color: "var(--positive)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}
                           title={`${fmtDollar(r.eventInflow)} one-off money arriving${(r.eventLabels || []).length ? ` (${r.eventLabels.join(", ")})` : ""} — deposited into your accounts, not spent. It raises the balances on the right rather than reducing this year's draw.`}>
-                      💰+{fmtDollar(r.eventInflow)}
+                      +{fmtDollar(r.eventInflow)}
                     </span>
                   )}
                 </td>
@@ -9508,7 +9508,7 @@ function WaterfallPlanView({ p, result }) {
                       badge above, so fromCash keeps meaning "spending share"
                       while Total Draw's identity still balances with it added. */}
                   {r.convTaxFromCash > 0 && (
-                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}
+                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}
                           title={`+${fmtDollar(r.convTaxFromCash)} paid from Cash to fund this year's Roth conversion tax — see the Roth Conv column for the full breakdown.`}>
                       +conv {fmtDollar(r.convTaxFromCash)}
                     </span>
@@ -9518,7 +9518,7 @@ function WaterfallPlanView({ p, result }) {
                 <td data-cg="draw" style={{ textAlign: "right", color: "var(--chart-10)" }} title={fmtDollar(r.fromTaxable)}>
                   {r.fromTaxable > 0 ? fmtDollar(r.fromTaxable) : "—"}
                   {r.convTaxFromTaxable > 0 && (
-                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}
+                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}
                           title={`+${fmtDollar(r.convTaxFromTaxable)} paid from Taxable to fund this year's Roth conversion tax — see the Roth Conv column for the full breakdown.`}>
                       +conv {fmtDollar(r.convTaxFromTaxable)}
                     </span>
@@ -9554,7 +9554,7 @@ function WaterfallPlanView({ p, result }) {
                   {r.rmd > 0 && <span style={{ fontSize: "var(--fs-small)", color: "var(--accent-purple)", marginRight: 2 }}>RMD {fmtDollar(r.rmd)}</span>}
                   {(r.fromPretax + r.rmd) > 0 ? fmtDollar(r.fromPretax + r.rmd) : "—"}
                   {r.convTaxFromPretax > 0 && (
-                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}
+                    <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}
                           title={`+${fmtDollar(r.convTaxFromPretax)} withheld from the conversion to fund its own tax — see the Roth Conv column for the full breakdown.`}>
                       +conv {fmtDollar(r.convTaxFromPretax)}
                     </span>
@@ -9563,7 +9563,7 @@ function WaterfallPlanView({ p, result }) {
                 <td data-cg="draw" style={opTdStyle}>+</td>
                 <td data-cg="draw" style={{ textAlign: "right", color: "var(--positive)" }} title={fmtDollar(r.fromRoth)}>{r.fromRoth > 0 ? fmtDollar(r.fromRoth) : "—"}</td>
                 <td data-cg="draw" style={opTdStyle}>=</td>
-                <td data-cg="draw" style={{ textAlign: "right", color: "var(--text-primary)", fontWeight: 600 }}
+                <td data-cg="draw" style={{ textAlign: "right", color: "var(--text-primary)", fontWeight: 700 }}
                     title={`${fmtDollar(r.totalWithdrawal)} leaves the portfolio this year (Cash ${fmtDollar(r.fromCash + (r.convTaxFromCash || 0))} + Taxable ${fmtDollar(r.fromTaxable + (r.convTaxFromTaxable || 0))} + Pre-Tax ${fmtDollar(r.fromPretax + r.rmd + (r.convTaxFromPretax || 0))} + Roth ${fmtDollar(r.fromRoth)}) — covers spending, housing, carveouts, all taxes, and this year's Roth conversion tax (the "+conv" badges to the left)`}>
                   {r.totalWithdrawal > 0 ? fmtDollar(r.totalWithdrawal) : "—"}
                   {/* The delta a user has to compute by eye otherwise — "why
@@ -9643,7 +9643,7 @@ function WaterfallPlanView({ p, result }) {
                         number the UI never gave them, and a tooltip is dead
                         on touch. This is the figure their own arithmetic needs. */}
                     {r.conversionAmount > 0 && r.bracketTopYr != null && (
-                      <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap", marginTop: 1 }}>
+                      <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", marginTop: 1 }}>
                         {r.convCapReason === "irmaa_ceil"
                           ? `IRMAA cap ${fmtDollar(r.bracketTopYr)}`
                           : `${Math.round((r.marginalBracket || 0) * 100)}% top ${fmtDollar(r.bracketTopYr)}`}
@@ -9691,7 +9691,7 @@ function WaterfallPlanView({ p, result }) {
                   {r.irmaa > 0 ? fmtDollar(r.irmaa) : "—"}
                 </td>
                 <td data-cg="tax" style={{ textAlign: "right" }}>{(r.effectiveRate * 100).toFixed(1)}%</td>
-                <td data-cg="risk" style={{ textAlign: "right", color: rowWRColor(rowIdx), fontWeight: 600, fontSize: "var(--fs-small)" }}
+                <td data-cg="risk" style={{ textAlign: "right", color: rowWRColor(rowIdx), fontWeight: 700, fontSize: "var(--fs-small)" }}
                     title={(() => {
                       const wr = wrAt(rowIdx);
                       if (wr == null) return "No portfolio at the start of this year.";
@@ -9708,7 +9708,7 @@ This is the DRAW, not your spending — income covers the rest. Guardrail band i
                     const thresh = (p?.filingStatus || "mfj") !== "single" ? 44_000 : 34_000;
                     return (
                       <LandmineTip
-                        emoji="⚡"
+                        emoji=""
                         label="SS Torpedo"
                         color="var(--accent-gold)"
                         detail={`85% of your Social Security (${fmtDollar(r.ss)}/yr) is taxable because provisional income $${provisional.toLocaleString()} exceeds the $${thresh.toLocaleString()} threshold. Provisional = SS×50% + RMD + pretax draws + annuity. Consider drawing from Roth instead to keep provisional income below the threshold.`}
@@ -9718,7 +9718,7 @@ This is the DRAW, not your spending — income covers the rest. Guardrail band i
                   {r.landmines.irmaaTriggered && (() => {
                     return (
                       <LandmineTip
-                        emoji="💊"
+                        emoji=""
                         label="IRMAA Surcharge"
                         color="var(--chart-3)"
                         detail={`This year's ${fmtDollar(r.irmaa)} surcharge is based on your ${r.yr - 2} income (IRMAA uses a 2-year lookback — the current Tier-1 threshold ~$218,000 MFJ was checked against that year's MAGI, not this year's). Income this year affects premiums in ${r.yr + 2}. Enable IRMAA Guard in Plan inputs → Settings → Withdrawal Order to cap pretax draws before this threshold.`}
@@ -9727,7 +9727,7 @@ This is the DRAW, not your spending — income covers the rest. Guardrail band i
                   })()}
                   {r.earlyPenalty > 0 && (
                     <LandmineTip
-                      emoji="⛔"
+                      emoji=""
                       label="Early Withdrawal Penalty"
                       color="var(--chart-1)"
                       detail={`IRC 72(t): at age ${r.age} you are under 59.5, so the ${fmtDollar(r.fromPretax + r.rmd)} taken from pre-tax owes a 10% additional tax of ${fmtDollar(r.earlyPenalty)} ON TOP of income tax. Reason: ${r.earlyPenaltyReason}.${r.earlyPenaltyExempt > 0 ? ` ${fmtDollar(r.earlyPenaltyExempt)} was exempt.` : ""}\n\nWays out: fund spending from taxable / cash / Roth basis until 59.5; keep a former-employer 401k UNROLLED and use the Rule of 55; or start a 72(t) SEPP, which must then run to the LATER of 5 years or age 59.5.`}
@@ -9736,7 +9736,7 @@ This is the DRAW, not your spending — income covers the rest. Guardrail band i
                   {r.landmines.rmdActive && (() => {
                     return (
                       <LandmineTip
-                        emoji="📋"
+                        emoji=""
                         label="RMDs Active"
                         color="var(--accent-purple)"
                         detail={`Required Minimum Distribution: ${fmtDollar(r.rmd)}/yr — forced withdrawal from your pretax account (IRS Pub 590-B). This is ordinary income you cannot defer or avoid. Roth conversions before RMD age reduce the pretax balance and shrink future RMDs.`}
@@ -10028,7 +10028,7 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
               ].map(([l, v, c, sub]) => (
                 <div key={l} style={{ background: "var(--row-highlight)", border: "1px solid var(--card-border)", borderRadius: 8, padding: "12px 14px" }}>
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 4 }}>{l}</div>
-                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 800, color: c, fontFamily: "var(--font-mono)" }}>{v}</div>
+                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: c, fontFamily: "var(--font-mono)" }}>{v}</div>
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginTop: 3, lineHeight: 1.4 }}>{sub}</div>
                 </div>
               ))}
@@ -10043,7 +10043,7 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
       )}
 
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.55, marginTop: 12, borderTop: "1px solid var(--divider)", paddingTop: 10 }}>
-        Guardrails move spending relative to <em>last year's</em> level. The GK rules in force — {Math.round(GK_BAND_PCT * 100)}% band, {Math.round(GK_ADJUST_PCT * 100)}% adjustment, no cut inside the last {GK_LONGEVITY_YEARS} years, inflation capped at {Math.round(GK_INFLATION_CAP * 100)}% — are set in the Forecast tab's ⚙ Advanced Settings.
+        Guardrails move spending relative to <em>last year's</em> level. The GK rules in force — {Math.round(GK_BAND_PCT * 100)}% band, {Math.round(GK_ADJUST_PCT * 100)}% adjustment, no cut inside the last {GK_LONGEVITY_YEARS} years, inflation capped at {Math.round(GK_INFLATION_CAP * 100)}% — are set in the Forecast tab's Advanced Settings.
       </div>
     </div>
   );
@@ -10222,7 +10222,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
                     <td style={{ color: "var(--chart-3)" }}>{fmtDollar(s.stateTax)}</td>
                     <td style={{ color: "var(--accent-purple)" }}>{fmtDollar(s.irmaa)}</td>
                     <td style={{ color: "#8fcfa8",fontSize: "var(--fs-h2)", fontWeight: 'bold' }}>{fmtDollar(s.totalWithdrawal)}</td>
-                    <td style={{ color: "var(--accent-teal)", fontWeight: 600 }}>
+                    <td style={{ color: "var(--accent-teal)", fontWeight: 700 }}>
                       {fmtDollar(s.portfolioEnd)}
                       {(() => {
                         if (!notSmart || !smartRows) return null;
@@ -10311,13 +10311,13 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
             >
               {role && (
                 <>
-                  <div style={{ color, fontWeight: 600, marginBottom: 3, fontSize: "var(--fs-small)" }}>Role</div>
+                  <div style={{ color, fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Role</div>
                   <div style={{ marginBottom: holdings ? 8 : 0 }}>{role}</div>
                 </>
               )}
               {holdings && (
                 <>
-                  <div style={{ color, fontWeight: 600, marginBottom: 3, fontSize: "var(--fs-small)" }}>Recommended holdings</div>
+                  <div style={{ color, fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Recommended holdings</div>
                   <div>{holdings}</div>
                 </>
               )}
@@ -10331,7 +10331,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{horizon}</div>
         </div>
         <div style={{ textAlign: "right", paddingRight: role || holdings ? 16 : 0 }}>
-          <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: barClr, fontFamily: "'JetBrains Mono',monospace" }}>{actual > 0 ? fmtDollar(actual) : "—"}</div>
+          <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: barClr, fontFamily: "var(--font-mono)" }}>{actual > 0 ? fmtDollar(actual) : "—"}</div>
           {runway && <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{runway} mo runway</div>}
         </div>
       </div>
@@ -10351,7 +10351,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
           {acctList.map(a => (
             <div key={a.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>
               <span>{a.name}</span>
-              <span style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(a.balance || 0)}</span>
+              <span style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>{fmtDollar(a.balance || 0)}</span>
             </div>
           ))}
         </div>
@@ -10475,7 +10475,7 @@ function BucketsTab({ params = {}, onAssumptionChange }) {
       if (preAvail > 0 && rem > 0) {
         const amt = Math.min(rem, preAvail);
         const taxCost = Math.round(amt * marginalRate / 100);
-        steps.push({ label: `Withdraw from ${acctLabel(pretaxPool, "pre-tax accounts")} (B2)`, accounts: pretaxPool, amount: amt, tax: `${marginalRate}% ordinary income (~${fmtDollar(taxCost)} tax)`, note: irmaaRisk ? "⚠ Monitor MAGI — IRMAA risk" : `Stays within ${marginalRate}% bracket` });
+        steps.push({ label: `Withdraw from ${acctLabel(pretaxPool, "pre-tax accounts")} (B2)`, accounts: pretaxPool, amount: amt, tax: `${marginalRate}% ordinary income (~${fmtDollar(taxCost)} tax)`, note: irmaaRisk ? "Monitor MAGI — IRMAA risk" : `Stays within ${marginalRate}% bracket` });
         rem -= amt;
       }
       if (rem > 0 && rothPool.length > 0) {
@@ -10535,7 +10535,7 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
           <div>
             <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)" }}>{monthName} {now.getFullYear()} — Retirement Directive</div>
-            <div style={{ fontSize: "var(--fs-label)", color: DC[directive.type], fontWeight: 600, marginTop: 3 }}>
+            <div style={{ fontSize: "var(--fs-label)", color: DC[directive.type], fontWeight: 700, marginTop: 3 }}>
               {DI_TONE[directive.type] && <Dot tone={DI_TONE[directive.type]} />}{directive.title}
             </div>
           </div>
@@ -10570,8 +10570,8 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
             {directive.steps.map((step, i) => (
               <div key={i} style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-07)", borderRadius: 8, padding: "10px 14px", marginBottom: 8 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                  <span style={{ fontSize: "var(--fs-label)", fontWeight: 600, color: "var(--text-primary)" }}>Step {i + 1} — {step.label}</span>
-                  <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--positive)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(step.amount)}</span>
+                  <span style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-primary)" }}>Step {i + 1} — {step.label}</span>
+                  <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{fmtDollar(step.amount)}</span>
                 </div>
                 {step.accounts.map(a => (
                   <div key={a.id} style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 1 }}>
@@ -10784,7 +10784,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
   if (!checkIns || checkIns.length === 0) {
     return (
       <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: "48px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: 34, marginBottom: 12 }}>📈</div>
+        <div style={{ fontSize: "var(--fs-display)", marginBottom: 12 }}></div>
         <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>Start your journey</div>
         <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: 460, margin: "0 auto 14px" }}>
           Save your first check-in to start tracking how your plan changes over time.
@@ -10886,7 +10886,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                   <span style={{ color: "var(--text-secondary)" }}> {what}</span>
                 </div>
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>{how}</div>
-                <div style={{ fontSize: "var(--fs-small)", color, fontFamily: "'JetBrains Mono',monospace" }}>
+                <div style={{ fontSize: "var(--fs-small)", color, fontFamily: "var(--font-mono)" }}>
                   {hasTwo ? `${sFirst[key].toFixed(0)} → ${sToday[key].toFixed(0)}` : sToday[key].toFixed(0)} / 100
                 </div>
               </div>
@@ -10989,7 +10989,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
                 {[
-                  ["SUCCESS RATE", c.successRate != null ? `${(c.successRate * 100).toFixed(0)}%` : "—", "var(--accent-teal)"],
+                  ["Success Rate", c.successRate != null ? `${(c.successRate * 100).toFixed(0)}%` : "—", "var(--accent-teal)"],
                   ["STRESS SR",    c.stressRate  != null ? `${(c.stressRate  * 100).toFixed(0)}%` : "—", "var(--chart-3)"],
                   ["PORTFOLIO",    c.port           != null ? fmtDollar(c.port)           : "—", "var(--text-primary)"],
                   ["SPENDING",     c.sp             != null ? fmtDollar(c.sp)             : "—", "var(--text-primary)"],
@@ -10998,7 +10998,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                 ].map(([label, value, color]) => (
                   <div key={label} style={{ background: "var(--row-highlight)", border: "1px solid var(--tint-white-09)", borderRadius: 8, padding: "6px 10px", minWidth: 86 }}>
                     <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", letterSpacing: "0.08em" }}>{label}</div>
-                    <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color, fontFamily: "'JetBrains Mono',monospace" }}>{value}</div>
+                    <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color, fontFamily: "var(--font-mono)" }}>{value}</div>
                   </div>
                 ))}
               </div>
@@ -11039,7 +11039,7 @@ function ScenarioGauge({ pct, color }) {
       <circle cx="29" cy="29" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round"
         strokeDasharray={`${dash} ${circ}`} transform="rotate(-90 29 29)" />
       <text x="29" y="34" textAnchor="middle" fill={color} fontSize="16" fontWeight="700"
-        fontFamily="'JetBrains Mono',monospace">{pct == null ? "—" : Math.round(pct)}</text>
+        fontFamily="var(--font-mono)">{pct == null ? "—" : Math.round(pct)}</text>
     </svg>
   );
 }
@@ -11303,13 +11303,13 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
                     {s.label}
                   </div>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "3px 0 1px" }}>
-                    <span style={{ fontSize: "var(--fs-h1)", fontWeight: 800, color, fontFamily: "'JetBrains Mono',monospace", lineHeight: 1 }}>
+                    <span style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color, fontFamily: "var(--font-mono)", lineHeight: 1 }}>
                       {deltaPP == null ? "—" : `${deltaPP > 0 ? "+" : ""}${deltaPP.toFixed(0)}`}
                     </span>
-                    <span style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", fontWeight: 600 }}>%</span>
+                    <span style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", fontWeight: 700 }}>%</span>
                   </div>
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
-                    drops to <b style={{ color, fontFamily: "'JetBrains Mono',monospace" }}>{rate == null ? "—" : fmtPct(rate)}</b>
+                    drops to <b style={{ color, fontFamily: "var(--font-mono)" }}>{rate == null ? "—" : fmtPct(rate)}</b>
                   </div>
                 </div>
               </div>
@@ -11325,7 +11325,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
                       <button key={v} onClick={() => setSev(v)}
                         style={{
                           flex: 1, padding: "3px 0", minHeight: 28, fontSize: "var(--fs-small)", borderRadius: 5, cursor: "pointer",
-                          fontFamily: "'JetBrains Mono',monospace", fontWeight: 700,
+                          fontFamily: "var(--font-mono)", fontWeight: 700,
                           border: `1px solid ${severity === v ? SEQ_CRASH : "var(--card-border)"}`,
                           background: severity === v ? "var(--bg-danger)" : "transparent",
                           color: severity === v ? SEQ_CRASH : "var(--text-muted)",
@@ -11337,7 +11337,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
                   {sevNote && <div role="status" style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)", marginTop: 5 }}>{sevNote}</div>}
                   <button type="button" onClick={() => setCrashOpen((o) => !o)} aria-expanded={crashOpen}
                     style={{ marginTop: 8, width: "100%", padding: "7px 0", minHeight: 32, borderRadius: 6, cursor: "pointer", fontFamily: "inherit",
-                      fontSize: "var(--fs-label)", fontWeight: 600, color: SEQ_CRASH, background: crashOpen ? "var(--bg-danger)" : "transparent",
+                      fontSize: "var(--fs-label)", fontWeight: 700, color: SEQ_CRASH, background: crashOpen ? "var(--bg-danger)" : "transparent",
                       border: `1px solid ${SEQ_CRASH}` }}>
                     {crashOpen ? "Close crash editor" : "Edit the crash: real history or your own years"}
                   </button>
@@ -11346,7 +11346,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
               {s.id === "crash" && crashOpen && <SequenceBuilder p={p} onResult={onSeqResult} />}
 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
-                <span style={{ fontSize: "var(--fs-small)", color: measured ? "var(--positive)" : "var(--text-faint)", fontWeight: 600 }}>
+                <span style={{ fontSize: "var(--fs-small)", color: measured ? "var(--positive)" : "var(--text-faint)", fontWeight: 700 }}>
                   {measured ? `Precise, ${MC_PATHS_LABEL} paths` : est ? (estStale ? "previous inputs" : "fast estimate") : "run the quick check first"}
                 </span>
                 <button onClick={() => runFull(s)} disabled={isRunning || !est} className="mbtn" title={est ? undefined : "Run the quick check first"}
@@ -11392,8 +11392,8 @@ function FailedPathPanel({ failures, n }) {
   const cols = [["Age", "age", true], ["Stocks", "stock", true], ["Portfolio return", "ret"], ["Inflation", "infl"], ["Spend", "spend"], ["Income", "income"], ["Tax", "tax"], ["Start", "start"], ["End", "end", true]]
     .filter((c) => allCols || c[2]);
   const pct = (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}%`);
-  const th = { textAlign: "right", padding: "3px 8px", fontWeight: 600, color: "var(--text-faint)", whiteSpace: "nowrap" };
-  const td = { textAlign: "right", padding: "3px 8px", fontFamily: "'JetBrains Mono',monospace", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
+  const th = { textAlign: "right", padding: "3px 8px", fontWeight: 700, color: "var(--text-faint)", whiteSpace: "nowrap" };
+  const td = { textAlign: "right", padding: "3px 8px", fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
   return (
     <div className="chart-card" style={box}>
       <button type="button" className="ct" onClick={() => setOpen((v) => !v)} aria-expanded={open}
@@ -11485,7 +11485,7 @@ function SeqBars({ items, big }) {
                 ...(r < 0 ? { top: half, height: h, background: SEQ_CRASH } : { bottom: half, height: h, background: "var(--positive)" }) }} />
               <div style={{ position: "absolute", left: 0, right: 0, top: half, height: 1, background: "var(--divider)" }} />
             </div>
-            <div style={{ fontSize: big ? "var(--fs-label)" : "var(--fs-small)", fontFamily: "'JetBrains Mono',monospace", fontVariantNumeric: "tabular-nums", color: r < 0 ? "var(--negative)" : "var(--positive)", fontWeight: 700 }}>
+            <div style={{ fontSize: big ? "var(--fs-label)" : "var(--fs-small)", fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums", color: r < 0 ? "var(--negative)" : "var(--positive)", fontWeight: 700 }}>
               {r > 0 ? "+" : ""}{(r * 100).toFixed(0)}%
             </div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{it.label}</div>
@@ -11573,7 +11573,7 @@ function SequenceBuilder({ p, onResult }) {
                         style={{ textAlign: "left", padding: "10px 12px", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", minHeight: 72,
                           border: `1px solid ${on ? SEQ_CRASH : "var(--card-border)"}`, background: on ? "var(--bg-danger)" : "var(--card-bg)",
                           color: "var(--text-primary)" }}>
-                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 800, fontFamily: "'JetBrains Mono',monospace", color: on ? SEQ_CRASH : "var(--text-primary)" }}>{y}</div>
+                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, fontFamily: "var(--font-mono)", color: on ? SEQ_CRASH : "var(--text-primary)" }}>{y}</div>
                   <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)" }}>{SEQ_NAMES[y]}</div>
                 </button>
               );
@@ -11601,7 +11601,7 @@ function SequenceBuilder({ p, onResult }) {
                        onChange={(e) => setCustom((c) => c.map((x, j) => (j === i ? e.target.value : x)))}
                        onFocus={selectAllOnFocus}
                        style={{ ...SEQ_INPUT_STYLE, width: "100%", boxSizing: "border-box", minHeight: 42, fontSize: "var(--fs-h2)", fontWeight: 700, padding: "6px 8px",
-                         fontFamily: "'JetBrains Mono',monospace", fontVariantNumeric: "tabular-nums", color: Number(v) < 0 ? "var(--negative)" : SEQ_INPUT_STYLE.color }} />
+                         fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums", color: Number(v) < 0 ? "var(--negative)" : SEQ_INPUT_STYLE.color }} />
               </div>
             ))}
           </div>
@@ -11621,7 +11621,7 @@ function SequenceBuilder({ p, onResult }) {
                      setCustom(t);
                      setPasteNote(total > t.length ? `Kept the first ${t.length} of ${total} years.` : `Replaced your years with ${t.length} from the list.`);
                    }}
-                   style={{ ...SEQ_INPUT_STYLE, width: 220, fontFamily: "'JetBrains Mono',monospace" }} />
+                   style={{ ...SEQ_INPUT_STYLE, width: 220, fontFamily: "var(--font-mono)" }} />
           </div>
           {pasteNote && <div role="status" style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", marginTop: 6 }}>{pasteNote}</div>}
           {custom.length >= SEQ_MAX_CUSTOM_YEARS && (
@@ -11822,7 +11822,7 @@ function ScenariosTab({
                     padding: "2px 6px",
                     borderRadius: 4,
                     fontSize: "var(--fs-small)",
-                    fontFamily: "'JetBrains Mono',monospace",
+                    fontFamily: "var(--font-mono)",
                     background:
                       r < 0 ? "var(--tint-red-15)" : "var(--bg-success)",
                     color: r < 0 ? "var(--chart-1)" : "var(--positive)",
@@ -11861,7 +11861,7 @@ function ScenariosTab({
 }
 
 /**
- * Monte Carlo — ⚙ Advanced Settings.
+ * Monte Carlo — Advanced Settings.
  *
  * Simulation mechanics live here rather than in Profile, because they answer
  * "how do I run the model?", not "what is my plan?" — the same Proximity split
@@ -11943,7 +11943,7 @@ function MCAdvancedSettings({ p, onAssumptionChange }) {
   const sec = { background: "var(--row-highlight)", border: "1px solid var(--tint-white-08)", borderRadius: 9, padding: 14, marginBottom: 12 };
   const secHead = { fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-faint)", marginBottom: 10 };
   const row = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 10, flexWrap: "wrap" };
-  const lbl = { fontSize: "var(--fs-label)", color: "var(--text-secondary)", fontWeight: 600 };
+  const lbl = { fontSize: "var(--fs-label)", color: "var(--text-secondary)", fontWeight: 700 };
   const help = { fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.55, marginTop: -4, marginBottom: 10 };
   const kv = { display: "flex", justifyContent: "space-between", fontSize: "var(--fs-small)", marginBottom: 4 };
   const isDefaultRange = startYr === SAMPLE_START_YEAR && endYr === SAMPLE_END_YEAR;
@@ -11955,7 +11955,7 @@ function MCAdvancedSettings({ p, onAssumptionChange }) {
         <button type="button"
           style={{ padding: "5px 12px", fontSize: "var(--fs-small)", borderRadius: 7, cursor: "pointer",
             border: "1px solid var(--card-border)", background: "transparent", color: "var(--text-secondary)",
-            fontWeight: 600, whiteSpace: "nowrap" }}>
+            fontWeight: 700, whiteSpace: "nowrap" }}>
           Advanced Settings
         </button>
       }
@@ -11996,17 +11996,17 @@ function MCAdvancedSettings({ p, onAssumptionChange }) {
         <div style={{ borderTop: "1px solid var(--tint-white-08)", paddingTop: 10 }}>
           <div style={{ ...kv, fontWeight: 700, color: "var(--text-secondary)" }}>
             <span>{isDefaultRange ? "Sampling full history" : "Sampling a narrowed window"}</span>
-            <span style={{ fontFamily: "'JetBrains Mono',monospace" }}>{stat.years} · {stat.n} yrs</span>
+            <span style={{ fontFamily: "var(--font-mono)" }}>{stat.years} · {stat.n} yrs</span>
           </div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average equity year</span><span style={{ fontFamily: "'JetBrains Mono',monospace", color: "var(--text-primary)" }}>{(stat.eq * 100).toFixed(2)}%</span></div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average bond year</span><span style={{ fontFamily: "'JetBrains Mono',monospace", color: "var(--text-primary)" }}>{(stat.bond * 100).toFixed(2)}%</span></div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average inflation</span><span style={{ fontFamily: "'JetBrains Mono',monospace", color: "var(--text-primary)" }}>{(stat.infl * 100).toFixed(2)}%</span></div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Worst equity year in window</span><span style={{ fontFamily: "'JetBrains Mono',monospace", color: "#f87171" }}>{(stat.worst * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average equity year</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.eq * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average bond year</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.bond * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average inflation</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.infl * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Worst equity year in window</span><span style={{ fontFamily: "var(--font-mono)", color: "#f87171" }}>{(stat.worst * 100).toFixed(2)}%</span></div>
         </div>
         {!isDefaultRange && (
           <button type="button" onClick={() => { set("mcRangeStart", SAMPLE_START_YEAR); set("mcRangeEnd", SAMPLE_END_YEAR); }}
             style={{ marginTop: 10, padding: "4px 10px", fontSize: "var(--fs-small)", borderRadius: 6, cursor: "pointer",
-              border: "1px solid var(--card-border)", background: "transparent", color: "var(--accent-teal)", fontWeight: 600 }}>
+              border: "1px solid var(--card-border)", background: "transparent", color: "var(--accent-teal)", fontWeight: 700 }}>
             Reset to full history ({SAMPLE_START_YEAR}–{SAMPLE_END_YEAR})
           </button>
         )}
@@ -12052,7 +12052,7 @@ function MCAdvancedSettings({ p, onAssumptionChange }) {
             </span>
           </div>
           <div style={row}>
-            <span style={{ ...lbl, fontWeight: 500, color: "var(--text-muted)" }}>Switch to the second mix at age</span>
+            <span style={{ ...lbl, fontWeight: 400, color: "var(--text-muted)" }}>Switch to the second mix at age</span>
             <input
               type="number"
               value={p.glidepathSwitchAge ?? ""}
@@ -12240,7 +12240,7 @@ function VerdictHeader({ mc, stress, real = false, inf = 0, endAge, currentAge, 
 
   const fact = { display: "flex", flexDirection: "column", gap: 1, minWidth: 0 };
   const k = { fontSize: "var(--fs-small)", color: "var(--text-faint)", whiteSpace: "nowrap" };
-  const v = { fontSize: "var(--fs-h2)", fontWeight: 800, fontFamily: "var(--font-mono)", lineHeight: 1.1, whiteSpace: "nowrap" };
+  const v = { fontSize: "var(--fs-h2)", fontWeight: 700, fontFamily: "var(--font-mono)", lineHeight: 1.1, whiteSpace: "nowrap" };
   const sep = { width: 1, alignSelf: "stretch", background: "var(--divider)", flexShrink: 0 };
 
   return (
@@ -12287,7 +12287,7 @@ function VerdictHeader({ mc, stress, real = false, inf = 0, endAge, currentAge, 
       <div style={sep} />
       <div style={fact}>
         <InfoModal title="Your headline answers" accent={INFO_ACCENT.method}
-          trigger={<span aria-label="What are these numbers?" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, color: INFO_ACCENT.method, fontSize: "var(--fs-small)", fontWeight: 600 }}><InfoIcon size={13} /> What are these?</span>}>
+          trigger={<span aria-label="What are these numbers?" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, color: INFO_ACCENT.method, fontSize: "var(--fs-small)", fontWeight: 700 }}><InfoIcon size={13} /> What are these?</span>}>
           <ModalLede>These numbers answer the questions that actually matter, before you open a single tab.</ModalLede>
           <ModalP><Em color={INFO_ACCENT.money}>Withdrawal rate</Em> — first-year spending net of guaranteed income, divided by the portfolio at retirement, against a {(swrBenchmark * 100).toFixed(0)}% benchmark. It sizes the draw the plan starts from; the success rate on the card above is what says whether that rate holds to age {endAge}.</ModalP>
           <ModalP><Em color={INFO_ACCENT.positive}>Money outlives you</Em> — the same paths, re-weighted by your odds of actually being alive at each failure age. It is always at least as high as the funded-to-age success rate on the card above, and it answers the actuarial question rather than the worst-case one.</ModalP>
@@ -12384,33 +12384,15 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
   // drivers, how many saved checkpoints). Without it, collapsing hides not
   // just the detail but the fact that there's any.
 
-  const SectionHeader = ({ label, open, onToggle, color = "var(--accent-teal)", hint }) => (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-expanded={open}
-      onClick={onToggle}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); } }}
-      style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, cursor: "pointer", padding: "10px 0", borderBottom: "1px solid var(--tint-white-07)", marginBottom: open ? 14 : 0 }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flexWrap: "wrap" }}>
-        <span style={{ fontSize: "var(--fs-small)", color, display: "inline-block", transform: open ? "rotate(90deg)" : "none", transition: "transform 120ms ease" }}>▶</span>
-        <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color }}>{label}</div>
-        {hint && <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{hint}</span>}
-      </div>
-      <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{open ? "Hide" : "Show"}</div>
-    </div>
-  );
-
   const InputCard = ({ title, rows }) => (
     <div style={{ background: "var(--row-highlight)", border: "1px solid var(--tint-white-08)", borderRadius: 9, padding: 14 }}>
-      <div style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: "var(--text-faint)", marginBottom: 10 }}>{title}</div>
+      <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-faint)", marginBottom: 10 }}>{title}</div>
       {/* Index in the key: rows are now generated per cash-flow event, and two
           events can legitimately produce the same label ("↳ into taxable"). */}
       {rows.map(([label, val], i) => (
         <div key={`${label}|${i}`} style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 6, fontSize: "var(--fs-label)" }}>
           <span style={{ color: "var(--text-muted)" }}>{label}</span>
-          <span style={{ color: "var(--text-primary)", fontFamily: "'JetBrains Mono',monospace", fontWeight: 500, textAlign: "right" }}>{val}</span>
+          <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)", fontWeight: 400, textAlign: "right" }}>{val}</span>
         </div>
       ))}
     </div>
@@ -12497,7 +12479,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 18px", padding: "0 2px", fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>
           <span>Balance at age {params.endAge} · {dollarBasis}</span>
           {[["10th", "p10", "10th"], ["25th", "p25", "25th"], ["Median", "p50", "Median"], ["75th", "p75", "75th"], ["90th", "p90", "90th"]].map(([l, k, c]) => (
-            <span key={k}>{l} <strong style={{ color: FAN_COLORS[c], fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(termAt(k))}</strong></span>
+            <span key={k}>{l} <strong style={{ color: FAN_COLORS[c], fontFamily: "var(--font-mono)" }}>{fmtDollar(termAt(k))}</strong></span>
           ))}
         </div>
       )}
@@ -12519,16 +12501,16 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         };
         return (
           <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: "12px 16px" }}>
-            <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>What's driving this</div>
+            <div style={{ ...SECTION_TITLE_STYLE, marginBottom: 4 }}>What's Driving This</div>
             {ex.drivers.map((d, i) => {
               const t = tone[d.severity];
               return (
                 <details key={d.id} open={i === 0 && d.severity === "risk"} style={{ borderTop: i ? "1px solid var(--divider)" : "none" }}>
                   <summary style={{ cursor: "pointer", padding: "8px 0", fontSize: "var(--fs-label)" }}>
                     <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px", width: "calc(100% - 20px)", verticalAlign: "top" }}>
-                      <span style={{ flex: "1 1 180px", minWidth: 0, fontWeight: 600, color: "var(--text-primary)" }}>{d.label}</span>
+                      <span style={{ flex: "1 1 180px", minWidth: 0, fontWeight: 700, color: "var(--text-primary)" }}>{d.label}</span>
                       <span style={{ fontSize: "var(--fs-small)", color: t.fg, whiteSpace: "nowrap" }}>{t.tag}</span>
-                      <span style={{ fontWeight: 700, color: t.fg, fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}>{d.value}</span>
+                      <span style={{ fontWeight: 700, color: t.fg, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>{d.value}</span>
                     </span>
                   </summary>
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55, paddingBottom: 10 }}>
@@ -12554,7 +12536,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
 
       {/* Inputs collapsible — source of record for every model assumption. */}
       <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: 16, scrollMarginTop: 16 }}>
-        <SectionHeader label="Simulation inputs & assumptions" open={showInputs} onToggle={() => setShowInputs(!showInputs)}
+        <SectionHeader label="Simulation Inputs & Assumptions" open={showInputs} onToggle={() => setShowInputs(!showInputs)}
           hint={[
             getStrategyLabel(resolveStrategy(withdrawalStrategy)),
             params.smile !== false ? "spending declines with age" : "flat spending",
@@ -12564,7 +12546,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         {showInputs && (
           <>
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: "#0ea5e9", marginBottom: 10 }}>ACCUMULATION PHASE ({accPhase})</div>
+              <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 10 }}>Accumulation Phase ({accPhase})</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
                 <InputCard title="Starting Balances" rows={[...(params.accounts || []).filter(a => (a.balance || 0) > 0).map(a => [a.name || a.category, fmtDollar(a.balance || 0)]), ["Total liquid", fmtDollar(params.port)]]} />
                 {/* "Total savings" used to print `params.contrib` alone —
@@ -12597,7 +12579,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
               </div>
             </div>
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: "var(--accent-purple)", marginBottom: 10 }}>WITHDRAWAL PHASE ({retPhase})</div>
+              <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 10 }}>Withdrawal Phase ({retPhase})</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
                 {/* Reports the smile curve the engine actually runs. This
                     used to claim fixed bands ("115% until 74, then 85%")
@@ -12626,7 +12608,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
                 inheritance read as a $1M expense. */}
             {(cfInflows.length > 0 || cfOutflows.length > 0) && (
               <div style={{ marginBottom: 14 }}>
-                <div style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: "var(--accent-gold)", marginBottom: 10 }}>
+                <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-gold)", marginBottom: 10 }}>
                   ONE-OFF CASH FLOWS ({cfInflows.length + cfOutflows.length} event{cfInflows.length + cfOutflows.length === 1 ? "" : "s"})
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
@@ -12652,7 +12634,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
               </div>
             )}
             <div>
-              <div style={{ fontSize: "var(--fs-small)", fontWeight: 600, color: "var(--positive)", marginBottom: 10 }}>MARKET &amp; STATISTICAL MODEL</div>
+              <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--positive)", marginBottom: 10 }}>MARKET &amp; STATISTICAL MODEL</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
                 <InputCard title="Return Distribution" rows={[["Model", "Historical bootstrap"], ["Equity data", `${SAMPLE_YEARS}yr S&P 500 (${SAMPLE_START_YEAR}–${SAMPLE_END_YEAR})`], [`Pre-retire mix (${params.preRetireEq ?? 91}/${100 - (params.preRetireEq ?? 91)})`, "Equity / Bonds"], [`Post-retire mix (${params.postRetireEq ?? 70}/${100 - (params.postRetireEq ?? 70)})`, "Equity / Bonds"]]} />
                 <InputCard title="Inflation & Guardrails" rows={[["Inflation", "Historical bootstrap"], ["Inflation source", `CPI for the same years (${SAMPLE_START_YEAR}–${SAMPLE_END_YEAR})`], ["GK floor", fmtDollar(params.gkFloor) + "/yr"], ["GK ceiling", fmtDollar(params.gkCeiling) + "/yr"]]} />
@@ -12741,7 +12723,7 @@ function MortgageTab({ values, onChange }) {
       {/* Read-only summary. The one editor lives in Plan inputs > Real Estate & Debt. */}
       <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-          <div style={{ fontSize: "var(--fs-label)", fontWeight:600, color:"var(--text-primary)" }}>Properties</div>
+          <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color:"var(--text-primary)" }}>Properties</div>
           {nav && (
             <button type="button" className="cfg-btn" style={{ width:"auto", margin:0, padding:"6px 14px" }}
               onClick={() => nav("assumptions", null, PROFILE_STEP_REAL_ESTATE)}>
@@ -13539,7 +13521,7 @@ function ActionPlanRow({ card, isSelected, onClick }) {
         <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: C.label, marginBottom: 1, display: "flex", alignItems: "center", gap: 5 }}>
           {card.category}
           {card.isLiveData  && <span style={{ color: "var(--chart-5)",  fontSize: "var(--fs-small)" }}>LIVE</span>}
-          {card.aiGenerated && !card.isLiveData && <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)" }}>✦ AI</span>}
+          {card.aiGenerated && !card.isLiveData && <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)" }}>AI</span>}
           {card.aiChecked && (
             <span style={{
               background: card.aiNote ? "var(--tint-indigo-15)" : "rgba(71,85,105,0.18)",
@@ -13551,7 +13533,7 @@ function ActionPlanRow({ card, isSelected, onClick }) {
             </span>
           )}
         </div>
-        <div style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <div style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)", fontWeight: 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {card.action}
         </div>
       </div>
@@ -13589,10 +13571,10 @@ function CardDetailPanel({ card, onClose }) {
             }}>{label}</span>
             <span style={{
               background: "var(--tint-white-06)", color: "var(--text-secondary)",
-              borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", fontWeight: 600,
+              borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", fontWeight: 700,
             }}>{card.category}</span>
-            {card.isLiveData  && <span style={{ background: "rgba(6,182,212,0.1)", color: "var(--chart-5)", borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", fontWeight: 700 }}>🌐 LIVE</span>}
-            {card.aiGenerated && !card.isLiveData && <span style={{ background: "rgba(167,139,250,0.1)", color: "var(--accent-purple)", borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", fontWeight: 700 }}>✦ AI</span>}
+            {card.isLiveData  && <span style={{ background: "rgba(6,182,212,0.1)", color: "var(--chart-5)", borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", fontWeight: 700 }}>LIVE</span>}
+            {card.aiGenerated && !card.isLiveData && <span style={{ background: "rgba(167,139,250,0.1)", color: "var(--accent-purple)", borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", fontWeight: 700 }}>AI</span>}
           </div>
           <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--text-primary)", lineHeight: 1.4 }}>{card.action}</div>
         </div>
@@ -13610,7 +13592,7 @@ function CardDetailPanel({ card, onClose }) {
       {/* What to do */}
       {steps.length > 0 && (
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-faint)", marginBottom: 8 }}>WHAT TO DO</div>
+          <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-faint)", marginBottom: 8 }}>What To Do</div>
           {steps.map((step, i) => (
             <div key={i} style={{ display: "flex", gap: 10, marginBottom: 8, alignItems: "flex-start" }}>
               <div style={{
@@ -13631,7 +13613,7 @@ function CardDetailPanel({ card, onClose }) {
           background: "rgba(99,102,241,0.06)", border: "1px solid rgba(99,102,241,0.18)",
           borderRadius: 8, padding: "10px 14px", marginBottom: 14,
         }}>
-          <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--chart-4)", marginBottom: 4 }}>AI INSIGHT</div>
+          <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--chart-4)", marginBottom: 4 }}>AI Insight</div>
           <div style={{ fontSize: "var(--fs-label)", color: "var(--accent-purple)", lineHeight: 1.55 }}>{card.aiNote}</div>
         </div>
       ) : card.aiChecked ? (
@@ -13805,9 +13787,9 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
             title={aiDisabledReason}
             style={{
               padding: "8px 18px", borderRadius: 8, border: "none", flexShrink: 0,
-              background: canRunAI ? "linear-gradient(135deg, #7c3aed, #9a9cff)" : "var(--row-highlight)",
-              color: canRunAI ? "white" : "var(--text-faint)",
-              fontSize: "var(--fs-body)", fontWeight: 600,
+              background: canRunAI ? "var(--accent)" : "var(--row-highlight)",
+              color: canRunAI ? "var(--bg-base)" : "var(--text-faint)",
+              fontSize: "var(--fs-body)", fontWeight: 700,
               cursor: canRunAI ? "pointer" : "not-allowed",
               display: "flex", alignItems: "center", gap: 6,
               boxShadow: canRunAI ? "0 2px 8px rgba(124,58,237,0.3)" : "none",
@@ -13822,7 +13804,7 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
           )}
           {!loadingAI && !cards && profileReady && !hasAiAccess && !BILLING_ENABLED && (
             <span style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)" }}>
-              🔒 Add a free Gemini key in <GoStep step={PROFILE_STEP_SETTINGS}>Plan inputs → Settings</GoStep> ·{" "}
+              Add a free Gemini key in <GoStep step={PROFILE_STEP_SETTINGS}>Plan inputs → Settings</GoStep> ·{" "}
               <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-gold)", textDecoration: "underline" }}>
                 Get one here
               </a>
@@ -13886,7 +13868,7 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
                       marginTop: 6, background: "rgba(13,148,136,0.18)",
                       border: "1px solid var(--tint-sky-45)", color: "var(--accent-teal)",
                       borderRadius: 6, padding: "5px 12px", fontSize: "var(--fs-label)",
-                      fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap",
+                      fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
                     }}
                   >
                     Restore my credits
@@ -13901,10 +13883,10 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
             <button
               onClick={() => setShowBuyModal(true)}
               style={{
-                background:   "linear-gradient(135deg, #7c3aed, #9a9cff)",
-                border:       "none", color: "white",
+                background:   "var(--accent)",
+                border:       "none", color: "var(--bg-base)",
                 borderRadius: 8, padding: "8px 16px",
-                fontSize: "var(--fs-body)", fontWeight: 600, cursor: "pointer",
+                fontSize: "var(--fs-body)", fontWeight: 700, cursor: "pointer",
                 boxShadow:    "0 2px 8px rgba(124,58,237,0.3)",
                 whiteSpace:   "nowrap",
               }}
@@ -13940,7 +13922,7 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
               cursor:       "help",
             }}
           >
-            <div style={{ fontSize: "var(--fs-h1)", lineHeight: 1 }}>🚧</div>
+            <div style={{ fontSize: "var(--fs-h1)", lineHeight: 1 }}></div>
             <div>
               <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-gold)", marginBottom: 2 }}>
                 AiRA Credits
@@ -13998,20 +13980,20 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
               Retirement Date Solver — Target {fmtDollar(target)}
             </div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 8 }}>
-              Portfolio today: <span style={{ color: "var(--text-primary)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(currentPort)}</span>
+              Portfolio today: <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</span>
               &nbsp;·&nbsp;Planned retirement: <span style={{ color: "var(--text-primary)" }}>age {retireAge}</span>
               {/* Household total — this drives a retirement-date answer, so
                   quoting the 401(k) line alone understated the saving that
                   gets the user there, and ignored a working spouse entirely. */}
-              &nbsp;·&nbsp;Annual contrib: <span style={{ color: "var(--text-primary)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(householdAnnualContribution(params))}</span>
+              &nbsp;·&nbsp;Annual contrib: <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(householdAnnualContribution(params))}</span>
             </div>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--fs-label)" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--tint-white-06)" }}>
-                  <th style={{ textAlign: "left", color: "var(--text-faint)", fontWeight: 600, paddingBottom: 4 }}>Scenario</th>
-                  <th style={{ textAlign: "center", color: "var(--text-faint)", fontWeight: 600, paddingBottom: 4 }}>Return</th>
-                  <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 600, paddingBottom: 4 }}>Hits {fmtDollar(target)}</th>
-                  <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 600, paddingBottom: 4 }}>vs. Plan</th>
+                  <th style={{ textAlign: "left", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Scenario</th>
+                  <th style={{ textAlign: "center", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Return</th>
+                  <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Hits {fmtDollar(target)}</th>
+                  <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>vs. Plan</th>
                 </tr>
               </thead>
               <tbody>
@@ -14021,11 +14003,11 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
                   return (
                     <tr key={r.label} style={{ borderBottom: "1px solid var(--tint-white-04)" }}>
                       <td style={{ color: "var(--text-secondary)", padding: "4px 0" }}>{r.label}</td>
-                      <td style={{ textAlign: "center", color: "var(--text-secondary)", fontFamily: "'JetBrains Mono',monospace" }}>{(r.rate * 100).toFixed(1)}%</td>
-                      <td style={{ textAlign: "right", color, fontWeight: 600, fontFamily: "'JetBrains Mono',monospace" }}>
+                      <td style={{ textAlign: "center", color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>{(r.rate * 100).toFixed(1)}%</td>
+                      <td style={{ textAlign: "right", color, fontWeight: 700, fontFamily: "var(--font-mono)" }}>
                         {r.crossoverAge != null ? `Age ${r.crossoverAge}` : "> 80"}
                       </td>
-                      <td style={{ textAlign: "right", color, fontFamily: "'JetBrains Mono',monospace" }}>
+                      <td style={{ textAlign: "right", color, fontFamily: "var(--font-mono)" }}>
                         {diff == null ? "—" : diff === 0 ? "On target" : diff < 0 ? `${Math.abs(diff)}yr early` : `${diff}yr late`}
                       </td>
                     </tr>
@@ -14068,7 +14050,7 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
                     border:       `1px solid ${filterPriority === f.key ? "rgba(255,255,255,0.2)" : "var(--tint-white-07)"}`,
                     color:        filterPriority === f.key ? (f.key === "all" ? "var(--text-primary)" : f.active) : f.color,
                     borderRadius: 6, padding: "4px 12px",
-                    fontSize: "var(--fs-label)", fontWeight: 600, cursor: "pointer",
+                    fontSize: "var(--fs-label)", fontWeight: 700, cursor: "pointer",
                   }}
                 >
                   {f.label} <span style={{ opacity: 0.7, fontSize: "var(--fs-small)" }}>{f.count}</span>
@@ -14080,10 +14062,10 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
                 disabled={!canLive}
                 title={canLive ? "Search the web for current IRS limits, SS COLA, Medicare premiums, and more" : "Add a Gemini API key to enable live search"}
                 style={{
-                  background:   !canLive ? "var(--card-bg)" : loadingLive ? "var(--row-highlight)" : "linear-gradient(135deg, #0e7490, var(--chart-5))",
-                  border:       "none", color: !canLive || loadingLive ? "var(--text-faint)" : "white",
+                  background:   !canLive ? "var(--card-bg)" : loadingLive ? "var(--row-highlight)" : "var(--accent)",
+                  border:       "none", color: !canLive || loadingLive ? "var(--text-faint)" : "var(--bg-base)",
                   borderRadius: 7, padding: "5px 14px",
-                  fontSize: "var(--fs-label)", fontWeight: 600, cursor: canLive && !loadingLive ? "pointer" : "not-allowed",
+                  fontSize: "var(--fs-label)", fontWeight: 700, cursor: canLive && !loadingLive ? "pointer" : "not-allowed",
                   whiteSpace:   "nowrap",
                   boxShadow:    canLive && !loadingLive ? "0 2px 8px rgba(6,182,212,0.25)" : "none",
                 }}
@@ -14188,7 +14170,7 @@ function RealEstateStep({ values, onChange }) {
     <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
         <div>
-          <div style={{ fontSize: "var(--fs-h2)", fontWeight:600, color:"var(--text-primary)" }}>Real Estate &amp; Debt</div>
+          <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color:"var(--text-primary)" }}>Real Estate &amp; Debt</div>
           <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)" }}>Property values, mortgages, and rental income used by the plan.</div>
         </div>
         {properties.length < 5 && (
@@ -14213,7 +14195,7 @@ function RealEstateStep({ values, onChange }) {
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
               <input type="text" value={prop.label}
                 onChange={e => updateProp(prop.id, "label", e.target.value)}
-                style={{ fontSize: "var(--fs-body)", fontWeight:600, color:"var(--text-primary)",
+                style={{ fontSize: "var(--fs-body)", fontWeight: 700, color:"var(--text-primary)",
                   background:"transparent", border:"none", outline:"none",
                   borderBottom:"1px solid var(--tint-white-12)",
                   padding:"2px 0", width:180, fontFamily:"'DM Sans',sans-serif" }}/>
@@ -14262,7 +14244,7 @@ function RealEstateStep({ values, onChange }) {
             <div style={{ display:"flex", alignItems:"center", gap:12 }}>
               <span style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)" }}>Net equity:</span>
               <span style={{ fontSize: "var(--fs-body)", fontWeight:700,
-                fontFamily:"'JetBrains Mono',monospace",
+                fontFamily:"var(--font-mono)",
                 color: equity >= 0 ? "var(--positive)" : "var(--chart-1)" }}>
                 {equity < 0 ? "-" : ""}{fmtDollar(Math.abs(equity))}
               </span>
@@ -14369,10 +14351,10 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
    * for it would assert something false.
    */
   const STEPS = [
-    { label: "About You", icon: "👤", sub: `You are ${ageFromDob(values.dob) ?? values.currentAge} yrs old` },
-    { label: "Current Savings", icon: "💰", sub: `Net worth of ${fmtDollar(values.port)} saved. Congratulations!` },
+    { label: "About You", icon: "", sub: `You are ${ageFromDob(values.dob) ?? values.currentAge} yrs old` },
+    { label: "Current Savings", icon: "", sub: `Net worth of ${fmtDollar(values.port)} saved. Congratulations!` },
     {
-      label: "Money In", icon: "💵",
+      label: "Money In", icon: "",
       // Money In holds both the working-years contributions and every
       // recurring retirement stream (SS, rental, pensions, other income).
       // The old subtitle read only the contribution figure, so a retired
@@ -14388,7 +14370,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
       })(),
     },
     {
-      label: "Spending & Expenses", icon: "💸",
+      label: "Spending & Expenses", icon: "",
       sub: values.spImportMeta
         ? (values.spImportMeta.mode === "multi"
             ? `Multi-year budget · ${values.spImportMeta.years} yrs`
@@ -14396,7 +14378,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
         : `Spending ${fmtDollar((values.sp || 0) + (values.spOutOfCountry != null ? values.spOutOfCountry : (values.spSpendOutofState || 0)))}/yr`,
     },
     {
-      label: "Real Estate & Debt", icon: "🏠",
+      label: "Real Estate & Debt", icon: "",
       sub: (() => {
         const props = values.properties || [];
         const v = props.reduce((a, x) => a + (x.value || 0), 0);
@@ -14404,8 +14386,8 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
         return v || m ? `${fmtDollar(v)} property · ${fmtDollar(m)} mortgage` : "Home value, mortgage, rental income";
       })(),
     },
-    { label: "Retirement Plan", icon: "🎯", sub: `Projected Retirement Age ${values.retireAge}` },
-    { label: "Settings", icon: "⚙️", sub: "Calculation & app settings", isSettings: true },
+    { label: "Retirement Plan", icon: "", sub: `Projected Retirement Age ${values.retireAge}` },
+    { label: "Settings", icon: "", sub: "Calculation & app settings", isSettings: true },
   ];
 
   const PANELS = [
@@ -14489,7 +14471,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
               }}
             />
             <div>
-              <div style={{ fontSize: "var(--fs-h2)", fontWeight: 600, color: i === step ? "var(--text-primary)" : "var(--text-muted)" }}>
+              <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: i === step ? "var(--text-primary)" : "var(--text-muted)" }}>
                 {s.icon} {s.label}
               </div>
               <div style={{ fontSize: "var(--fs-body)", color: "var(--text-muted)" }}>{s.sub}</div>
@@ -14517,7 +14499,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <div style={{ fontSize: "var(--fs-label)", fontWeight: 600, color: "var(--accent-teal)", display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)", display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--positive)", display: "inline-block", boxShadow: "0 0 6px var(--positive)" }} />
               Auto-save on
             </div>
@@ -14553,12 +14535,12 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
                 padding: "6px 14px",
                 borderRadius: 7,
                 border: "none",
-                background: "linear-gradient(135deg,#0d9488,var(--positive))",
-                color: "white",
+                background: "var(--accent)",
+                color: "var(--bg-base)",
                 cursor: "pointer",
                 fontSize: "var(--fs-small)",
                 fontFamily: "inherit",
-                fontWeight: 600,
+                fontWeight: 700,
               }}
             >
               Save
@@ -14618,12 +14600,12 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
               padding: "7px 18px",
               borderRadius: 7,
               border: "none",
-              background: step === 0 ? "var(--row-highlight)" : "linear-gradient(135deg,#0d9488,var(--positive))",
-              color: step === 0 ? "#334155" : "white",
+              background: step === 0 ? "var(--row-highlight)" : "var(--accent)",
+              color: step === 0 ? "var(--text-faint)" : "var(--bg-base)",
               cursor: step === 0 ? "not-allowed" : "pointer",
               fontSize: "var(--fs-label)",
               fontFamily: "inherit",
-              fontWeight: 600,
+              fontWeight: 700,
               opacity: step === 0 ? 0.4 : 1,
             }}
           >
@@ -14639,12 +14621,12 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
               padding: "7px 18px",
               borderRadius: 7,
               border: "none",
-              background: step === STEPS.length - 1 ? "var(--row-highlight)" : "linear-gradient(135deg,#0d9488,var(--positive))",
-              color: step === STEPS.length - 1 ? "#334155" : "white",
+              background: step === STEPS.length - 1 ? "var(--row-highlight)" : "var(--accent)",
+              color: step === STEPS.length - 1 ? "var(--text-faint)" : "var(--bg-base)",
               cursor: step === STEPS.length - 1 ? "not-allowed" : "pointer",
               fontSize: "var(--fs-label)",
               fontFamily: "inherit",
-              fontWeight: 600,
+              fontWeight: 700,
               opacity: step === STEPS.length - 1 ? 0.4 : 1,
             }}
           >
@@ -14680,7 +14662,7 @@ function WFieldRow({ label, helper, children }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: "var(--fs-body)", fontWeight: 500, color: "var(--text-primary)", marginBottom: 2 }}>{label}</div>
+        <div style={{ fontSize: "var(--fs-body)", fontWeight: 400, color: "var(--text-primary)", marginBottom: 2 }}>{label}</div>
         {helper && <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.4 }}>{helper}</div>}
       </div>
       <div style={{ marginLeft: 16, minWidth: 130, textAlign: "right" }}>
@@ -14730,11 +14712,11 @@ function AccountSplitEditor({ acct, color, onChangeSplits, onClose }) {
           <input
             type="number" min={0} max={100} value={s.pct}
             onChange={e => update(i, { pct: clampPct(e.target.value) })}
-            style={{ width: 52, fontSize: "var(--fs-small)", color: "var(--text-primary)", background: "transparent", border: "1px solid var(--tint-white-10)", borderRadius: 4, padding: "2px 6px", textAlign: "right", outline: "none", fontFamily: "'JetBrains Mono',monospace" }}
+            style={{ width: 52, fontSize: "var(--fs-small)", color: "var(--text-primary)", background: "transparent", border: "1px solid var(--tint-white-10)", borderRadius: 4, padding: "2px 6px", textAlign: "right", outline: "none", fontFamily: "var(--font-mono)" }}
                 onFocus={selectAllOnFocus}
               />
           <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>%</span>
-          <span style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontFamily: "'JetBrains Mono',monospace", minWidth: 78, textAlign: "right" }}>{fmtDollar(bal * (Number(s.pct) || 0) / 100)}</span>
+          <span style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontFamily: "var(--font-mono)", minWidth: 78, textAlign: "right" }}>{fmtDollar(bal * (Number(s.pct) || 0) / 100)}</span>
           <button onClick={() => onChangeSplits(splits.filter((_, j) => j !== i))} title="Remove this slice"
             style={{ background: "transparent", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "var(--fs-body)", opacity: 0.6 }}>×</button>
         </div>
@@ -14830,7 +14812,7 @@ function SavingsPanel({ values, onChange }) {
         const catAccounts = accounts.filter(a => a.category === cat.key);
         return (
           <div key={cat.key} style={{ background: "var(--tint-white-02)", borderRadius: 8, borderLeft: `3px solid ${cat.color}`, padding: "8px 12px" }}>
-            <div style={{ fontSize: "var(--fs-small)", color: cat.color, fontWeight: 600, marginBottom: 8 }}>{cat.label}</div>
+            <div style={{ fontSize: "var(--fs-small)", color: cat.color, fontWeight: 700, marginBottom: 8 }}>{cat.label}</div>
             {catAccounts.map(acct => {
               const hasSplits = Array.isArray(acct.splits) && acct.splits.length > 0;
               const editing = splitEditId === acct.id;
@@ -14849,7 +14831,7 @@ function SavingsPanel({ values, onChange }) {
                     <ANumInput value={acct.balance || 0} onSet={(v) => handleBalance(acct.id, v)} min={0} max={999_000_000_000} step={5000} />
                   </div>
                   {hasSplits ? (
-                    <span title="Split across buckets — click 🔀 to edit" style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: cat.color, fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}>
+                    <span title="Split across buckets — click Split to edit" style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: cat.color, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>
                       {acct.splits.map(s => `${s.pct}%·B${s.bucket}`).join("  ")}
                     </span>
                   ) : (
@@ -14888,7 +14870,7 @@ function SavingsPanel({ values, onChange }) {
                   }}
                     onMouseEnter={e => { if (!(hasSplits || editing)) { e.currentTarget.style.background = withAlpha(cat.color, "33"); e.currentTarget.style.filter = "none"; } }}
                     onMouseLeave={e => { if (!(hasSplits || editing)) { e.currentTarget.style.background = withAlpha(cat.color, "14"); e.currentTarget.style.filter = "opacity(0.85)"; } }}
-                  >🔀</button>
+                  >Split</button>
                   <button
                     onClick={() => removeAccount(acct.id)}
                     style={{ background: "transparent", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "var(--fs-body)", padding: "2px 4px", opacity: 0.5 }}
@@ -14921,9 +14903,9 @@ function SavingsPanel({ values, onChange }) {
               <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--tint-white-06)" }}>
                 <button
                   onClick={() => setShowTaxAssumptions(v => !v)}
-                  style={{ background: "transparent", border: "none", color: cat.color, fontSize: "var(--fs-small)", fontWeight: 600, cursor: "pointer", padding: 0 }}
+                  style={{ background: "transparent", border: "none", color: cat.color, fontSize: "var(--fs-small)", fontWeight: 700, cursor: "pointer", padding: 0 }}
                 >
-                  {showTaxAssumptions ? "▾" : "▸"} ⚙ Tax assumptions
+                  {showTaxAssumptions ? "▾" : "▸"} Tax assumptions
                 </button>
                 {showTaxAssumptions && (
                   <div style={{ marginTop: 8 }}>
@@ -14966,10 +14948,10 @@ function SavingsPanel({ values, onChange }) {
         <div style={{ marginTop: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
             <span style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)" }}>Progress</span>
-            <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace" }}>{percentToGoal.toFixed(1)}%</span>
+            <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{percentToGoal.toFixed(1)}%</span>
           </div>
           <div style={{ height: 10, background: "var(--tint-white-10)", borderRadius: 5, overflow: "hidden" }}>
-            <div style={{ width: `${percentToGoal}%`, height: "100%", background: "linear-gradient(90deg,#0d9488,var(--positive))", borderRadius: 5 }} />
+            <div style={{ width: `${percentToGoal}%`, height: "100%", background: "var(--positive)", borderRadius: 5 }} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 6, marginTop: 12 }}>
             {[
@@ -14981,7 +14963,7 @@ function SavingsPanel({ values, onChange }) {
             ].map(s => (
               <div key={s.label} style={{ textAlign: "center" }}>
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{s.label}</div>
-                <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: s.color, fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(s.val)}</div>
+                <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: s.color, fontFamily: "var(--font-mono)" }}>{fmtDollar(s.val)}</div>
               </div>
             ))}
           </div>
@@ -15024,7 +15006,7 @@ function AboutYouPanel({ values, onChange }) {
             value={values.name || ""}
             placeholder="Full Name"
             onChange={(e) => onChange("name", e.target.value)}
-            style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace" }}
+            style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
           />
         </ARow>
         <ARow
@@ -15106,7 +15088,7 @@ function AboutYouPanel({ values, onChange }) {
         ].map((m) => (
           <div key={m.label}>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>{m.label}</div>
-            <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: m.color, fontFamily: "'JetBrains Mono',monospace", lineHeight: 1.2 }}>
+            <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: m.color, fontFamily: "var(--font-mono)", lineHeight: 1.2 }}>
               {m.val}
             </div>
           </div>
@@ -15124,7 +15106,7 @@ function ARow({ label, desc, children }) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 0", borderBottom:"1px solid var(--tint-white-06)" }}>
       <div>
-        <div style={{ fontSize: "var(--fs-label)", color:"var(--text-primary)", fontWeight:500 }}>{label}</div>
+        <div style={{ fontSize: "var(--fs-label)", color:"var(--text-primary)", fontWeight: 400 }}>{label}</div>
         {desc && <div style={{ fontSize: "var(--fs-label)", color:"var(--text-secondary)", marginTop:2 }}>{desc}</div>}
       </div>
       <div style={{ marginLeft:16, flexShrink:0 }}>{children}</div>
@@ -15264,7 +15246,7 @@ function ANumInput({ value, onSet, min, max, step, suffix = "", plain = false })
           borderRadius: 6,
           padding: "4px 8px",
           fontSize: "var(--fs-label)",
-          fontFamily: "'JetBrains Mono',monospace",
+          fontFamily: "var(--font-mono)",
           textAlign: "right",
         }}
       />
@@ -15278,7 +15260,7 @@ function AStateSelect({ value, onSet }) {
     <select
       value={value || "NJ"}
       onChange={(e) => onSet(e.target.value)}
-      style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"'JetBrains Mono',monospace" }}
+      style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)" }}
     >
       {Object.entries(STATE_BRACKETS).map(([state, entry]) => {
         const br = entry?.mfj ?? entry?.single;
@@ -15296,7 +15278,7 @@ function ADateInput({ value, onSet, max }) {
       value={value}
       onSet={onSet}
       max={max}
-      style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"'JetBrains Mono',monospace" }}
+      style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)" }}
     />
   );
 }
@@ -15365,7 +15347,7 @@ function MonthYearSelect({ value, onSet }) {
   const sel = {
     background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)",
     borderRadius: 4, padding: "4px 6px", fontSize: "var(--fs-small)",
-    fontFamily: "'JetBrains Mono',monospace", cursor: "pointer",
+    fontFamily: "var(--font-mono)", cursor: "pointer",
   };
   return (
     <span style={{ display: "inline-flex", gap: 6 }}>
@@ -15504,12 +15486,12 @@ function AssumptionsPanel({ values, onChange }) {
         </ARow>
         {(values.housingType || "own") === "rent" && (
           <ARow label="Annual rent" desc="Today's dollars — inflated each year in simulation">
-            {/* ✅ Fixed: Now correctly uses annualRent field */}
+            {/* Fixed: Now correctly uses annualRent field */}
             <ANumInput value={values.annualRent} onSet={(v) => onChange("annualRent", v)} min={0} max={MAX_MONEY_INPUT} step={500} />
           </ARow>
         )}
         <div style={{ marginTop: 12 }}>
-          <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontWeight: 600, marginBottom: 8 }}>
+          <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontWeight: 700, marginBottom: 8 }}>
             Other Expenses or One Time Obligations (HOA fees, subscriptions, etc. )
           </div>
           {(values.carveouts || []).map((c, idx) => (
@@ -15523,7 +15505,7 @@ function AssumptionsPanel({ values, onChange }) {
                   updated[idx] = { ...c, label: e.target.value };
                   onChange("carveouts", updated);
                 }}
-                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace" }}
+                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
               />
               <input
                 type="number"
@@ -15536,7 +15518,7 @@ function AssumptionsPanel({ values, onChange }) {
                   updated[idx] = { ...c, annual: Number(e.target.value) };
                   onChange("carveouts", updated);
                 }}
-                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
               <input
@@ -15551,7 +15533,7 @@ function AssumptionsPanel({ values, onChange }) {
                   updated[idx] = { ...c, endYear: Number(e.target.value) };
                   onChange("carveouts", updated);
                 }}
-                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
               <button
@@ -15589,7 +15571,7 @@ function AssumptionsPanel({ values, onChange }) {
               onChange={(e) => onChange("fafsaEndYear", e.target.value ? parseInt(e.target.value) : null)}
               placeholder="e.g. 2031"
               min={2026} max={2060}
-              style={{ width: 100, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace" }}
+              style={{ width: 100, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
                 onFocus={selectAllOnFocus}
               />
           </ARow>
@@ -15600,7 +15582,7 @@ function AssumptionsPanel({ values, onChange }) {
               onChange={(e) => onChange("cssEndYear", e.target.value ? parseInt(e.target.value) : null)}
               placeholder="e.g. 2033"
               min={2026} max={2060}
-              style={{ width: 100, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace" }}
+              style={{ width: 100, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
                 onFocus={selectAllOnFocus}
               />
           </ARow>
@@ -15684,14 +15666,14 @@ function AssumptionsPanel({ values, onChange }) {
         </ARow>
         {/* The model parameters that used to sit here — inflation, cash return,
             SS COLA, the two equity weights and the glidepath switch age — moved
-            into the Monte Carlo tab's ⚙ Advanced Settings, alongside the
+            into the Monte Carlo tab's Advanced Settings, alongside the
             simulation mechanics they act on. Two of them (the equity weights and
             SS COLA) were ALSO in the sidebar's Macro & Sensitivity card, so this
             card was a second edit surface for one value; the trim removes that.
             The two rows above stay: they are plan GOALS, not model parameters. */}
         <div style={{ marginTop: 12, padding: "10px 14px", background: "var(--tint-teal-600-06)", border: "1px solid rgba(13,148,136,0.2)", borderRadius: 8, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55 }}>
           Inflation, cash return, Social Security COLA and your equity glide are model parameters, not plan
-          facts — they now live in <strong style={{ color: "var(--accent-teal)" }}>Monte Carlo → ⚙ Advanced Settings</strong>,
+          facts — they now live in <strong style={{ color: "var(--accent-teal)" }}>Monte Carlo → Advanced Settings</strong>,
           with the rest of the simulation settings.
         </div>
       </div>
@@ -15738,7 +15720,7 @@ function AssumptionsPanel({ values, onChange }) {
             value={values.geminiApiKey || ''}
             onChange={(e) => onChange('geminiApiKey', e.target.value)}
             placeholder="AIza..."
-            style={{ width: "260px", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace" }}
+            style={{ width: "260px", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
           />
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ fontSize: "var(--fs-small)", color: "var(--chart-2)", marginLeft: 8 }}>Get free key →</a>
         </ARow>
@@ -15904,7 +15886,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                 onChange={(e) => setSpouse({ retireAge: e.target.value === "" ? null : parseInt(e.target.value, 10) })}
                 placeholder="same as you"
                 min={AGE_LIMITS.retire.min} max={AGE_LIMITS.retire.max}
-                style={{ width: 120, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+                style={{ width: 120, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
             </WFieldRow>
@@ -15945,7 +15927,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               ? `(you ${fmtDollar(annual401k + employerContrib + rothContrib)} + spouse ${fmtDollar(spouseTotal)} + HSA ${fmtDollar(hsaAnnual)} + brokerage ${fmtDollar(taxableContrib)})`
               : "(incl. employer, HSA, Roth & brokerage)"}
           </span></span>
-          <span style={{ fontSize: "var(--fs-h1)", fontWeight: 800, color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace" }}>{fmtDollar(totalSavings)}<span style={{ fontSize: "var(--fs-label)", fontWeight: 400, color: "var(--text-muted)" }}>/yr</span></span>
+          <span style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{fmtDollar(totalSavings)}<span style={{ fontSize: "var(--fs-label)", fontWeight: 400, color: "var(--text-muted)" }}>/yr</span></span>
         </div>
       </ACard>
 
@@ -16117,7 +16099,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                         background: (sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.18)" : "transparent",
                         border: `1px solid ${(sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.55)" : "#1e3a5f"}`,
                         color: (sp.firstToDie || "spouse") === val ? "#fdba74" : "var(--text-secondary)",
-                        borderRadius: 6, padding: "5px 12px", fontSize: "var(--fs-label)", cursor: "pointer", fontWeight: 600,
+                        borderRadius: 6, padding: "5px 12px", fontSize: "var(--fs-label)", cursor: "pointer", fontWeight: 700,
                       }}
                     >{lbl}</button>
                   ))}
@@ -16287,7 +16269,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
         </WFieldRow>
          <WFieldRow label="Rental Income Ends (year)" helper="Year when rental income is expected to end.">
           <input type="number" value={values.abEndYear || ''} min={2026} max={2100} step={1} onChange={(e) => onChange("abEndYear", Number(e.target.value))} style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)",
-            borderRadius:6, padding:"6px 8px", fontSize: "var(--fs-label)", fontFamily:"'JetBrains Mono',monospace",
+            borderRadius:6, padding:"6px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)",
             width:80, textAlign:"right" }}
                 onFocus={selectAllOnFocus}
               /> year
@@ -16346,7 +16328,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
             startYear: new Date().getFullYear(), endYear: null,
             growthMode: "pct", growthRate: 0, growthAmount: 0, growthCapYears: null, taxable: true,
           }])}
-          style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 600, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
+          style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
         >+ Add pension</button>
       </ACard>
 
@@ -16367,7 +16349,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
         ))}
         <button
           onClick={() => onChange("otherIncomes", [...(values.otherIncomes || []), { id: Date.now().toString(), name: "", annual: 0, startYear: new Date().getFullYear(), endYear: null, growthMode: "pct", growthRate: 0, growthAmount: 0, growthCapYears: null, taxable: true }])}
-          style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 600, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
+          style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
           onMouseEnter={e => e.currentTarget.style.background = "var(--tint-sky-500-18)"}
           onMouseLeave={e => e.currentTarget.style.background = "var(--tint-sky-500-10)"}
         >+ Add another income source</button>
@@ -16407,7 +16389,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
             year: new Date().getFullYear() + 5, direction: "in",
             bucket: "taxable", taxable: false, inflate: false,
           }])}
-          style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 600, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
+          style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
         >+ Add a windfall</button>
       </ACard>
 
@@ -16416,9 +16398,9 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
 }
 
 const PENSION_TYPES = [
-  { id: "monthly", icon: "📅", label: "Monthly / Annual", desc: "Paid every year from a start age" },
-  { id: "lump",    icon: "💰", label: "Lump Sum",         desc: "One payment at a set age" },
-  { id: "cash",    icon: "🏦", label: "Cash Balance",     desc: "Balance you'll roll over" },
+  { id: "monthly", icon: "", label: "Monthly / Annual", desc: "Paid every year from a start age" },
+  { id: "lump",    icon: "", label: "Lump Sum",         desc: "One payment at a set age" },
+  { id: "cash",    icon: "", label: "Cash Balance",     desc: "Balance you'll roll over" },
 ];
 
 /**
@@ -16494,7 +16476,7 @@ function PensionEntry({ type, onTypeChange, onRemove, children }) {
 /** Fields for a one-time inflow (lump-sum / cash-balance pension, or a
  *  windfall like an inheritance — the One-Off Income card reuses this). */
 function LumpPensionFields({ ev, upd, placeholder = "Cash balance pension", taxHint = "(uncheck for a direct rollover)" }) {
-  const cell = { background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace", width: "100%" };
+  const cell = { background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", width: "100%" };
   const lbl  = { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 3, display: "block" };
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr 1.1fr", gap: 8 }}>
@@ -16568,7 +16550,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
           style={{
             flex: 1,
             fontSize: "var(--fs-label)",
-            fontWeight: 600,
+            fontWeight: 700,
             color: "var(--text-primary)",
             background: "transparent",
             border: "none",
@@ -16580,7 +16562,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
           }}
         />
         {!focused && (
-          <span style={{ fontSize: "var(--fs-small)", fontFamily: "'JetBrains Mono',monospace", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>
             {inc.annual ? <span style={{ color: "var(--accent-teal)", fontWeight: 700 }}>{`$${Number(inc.annual).toLocaleString("en-US", { maximumFractionDigits: 2 })}/yr`}</span> : ""}
             <span style={{ color: "var(--text-muted)" }}>
               {inc.startYear ? ` · ${inc.startYear}` : ""}
@@ -16608,7 +16590,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Start yr</div>
             <input type="number" value={inc.startYear || ""} min={2025} max={2100}
               onChange={(e) => upd({ startYear: e.target.value ? Number(e.target.value) : null })}
-              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
           </div>
@@ -16617,7 +16599,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <input type="number" value={inc.endYear || ""} min={2025} max={2100}
               onChange={(e) => upd({ endYear: e.target.value ? Number(e.target.value) : null })}
               placeholder="∞"
-              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
           </div>
@@ -16650,7 +16632,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <input type="number" value={inc.growthCapYears || ""} min={1} max={50}
               onChange={(e) => upd({ growthCapYears: e.target.value ? Number(e.target.value) : null })}
               placeholder="∞"
-              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "'JetBrains Mono',monospace", textAlign: "right" }}
+              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
           </div>
@@ -16761,7 +16743,7 @@ function ExpenseImport({ values, onChange }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <button
           onClick={() => fileRef.current && fileRef.current.click()}
-          style={{ fontSize: "var(--fs-label)", background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.4)", color: "#d8b4fe", borderRadius: 6, padding: "6px 14px", cursor: "pointer", fontWeight: 600 }}
+          style={{ fontSize: "var(--fs-label)", background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.4)", color: "#d8b4fe", borderRadius: 6, padding: "6px 14px", cursor: "pointer", fontWeight: 700 }}
         >⬆ Choose CSV file</button>
         <button
           onClick={() => downloadCsv("AiRA_budget_template_one_year.csv", SINGLE_YEAR_TEMPLATE)}
@@ -16868,7 +16850,7 @@ function ExpensesPanel({ values, onChange }) {
         </WFieldRow>
         <div style={{ marginTop: 10, padding: "8px 12px", background: "var(--tint-sky-06)", border: "1px solid var(--tint-sky-20)", borderRadius: 8, fontSize: "var(--fs-label)", color: "var(--text-secondary)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span>Total combined annual spending, after tax (used for portfolio draw)</span>
-          <strong style={{ color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace", fontSize: "var(--fs-body)" }}>{fmtDollar(combinedSp)}/yr</strong>
+          <strong style={{ color: "var(--accent-teal)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body)" }}>{fmtDollar(combinedSp)}/yr</strong>
         </div>
         {/* The spending curve is the one setting that silently changes
             the number typed above, and it lives in the sidebar — so a user
@@ -16935,7 +16917,7 @@ function ExpensesPanel({ values, onChange }) {
           // so an index into it doesn't address the same element in the full array.
           const upd = (patch) => onChange("cashFlowEvents",
             (values.cashFlowEvents || []).map(x => x.id === ev.id ? { ...x, ...patch } : x));
-          const cell = { background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "'JetBrains Mono',monospace" };
+          const cell = { background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" };
           const num = { ...cell, textAlign: "right" };
           return (
             <div key={ev.id} style={{ marginBottom: 8 }}>
@@ -17077,7 +17059,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             ) : null}
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <strong style={{ color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace", fontSize: "var(--fs-body)" }}>{fmtDollar(combinedSp)}/yr</strong>
+            <strong style={{ color: "var(--accent-teal)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body)" }}>{fmtDollar(combinedSp)}/yr</strong>
             {/* Same wizard, different step — index 3 is ExpensesPanel
                 in ProfileWizard's PANELS array (see the "Spending &
                 Expenses" STEPS entry it's paired with). */}
@@ -17155,12 +17137,12 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                 <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)" }}>Initial portfolio draw rate</div>
-                <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: wrColor, fontFamily: "'JetBrains Mono',monospace" }}>{steadyWRpct.toFixed(1)}%</div>
+                <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: wrColor, fontFamily: "var(--font-mono)" }}>{steadyWRpct.toFixed(1)}%</div>
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginLeft: "auto", fontStyle: "italic" }}>
                   {inSafeBand ? "in 5–5.5% safe band" : steadyWRpct > 5.5 ? "above safe band — consider lower spend or later retirement" : "below safe band — room to spend more or retire earlier"}
                 </div>
               </div>
-              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontFamily: "'JetBrains Mono',monospace", lineHeight: 1.5 }}>
+              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontFamily: "var(--font-mono)", lineHeight: 1.5 }}>
                 spend {fmtDollar(wr.baseSpend)} − SS {fmtDollar(ssAtRetire)} − rental {fmtDollar(rentalAtRetire)} − other income {fmtDollar(otherIncAtRetire)} (floored at $0) + housing {fmtDollar(housingAtRetire)} + carveouts {fmtDollar(carveoutAtRetire)} = portfolio draw {fmtDollar(steadyDraw)}<br/>
                 projected portfolio at age {retireAge} (today's dollars): {fmtDollar(projectedPort)}<br/>
                 = current {fmtDollar(values.port || 0)} grown {yrsToRetire}yr @ {(accumRate * 100).toFixed(1)}% real ({(nominalRate * 100).toFixed(1)}% nominal − {(inflRate * 100).toFixed(1)}% infl) + {fmtDollar(annualAdds)}/yr contrib<br/>
@@ -17174,20 +17156,20 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
                 : <>Floor = {floorPct}% of core spend · Ceiling = {ceilingPct}% of core spend</>}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 20, justifyContent: "center" }}>
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Floor</div><div style={{ fontSize: 28, fontWeight: 700, color: "var(--accent-gold)", fontFamily: "'JetBrains Mono',monospace" }}>{guardFromImport ? fmtDollar(floor) : `${floorPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "essentials / yr" : `${fmtDollar(floor)} / yr`}</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Floor</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-gold)", fontFamily: "var(--font-mono)" }}>{guardFromImport ? fmtDollar(floor) : `${floorPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "essentials / yr" : `${fmtDollar(floor)} / yr`}</div></div>
               <div style={{ width: 1, height: 30, background: "var(--tint-white-10)" }} />
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Ceiling</div><div style={{ fontSize: 28, fontWeight: 700, color: "var(--positive)", fontFamily: "'JetBrains Mono',monospace" }}>{guardFromImport ? fmtDollar(ceiling) : `${ceilingPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "full budget / yr" : `${fmtDollar(ceiling)} / yr`}</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Ceiling</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{guardFromImport ? fmtDollar(ceiling) : `${ceilingPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "full budget / yr" : `${fmtDollar(ceiling)} / yr`}</div></div>
             </div>
             {/* The Floor/Ceiling inputs used to live here AND nowhere else. They
                 are simulation guardrails, not plan facts, so they moved into
-                the Monte Carlo tab's ⚙ Advanced Settings dialog (see
+                the Monte Carlo tab's Advanced Settings dialog (see
                 MCAdvancedSettings) — the tab where you actually watch them
                 bind. This card keeps the read-outs above, so nothing is lost
                 here, and points at the one place they are now edited rather
                 than keeping a second set of controls (rule 1: single point of
                 control). */}
             <div style={{ marginTop: 14, padding: "10px 14px", background: "var(--tint-teal-600-06)", border: "1px solid rgba(13,148,136,0.2)", borderRadius: 8, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55 }}>
-              Floor and ceiling are edited in <strong style={{ color: "var(--accent-teal)" }}>Monte Carlo → ⚙ Advanced Settings</strong> →
+              Floor and ceiling are edited in <strong style={{ color: "var(--accent-teal)" }}>Monte Carlo → Advanced Settings</strong> →
               Spending Guardrails, alongside the rest of the simulation settings. The values in force are shown above.
             </div>
             <div style={{ marginTop: 16, padding: "12px 14px", background: "rgba(14,165,233,0.06)", border: "1px solid var(--tint-sky-500-18)", borderRadius: 8, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55 }}>
@@ -17208,7 +17190,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
           <>
             <div style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)", marginBottom: 12 }}>Fixed Percentage Withdrawal</div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 16 }}>Each year, withdraw a fixed percentage of the current portfolio balance.</div>
-            <div style={{ textAlign: "center", marginBottom: 14 }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Withdrawal Rate</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace" }}>{values.fixedWithdrawalRate || 4.0}%</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>of portfolio balance each year</div></div>
+            <div style={{ textAlign: "center", marginBottom: 14 }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Withdrawal Rate</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{values.fixedWithdrawalRate || 4.0}%</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>of portfolio balance each year</div></div>
             <div style={{ display: "flex", justifyContent: "center" }}>
               <WFieldRow label="Withdrawal Rate" helper="Annual percentage of portfolio to withdraw (default 4%).">
                 <ANumInput value={values.fixedWithdrawalRate ?? 4.0} onSet={(v) => onChange("fixedWithdrawalRate", v)} min={2} max={10} step={0.1} suffix="%" />
@@ -17222,9 +17204,9 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             <div style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)", marginBottom: 12 }}>Variable Percentage Withdrawal</div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 16 }}>Each year, the portfolio is amortized over the years remaining to your plan-to age — so the plan is designed to spend down to roughly zero, not to leave an estate.</div>
             <div style={{ display: "flex", alignItems: "center", gap: 20, justifyContent: "center" }}>
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Assumed real return</div><div style={{ fontSize: 28, fontWeight: 700, color: "var(--accent-gold)", fontFamily: "'JetBrains Mono',monospace" }}>{(((values.vpwRealReturn ?? 0.0376)) * 100).toFixed(2)}%</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Assumed real return</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-gold)", fontFamily: "var(--font-mono)" }}>{(((values.vpwRealReturn ?? 0.0376)) * 100).toFixed(2)}%</div></div>
               <div style={{ width: 1, height: 30, background: "var(--tint-white-10)" }} />
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Amortized to age</div><div style={{ fontSize: 28, fontWeight: 700, color: "var(--positive)", fontFamily: "'JetBrains Mono',monospace" }}>{values.vpwEndAge ?? values.endAge ?? 100}</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Amortized to age</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{values.vpwEndAge ?? values.endAge ?? 100}</div></div>
             </div>
           </>
         )}
@@ -17609,8 +17591,8 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
 
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 18, flexWrap: "wrap" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                <span style={{ fontSize: 34, fontWeight: 500, color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace", lineHeight: 1 }}>{Math.round(conf * 100)}</span>
-                <span style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", fontWeight: 600 }}>% confident<br />at that age</span>
+                <span style={{ fontSize: "var(--fs-display)", fontWeight: 400, color: "var(--accent-teal)", fontFamily: "var(--font-mono)", lineHeight: 1 }}>{Math.round(conf * 100)}</span>
+                <span style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", fontWeight: 700 }}>% confident<br />at that age</span>
               </div>
               <div style={{ flex: 1, minWidth: 160, height: 10, borderRadius: 100, background: "var(--tint-white-06)", position: "relative", overflow: "hidden" }}>
                 <div style={{ position: "absolute", top: -3, bottom: -3, left: "85%", width: 2, background: "var(--text-faint)" }} />
@@ -18387,7 +18369,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
       // with — anything edited before this frame is included in the result.
       ranSigRef.current = sigRef.current;
       const planAge = p.endAge || 90;
-      // Path count is user-adjustable (MC tab → ⚙ Advanced Settings); the
+      // Path count is user-adjustable (MC tab → Advanced Settings); the
       // default is the MC_PATHS constant, so an untouched profile runs exactly
       // as before. Clamped here rather than trusted, because this value
       // arrives from a persisted profile that a hand-edit could malform.
@@ -18841,15 +18823,15 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     boxShadow: "0 8px 32px var(--tint-black-50)",
                   }}
                 >
-                  <div style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)", fontWeight: 600, marginBottom: 10 }}>
+                  <div style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)", fontWeight: 700, marginBottom: 10 }}>
                     How's AiRA working for you?
                   </div>
                   <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
                     {[
-                      { emoji: "👍", label: "Great", type: "praise" },
-                      { emoji: "💡", label: "Idea", type: "suggestion" },
-                      { emoji: "🐛", label: "Bug", type: "bug" },
-                      { emoji: "👎", label: "Issue", type: "issue" },
+                      { emoji: "", label: "Great", type: "praise" },
+                      { emoji: "", label: "Idea", type: "suggestion" },
+                      { emoji: "", label: "Bug", type: "bug" },
+                      { emoji: "", label: "Issue", type: "issue" },
                     ].map((fb) => (
                       <button
                         key={fb.type}
@@ -18919,7 +18901,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                       never be left with a dead button and no address. */}
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 8, lineHeight: 1.5 }}>
                     Opens your email app. Or write to{" "}
-                    <span style={{ color: "var(--accent-purple)", fontFamily: "'JetBrains Mono',monospace", userSelect: "all" }}>
+                    <span style={{ color: "var(--accent-purple)", fontFamily: "var(--font-mono)", userSelect: "all" }}>
                       {FEEDBACK_EMAIL}
                     </span>
                   </div>
@@ -18936,10 +18918,10 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         padding: "5px 16px",
                         borderRadius: 6,
                         border: "none",
-                        background: "linear-gradient(135deg,#7c3aed,#9a9cff)",
-                        color: "white",
+                        background: "var(--accent)",
+                        color: "var(--bg-base)",
                         fontSize: "var(--fs-small)",
-                        fontWeight: 600,
+                        fontWeight: 700,
                         cursor: "pointer",
                         fontFamily: "'DM Sans',sans-serif",
                       }}
@@ -19099,7 +19081,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Liquid Portfolio{" "}
                   <button type="button" className="sb-edit" onClick={() => openPlanInputs(PROFILE_STEP_SAVINGS)} aria-label="Edit accounts and balances">Edit accounts</button>
                 </span>
-                <span style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace", letterSpacing: "-0.5px" }}>
+                <span style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "var(--font-mono)", letterSpacing: "-0.5px" }}>
                   {fmtDollar(port)}
                 </span>
               </div>
@@ -19112,7 +19094,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 return (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
                     <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Net Worth <span style={{ color: "var(--text-faint)" }}>(+RE equity)</span></span>
-                    <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--accent-purple)", fontFamily: "'JetBrains Mono',monospace" }}>
+                    <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--accent-purple)", fontFamily: "var(--font-mono)" }}>
                       {fmtDollar(netWorth)}
                     </span>
                   </div>
@@ -19210,7 +19192,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               </div>
               {sbMacroOpen && (<>
               {/* These four were editable HERE and again in the Monte Carlo
-                  tab's ⚙ Advanced Settings — two live controls writing one
+                  tab's Advanced Settings — two live controls writing one
                   value, which is exactly the Single Point of Control violation
                   this project's design rules exist to prevent (and a user could
                   set 5% inflation in one and read 2.5% in the other). The
@@ -19304,7 +19286,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               onClick={runSimulation}
               disabled={running}
               style={{
-                background: stale ? "linear-gradient(135deg,#3d6fe0,var(--chart-2))" : undefined,
+                background: stale ? "var(--accent-gold)" : undefined,
               }}
             >
               {running ? `Running ${Math.round(Number(params?.mcPaths) || MC_PATHS).toLocaleString()} paths...` : stale ? "Inputs changed — Re-run" : "▶ Run Monte Carlo"}
@@ -19341,7 +19323,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               const sep = <span style={{ color: "var(--text-faint)" }}>·</span>;
               if (!mc && noAccountMoney) return (
                 <div className="met">
-                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>Add Your Accounts to See Your Result</div>
+                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>Add Your Accounts to See Your Result</div>
                   <div style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 12 }}>
                     This plan has no account balances yet, so there is nothing to simulate. Enter what you hold in each account, then press Run Monte Carlo.
                   </div>
@@ -19353,7 +19335,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   {/* Row 1 — the one number that matters, with the disclosure toggle aligned right. */}
                   <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
                     <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-                      <div className="mv" style={{ fontSize: 44, color: heroColor }}>
+                      <div className="mv" style={{ fontSize: "var(--fs-display)", color: heroColor }}>
                         {mc ? fmtPct(mc.rate) : "—"}
                       </div>
                       <div style={{ fontSize: "var(--fs-h2)", color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 5 }}>
@@ -19599,7 +19581,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         <SimMethodModal
                           params={params}
                           withdrawalStrategy={assumptions.withdrawalStrategy}
-                          trigger={<span aria-label="How this simulation works" style={{ color: "var(--chart-2)", cursor: "pointer", fontSize: "var(--fs-small)", fontWeight: 600, whiteSpace: "nowrap", borderBottom: "1px dashed rgba(96,165,250,0.45)", display: "inline-flex", alignItems: "center", gap: 4 }}><InfoIcon size={12} /> How this works</span>}
+                          trigger={<span aria-label="How this simulation works" style={{ color: "var(--chart-2)", cursor: "pointer", fontSize: "var(--fs-small)", fontWeight: 700, whiteSpace: "nowrap", borderBottom: "1px dashed rgba(96,165,250,0.45)", display: "inline-flex", alignItems: "center", gap: 4 }}><InfoIcon size={12} /> How this works</span>}
                         />
                         <MCAdvancedSettings p={params} onAssumptionChange={updateAssumption} />
                       </div>
@@ -19686,7 +19668,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         endAge={endAge}
                         hoveredAge={hoveredAge}
                         onHoverAge={setHoveredAge}
-                        // Path count is user-adjustable (⚙ Advanced Settings),
+                        // Path count is user-adjustable (Advanced Settings),
                         // so the Success Count column reads mc.N rather than the
                         // MC_PATHS constant — otherwise a 500-path run would
                         // print "3,000" beside every row.
@@ -19809,7 +19791,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         Reset to the quick-start screen…
                       </button>
                     ) : (
-                      <div role="alertdialog" aria-label="Confirm start over" style={{ fontSize: 12, lineHeight: 1.6 }}>
+                      <div role="alertdialog" aria-label="Confirm start over" style={{ fontSize: "var(--fs-label)", lineHeight: 1.6 }}>
                         This deletes your saved plan and returns to the quick-start screen. Export your profile first if you want to keep it.
                         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                           <button type="button" className="cfg-btn" style={{ margin: 0 }} onClick={() => setConfirmStartOver(false)}>Cancel</button>
@@ -19826,20 +19808,10 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               </>
             )}
 
-            <div
-              style={{
-                fontSize: "var(--fs-small)",
-                color: "#bacee9",
-                textAlign: "center",
-                paddingTop: 4,
-                lineHeight: 1.6,
-              }}
-            >
+            {/* Legal text stays (disclaimers.test.js); quiet, left-aligned, theme color, no quote. */}
+            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", paddingTop: 4, lineHeight: 1.6 }}>
               AiRA Freedom Financial v{APP_VERSION} · This is not financial advice. Seek a professional fiduciary, CPA, or tax accountant. Use at your own risk.
-              This application is open source and covered under the GNU Affero General Public License v3.0.{" "}
-              <br />
-              "The best financial plan is the one you can stick with." — Morgan Housel
-              <br />
+              Open source under the GNU Affero General Public License v3.0.{" "}
               <button
                 onClick={() => setShowTerms(true)}
                 style={{
@@ -19883,7 +19855,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               ? "rgba(244,211,94,0.97)"
               : "rgba(79,216,143,0.95)",
           color: "white",
-          borderRadius: 8, padding: "10px 20px", fontSize: "var(--fs-body)", fontWeight: 600,
+          borderRadius: 8, padding: "10px 20px", fontSize: "var(--fs-body)", fontWeight: 700,
           boxShadow: "0 4px 16px var(--tint-black-40)", zIndex: 99999,
           // Clickable when it carries an email address to act on; the success
           // and error toasts stay click-through as before.
@@ -19917,7 +19889,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               overflowY: "auto",
               padding: "28px 32px",
               boxShadow: "0 8px 40px rgba(0,0,0,0.28)",
-              fontFamily: "system-ui, sans-serif",
+              fontFamily: "var(--font-sans)",
               color: "#1e293b",
             }}
           >
@@ -20023,7 +19995,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 style={{
                   background: "#1e3a5f", color: "#fff", border: "none",
                   borderRadius: 6, padding: "8px 28px", fontSize: "var(--fs-body)",
-                  fontWeight: 600, cursor: "pointer",
+                  fontWeight: 700, cursor: "pointer",
                 }}
               >
                 Close
@@ -20071,7 +20043,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
           boxShadow: "0 4px 16px var(--tint-black-40)", pointerEvents: "none",
           whiteSpace: "nowrap",
         }}>
-          🔧 Owner preview — purchase prompt suppressed (admin secret verified)
+          Owner preview — purchase prompt suppressed (admin secret verified)
         </div>
       )}
     </>
