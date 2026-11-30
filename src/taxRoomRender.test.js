@@ -33,7 +33,7 @@ test("Tax Room renders, stops at the income limit, and shows the FAFSA aid cost"
   expect(container.textContent).toContain("Stop Income (AGI) At");
 
   const row = (label) => [...container.querySelectorAll("span")].find((s) => s.textContent.trim() === label).parentElement.querySelector("input");
-  act(() => { setInput(row("Social Security"), 60_000); });
+  act(() => { setInput(row("Social Security Benefits Received"), 60_000); });
   act(() => { setInput(row("Other Income"), 30_000); });
   act(() => { setInput(row("Stop Income (AGI) At"), 100_000); });
   expect(container.textContent).toContain("Limited by your $100,000 income (AGI) limit.");
