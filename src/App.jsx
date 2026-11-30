@@ -83,6 +83,7 @@ import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yea
 import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
+import { parseNumericEntry } from "./parseNumericEntry";
 import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
 import DateField from "./DateField";
 import SpouseDobField from "./SpouseDobField";
@@ -3369,24 +3370,7 @@ function AllocationDonut({ accounts, onEdit }) {
 }
 
 // Numeric entry
-/* The one parser every typed number field uses. People paste what they see
- * — "$1,250,000" — and type shorthand — "1.25M", "750k". Raw `Number()`
- * returns NaN for all of those, and a field that drops NaN on the floor
- * silently discards the entry and snaps back to the old value on blur. That
- * reads as the app eating your data, with no error to explain it.
- *
- * Returns null when the text genuinely isn't a number, so the caller can
- * leave the existing value alone. Finiteness gets checked explicitly
- * because `Number("1e999")` is Infinity and passes `!isNaN` — Infinity in a
- * balance renders as "∞" and poisons every projection downstream of it. */
-function parseNumericEntry(text) {
-  const cleaned = String(text).trim().replace(/[$,%\s]/g, "");
-  if (!cleaned) return null;
-  const suffix = /[mk]$/i.test(cleaned);
-  const mult = suffix ? (/m$/i.test(cleaned) ? 1e6 : 1e3) : 1;
-  const n = Number(suffix ? cleaned.slice(0, -1) : cleaned);
-  return Number.isFinite(n) ? n * mult : null;
-}
+// parseNumericEntry lives in ./parseNumericEntry.js (also used by the app-wide paste fix).
 /* Whole dollars at or above `min`. Returns null when the text isn't a number,
  * so the caller leaves the existing value untouched. */
 function parseMoneyInput(text, min) {
