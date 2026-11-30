@@ -720,4 +720,25 @@ Cards with no badge have not yet been reviewed by AI. Run AI again at any time t
     source: "src/billing/credits.js CREDIT_PACKS, REPORT_COST_CREDITS; owner decision 2026-11-30 (College Pass, one-year, $29)",
     verified: "2026-11-30",
   },
+  {
+    id:    "student-aid-index",
+    group: "Tax Modeling",
+    icon:  "",
+    title: "How The Student Aid Index Works",
+    keywords: ["sai", "student aid index", "fafsa", "css profile", "financial aid", "college"],
+    body:  "<p class='help-lede'>The Student Aid Index (SAI) is the number FAFSA uses for what your family can pay toward one year of college. A higher SAI means less need-based aid. AiRA shows how much a Roth conversion raises it.</p>" +
+      "<h3 class='help-sub'>SAI Is Not Aid</h3><p class='help-p'>Schools work out your need as <strong>cost of attendance minus SAI</strong>. Need-based aid can't be more than that need. So when a conversion raises your SAI by $7,000, your need drops by $7,000, and a school that meets full need gives you up to $7,000 less that year. If your SAI is already above the school's cost, you have no need either way, and a conversion costs you no aid. Merit scholarships don't depend on SAI.</p>" +
+      "<h3 class='help-sub'>Which Year's Income Counts</h3><p class='help-p'>FAFSA uses your tax return from two years before the school year. 2025 income counts for 2027-28, 2026 for 2028-29, and so on. Income from the year after your child's last FAFSA year no longer counts, which is why AiRA's College tab shows when your income stops counting.</p>" +
+      "<h3 class='help-sub'>How The Parents' Part Is Figured</h3><ul>" +
+      "<li><strong>Income:</strong> adjusted gross income plus some untaxed income. A Roth conversion adds to it.</li>" +
+      "<li><strong>Minus allowances:</strong> federal income tax you paid, Social Security and Medicare tax on wages, an employment expense allowance (35% of the lower earner's pay, up to $5,200), and an income protection allowance for living costs ($46,590 for a family of four in 2027-28).</li>" +
+      "<li><strong>Plus assets:</strong> 12% of your cash, savings and taxable investments, plus part of any business net worth. Retirement accounts and your home are not counted.</li>" +
+      "<li><strong>Assessment:</strong> what is left is counted at 22% to 47%, rising with the amount. The SAI can go as low as -$1,500.</li></ul>" +
+      "<p class='help-p'>Because the tax you pay is subtracted, part of a conversion's tax comes back as a lower SAI. Near the top rate, each converted dollar raises the SAI by about 40 cents.</p>" +
+      "<h3 class='help-sub'>Two Children In College</h3><p class='help-p'>The current FAFSA no longer splits the parents' share between children who are in college at the same time. Each child's aid uses the full parent contribution.</p>" +
+      "<h3 class='help-sub'>CSS Profile Schools</h3><p class='help-p'>Many private colleges also ask for the CSS Profile, run by the College Board. Each school applies its own version of the College Board's formula for its own aid. Many count home equity, and some divide the parents' share when siblings are in college. AiRA does not estimate the CSS Profile, so treat its numbers as federal aid only and check each school's net price calculator.</p>" +
+      "<h3 class='help-sub'>What AiRA Leaves Out</h3><p class='help-p'>The student's own income and assets, the automatic zero SAI for low-income families, and state and school aid rules. AiRA uses the 2027-28 federal tables for every year until newer ones are published.</p>",
+    source: "U.S. Department of Education, 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula A (src/forecast/fafsaSai.js); CSS Profile section is general, not a College Board source",
+    verified: "2026-11-30",
+  },
 ]
