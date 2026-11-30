@@ -82,10 +82,10 @@ export const METRIC_CARDS = [
   // ── Year-end conversion check-in ─────────────────────────────────────────
   { id: "ye-convert", label: "Convert This Amount", kind: "computed",
     source: "recConv (yearEndTaxRoom)",
-    formula: "Room left in your target bracket after this year's actual income" },
+    formula: "Largest conversion that stays inside your target bracket and every limit you set, with the extra taxable Social Security included" },
   { id: "ye-tax", label: "Total Tax Cost", kind: "computed",
     source: "recTax.total",
-    formula: "Federal + state tax on the conversion, plus any IRMAA it triggers two years out" },
+    formula: "Federal + state tax on the conversion, including tax on the Social Security it makes taxable. IRMAA is not included" },
   { id: "ye-net-roth", label: "Net → Roth", kind: "computed",
     source: "cyNetRoth",
     formula: "Amount converted − the tax paid from the conversion (0 if you fund tax elsewhere)" },

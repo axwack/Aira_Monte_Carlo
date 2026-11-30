@@ -80,6 +80,8 @@ import { scheduleSpendForYear, parseExpenseCsv, resolveSpendGuardrails, SINGLE_Y
 import { evaluateRules as evaluateRulesEngine } from "./engine/rulesEngine.js";
 import { earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_AGE } from "./engine/earlyWithdrawal.js";
 import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yearEnd.js";
+import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
+import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
 import DateField from "./DateField";
 import SpouseDobField from "./SpouseDobField";
@@ -6254,6 +6256,13 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
     .reduce((s, a) => s + (a.balance || 0), 0);
   const [cySGOVOverride, setCySGOVOverride] = useState(null);
   const cySGOV = cySGOVOverride ?? profileCashForTaxes;
+  // Optional limits on the conversion: an income (AGI) ceiling, and the FAFSA
+  // inputs that turn this year's AGI into an aid cost two years later.
+  const [cyIncomeCap,   setCyIncomeCap]   = useState(0);
+  const [cyFafsa,       setCyFafsa]       = useState(false);
+  const [cyFamilySize,  setCyFamilySize]  = useState(4);
+  const [cyFafsaAssets, setCyFafsaAssets] = useState(0);
+  const [cyBizNW,       setCyBizNW]       = useState(0);
 
   // Fill the calculator from the saved pin for the selected year. Runs when the
   // year changes and when pins change (profile import, Save to Lifetime Ladder),
@@ -6265,6 +6274,7 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
     if (pin.rental !== undefined) setCyRental(pin.rental);
     if (pin.other  !== undefined) setCyOther(pin.other);
     if (pin.sgov   !== undefined) setCySGOVOverride(pin.sgov === profileCashForTaxes ? null : pin.sgov);
+    if (pin.incomeCap !== undefined) setCyIncomeCap(pin.incomeCap);
   };
   useEffect(() => {
     loadPinIntoCalculator((params?.conversionOverrides || []).find(o => Number(o.year) === Number(cyYear)));
@@ -6736,46 +6746,42 @@ const modeDescs = {
         const b35t    = fB.find(b => b.rate === 0.35)?.hi ?? 0;
         const b37t    = fB.find(b => b.rate === 0.37)?.hi ?? 0;
 
-        // SS provisional income → 0% / 50% / 85% taxable per IRC §86 tiers
-        const ssTaxable = Math.round(taxableSocialSecurity(cySS, cyW2 + cyRental + cyOther, isMFJ));
-        const grossInc  = cyW2 + ssTaxable + cyRental + cyOther;
-        // Deduction for this panel's year. This used to be a bare
-        // `(isMFJ ? 32200 : 16100) * f` with no age-65 add-on at all —
-        // another copy of the standard deduction that understated the
-        // deduction (and so overstated tax and understated conversion
-        // headroom) for every 65+ user. Now routed through the same
-        // canonical helpers as calcYearTax so all three can't drift:
-        // age-aware standard deduction plus the OBBBA senior bonus, whose
-        // phase-out reads this year's own MAGI.
+        // Every figure on this panel comes from calcYearTax, the same function the
+        // plan uses, so a conversion also raises taxable Social Security (up to
+        // $0.85 per $1). The panel used to tax the conversion on top of a fixed
+        // taxable income, which understated both the tax and the income.
+        const fmtN      = (n) => n === 0 ? "$0" : `$${Math.round(n).toLocaleString()}`;
         const cyAge     = (params?.currentAge || 0) + (cyYear - CURRENT_YEAR);
-        const stdD      = getStandardDeduction(cyAge, params?.filingStatus || "mfj", f);
-        const cySeniorBonus = getSeniorBonusDeduction(
-          cyAge, params?.filingStatus || "mfj", grossInc, cyYear
+        const cyFiling  = params?.filingStatus || "mfj";
+        const nonSS     = cyW2 + cyRental + cyOther;
+        const outcome   = (amt) => calcYearTax(
+          cyAge, cyYear, 0, cySS, nonSS, 0, amt, params?.twoHousehold || false, infRate,
+          cyFiling, params?.stateOfResidence || "NJ", 0, null, spouseAgeAt(params, cyAge)
         );
-        const dedD      = stdD + cySeniorBonus;
-        const taxableBC = Math.max(0, grossInc - dedD);           // taxable before conversion
-        const fedTaxBC  = Math.round(progTax(taxableBC, fB));
+        const base      = outcome(0);
+        const ssTaxable = Math.max(0, base.magi - nonSS);
+        const grossInc  = base.magi;
+        const stdD      = base.stdDeduction + (base.seniorBonus || 0);
+        const taxableBC = base.taxableIncome;
+        const stateBr   = getStateBrackets(params?.stateOfResidence || "NJ", isMFJ);   // label only
 
-        // State tax on non-conversion income
-        const stateBr   = getStateBrackets(params?.stateOfResidence || "NJ", isMFJ);
-        const stTaxBC   = stateBr ? Math.round(progTax(taxableBC, stateBr)) : 0;
-
-        // Bracket headroom
-        const room12 = Math.max(0, b12t - taxableBC);
-        const room22 = Math.max(0, b22t - taxableBC);
-        const room24 = Math.max(0, b24t - taxableBC);
-        const room32 = Math.max(0, b32t - taxableBC);
-        const room35 = Math.max(0, b35t - taxableBC);
-        const room37 = Math.max(0, b37t - taxableBC);
-
-        // Tax cost for converting the full room at each bracket
         function convTax(convAmt) {
-          const fedInc = Math.round(progTax(taxableBC + convAmt, fB)) - fedTaxBC;
-          const stInc  = stateBr
-            ? Math.round(progTax(taxableBC + convAmt, stateBr)) - stTaxBC
-            : 0;
+          if (convAmt <= 0) return { fedInc: 0, stInc: 0, total: 0 };
+          const o = outcome(convAmt);
+          const fedInc = Math.round(o.fedTax - base.fedTax);
+          const stInc  = Math.round(o.stateTax - base.stateTax);
           return { fedInc, stInc, total: fedInc + stInc };
         }
+
+        // Bracket headroom: the largest conversion that keeps taxable income
+        // (Social Security included) at or under each bracket top.
+        const roomTo = (top) => maxConversionUnder((a) => outcome(a).taxableIncome, top, Number.isFinite(top) ? Math.max(0, top) : 10_000_000);
+        const room12 = roomTo(b12t);
+        const room22 = roomTo(b22t);
+        const room24 = roomTo(b24t);
+        const room32 = roomTo(b32t);
+        const room35 = roomTo(b35t);
+        const room37 = roomTo(b37t);
         const tax12 = convTax(room12);
         const tax22 = convTax(room22);
         const tax24 = convTax(room24);
@@ -6797,29 +6803,33 @@ const modeDescs = {
           targetLabel === "35%" ? room35 :
           targetLabel === "37%" ? room37 :
           room22;
-        const recRoomTax =
-          targetLabel === "12%" ? tax12 :
-          targetLabel === "24%" ? tax24 :
-          targetLabel === "32%" ? tax32 :
-          targetLabel === "35%" ? tax35 :
-          targetLabel === "37%" ? tax37 :
-          tax22;
 
-        // Recommended: fill to selected bracket, capped by available SGOV cash
-        let recConv, recTax, recNote;
-        if (recRoom === 0) {
-          recConv = 0; recTax = convTax(0); recNote = `Already above ${targetLabel} bracket — no room`;
-        } else if (cySGOV <= 0) {
-          recConv = recRoom; recTax = recRoomTax; recNote = "Enter Cash/Treasury/Short Term cash balance to check cash constraint";
-        } else if (recRoomTax.total <= cySGOV) {
-          recConv = recRoom; recTax = recRoomTax; recNote = `Cash/Treasury/Short Term cash covers full ${targetLabel} fill`;
-        } else {
-          // Scale down proportionally — linear approx within bracket
-          const ratio = cySGOV / recRoomTax.total;
-          recConv = Math.round(recRoom * ratio);
-          recTax  = convTax(recConv);
-          recNote = "Cash/Treasury/Short Term cash limits conversion — increase cash to fill full bracket";
+        // Recommended: the bracket fill, cut to whichever limit the user set binds
+        // first. Each limit is checked with the conversion included.
+        const limits = [["bracket", `the ${targetLabel} bracket`, recRoom]];
+        if (cySGOV > 0) limits.push(["tax", `your Max Tax To Pay (${fmtN(cySGOV)})`, maxConversionUnder((a) => convTax(a).total, cySGOV, recRoom)]);
+        if (cyIncomeCap > 0) limits.push(["income", `your ${fmtN(cyIncomeCap)} income (AGI) limit`, maxConversionUnder((a) => outcome(a).magi, cyIncomeCap, recRoom)]);
+        // IRMAA looks back two years: income at 63 sets Medicare premiums at 65.
+        if ((rothMode === "irmaa_safe" || params?.irmaaGuard) && cyAge >= 63) {
+          const irmaaLine = getIrmaaCeiling(1, cyFiling, f);
+          limits.push(["irmaa", `the IRMAA line (${fmtN(irmaaLine)} MAGI, sets ${cyYear + 2} Medicare premiums)`, maxConversionUnder((a) => outcome(a).magi, irmaaLine, recRoom)]);
         }
+        const [bindKey, bindLabel, recConv] = limits.reduce((m, l) => (l[2] < m[2] ? l : m));
+        const recTax = convTax(recConv);
+        const recOut = outcome(recConv);
+        let recNote = recConv > 0
+          ? `Limited by ${bindLabel}.`
+          : bindKey === "bracket" ? `Already above the ${targetLabel} bracket: no room.` : `No room: income is already at ${bindLabel}.`;
+        if (cySGOV <= 0) recNote += " Enter Max Tax To Pay to cap the tax.";
+
+        // FAFSA: this year's AGI is the income year for the aid year two years out.
+        const aidYear = `${cyYear + 2}-${String(cyYear + 3).slice(2)}`;
+        const aidCost = cyFafsa && recConv > 0
+          ? saiIncreaseFromConversion(
+              { income: base.magi, fedTaxPaid: base.fedTax, earned: cyW2, mfj: isMFJ, familySize: cyFamilySize, assets: cyFafsaAssets, businessNetWorth: cyBizNW },
+              recConv, recOut.fedTax - base.fedTax
+            )
+          : 0;
 
         const inputStyle = {
           width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f",
@@ -6827,7 +6837,6 @@ const modeDescs = {
           fontFamily: "'JetBrains Mono',monospace", textAlign: "right",
         };
         const rowSep = { borderBottom: "1px solid var(--tint-white-04)", padding: "5px 0" };
-        const fmtN = (n) => n === 0 ? "$0" : `$${Math.round(n).toLocaleString()}`;
 
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -6894,9 +6903,9 @@ const modeDescs = {
                   ))}
                 </div>
                 <div>
-                  <div style={{ color: "var(--text-secondary)", marginBottom: 6, fontSize: "var(--fs-small)" }}>Cash Available for Taxes</div>
+                  <div style={{ color: "var(--text-secondary)", marginBottom: 6, fontSize: "var(--fs-small)" }}>Limits</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", ...rowSep }}>
-                    <span style={{ color: "var(--accent-gold)" }}>Cash/Treasury/Short Term cash for Taxes</span>
+                    <span style={{ color: "var(--accent-gold)" }}>Max Tax To Pay (Defaults To Your Cash)</span>
                     <input
                       type="number" value={cySGOV}
                       onChange={e => setCySGOVOverride(Number(e.target.value) || 0)}
@@ -6914,6 +6923,31 @@ const modeDescs = {
                         </>
                       : <>From Bucket 1 — Cash ({fmtN(profileCashForTaxes)}) — edit to refine for this analysis only.</>}
                   </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", marginTop: 6, ...rowSep }}>
+                    <span style={{ color: "var(--text-secondary)" }} title="Adjusted gross income with the conversion included: the income IRMAA, ACA and FAFSA use. 0 means no limit.">Stop Income (AGI) At</span>
+                    <input type="number" value={cyIncomeCap} onChange={e => setCyIncomeCap(Number(e.target.value) || 0)}
+                      min={0} step={1000} style={inputStyle} onFocus={selectAllOnFocus} />
+                  </div>
+                  <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10, color: "var(--text-secondary)", cursor: "pointer" }}>
+                    <input type="checkbox" checked={cyFafsa} onChange={e => setCyFafsa(e.target.checked)} />
+                    Child In College In {aidYear} (FAFSA Uses {cyYear} Income)
+                  </label>
+                  {cyFafsa && [
+                    ["Family Size (Incl. Student)", cyFamilySize, setCyFamilySize, 1],
+                    ["Parents' Cash + Investments", cyFafsaAssets, setCyFafsaAssets, 1000],
+                    ["Business Net Worth", cyBizNW, setCyBizNW, 1000],
+                  ].map(([lbl, val, setter, step]) => (
+                    <div key={lbl} style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", ...rowSep }}>
+                      <span style={{ color: "var(--text-secondary)" }}>{lbl}</span>
+                      <input type="number" value={val} onChange={e => setter(Number(e.target.value) || 0)}
+                        min={0} step={step} style={inputStyle} onFocus={selectAllOnFocus} />
+                    </div>
+                  ))}
+                  {cyFafsa && (
+                    <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 4 }}>
+                      Cash + investments as FAFSA counts them: not retirement accounts or your home.
+                    </div>
+                  )}
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
                     Filing: {isMFJ ? "Married Filing Jointly" : "Single"} ·{" "}
                     State: {params?.stateOfResidence || "NJ"}{stateBr ? "" : " (no state tax)"}
@@ -7020,6 +7054,14 @@ const modeDescs = {
                         <div className="ms">{cyFundLabel}</div>
                       </div>
                     </div>
+                    <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", marginBottom: 10, lineHeight: 1.6 }}>
+                      Convert {fmtN(recConv)} → income (AGI) {fmtN(recOut.magi)}, tax +{fmtN(recTax.total)},
+                      taxable Social Security +{fmtN(Math.max(0, recOut.magi - nonSS - recConv - ssTaxable))}.
+                      {cyFafsa && (
+                        <> Estimated FAFSA aid cost for {aidYear}: <strong style={{ color: "var(--chart-1)" }}>SAI +{fmtN(aidCost)}</strong>, on
+                          the federal {SAI_2027_28.awardYear} tables. CSS Profile schools use their own formula.</>
+                      )}
+                    </div>
                     <div style={{ background: "var(--bg-warning)", border: "1px solid rgba(244,211,94,0.25)", borderRadius: 8, padding: "10px 14px", fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>
                       Give this to your CPA: Convert {fmtN(recConv)} from pretax to Roth in {cyYear}. {cyCpaTax}
                     </div>
@@ -7049,7 +7091,7 @@ const modeDescs = {
                     {recConv > 0 && onSaveConversionOverride && (
                       <button
                         onClick={() => {
-                          onSaveConversionOverride(cyYear, recConv, { w2: cyW2, ss: cySS, rental: cyRental, other: cyOther, sgov: cySGOV });
+                          onSaveConversionOverride(cyYear, recConv, { w2: cyW2, ss: cySS, rental: cyRental, other: cyOther, sgov: cySGOV, incomeCap: cyIncomeCap });
                           alert(`Saved: Convert ${fmtN(recConv)} in ${cyYear} to your Lifetime Projection ladder.`);
                         }}
                         style={{
@@ -7061,6 +7103,11 @@ const modeDescs = {
                       >
                         {cyPin ? "↺ Update Lifetime Ladder pin" : "→ Save to Lifetime Ladder"}
                       </button>
+                    )}
+                    {recConv > 0 && onSaveConversionOverride && (
+                      <div style={{ marginTop: 6, fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
+                        Saves {fmtN(recConv)} for {cyYear} as a fixed amount. The plan does not re-check your limits, and Monte Carlo ignores saved amounts.
+                      </div>
                     )}
                   </>
                 );
@@ -19916,4 +19963,4 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   );
 }
 
-export { runMC, runStress, mortgageSchedule, calcYearTax, getRmdStartAge, guytonKlingerWithdrawal, progTax, irmaaCost, simulateDeterministicWithStrategy, waterfallForActiveStrategy, getStandardDeduction, getIrmaaCeiling, getBracketCeiling, loadCheckIns, saveCheckIns, ProgressTab, planShapeScores, mergeCheckIns, ageFromDob, AGE_LIMITS, InfoIcon, InfoDot, mcMedianAtAge, selectPortfolioAtAge, deflate, ANumInput, parseNumericEntry, TaxDetailsModal, resolveSampleRange, MCAdvancedSettings, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, DeterministicWithdrawalView, SimMethodModal, MCBandTable, bandLabel, MCOverviewCards, VerdictHeader, NetWorthTip, PillTab, SequenceBuilder, FailedPathPanel };
+export { RothLadder, runMC, runStress, mortgageSchedule, calcYearTax, getRmdStartAge, guytonKlingerWithdrawal, progTax, irmaaCost, simulateDeterministicWithStrategy, waterfallForActiveStrategy, getStandardDeduction, getIrmaaCeiling, getBracketCeiling, loadCheckIns, saveCheckIns, ProgressTab, planShapeScores, mergeCheckIns, ageFromDob, AGE_LIMITS, InfoIcon, InfoDot, mcMedianAtAge, selectPortfolioAtAge, deflate, ANumInput, parseNumericEntry, TaxDetailsModal, resolveSampleRange, MCAdvancedSettings, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, DeterministicWithdrawalView, SimMethodModal, MCBandTable, bandLabel, MCOverviewCards, VerdictHeader, NetWorthTip, PillTab, SequenceBuilder, FailedPathPanel };
