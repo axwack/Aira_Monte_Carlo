@@ -10,7 +10,7 @@ import CollegeReport from "./CollegeReport";
  * is the plan's own tax function (calcYearTax), passed in from RothLadder.
  */
 const money = (n) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString()}`;
-const num = { fontFamily: "'JetBrains Mono',monospace", textAlign: "right" };
+const num = { fontFamily: "var(--font-mono)", textAlign: "right" };
 const inputStyle = {
   width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)",
   borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-label)", ...num,
@@ -30,7 +30,7 @@ export function PaidBadge({ onClick }) {
   const style = {
     display: "inline-block", marginLeft: 6, padding: "1px 7px", borderRadius: 999,
     border: "1px solid var(--accent-gold)", color: "var(--accent-gold)", background: "transparent",
-    fontSize: 11, fontWeight: 700, letterSpacing: "0.02em", lineHeight: "16px", verticalAlign: "middle",
+    fontSize: "var(--fs-small)", fontWeight: 700, letterSpacing: "0.02em", lineHeight: "16px", verticalAlign: "middle",
     fontFamily: "var(--font-sans)", cursor: onClick ? "pointer" : "inherit",
   };
   return onClick
@@ -90,7 +90,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         <HelpPage entries={ABOUT_FEATURES} initialId="pricing" onClose={() => setPricingOpen(false)} />
       )}
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-        <span style={{ fontWeight: 800, color: "var(--text-primary)" }}>College Planner</span>
+        <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>College Planner</span>
         {!COLLEGE_PAID && <PaidBadge onClick={() => setPricingOpen(true)} />}
         {!COLLEGE_PAID && (
           <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
@@ -107,7 +107,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             const o = thisYear;
             return (
               <>
-                <div style={{ fontSize: 32, fontWeight: 800, color: "var(--accent-teal)", fontFamily: "'JetBrains Mono',monospace" }}>{money(b.conv)}</div>
+                <div style={{ fontSize: "var(--fs-display)", fontWeight: 800, color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{money(b.conv)}</div>
                 <div style={{ color: "var(--text-secondary)", lineHeight: 1.55, marginTop: 4 }}>
                   {b.conv > 0
                     ? <>Converting {money(b.conv)} in {firstYear} saves about {money(b.saving)} against converting it later at {laterPct}%, after the tax and any aid it costs.</>

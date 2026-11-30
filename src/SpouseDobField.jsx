@@ -13,8 +13,8 @@ const INPUT_STYLE = {
   color: "#e2e8f0",
   borderRadius: 6,
   padding: "5px 8px",
-  fontSize: 12,
-  fontFamily: "'JetBrains Mono',monospace",
+  fontSize: "var(--fs-label)",
+  fontFamily: "var(--font-mono)",
   width: 130,
 };
 
