@@ -6981,7 +6981,42 @@ const modeDescs = {
                   ))}
                 </div>
                 <div>
-                  <div style={{ color: "var(--text-primary)", marginBottom: 6, fontSize: "var(--fs-body)", fontWeight: 700 }}>Limits</div>
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
+                    <div style={{ color: "var(--text-primary)", fontSize: "var(--fs-body)", fontWeight: 700 }}>Limits</div>
+                    <InfoModal
+                      title="How The Limits Work"
+                      accent="var(--accent-gold)"
+                      maxWidth={520}
+                      trigger={<span style={{ fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>▸ How Limits Work</span>}
+                    >
+                      <ModalP>
+                        The suggested conversion fills your income up to the limits below and stops at whichever one it
+                        reaches first. The result line says which limit stopped it.
+                      </ModalP>
+                      <ModalP>
+                        <Em>Stop At Top Of Bracket:</Em> convert until your taxable income reaches the top of this federal
+                        bracket, so no dollar is taxed at the next rate. This is the same setting as Bracket Fill Strategy
+                        at the top of the Roth conversions tab.
+                      </ModalP>
+                      <ModalP>
+                        <Em>Stop At Income (AGI):</Em> convert until your adjusted gross income, conversion included,
+                        reaches this number. Use it to stay under an income line, such as the ACA subsidy cliff, a
+                        Medicare (IRMAA) tier or a FAFSA target. Leave it at 0 for no income limit.
+                      </ModalP>
+                      <ModalP>
+                        <Em>Max Tax To Pay:</Em> convert only as much as you can pay the tax on. It starts at your cash.
+                      </ModalP>
+                    </InfoModal>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", ...rowSep }}>
+                    <span style={{ color: "var(--text-secondary)" }}>Stop At Top Of Bracket</span>
+                    <select aria-label="Stop at top of bracket" value={rothMode === "no_convert" || rothMode === "irmaa_safe" ? rothMode : (modeHighlight[rothMode] === "12%" ? "fill_12" : rothMode)}
+                      onChange={(e) => setRothMode(e.target.value)} style={{ ...inputStyle, textAlign: "left" }}>
+                      {[["fill_12", "12%"], ["fill_22", "22%"], ["fill_24", "24%"], ["fill_32", "32%"], ["fill_35", "35%"], ["fill_37", "37%"], ["irmaa_safe", "IRMAA-Safe"], ["no_convert", "Off"]].map(([k, l]) => (
+                        <option key={k} value={k}>{l}</option>
+                      ))}
+                    </select>
+                  </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", ...rowSep }}>
                     <span style={{ color: "var(--accent-gold)" }}>Max Tax To Pay (Defaults To Your Cash)</span>
                     <input
@@ -7002,7 +7037,10 @@ const modeDescs = {
                       : <>From Bucket 1 — Cash ({fmtN(profileCashForTaxes)}) — edit to refine for this analysis only.</>}
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", marginTop: 6, ...rowSep }}>
-                    <span style={{ color: "var(--text-secondary)" }} title="Adjusted gross income with the conversion included: the income IRMAA, ACA and FAFSA use. 0 means no limit.">Stop Income (AGI) At</span>
+                    <span style={{ color: "var(--text-secondary)" }} title="Adjusted gross income with the conversion included: the income IRMAA, ACA and FAFSA use. 0 means no limit.">
+                      Stop At Income (AGI)
+                      <span style={{ display: "block", fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{cyIncomeCap > 0 ? "Conversion included" : "0 = No Income Limit"}</span>
+                    </span>
                     <input type="number" value={cyIncomeCap} onChange={e => setCyIncomeCap(Number(e.target.value) || 0)}
                       min={0} step={1000} style={inputStyle} onFocus={selectAllOnFocus} />
                   </div>
