@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { collegeAidRows, fafsaIncomeYears } from "./collegeAid";
+import { buildCollegeAnalysis, fafsaIncomeYears, EMPTY_INCOME as EMPTY } from "./collegeAid";
 import HelpPage from "../HelpPage";
 import { ABOUT_FEATURES } from "../about";
 import CollegeReport from "./CollegeReport";
@@ -19,7 +19,6 @@ const NumIn = ({ value, onChange, step = 1000, label }) => (
   <input type="number" aria-label={label} value={value} min={0} step={step} style={inputStyle}
     onFocus={(e) => e.target.select()} onChange={(e) => onChange(Number(e.target.value) || 0)} />
 );
-const EMPTY = { wages: 0, other: 0, gains: 0, conversion: 0 };
 
 // The College Pass is a paid one-year pass. There is no purchase flow yet, so
 // everyone sees the badge; the panel itself still works.
@@ -45,7 +44,6 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const [reportOpen, setReportOpen] = useState(false);
   const [children, setChildren] = useState(saved?.children || [{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }]);
   const [hh, setHousehold] = useState(saved?.household || { familySize: 4, businessNetWorth: 0 });
-  const household = { ...hh, assets: assetsOverride ?? profileAssets };
   const [income, setIncome] = useState(saved?.income || {});
   // Suggestion settings: the rate you expect to pay if you convert after the FAFSA years,
   // and the bracket the suggestion may fill up to.
@@ -57,16 +55,14 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
     if (!mounted.current) { mounted.current = true; return; }
     onSave?.({ children, household: hh, assetsOverride, income, laterPct, bracket });
   }, [children, hh, assetsOverride, income, laterPct, bracket]);
-  // Typed here first, then a year saved in Tax Room, then zeros.
-  const incomeFor = (y) => income[y] || pinIncome(y) || EMPTY;
+  const { rows, household, incomeFor } = buildCollegeAnalysis({
+    saved: { children, household: hh, assetsOverride, income, laterPct, bracket },
+    firstYear, profileAssets, pinIncome, taxFor, bracketTopFor, mfj,
+  });
   const setInc = (y, k, v) => setIncome((m) => ({ ...m, [y]: { ...incomeFor(y), [k]: v } }));
   const setChild = (i, k, v) => setChildren((cs) => cs.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
 
   const years = [...fafsaIncomeYears(children).keys()];
-  const rows = collegeAidRows({
-    children, incomeFor, taxFor, household: { ...household, mfj },
-    suggest: bracketTopFor ? { laterRate: laterPct / 100, bracketTopFor: (y) => bracketTopFor(y, bracket) } : undefined,
-  });
   // A tax year that has ended can't take a conversion any more: no suggestion for it.
   const past = (r) => r.taxYear < firstYear;
   const useSuggestions = () => setIncome((m) => ({

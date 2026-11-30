@@ -86,6 +86,8 @@ import CountdownCard from "./CountdownCard";
 import SectionHeader, { SECTION_TITLE_STYLE } from "./SectionHeader";
 import { parseNumericEntry } from "./parseNumericEntry";
 import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
+import { CollegeAnalysisBody } from "./forecast/CollegeReport";
+import { buildCollegeAnalysis } from "./forecast/collegeAid";
 import DateField from "./DateField";
 import SpouseDobField from "./SpouseDobField";
 import { BucketLegend, BucketResetButton } from "./BucketLegend";
@@ -6212,6 +6214,32 @@ const ROTHMODE_TO_PROFILE = {
   fill_32: "fill_32", fill_35: "fill_35", fill_37: "fill_37",
 };
 
+/** Tax hooks the College analysis needs from the plan: shared by the College tab and the main report. */
+function collegeDeps(params) {
+  const mfj = (params?.filingStatus || "mfj") !== "single";
+  return {
+    mfj,
+    firstYear: CURRENT_YEAR,
+    profileAssets: (params?.accounts || []).filter((a) => a.category === "cash" || a.category === "taxable").reduce((t, a) => t + (a.balance || 0), 0),
+    pinIncome: (yr) => {
+      const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr && o.w2 !== undefined);
+      return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), gains: 0, conversion: 0 } : null;
+    },
+    bracketTopFor: (yr, rate) => {
+      const fB = idxB(mfj ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE, Math.pow(1 + (params?.inf ?? 2.5) / 100, yr - CURRENT_YEAR));
+      return fB.find((b) => b.rate === rate)?.hi ?? 0;
+    },
+    taxFor: (yr, inc, conv) => {
+      const age = (params?.currentAge || 0) + (yr - CURRENT_YEAR);
+      return calcYearTax(
+        age, yr, 0, 0, (inc.wages || 0) + (inc.other || 0), 0, conv, params?.twoHousehold || false,
+        (params?.inf ?? 2.5) / 100, params?.filingStatus || "mfj", params?.stateOfResidence || "NJ",
+        inc.gains || 0, null, spouseAgeAt(params, age)
+      );
+    },
+  };
+}
+
 function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverride, onAssumptionChange }) {
 
   const [showInputs, setShowInputs] = useState(false);
@@ -6756,29 +6784,10 @@ const modeDescs = {
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {view === "college" && collegeOn && (
         <CollegeAidPanel
-          mfj={(params?.filingStatus || "mfj") !== "single"}
-          firstYear={CURRENT_YEAR}
+          {...collegeDeps(params)}
           saved={params?.college}
           currentAge={params?.currentAge}
-          pinIncome={(yr) => {
-            const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr && o.w2 !== undefined);
-            return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), gains: 0, conversion: 0 } : null;
-          }}
-          bracketTopFor={(yr, rate) => {
-            const fB = idxB((params?.filingStatus || "mfj") !== "single" ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE,
-              Math.pow(1 + (params?.inf ?? 2.5) / 100, yr - CURRENT_YEAR));
-            return fB.find((b) => b.rate === rate)?.hi ?? 0;
-          }}
           onSave={(v) => onAssumptionChange?.("college", v)}
-          profileAssets={(params?.accounts || []).filter((a) => a.category === "cash" || a.category === "taxable").reduce((t, a) => t + (a.balance || 0), 0)}
-          taxFor={(yr, inc, conv) => {
-            const age = (params?.currentAge || 0) + (yr - CURRENT_YEAR);
-            return calcYearTax(
-              age, yr, 0, 0, (inc.wages || 0) + (inc.other || 0), 0, conv, params?.twoHousehold || false,
-              (params?.inf ?? 2.5) / 100, params?.filingStatus || "mfj", params?.stateOfResidence || "NJ",
-              inc.gains || 0, null, spouseAgeAt(params, age)
-            );
-          }}
         />
       )}
       {view === "thisyear" && (() => {
@@ -17985,6 +17994,7 @@ export default function AiRAForecaster() {
   // report without the purchase prompt end users see. `?aira_admin=1` on
   // its own doesn't grant this — the param is in the bundle, the secret isn't.
   const ownerVerified = useOwnerVerified();
+  const collegeLinkRoot = useFeatureAccess("college");
   // { msg, tone: "ok" | "err" }. Failures have to be visible: a silent
   // failure on a paid return or a restore link leaves the customer stuck
   // with no idea why, and no way to tell us what went wrong. Errors persist
@@ -20029,6 +20039,11 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
           // bypasses `reportCapable` on purpose: proving ADMIN_SECRET is
           // strictly stronger evidence of being the operator than the
           // GEMINI_API_KEY probe it replaces.
+          // College Pass section (break-even, lognormal range). PrintReport renders it
+          // once ds41platform adds {collegeSection}; same gate as the College tab.
+          collegeSection={(ownerVerified || collegeLinkRoot || process.env.NODE_ENV === "development") && params?.college?.children?.length
+            ? <CollegeAnalysisBody {...buildCollegeAnalysis({ saved: params.college, ...collegeDeps(params) })} firstYear={CURRENT_YEAR} currentAge={params.currentAge} />
+            : null}
           locked={ownerVerified ? false : (!reportCapable || (BILLING_ENABLED && !reportUnlocked))}
         />
       )}

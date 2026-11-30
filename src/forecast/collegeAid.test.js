@@ -1,4 +1,4 @@
-import { fafsaIncomeYears, collegeAidRows, bestConversion, lognormalConversionRange } from "./collegeAid";
+import { fafsaIncomeYears, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis } from "./collegeAid";
 import { parentContribution } from "./fafsaSai";
 
 test("each aid year reads income from two years earlier; siblings share a tax year", () => {
@@ -72,4 +72,17 @@ test("lognormal range: with no tax on savings gains the years cancel; taxed savi
   expect(taxed.p50).toBeGreaterThan(0);
   expect(taxed.winShare).toBeGreaterThan(0.9);
   expect(lognormalConversionRange({ ...base, gainTax: 0.15 })).toEqual(taxed);   // seeded: repeatable
+});
+
+test("buildCollegeAnalysis: saved inputs first, then a Tax Room year, then zeros; same rows as the tab", () => {
+  const saved = { children: [{ name: "A", start: 2028, years: 2, coa: 30_000 }], income: { 2026: { wages: 80_000, conversion: 10_000 } }, laterPct: 24 };
+  const pinIncome = (y) => (y === 2027 ? { wages: 60_000, other: 0, gains: 0, conversion: 0 } : null);
+  const a = buildCollegeAnalysis({ saved, firstYear: 2026, profileAssets: 5_000, pinIncome, taxFor, bracketTopFor: () => 200_000, mfj: true });
+  expect(a.household.assets).toBe(5_000);
+  expect(a.laterPct).toBe(24);
+  expect(a.incomeFor(2026).wages).toBe(80_000);
+  expect(a.incomeFor(2027).wages).toBe(60_000);
+  expect(a.rows.map((r) => r.taxYear)).toEqual([2026, 2027]);
+  expect(a.rows[0].conv).toBe(10_000);
+  expect(a.rows[0].best).not.toBeNull();
 });
