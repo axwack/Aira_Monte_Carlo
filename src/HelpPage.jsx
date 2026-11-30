@@ -111,10 +111,10 @@ const CSS = `
 }
 `;
 
-export default function HelpPage({ entries, onClose }) {
+export default function HelpPage({ entries, onClose, initialId = null }) {
   const [query, setQuery] = React.useState("");
   const [tab, setTab] = React.useState("All");
-  const [openId, setOpenId] = React.useState(null);
+  const [openId, setOpenId] = React.useState(initialId);
   const [heads, setHeads] = React.useState([]);
   const rootRef = React.useRef(null);
   const searchRef = React.useRef(null);

@@ -6541,7 +6541,7 @@ const modeDescs = {
           options={[
             ["thisyear", "Tax Room"],
             // Hidden until it is a paid feature: open with ?college=1.
-            ...(collegeOn ? [["college", "College"]] : []),
+            ...(collegeOn ? [["college", "College*"]] : []),
             ["optimized", "Conversion Plan"],
             ["taxes", "Taxes"],
             ["table", "Year-by-Year"],
@@ -6741,6 +6741,7 @@ const modeDescs = {
         <CollegeAidPanel
           mfj={(params?.filingStatus || "mfj") !== "single"}
           firstYear={CURRENT_YEAR}
+          profileAssets={(params?.accounts || []).filter((a) => a.category === "cash" || a.category === "taxable").reduce((t, a) => t + (a.balance || 0), 0)}
           taxFor={(yr, inc, conv) => {
             const age = (params?.currentAge || 0) + (yr - CURRENT_YEAR);
             return calcYearTax(

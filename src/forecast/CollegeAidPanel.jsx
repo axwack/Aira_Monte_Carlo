@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { collegeAidRows, fafsaIncomeYears } from "./collegeAid";
+import HelpPage from "../HelpPage";
+import { ABOUT_FEATURES } from "../about";
 
 /**
  * College tab: which tax years count for FAFSA, and what a Roth conversion in
@@ -18,9 +20,16 @@ const NumIn = ({ value, onChange, step = 1000, label }) => (
 );
 const EMPTY = { wages: 0, other: 0, gains: 0, conversion: 0 };
 
-export default function CollegeAidPanel({ taxFor, mfj, firstYear }) {
+// The College Pass is a paid one-year pass. There is no purchase flow yet, so
+// everyone sees the label; the panel itself still works.
+export const COLLEGE_PAID = false;
+
+export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0 }) {
+  const [assetsOverride, setAssetsOverride] = useState(null);
+  const [pricingOpen, setPricingOpen] = useState(false);
   const [children, setChildren] = useState([{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }]);
-  const [household, setHousehold] = useState({ familySize: 4, assets: 0, businessNetWorth: 0 });
+  const [hh, setHousehold] = useState({ familySize: 4, businessNetWorth: 0 });
+  const household = { ...hh, assets: assetsOverride ?? profileAssets };
   const [income, setIncome] = useState({});
   const incomeFor = (y) => income[y] || EMPTY;
   const setInc = (y, k, v) => setIncome((m) => ({ ...m, [y]: { ...incomeFor(y), [k]: v } }));
@@ -34,6 +43,15 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {pricingOpen && (
+        <HelpPage entries={ABOUT_FEATURES.filter((e) => e.id === "pricing")} initialId="pricing" onClose={() => setPricingOpen(false)} />
+      )}
+      {!COLLEGE_PAID && (
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)" }}>
+          <strong>Paid Only*</strong> College Planner is part of the College Pass, a one-year pass.{" "}
+          <button type="button" className="sb-edit" onClick={() => setPricingOpen(true)}>See Pricing</button>
+        </div>
+      )}
       <div className="chart-card">
         <div className="ct">Children In College</div>
         <table className="roth-tbl">
@@ -60,12 +78,17 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear }) {
           {[["Family Size (Incl. Students)", "familySize", 1], ["Parents' Cash + Investments", "assets", 1000], ["Business Net Worth", "businessNetWorth", 1000]].map(([lbl, k, step]) => (
             <label key={k} style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
               {lbl}
-              <NumIn label={lbl} value={household[k]} step={step} onChange={(v) => setHousehold((h) => ({ ...h, [k]: v }))} />
+              <NumIn label={lbl} value={household[k]} step={step}
+                onChange={(v) => (k === "assets" ? setAssetsOverride(v) : setHousehold((h) => ({ ...h, [k]: v })))} />
             </label>
           ))}
         </div>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
-          Cash + investments as FAFSA counts them: not retirement accounts or your home.
+          {assetsOverride == null
+            ? <>Cash + investments from your profile&apos;s cash and taxable accounts ({money(profileAssets)}). Edit to override. </>
+            : <>Overridden; your profile&apos;s cash and taxable accounts total {money(profileAssets)}.{" "}
+                <button type="button" className="sb-edit" onClick={() => setAssetsOverride(null)}>Reset To Profile</button>{" "}</>}
+          FAFSA does not count retirement accounts or your home.
         </div>
       </div>
 
