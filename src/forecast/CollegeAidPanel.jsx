@@ -40,6 +40,7 @@ export function PaidBadge({ onClick }) {
 export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor }) {
   const [assetsOverride, setAssetsOverride] = useState(saved?.assetsOverride ?? null);
   const [pricingOpen, setPricingOpen] = useState(false);
+  const [aidHelpOpen, setAidHelpOpen] = useState(false);
   const [children, setChildren] = useState(saved?.children || [{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }]);
   const [hh, setHousehold] = useState(saved?.household || { familySize: 4, businessNetWorth: 0 });
   const household = { ...hh, assets: assetsOverride ?? profileAssets };
@@ -78,6 +79,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {pricingOpen && (
         <HelpPage entries={ABOUT_FEATURES} initialId="pricing" onClose={() => setPricingOpen(false)} />
       )}
@@ -242,6 +244,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
       </div>
 
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.5 }}>
+        <button type="button" className="sb-edit" onClick={() => setAidHelpOpen(true)}>How The Student Aid Index Works</button>{" "}
         Federal SAI, 2027-28 formula, parents' side. Aid lost assumes the school meets full need: it is the drop in
         cost of attendance minus SAI, so a family whose SAI is already above the cost loses nothing. The student's own
         income and assets are not included. CSS Profile schools use their own formula. Tax uses your filing status

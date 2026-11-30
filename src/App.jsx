@@ -6258,6 +6258,7 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
   const [cyFafsaAssetsOverride, setCyFafsaAssets] = useState(savedTR.fafsaAssetsOverride ?? null);
   const cyFafsaAssets = cyFafsaAssetsOverride ?? profileFafsaAssets;
   const [cyBizNW,       setCyBizNW]       = useState(savedTR.bizNW ?? 0);
+  const [aidHelpOpen,   setAidHelpOpen]   = useState(false);
   // College is not on sale yet. It shows for the server-verified owner (open the
   // app with ?aira_admin=1), or with a signed access link the owner made with
   // the private key on their machine (scripts/college-key.mjs); /api/access
@@ -6752,6 +6753,7 @@ const modeDescs = {
           )}
         </div>
       )}
+      {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {view === "college" && collegeOn && (
         <CollegeAidPanel
           mfj={(params?.filingStatus || "mfj") !== "single"}
@@ -7164,8 +7166,12 @@ const modeDescs = {
                       Convert {fmtN(recConv)} → income (AGI) {fmtN(recOut.magi)}, tax +{fmtN(recTax.total)},
                       taxable Social Security +{fmtN(Math.max(0, recOut.magi - nonSS - recConv - ssTaxable))}.
                       {cyFafsa && (
-                        <> Estimated FAFSA aid cost for {aidYear}: <strong style={{ color: "var(--chart-1)" }}>SAI +{fmtN(aidCost)}</strong>, on
-                          the federal {SAI_2027_28.awardYear} tables. CSS Profile schools use their own formula.</>
+                        <> Estimated FAFSA aid cost for {aidYear}: <strong style={{ color: "var(--chart-1)" }}>SAI +{fmtN(aidCost)}</strong>, so
+                          up to {fmtN(aidCost)} less need-based aid that year if the school meets full need (federal {SAI_2027_28.awardYear} tables;
+                          CSS Profile schools use their own formula).{" "}
+                          <button type="button" onClick={() => setAidHelpOpen(true)}
+                            style={{ background: "none", border: "none", color: "var(--accent-teal)", cursor: "pointer", fontSize: "inherit", textDecoration: "underline", padding: 0, fontFamily: "inherit" }}>
+                            How The Student Aid Index Works</button></>
                       )}
                     </div>
                     <div style={{ background: "var(--bg-warning)", border: "1px solid rgba(244,211,94,0.25)", borderRadius: 8, padding: "10px 14px", fontSize: "var(--fs-label)", color: "var(--accent-gold)", fontWeight: 600 }}>
