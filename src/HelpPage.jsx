@@ -32,6 +32,8 @@ const CSS = `
 .hp :focus-visible { outline:2px solid var(--accent-teal); outline-offset:2px; }
 .hp-back { min-height:44px; padding:0 12px 0 0; background:none; border:0; color:var(--text-secondary); font-size:var(--fs-body); cursor:pointer; }
 .hp-back:hover { color:var(--text-primary); }
+.hp-close { position:fixed; top:12px; right:16px; z-index:2; min-height:44px; padding:0 16px; border-radius:8px; border:1px solid var(--accent-teal); background:var(--card-bg); color:var(--accent-teal); font-size:var(--fs-body); font-weight:600; cursor:pointer; }
+.hp-close:hover { background:color-mix(in srgb, var(--accent-teal) 14%, var(--card-bg)); }
 .hp h1 { font-size:var(--fs-display); line-height:1.1; font-weight:700; margin:16px 0 8px; letter-spacing:-0.02em; }
 .hp-sub { font-size:15px; color:var(--text-secondary); margin:0 0 24px; max-width:60ch; }
 .hp-search { display:block; width:100%; max-width:640px; box-sizing:border-box; height:52px; padding:0 16px; font-size:16px;
@@ -232,6 +234,8 @@ export default function HelpPage({ entries, onClose, initialId = null }) {
   return ReactDOM.createPortal(
     <div className="hp" ref={rootRef} role="dialog" aria-modal="true" aria-label="Help">
       <style>{CSS}</style>
+      {/* Always on screen, on every help page, so the way out is never a scroll away. */}
+      <button type="button" className="hp-close" onClick={onClose}>← Back to Plan</button>
       {open ? (
         <header className="hp-band"><div className="hp-band-in">
           <button type="button" className="hp-back" onClick={() => setOpenId(null)}>All Help</button>
@@ -240,7 +244,6 @@ export default function HelpPage({ entries, onClose, initialId = null }) {
         </div></header>
       ) : null}
       <div className="hp-wrap">
-        {!open && <button type="button" className="hp-back" onClick={onClose}>Back to Plan</button>}
         {body}
       </div>
     </div>,

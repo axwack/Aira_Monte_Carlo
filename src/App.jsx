@@ -83,7 +83,7 @@ import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yea
 import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
-import CollegeAidPanel from "./forecast/CollegeAidPanel";
+import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
 import DateField from "./DateField";
 import SpouseDobField from "./SpouseDobField";
 import { BucketLegend, BucketResetButton } from "./BucketLegend";
@@ -6541,7 +6541,7 @@ const modeDescs = {
           options={[
             ["thisyear", "Tax Room"],
             // Hidden until it is a paid feature: open with ?college=1.
-            ...(collegeOn ? [["college", "College*"]] : []),
+            ...(collegeOn ? [["college", <>College <PaidBadge /></>]] : []),
             ["optimized", "Conversion Plan"],
             ["taxes", "Taxes"],
             ["table", "Year-by-Year"],
@@ -6741,6 +6741,17 @@ const modeDescs = {
         <CollegeAidPanel
           mfj={(params?.filingStatus || "mfj") !== "single"}
           firstYear={CURRENT_YEAR}
+          saved={params?.college}
+          pinIncome={(yr) => {
+            const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr && o.w2 !== undefined);
+            return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), gains: 0, conversion: 0 } : null;
+          }}
+          bracketTopFor={(yr, rate) => {
+            const fB = idxB((params?.filingStatus || "mfj") !== "single" ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE,
+              Math.pow(1 + (params?.inf ?? 2.5) / 100, yr - CURRENT_YEAR));
+            return fB.find((b) => b.rate === rate)?.hi ?? 0;
+          }}
+          onSave={(v) => onAssumptionChange?.("college", v)}
           profileAssets={(params?.accounts || []).filter((a) => a.category === "cash" || a.category === "taxable").reduce((t, a) => t + (a.balance || 0), 0)}
           taxFor={(yr, inc, conv) => {
             const age = (params?.currentAge || 0) + (yr - CURRENT_YEAR);
@@ -18189,6 +18200,7 @@ export default function AiRAForecaster() {
       fafsaEndYear: assumptions.fafsaEndYear || null,
       cssEndYear: assumptions.cssEndYear || null,
       conversionOverrides: assumptions.conversionOverrides || [],
+      college: assumptions.college || null,   // College tab inputs; not read by the engines
       preRetireEq: assumptions.preRetireEq,
       preRetireReturn: assumptions.preRetireReturn ?? null,
       postRetireEq: assumptions.postRetireEq,
@@ -18314,7 +18326,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   // object itself would mark perfectly good results stale — visibly, right
   // after entering from the landing page.
   const paramsSig = useMemo(() => {
-    try { return JSON.stringify(params); } catch { return String(Date.now()); }
+    // College tab inputs do not affect the forecast, so editing them must not mark it stale.
+    try { const { college: _c, ...rest } = params; return JSON.stringify(rest); } catch { return String(Date.now()); }
   }, [params]);
   sigRef.current = paramsSig;
 

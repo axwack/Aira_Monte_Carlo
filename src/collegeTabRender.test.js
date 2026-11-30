@@ -28,20 +28,25 @@ function setInput(el, value) {
 test("College tab stays hidden without the URL parameter", () => {
   window.history.pushState({}, "", "/");
   const m = mount();
-  expect(tabNamed(m.container, "College*")).toBeUndefined();
+  expect(tabNamed(m.container, "College Paid")).toBeUndefined();
   m.done();
 });
 
 test("with ?college=1 it lists the FAFSA tax years and prices a conversion", () => {
   window.history.pushState({}, "", "/?college=1");
   const m = mount();
-  act(() => { tabNamed(m.container, "College*").click(); });
+  act(() => { tabNamed(m.container, "College Paid").click(); });
   const y = new Date().getFullYear() + 1;            // first fall defaults to next year
   expect(m.container.textContent).toContain(`Income from ${y + 2} on no longer counts for FAFSA.`);
   act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 2}"]`), 90_000); });
   act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y - 2}"]`), 30_000); });
   expect(m.container.textContent).toMatch(/Converting \$30,000 in these years costs \$[\d,]+ in tax and \$[\d,]+ in aid/);
-  expect(m.container.textContent).toContain("Paid Only*");
+  expect(m.container.textContent).toContain("Part of the College Pass");
+  expect(m.container.textContent).toMatch(/Suggested: (convert \$[\d,]+ over these years|no conversion in these years)/);
+  const use = [...m.container.querySelectorAll("button")].find((b) => b.textContent === "Use Suggested Conversions");
+  act(() => { use.click(); });
+  const suggested = m.container.querySelector(`input[aria-label="conversion ${y - 2}"]`).value;
+  expect(Number(suggested)).toBeGreaterThanOrEqual(0);
   m.done();
   window.history.pushState({}, "", "/");
 });
@@ -53,7 +58,7 @@ test("parents' assets come from the profile's cash and taxable accounts, with an
   const root = createRoot(container);
   const p = { ...P, accounts: [...P.accounts, { id: "2", category: "cash", balance: 20_000 }, { id: "3", category: "taxable", balance: 55_000 }] };
   act(() => { root.render(<RothLadder params={p} onSaveConversionOverride={() => {}} />); });
-  act(() => { tabNamed(container, "College*").click(); });
+  act(() => { tabNamed(container, "College Paid").click(); });
   const assets = [...container.querySelectorAll("input")].find((i) => i.getAttribute("aria-label") === "Parents' Cash + Investments");
   expect(assets.value).toBe("75000");                  // cash + taxable, not the 800k pre-tax
   act(() => { setInput(assets, 10_000); });
@@ -66,5 +71,31 @@ test("parents' assets come from the profile's cash and taxable accounts, with an
   expect(document.body.textContent).toContain("College Pass: $29 for One Tax Year");
   act(() => root.unmount());
   container.remove();
+  window.history.pushState({}, "", "/");
+});
+
+test("College inputs save to the profile and come back on the next visit", () => {
+  window.history.pushState({}, "", "/?college=1");
+  const saves = [];
+  const onAssumptionChange = (k, v) => saves.push([k, v]);
+  const render = (params) => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} onAssumptionChange={onAssumptionChange} />); });
+    act(() => { tabNamed(container, "College Paid").click(); });
+    return { container, done: () => { act(() => root.unmount()); container.remove(); } };
+  };
+  const y = new Date().getFullYear() + 1;
+  const a = render(P);
+  act(() => { setInput(a.container.querySelector(`input[aria-label="conversion ${y - 2}"]`), 25_000); });
+  const [key, saved] = saves.filter(([k]) => k === "college").pop();
+  expect(key).toBe("college");
+  expect(saved.income[y - 2].conversion).toBe(25_000);
+  a.done();
+
+  const b = render({ ...P, college: saved });
+  expect(b.container.querySelector(`input[aria-label="conversion ${y - 2}"]`).value).toBe("25000");
+  b.done();
   window.history.pushState({}, "", "/");
 });
