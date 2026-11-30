@@ -14,6 +14,15 @@ export function careerProgress(startDate, target, now = new Date()) {
   return Math.max(0, Math.min(100, ((now - s) / (target.date - s)) * 100));
 }
 
+function NameLine({ name }) {
+  if (!name) return null;
+  return (
+    <div style={{ fontSize: 18, color: "var(--accent-teal)", marginTop: 2, fontWeight: 600 }}>
+      📋 {name}
+    </div>
+  );
+}
+
 export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerStartDate, name, onConfigure }) {
   const [now, setNow] = useState(() => new Date());
   const showCountdown = Boolean(dob && !dobIsEstimate);
@@ -31,6 +40,7 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
     return (
       <div data-testid="countdown-card">
         <h2 className="sb-title">Retirement Countdown</h2>
+        <NameLine name={name} />
         <div style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.5 }}>
           Add your date of birth to see a meaningful retirement countdown.
         </div>
@@ -47,6 +57,7 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
   return (
     <div data-testid="countdown-card">
       <h2 className="sb-title">Retirement Countdown</h2>
+      <NameLine name={name} />
       <div style={{ marginTop: 6, fontSize: 12, color: "var(--text-secondary)" }}>
         <div style={{ color: "var(--accent-teal)", fontWeight: 700, fontFamily: "'JetBrains Mono',monospace" }}>
           {d.heading}
@@ -78,11 +89,6 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
             <span style={{ color: "var(--accent-teal)", fontWeight: 600 }}>{pct.toFixed(1)}% done</span>
           </div>
         </>
-      )}
-      {name && (
-        <div style={{ fontSize: 18, color: "var(--accent-teal)", textAlign: "right", marginTop: 8, fontWeight: 600 }}>
-          📋 {name}
-        </div>
       )}
     </div>
   );
