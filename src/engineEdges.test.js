@@ -112,3 +112,62 @@ describe("spouse benefit timing", () => {
     expect(after - before).toBeLessThan(19_000);
   });
 });
+
+// 0% return / zero-balance depletion boundary.
+// A true 0% return only exists in this deterministic engine: `gr` is an override
+// honoured for both glidepath phases (buildWithdrawalWaterfall.js:182/488/588), so
+// `gr: 0` plus `cashRealReturn: 0` means the portfolio moves by draws alone.
+// runMC has no such lever — it always bootstraps SP500/BONDS (App.jsx:977).
+// `smile: false` holds planned spending flat at $100k/yr; with ssb/ab at 0 and a
+// roth-only account, totalTax is 0 in every row, so each draw is pure spending.
+const ZERO = {
+  currentAge: 65, retireAge: 65, endAge: 75, // 11 rows, ages 65..75 inclusive
+  sp: 100_000, smile: false, ssAge: 67, ssb: 0, ssCola: 0, ab: 0, inf: 0,
+  filingStatus: "mfj", stateOfResidence: "FL",
+  twoHousehold: false, useJointRmdTable: false,
+  gkFloor: 48_000, gkCeiling: 115_000, withdrawalBracketTarget: "22",
+  irmaaGuard: false, ssTorpedoGuard: true, rothEmergencyReserve: 0,
+  gr: 0, cashRealReturn: 0,
+};
+const zeroRows = (balance) => rowsOf({
+  ...ZERO, accounts: [{ id: "r", category: "roth", name: "Roth", balance }],
+});
+const HORIZON_NEED = 1_100_000; // 11 years x $100k, no growth to help or hurt
+
+describe("0% return: zero-balance depletion boundary", () => {
+  test("funded to the exact horizon lands on exactly $0, never below", () => {
+    const rows = zeroRows(HORIZON_NEED);
+    expect(rows.length).toBe(11);
+    expect(rows[0].age).toBe(65);
+    expect(rows[rows.length - 1].age).toBe(75);
+    const need = rows.reduce((s, r) => s + Math.round(r.needFromPort), 0);
+    const paid = rows.reduce((s, r) => s + Math.round(r.totalWithdrawal), 0);
+    expect(need).toBe(HORIZON_NEED);
+    expect(paid).toBe(HORIZON_NEED);      // every year fully funded
+    expect(rows[rows.length - 1].totalPort).toBe(0);
+    for (const row of rows) expect(row.totalPort).toBeGreaterThanOrEqual(0);
+  });
+
+  test("one dollar short is absorbed at $0, not carried as a negative balance", () => {
+    const rows = zeroRows(HORIZON_NEED - 1);
+    const last = rows[rows.length - 1];
+    expect(rows.length).toBe(11);                        // horizon still honoured
+    expect(Math.round(last.needFromPort)).toBe(100_000);
+    expect(Math.round(last.totalWithdrawal)).toBe(99_999); // short by exactly $1
+    expect(last.totalPort).toBe(0);
+    for (const row of rows) expect(row.totalPort).toBeGreaterThanOrEqual(0);
+  });
+
+  test("one dollar over survives by exactly $1 — the boundary is exact", () => {
+    const rows = zeroRows(HORIZON_NEED + 1);
+    expect(rows[rows.length - 1].totalPort).toBe(1);
+  });
+
+  test("at 0% the balance only ever falls by that year's draw", () => {
+    const rows = zeroRows(HORIZON_NEED);
+    for (let i = 1; i < rows.length; i++) {
+      const moved = rows[i - 1].totalPort - rows[i].totalPort;
+      expect(moved).toBe(Math.round(rows[i].totalWithdrawal));
+    }
+  });
+});
