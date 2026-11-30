@@ -120,7 +120,7 @@ describeReport("PrintReport", () => {
       const html = renderToStaticMarkup(
         <PrintReport params={BASE_PARAMS} mc={BASE_MC} stress={BASE_STRESS} rmdAge={75} buildTag="[test] v0.0.0.0" />
       );
-      expect(html).toMatch(/Print \/ Save as PDF/);
+      expect(html).toMatch(/Print \/ Save As PDF/);
       expect(html).not.toMatch(/Printable Report/);
     });
 
@@ -128,7 +128,7 @@ describeReport("PrintReport", () => {
       const html = renderToStaticMarkup(
         <PrintReport params={BASE_PARAMS} mc={BASE_MC} stress={BASE_STRESS} rmdAge={75} buildTag="[test] v0.0.0.0" locked={false} />
       );
-      expect(html).toMatch(/Print \/ Save as PDF/);
+      expect(html).toMatch(/Print \/ Save As PDF/);
       expect(html).not.toMatch(/Printable Report/);
     });
 
@@ -136,7 +136,7 @@ describeReport("PrintReport", () => {
       const html = renderToStaticMarkup(
         <PrintReport params={BASE_PARAMS} mc={BASE_MC} stress={BASE_STRESS} rmdAge={75} buildTag="[test] v0.0.0.0" locked={true} />
       );
-      expect(html).not.toMatch(/Print \/ Save as PDF/);
+      expect(html).not.toMatch(/Print \/ Save As PDF/);
       expect(html).toMatch(/Printable Report/);
       // Sold as a product now: a dollar price leads, the credit route is the
       // secondary offer. Charging credits for a document that burns zero tokens

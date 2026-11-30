@@ -4,13 +4,13 @@ const DEFAULT_PROPERTY = { id: "p1", label: "Primary Residence", value: 0, mortg
 const inputStyle = {
   width: "100%",
   boxSizing: "border-box",
-  background: "#0d1b2a",
-  border: "1px solid #1e3a5f",
-  color: "#e2e8f0",
+  background: "var(--bg-base)",
+  border: "1px solid var(--card-border)",
+  color: "var(--text-primary)",
   borderRadius: 6,
   padding: "5px 7px",
-  fontSize: 12,
-  fontFamily: "'JetBrains Mono',monospace",
+  fontSize: "var(--fs-label)",
+  fontFamily: "var(--font-mono)",
 };
 const labelStyle = { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 4, textAlign: "right" };
 
@@ -45,7 +45,7 @@ function PropertyCard({ property, index, total, onUpdate, onRemove }) {
   return (
     <div data-testid={`property-${property.id}`} style={{ background: primary ? "rgba(13,148,136,0.05)" : "var(--card-bg)", border: `1px solid ${primary ? "rgba(13,148,136,0.25)" : "var(--card-border)"}`, borderRadius: 10, padding: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-        <input aria-label={`${property.label || "Property"} name`} value={property.label || ""} onChange={(e) => onUpdate(property.id, "label", e.target.value)} style={{ ...inputStyle, width: 180, fontFamily: "'DM Sans',sans-serif", fontWeight: 600 }} />
+        <input aria-label={`${property.label || "Property"} name`} value={property.label || ""} onChange={(e) => onUpdate(property.id, "label", e.target.value)} style={{ ...inputStyle, width: 180, fontFamily: "var(--font-sans)", fontWeight: 700 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {primary && <span style={{ fontSize: "var(--fs-small)", color: "var(--positive)" }}>Primary · wired to mortgage calculator</span>}
           {total > 1 && <button type="button" onClick={() => onRemove(property.id)} aria-label={`Remove ${property.label || "property"}`}>✕</button>}
@@ -57,7 +57,7 @@ function PropertyCard({ property, index, total, onUpdate, onRemove }) {
         <NumberField label="Annual income (opt)" value={property.income} max={200_000} step={1000} suffix="/yr" testId={`${property.id}-income`} onChange={(v) => onUpdate(property.id, "income", v)} />
       </div>
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
-        Net equity: <strong style={{ color: equity >= 0 ? "var(--positive)" : "var(--negative)", fontFamily: "'JetBrains Mono',monospace" }}>{money(Math.abs(equity))}</strong>
+        Net equity: <strong style={{ color: equity >= 0 ? "var(--positive)" : "var(--negative)", fontFamily: "var(--font-mono)" }}>{money(Math.abs(equity))}</strong>
       </div>
     </div>
   );
@@ -80,7 +80,7 @@ export default function RealEstateSection({ properties: suppliedProperties, mort
   return (
     <section data-testid="real-estate-section" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div><h2 style={{ margin: 0, fontSize: 16 }}>Real Estate &amp; Debt</h2><div style={{ color: "var(--text-muted)", fontSize: "var(--fs-small)" }}>Property values, mortgages, and rental income used by the plan.</div></div>
+        <div><h2 style={{ margin: 0, fontSize: "var(--fs-h2)" }}>Real Estate &amp; Debt</h2><div style={{ color: "var(--text-muted)", fontSize: "var(--fs-small)" }}>Property values, mortgages, and rental income used by the plan.</div></div>
         {properties.length < 5 && <button type="button" onClick={add}>+ Add property</button>}
       </div>
       {properties.map((p, i) => <PropertyCard key={p.id} property={p} index={i} total={properties.length} onUpdate={(id, field, value) => { onUpdateProperty?.(id, field, value); if (i === 0 && field === "mortgage") onMortgageChange?.("balance", value); }} onRemove={onRemoveProperty} />)}

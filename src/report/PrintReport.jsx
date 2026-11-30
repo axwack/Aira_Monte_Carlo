@@ -432,10 +432,10 @@ function LockedSectionsTeaser() {
             borderBottom: "1px solid rgba(0,0,0,0.08)",
             display: "flex", gap: 10, alignItems: "baseline",
           }}>
-            <span aria-hidden="true" style={{ opacity: 0.5 }}>🔒</span>
+            <span aria-hidden="true" style={{ opacity: 0.5, color: "#0d9488" }}>&#9679;</span>
             <span>
               <strong>{title}</strong>
-              <span style={{ display: "block", fontSize: 12, opacity: 0.75 }}>{desc}</span>
+              <span style={{ display: "block", fontSize: "var(--fs-label)", opacity: 0.75 }}>{desc}</span>
             </span>
           </li>
         ))}
@@ -488,12 +488,11 @@ function UnlockPanel({ onUnlocked }) {
   return (
     <div className="pr-unlock-overlay">
       <div className="pr-unlock-card">
-        <div className="pr-unlock-lock">🔒</div>
         <h3>Printable Report — ${REPORT_PRICE_USD.toFixed(2)}</h3>
         <p>The full CFP/CPA-ready report. Buy once, keep it — no expiry, no credits needed.</p>
 
         <button type="button" className="pr-btn-unlock" disabled={busy} onClick={handleBuyReport}>
-          {busy ? "Opening checkout…" : `💳 Buy the report — $${REPORT_PRICE_USD.toFixed(2)}`}
+          {busy ? "Opening checkout…" : `Buy the report — $${REPORT_PRICE_USD.toFixed(2)}`}
         </button>
 
         {/* The credit route stays for people who already hold a balance — removing
@@ -537,6 +536,9 @@ function UnlockPanel({ onUnlocked }) {
 }
 
 /* ════════════════════════ Print CSS ════════════════════════ */
+/* The report is a white paper sheet, so its own colours stay light literals on
+   purpose: the app's --text-* tokens are near-white on a dark ground and would
+   be invisible here. Fonts and sizes still use the theme tokens. */
 const PRINT_CSS = `
   .aira-print-overlay {
     position: fixed; inset: 0; background: rgba(15,23,42,0.78); z-index: 20000;
@@ -548,7 +550,7 @@ const PRINT_CSS = `
   }
   .aira-print-controls button {
     padding: 8px 22px; border-radius: 6px; border: none; cursor: pointer;
-    font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif;
+    font-size: var(--fs-body); font-weight: 700; font-family: var(--font-sans);
   }
   .aira-print-controls .pr-btn-print { background: #0d9488; color: #fff; }
   .aira-print-controls .pr-btn-close { background: #334155; color: #e2e8f0; }
@@ -564,17 +566,17 @@ const PRINT_CSS = `
     padding: 24px;
   }
   .pr-unlock-card {
-    background: rgba(15,23,42,0.97); border: 1px solid rgba(124,58,237,0.4);
+    background: rgba(15,23,42,0.97); border: 1px solid var(--card-border);
     border-radius: 14px; padding: 28px 32px; text-align: center; color: #e2e8f0;
-    font-family: 'Inter', system-ui, sans-serif; box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    font-family: var(--font-sans); box-shadow: 0 8px 40px rgba(0,0,0,0.5);
     max-width: 320px;
   }
   .pr-unlock-lock { font-size: 32px; margin-bottom: 8px; }
   .pr-unlock-card h3 { margin: 0 0 6px; font-size: 15px; color: #fff; }
   .pr-unlock-card p, .pr-unlock-note { font-size: 12px; color: #94a3b8; margin: 0 0 14px; }
-  .pr-unlock-balance { font-size: 12px; color: #a78bfa; margin-bottom: 10px; }
+  .pr-unlock-balance { font-size: 12px; color: var(--accent); margin-bottom: 10px; }
   .pr-btn-unlock {
-    background: linear-gradient(135deg,#7c3aed,#a78bfa); border: none; color: #fff;
+    background: var(--accent); border: none; color: var(--bg-base);
     border-radius: 8px; padding: 10px 22px; font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .pr-unlock-alt {
@@ -589,12 +591,12 @@ const PRINT_CSS = `
   .pr-unlock-error { color: #f87171; font-size: 11px; margin-top: 8px; }
   .print-report {
     background: #fff; color: #111827; max-width: 800px; margin: 0 auto;
-    padding: 48px 56px; font-family: Georgia, 'Times New Roman', serif;
+    padding: 48px 56px; font-family: var(--font-sans);
     line-height: 1.5; box-shadow: 0 8px 40px rgba(0,0,0,0.5); border-radius: 4px;
   }
-  .print-report h1 { font-family: 'Inter', system-ui, sans-serif; font-size: 26px; margin: 0 0 4px; color: #0f172a; }
-  .print-report h2 { font-family: 'Inter', system-ui, sans-serif; font-size: 16px; margin: 0 0 10px; color: #0f172a; border-bottom: 2px solid #0d9488; padding-bottom: 4px; }
-  .print-report h3 { font-family: 'Inter', system-ui, sans-serif; font-size: 13px; margin: 14px 0 6px; color: #1e293b; }
+  .print-report h1 { font-family: var(--font-sans); font-size: 26px; margin: 0 0 4px; color: #0f172a; }
+  .print-report h2 { font-family: var(--font-sans); font-size: 16px; margin: 0 0 10px; color: #0f172a; border-bottom: 2px solid #0d9488; padding-bottom: 4px; }
+  .print-report h3 { font-family: var(--font-sans); font-size: 13px; margin: 14px 0 6px; color: #1e293b; }
   .print-report p { font-size: 12px; margin: 0 0 10px; }
   .print-report table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
   .print-report th, .print-report td { border: 1px solid #cbd5e1; padding: 3px 6px; font-size: 10px; text-align: right; }
@@ -604,7 +606,7 @@ const PRINT_CSS = `
   .print-report .pr-two-col > div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #cbd5e1; padding: 2px 0; }
   .print-report .pr-wide-table th, .print-report .pr-wide-table td { font-size: 9px; padding: 2px 3px; }
   .print-report .pr-cover { text-align: center; padding-top: 70px; }
-  .print-report .pr-eyebrow { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #0d9488; font-family: 'Inter', sans-serif; font-weight: 700; }
+  .print-report .pr-eyebrow { font-size: 11px; color: #0d9488; font-family: var(--font-sans); font-weight: 700; }
   .print-report .pr-name { font-size: 16px; margin-top: 8px; }
   .print-report .pr-cover-meta { font-size: 12px; color: #475569; margin-top: 4px; }
   .print-report .pr-note { font-size: 11px; color: #334155; background: #f8fafc; border-left: 3px solid #0d9488; padding: 8px 10px; }
@@ -686,7 +688,7 @@ const PRINT_CSS = `
 
 /**
  * Main export — the overlay + printable report. Rendered by App.jsx only when
- * `mc` exists (the caller gates the "📄 Report" button on `mc != null`).
+ * `mc` exists (the caller gates the "Report" button on `mc != null`).
  *
  * `locked` (soft client-side gate — see UnlockPanel comment above): when
  * true, the report content renders blurred/non-interactive and an unlock
@@ -709,7 +711,7 @@ export default function PrintReport({ params = {}, mc, stress, rmdAge, onClose, 
       <style>{PRINT_CSS}</style>
       <div className="aira-print-controls">
         {!isLocked && (
-          <button type="button" className="pr-btn-print" onClick={handlePrint}>🖨️ Print / Save as PDF</button>
+          <button type="button" className="pr-btn-print" onClick={handlePrint}>Print / Save As PDF</button>
         )}
         <button type="button" className="pr-btn-close" onClick={() => onClose && onClose()}>Close</button>
       </div>
