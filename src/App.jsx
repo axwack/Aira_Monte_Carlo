@@ -83,6 +83,7 @@ import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yea
 import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
+import CollegeAidPanel from "./forecast/CollegeAidPanel";
 import DateField from "./DateField";
 import SpouseDobField from "./SpouseDobField";
 import { BucketLegend, BucketResetButton } from "./BucketLegend";
@@ -6263,6 +6264,7 @@ function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverri
   const [cyFamilySize,  setCyFamilySize]  = useState(4);
   const [cyFafsaAssets, setCyFafsaAssets] = useState(0);
   const [cyBizNW,       setCyBizNW]       = useState(0);
+  const collegeOn = (() => { try { return new URLSearchParams(window.location.search).get("college") === "1"; } catch { return false; } })();
 
   // Fill the calculator from the saved pin for the selected year. Runs when the
   // year changes and when pins change (profile import, Save to Lifetime Ladder),
@@ -6538,6 +6540,8 @@ const modeDescs = {
           size="sm"
           options={[
             ["thisyear", "Tax Room"],
+            // Hidden until it is a paid feature: open with ?college=1.
+            ...(collegeOn ? [["college", "College"]] : []),
             ["optimized", "Conversion Plan"],
             ["taxes", "Taxes"],
             ["table", "Year-by-Year"],
@@ -6732,6 +6736,20 @@ const modeDescs = {
             </div>
           )}
         </div>
+      )}
+      {view === "college" && collegeOn && (
+        <CollegeAidPanel
+          mfj={(params?.filingStatus || "mfj") !== "single"}
+          firstYear={CURRENT_YEAR}
+          taxFor={(yr, inc, conv) => {
+            const age = (params?.currentAge || 0) + (yr - CURRENT_YEAR);
+            return calcYearTax(
+              age, yr, 0, 0, (inc.wages || 0) + (inc.other || 0), 0, conv, params?.twoHousehold || false,
+              (params?.inf ?? 2.5) / 100, params?.filingStatus || "mfj", params?.stateOfResidence || "NJ",
+              inc.gains || 0, null, spouseAgeAt(params, age)
+            );
+          }}
+        />
       )}
       {view === "thisyear" && (() => {
         const isMFJ   = (params?.filingStatus || "mfj") !== "single";

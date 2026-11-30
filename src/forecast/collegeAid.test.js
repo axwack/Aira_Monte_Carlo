@@ -1,0 +1,42 @@
+import { fafsaIncomeYears, collegeAidRows } from "./collegeAid";
+import { parentContribution } from "./fafsaSai";
+
+test("each aid year reads income from two years earlier; siblings share a tax year", () => {
+  const m = fafsaIncomeYears([
+    { name: "A", start: 2027, years: 4, coa: 50_000 },
+    { name: "B", start: 2029, years: 4, coa: 30_000 },
+  ]);
+  expect([...m.keys()]).toEqual([2025, 2026, 2027, 2028, 2029, 2030]);
+  expect(m.get(2025)).toEqual([{ name: "A", coa: 50_000, aidYear: "2027-28" }]);
+  expect(m.get(2027).map((s) => s.name)).toEqual(["A", "B"]);
+  expect(m.get(2030)[0].aidYear).toBe("2032-33");
+});
+
+// Flat 20% tax stand-in: keeps the test about the aid math, not the tax code.
+const taxFor = (_y, inc, conv) => {
+  const magi = (inc.wages || 0) + (inc.other || 0) + (inc.gains || 0) + conv;
+  return { magi, fedTax: 0.2 * magi, totalTax: 0.2 * magi };
+};
+const household = { mfj: true, familySize: 4, assets: 0, businessNetWorth: 0 };
+
+test("aid lost is the drop in need, capped by cost of attendance, summed over students", () => {
+  const children = [{ name: "A", start: 2028, years: 1, coa: 60_000 }, { name: "B", start: 2028, years: 1, coa: 60_000 }];
+  const inc = { wages: 90_000, other: 0, gains: 0, conversion: 40_000 };
+  const [row] = collegeAidRows({ children, incomeFor: () => inc, taxFor, household });
+  const sai = (income) => parentContribution({ ...household, income, fedTaxPaid: 0.2 * income, earned: 90_000 }).contribution;
+  expect(row.taxYear).toBe(2026);
+  expect(row.sai0).toBe(sai(90_000));
+  expect(row.sai1).toBe(sai(130_000));
+  expect(row.aidLost).toBe(2 * (row.sai1 - row.sai0));   // both still show need
+  expect(row.convTax).toBe(8_000);
+  expect(row.cost).toBe(8_000 + row.aidLost);
+});
+
+test("no aid lost when the SAI is already above the cost of attendance", () => {
+  const children = [{ name: "A", start: 2028, years: 1, coa: 5_000 }];
+  const inc = { wages: 250_000, other: 0, gains: 0, conversion: 40_000 };
+  const [row] = collegeAidRows({ children, incomeFor: () => inc, taxFor, household });
+  expect(row.sai0).toBeGreaterThan(5_000);
+  expect(row.aidLost).toBe(0);
+  expect(row.cost).toBe(row.convTax);
+});
