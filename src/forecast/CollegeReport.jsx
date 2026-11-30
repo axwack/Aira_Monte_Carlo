@@ -22,7 +22,7 @@ const CSS = `
 .college-print h2 { font-size: 15px; margin: 22px 0 6px; border-bottom: 2px solid #0d9488; padding-bottom: 3px; }
 .college-print p, .college-print li { font-size: 12px; line-height: 1.5; margin: 4px 0; }
 .college-print .cp-meta { font-size: 11px; color: #475569; }
-.college-print .cp-answer { font-size: 16px; font-weight: 700; background: #f0fdfa; border-left: 4px solid #0d9488; padding: 10px 12px; margin: 12px 0; }
+.college-print .cp-answer { font-size: 16px; font-weight: 700; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 10px 12px; margin: 12px 0; }
 .college-print table { width: 100%; border-collapse: collapse; margin: 6px 0; }
 .college-print th, .college-print td { border: 1px solid #cbd5e1; padding: 3px 5px; font-size: 10px; text-align: right; }
 .college-print th:first-child, .college-print td:first-child, .college-print .cp-left { text-align: left; }
