@@ -121,10 +121,12 @@ import { RothLadder } from "./forecast/RothLadder";
 import { WF_SEGMENTS } from "./report/withdrawalTableSegments";
 import { SectionDisclaimer } from "./report/SectionDisclaimer";
 import { TaxDetailsModal } from "./report/TaxDetailsModal";
-import { SAMPLE_START_YEAR, SAMPLE_END_YEAR, resolveSampleRange } from "./engine/mcSampling";
-import { GK_INFLATION_CAP, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, guytonKlingerWithdrawal } from "./engine/guytonKlinger";
+import { SAMPLE_START_YEAR, SAMPLE_END_YEAR, resolveSampleRange, MC_PATHS, MC_PATHS_LABEL, MC_PATH_MIN, MC_PATH_MAX } from "./engine/mcSampling";
+import { GK_INFLATION_CAP, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, GK_FLOOR_DEFAULT_PCT, GK_CEILING_DEFAULT_PCT, guytonKlingerWithdrawal } from "./engine/guytonKlinger";
 import { MCAdvancedSettings } from "./planInputs/MCAdvancedSettings";
-export { SAMPLE_START_YEAR, SAMPLE_END_YEAR };
+import { ANumInput, selectAllOnFocus } from "./planInputs/inputs";
+import { InfoModal, withAlpha } from "./InfoModal";
+export { SAMPLE_START_YEAR, SAMPLE_END_YEAR, MC_PATHS, MC_PATHS_LABEL, MC_PATH_MIN, MC_PATH_MAX, GK_FLOOR_DEFAULT_PCT, GK_CEILING_DEFAULT_PCT, withAlpha };
 //#C0003
 /*#C0004*/
 /*#C0005*/
@@ -147,13 +149,8 @@ if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
 }
 
 //#C0012
-export const MC_PATHS = 3000;            //#C0013
 export const STRESS_PATHS = 2000;        //#C0014
-export const MC_PATHS_LABEL = MC_PATHS.toLocaleString();      //#C0015
 export const STRESS_PATHS_LABEL = STRESS_PATHS.toLocaleString(); //#C0016
-//#C0017
-export const MC_PATH_MIN = 500;
-export const MC_PATH_MAX = 20000;
 export const SAMPLE_YEARS = SAMPLE_END_YEAR - SAMPLE_START_YEAR + 1;
 //#C0019
 export const MC_BAND_LOW_RISK  = 0.90;
@@ -237,8 +234,6 @@ function PillTab({
   );
 }
 
-//#C0032
-export const GK_FLOOR_DEFAULT_PCT = 65;export const GK_CEILING_DEFAULT_PCT = 135;
 //#C0033
 export const GK_FLOOR_FALLBACK = 48_000;
 export const GK_CEILING_FALLBACK = 115_000;
@@ -2088,12 +2083,6 @@ const fmtPct = (v) => `${(v * 100).toFixed(1)}%`;
 //#C0351
 const Dot = ({ tone = "info" }) => <span className={`dot dot-${tone}`} aria-hidden="true" />;
 
-//#C0352
-export const withAlpha = (color, hexAlpha) => {
-  if (typeof color !== "string" || !color.includes("var(")) return `${color}${hexAlpha}`;
-  const pct = Math.round((parseInt(hexAlpha, 16) / 255) * 1000) / 10;
-  return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
-};
 
 //#C0353
 export const ACCOUNT_CATEGORIES = [
@@ -3409,89 +3398,6 @@ function ModalNote({ children, accent = "var(--accent-gold)", icon = "→" }) {
       <span aria-hidden="true" style={{ color: accent, fontWeight: 700, flexShrink: 0, lineHeight: 1.5 }}>{icon}</span>
       <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6 }}>{children}</div>
     </div>
-  );
-}
-
-function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWidth = 480, bodyMaxHeight = null, open: controlledOpen, onClose }) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : uncontrolledOpen;
-  const trigRef = React.useRef(null);
-  const setOpen = (next) => {
-    if (isControlled) { if (!next && onClose) onClose(); }
-    else setUncontrolledOpen(next);
-    if (!next) trigRef.current?.focus(); // hand focus back to whatever opened it
-  };
-  // Keyboard users open with Enter/Space; the trigger is a span (not a
-  // <button>) because some callers place it inside other controls.
-  const trigProps = {
-    ref: trigRef, role: "button", tabIndex: 0, "aria-haspopup": "dialog", className: "info-trig",
-    onClick: () => setOpen(true),
-    onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); } },
-  };
-  const overlay = open ? ReactDOM.createPortal(
-    <div
-      onClick={() => setOpen(false)}
-      style={{ position:"fixed", inset:0, background:"var(--tint-black-60)", zIndex:99999,
-        display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}
-    >
-      <div
-        role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}
-        tabIndex={-1}
-        ref={(el) => { if (el && !el.contains(document.activeElement)) el.focus(); }}
-        onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } }}
-        onClick={e => e.stopPropagation()}
-        style={{ outline:"none", background:"#0f1729", border:`1px solid ${withAlpha(accent, "44")}`, borderRadius:12,
-          padding:28, maxWidth, width:"100%", boxShadow:"0 24px 60px var(--tint-black-60)",
-          maxHeight: "calc(100vh - 48px)", display: "flex", flexDirection: "column" }}
-      >
-        {/* Uniform header for EVERY info modal: an accent icon badge + the
-            title carrying a 2.5px accent underline (the "how it works" look),
-            over a faint accent hairline that separates header from body. One
-            shell, so every modal in the app reads as one family. */}
-        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:12,
-          marginBottom:18, paddingBottom:12, borderBottom:`1px solid ${withAlpha(accent, "22")}`, flexShrink: 0 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
-            <span aria-hidden="true" style={{ display:"inline-flex", alignItems:"center", justifyContent:"center",
-              width:28, height:28, borderRadius:8, background:withAlpha(accent, "1a"),
-              border:`1px solid ${withAlpha(accent, "44")}`, color:accent, fontSize: "var(--fs-body)", fontWeight:700, flexShrink:0 }}>ⓘ</span>
-            <div style={{ fontSize: "var(--fs-h2)", fontWeight:700, color:"var(--text-primary)", lineHeight:1.3,
-              borderBottom:`2.5px solid ${accent}`, paddingBottom:4 }}>{title}</div>
-          </div>
-          <button onClick={() => setOpen(false)} aria-label="Close"
-            style={{ background:"transparent", border:"none", color:"var(--text-muted)",
-              cursor:"pointer", fontSize: "var(--fs-h2)", lineHeight:1, marginTop:2, flexShrink:0 }}>×</button>
-        </div>
-        <div style={{ fontSize: "var(--fs-body)", color:"var(--text-secondary)", lineHeight:1.7,
-          ...(bodyMaxHeight ? { maxHeight: bodyMaxHeight, overflowY: "auto", paddingRight: 6 } : {}) }}>{children}</div>
-        <button onClick={() => setOpen(false)}
-          style={{ marginTop:20, width:"100%", background:withAlpha(accent, "22"),
-            border:`1px solid ${withAlpha(accent, "44")}`, borderRadius:8, padding:"8px 0",
-            color:accent, fontSize: "var(--fs-body)", fontWeight: 700, cursor:"pointer", flexShrink: 0 }}>
-          Got it
-        </button>
-      </div>
-    </div>,
-    document.body
-  ) : null;
-  return (
-    <>
-      {trigger ? (
-        <span {...trigProps} style={{ cursor:"pointer", display:"inline-flex" }}>
-          {trigger}
-        </span>
-      ) : isControlled ? null : (
-        <span
-          {...trigProps} aria-label="More info"
-          style={{ display:"inline-flex", alignItems:"center", justifyContent:"center",
-            width:16, height:16, borderRadius:"50%", background:"var(--card-border)",
-            border:`1px solid ${withAlpha(accent, "44")}`, color:accent, fontSize: "var(--fs-small)", fontWeight:700,
-            cursor:"pointer", flexShrink:0 }}
-          title="Click for more info"
-        >?</span>
-      )}
-      {overlay}
-    </>
   );
 }
 
@@ -10485,99 +10391,6 @@ function ARow({ label, desc, children }) {
   );
 }
 
-/*#C0812*/
-function selectAllOnFocus(e) {
-  const el = e.target;
-  requestAnimationFrame(() => { try { el.select(); } catch { /*#C0813*/ } });
-}
-
-function ANumInput({ value, onSet, min, max, step, suffix = "", plain = false }) {
-  const [isFocused, setIsFocused] = useState(false);
-  const [localValue, setLocalValue] = useState("");
-  //#C0814
-  const allowDecimals = step != null && !Number.isInteger(step);
-  //#C0815
-  const lo = min ?? -Infinity;
-  const hi = max ?? Infinity;
-  const inputRef = useRef(null);
-  //#C0816
-  const typedSinceFocus = useRef(false);
-
-  //#C0817
-  useEffect(() => {
-    if (!isFocused) {
-      setLocalValue(value != null && !isNaN(value) ? value.toString() : "");
-    }
-  }, [value, isFocused]);
-
-  const handleChange = (e) => {
-    const raw = e.target.value;
-    typedSinceFocus.current = true;
-    setLocalValue(raw);            //#C0818
-    //#C0819
-    const num = raw.trim() === "" ? 0 : parseNumericEntry(raw);
-    if (num !== null) {
-      //#C0820
-      onSet(max != null ? Math.min(max, num) : num);
-    }
-  };
-
-  const handleBlur = () => {
-    setIsFocused(false);
-    //#C0821
-    const typed  = localValue.trim() === "" ? 0 : parseNumericEntry(localValue);
-    const fallbk = value != null && !isNaN(value) ? value : null;
-    const base   = typed !== null ? typed : fallbk;
-    if (base === null) return;              //#C0822
-    const clamped = Math.max(lo, Math.min(hi, base));
-    if (!Number.isFinite(clamped)) return;  //#C0823
-    if (clamped !== value) onSet(clamped);
-    setLocalValue(clamped.toString());
-  };
-
-  const displayValue = isFocused
-    ? localValue
-    : (value != null && !isNaN(value)
-        ? (plain ? String(value) : new Intl.NumberFormat('en-US').format(value))
-        : "");
-
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <input
-        ref={inputRef}
-        type="text"
-        inputMode={allowDecimals ? "decimal" : "numeric"}
-        value={displayValue}
-        onChange={handleChange}
-        onFocus={() => {
-          setIsFocused(true);
-          typedSinceFocus.current = false;
-          //#C0824
-          requestAnimationFrame(() => {
-            const el = inputRef.current;
-            if (!el || typedSinceFocus.current) return;
-            if (typeof document !== "undefined" && document.activeElement !== el) return;
-            try { el.select(); } catch { /*#C0825*/ }
-          });
-        }}
-        onBlur={handleBlur}
-        style={{
-          width: "120px",
-          maxWidth: "100%",
-          background: "#0d1b2a",
-          border: "1px solid #1e3a5f",
-          color: "var(--text-primary)",
-          borderRadius: 6,
-          padding: "4px 8px",
-          fontSize: "var(--fs-label)",
-          fontFamily: "var(--font-mono)",
-          textAlign: "right",
-        }}
-      />
-      {suffix && <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{suffix}</span>}
-    </div>
-  );
-}
 
 function AStateSelect({ value, onSet }) {
   return (
@@ -12809,7 +12622,8 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
             <nav aria-label="Check My Work">
               <h3>Check My Work</h3>
               <a href="https://github.com/axwack/Aira_Monte_Carlo" target="_blank" rel="noopener noreferrer">Source On GitHub</a>
-              <a href="/contribute#check-the-math">Check The Math</a>
+              <a href="/methodology">How The Math Works</a>
+              <a href="/verification">How We Check The Math</a>
               <a href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("AiRA wrong number")}`}>Report A Wrong Number</a>
             </nav>
             <nav aria-label="Help Build It">

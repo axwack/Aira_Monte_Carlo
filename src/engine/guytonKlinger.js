@@ -107,3 +107,7 @@ export function guytonKlingerWithdrawal(
     }
     return clampedW;
 }
+
+//#C0032
+export const GK_FLOOR_DEFAULT_PCT = 65;
+export const GK_CEILING_DEFAULT_PCT = 135;
