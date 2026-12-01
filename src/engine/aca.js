@@ -177,3 +177,21 @@ export function marginalSubsidyCost(params, delta = 1000) {
     before, after,
   };
 }
+
+/**
+ * ACA MAGI: modified AGI plus the income the marketplace adds back — the
+ * non-taxable part of Social Security, and (in principle) tax-exempt interest
+ * and excluded foreign income.
+ *
+ * This exists because `yearTax(...).magi` is IRMAA MAGI, which leaves untaxed
+ * Social Security out entirely. Reusing it for the subsidy would report too
+ * little income, too large a credit and, downstream, a Roth conversion that is
+ * too big — in every pre-65 year with a Social Security benefit.
+ *
+ * Tax-exempt interest is not modeled anywhere in the engine yet; when it is,
+ * it belongs in this sum too.
+ */
+export function acaMagi({ magi = 0, grossSocialSecurity = 0, taxableSocialSecurity = 0 } = {}) {
+  const untaxedSS = Math.max(0, (Number(grossSocialSecurity) || 0) - (Number(taxableSocialSecurity) || 0));
+  return Math.max(0, Number(magi) || 0) + untaxedSS;
+}
