@@ -22,8 +22,11 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "node scripts/verification-counts.mjs",
     "build": "react-scripts build",
     "test": "react-scripts test --env=jsdom",
+    "counts": "node scripts/verification-counts.mjs",
+    "counts:check": "node scripts/verification-counts.mjs --check",
     "eject": "react-scripts eject",
     "deploy": "node scripts/deploy.mjs",
     "deploy:unsafe": "npm run build && wrangler pages deploy ./build --project-name=aira-monte-carlo --branch=main",

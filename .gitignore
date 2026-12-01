@@ -100,9 +100,12 @@ graphify-out/
 
 # ── Standalone .mjs scripts ──────────────────────────────────────────────────
 # Local tooling/one-off scripts, not app source. Exception: package.json's
-# `npm run deploy` runs scripts/deploy.mjs, so it must stay tracked.
+# `npm run deploy` runs scripts/deploy.mjs and `npm run counts` runs
+# scripts/verification-counts.mjs, so both must stay tracked — an ignored file
+# named by package.json breaks the build for everyone else.
 *.mjs
 !scripts/deploy.mjs
+!scripts/verification-counts.mjs
 
 # ── Fork/install scope ───────────────────────────────────────────────────────
 # The repo ships only what is needed to clone, `npm install`, run, test and
