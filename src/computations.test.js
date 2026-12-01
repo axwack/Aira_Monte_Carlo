@@ -11,7 +11,6 @@ import {
   runStress,
   calcYearTax,
   getRmdStartAge,
-  guytonKlingerWithdrawal,
   progTax,
   irmaaCost,
   simulateDeterministicWithStrategy,
@@ -25,6 +24,7 @@ import {
   getAnalogues,
 } from "./App";
 import { buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall.js";
+import { guytonKlingerWithdrawal } from "./engine/guytonKlinger";
 import { LIVE_STRATEGIES } from "./engine/withdrawalStrategies.js";
 import { taxableYieldSplit } from "./engine/taxableYield.js";
 

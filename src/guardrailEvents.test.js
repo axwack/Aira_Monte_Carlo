@@ -20,7 +20,9 @@
  *      why those are different causes with different remedies.
  */
 
-import { guytonKlingerWithdrawal, runMC, simulateDeterministicWithStrategy, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS } from "./App";
+import { runMC, simulateDeterministicWithStrategy } from "./App";
+// The GK rule and its constants moved to src/engine/guytonKlinger.js on 2026-12-01.
+import { guytonKlingerWithdrawal, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS } from "./engine/guytonKlinger";
 
 const num = (v) => Math.round(v);
 
