@@ -227,6 +227,10 @@ function classifyRow(r, retireAge, ssAge, target, overrideMap) {
     rmd: r.rmd, ss: r.ss, abn: r.annuityRental,
     pretaxSpend: r.fromPretax,
     totInc: r.totInc,
+    // The year's own MAGI, so a caller checking a cap compares the number the
+    // cap is measured on rather than taxable income. `totInc` excludes realized
+    // gains; MAGI includes them.
+    magi: Math.round(r.magi),
     pT: r.pretaxEnd, ro: r.rothEnd, nw: r.totalPort,
     ...convByBr,
   };
