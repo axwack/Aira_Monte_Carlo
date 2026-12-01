@@ -1,5 +1,6 @@
 import { filingStatusAt } from "../engine/ages.js";
-import { InfoModal, fmtDollar } from "../App";
+import { InfoModal } from "../InfoModal.jsx";
+import { fmtDollar } from "../App";
 
 /*#C0558*/
 export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
