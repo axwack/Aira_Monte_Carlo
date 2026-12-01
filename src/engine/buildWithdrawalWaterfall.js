@@ -46,6 +46,7 @@ import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCa
 import { jobContributionsForYear } from "./contributions.js";
 import { spouseAgeAt, personsAtLeastAge, spouseDeathOnPrimaryClock, filesJointlyAt, planEndAgeOnPrimaryClock, survivorAgeOnPrimaryClock, survivorIsPrimary, spouseAgeOffset } from "./ages.js";
 import { earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_RATE, EARLY_PENALTY_AGE } from "./earlyWithdrawal.js";
+import { maxConversionUnderCap } from "./maxConversionUnderCap.js";
 import { scheduleSpendForYear } from "./expenseImport.js";
 import { expectedReturn } from "./expectedReturn.js";
 import { resolveGlidepathSwitchAge } from "./glidepath.js";
@@ -1407,26 +1408,11 @@ export function buildWithdrawalWaterfall(params = {}) {
               age, yr, fromPretax + c, ss, annuity, rmd, iF, otherIncTaxable,
               realizedGain + taxableQualYield, magiLookback,
             ).magi;
-            // MAGI = conversion + terms that are never negative (true for IRMAA
-            // and ACA MAGI), so anything above the cap cannot fit. Clamping `hi`
-            // to the cap keeps the search range finite by construction — the
-            // unbounded version hung ghostSettings, where a conversion that
-            // moved between passes kept re-entering the loop.
-            const hi = Math.min(Math.floor(convAmt), Math.round(irmaaCapMagi));
-            if (Number.isFinite(hi) && hi > 0) {
-              if (magiAtConv(hi) <= irmaaCapMagi) {
-                convAmt = hi;
-              } else {
-                let lo = 0, top = hi;
-                // 40 halvings covers any finite range; the clamp above is what
-                // guarantees termination, not the counter.
-                for (let i = 0; i < 40 && top - lo > 1; i++) {
-                  const mid = Math.floor((lo + top) / 2);
-                  if (magiAtConv(mid) <= irmaaCapMagi) lo = mid; else top = mid;
-                }
-                convAmt = lo;
-              }
-            }
+            // The cap bound and the reason this search terminates live in
+            // engine/maxConversionUnderCap.js, so runMC can call the same one.
+            convAmt = maxConversionUnderCap({
+              magiAtConv, convAmt, capMagi: irmaaCapMagi,
+            });
           }
         }
       }
