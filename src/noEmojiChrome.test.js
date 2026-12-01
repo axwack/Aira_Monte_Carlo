@@ -4,7 +4,7 @@ import path from "path";
 // RothLadder moved to forecast/RothLadder.jsx; the ratchet still covers it.
 // The three DSH screens left App.jsx on 2026-12-01, so they are listed by their
 // own paths — otherwise their emoji quietly stop being guarded.
-const SRC = ["App.jsx", "forecast/RothLadder.jsx", "report/TaxDetailsModal.jsx", "report/SectionDisclaimer.jsx", "planInputs/MCAdvancedSettings.jsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
+const SRC = ["App.jsx", "forecast/RothLadder.jsx", "report/TaxDetailsModal.jsx", "report/SectionDisclaimer.jsx", "planInputs/MCAdvancedSettings.jsx", "planInputs/inputs.jsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]/u;
 const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l);
 
