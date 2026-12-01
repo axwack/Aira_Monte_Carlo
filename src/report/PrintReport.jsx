@@ -204,9 +204,9 @@ function MonteCarloSection({ mc, params }) {
         income continue in every case — what runs out is the savings.
       </p>
       <p className="pr-note">
-        Read the success rate together with the 10th percentile figure. A high success rate next
-        to a very low 10th percentile means the plan works in most cases but has little margin if
-        markets are poor in the early retirement years.
+        The success rate says how often the plan survived. The 10th percentile says how much is
+        left when it nearly did not. A high success rate next to a very low 10th percentile means
+        the plan works in most cases but has no room for a bad first decade.
       </p>
       <table className="pr-wide-table">
         <thead>
@@ -248,9 +248,9 @@ function StressTestSection({ stress }) {
         <div><span>Simulated paths</span><strong>{(stress.N ?? 0).toLocaleString()}</strong></div>
       </div>
       <p className="pr-note">
-        This forces the actual 2000–2012 equity return sequence (dot-com crash into the Global
-        Financial Crisis) to begin the year you retire — the single worst historical
-        sequence-of-returns window for a new retiree — and re-runs your exact plan against it.
+        Your plan, re-run through the 2000 to 2012 crash and starting that crash in your first
+        year of retirement. It covers the dot-com bust and the Global Financial Crisis, the worst
+        start a new retiree has had on record.
       </p>
     </section>
   );
@@ -263,10 +263,9 @@ function WithdrawalScheduleSection({ rows, endAge }) {
     <section className="pr-section pr-row">
       <h2>Withdrawal Schedule</h2>
       <p className="pr-note">
-        Which accounts the money comes from each year, through age {endAge ?? "—"}. Accounts are
-        drawn in the order that generally costs the least tax: cash first, then the taxable
-        brokerage, then pre-tax retirement accounts up to the chosen tax-bracket limit, with Roth
-        left until last so it keeps growing tax-free.
+        Where the money comes from each year, through age {endAge ?? "—"}. The order is chosen to
+        cost the least tax: cash first, then the taxable brokerage, then pre-tax accounts up to
+        your tax-bracket limit, and the Roth last so it keeps growing tax-free.
       </p>
       <table className="pr-wide-table">
         <thead>
@@ -345,20 +344,39 @@ function RothConversionSection({ rows }) {
   );
 }
 
-function LifetimeTaxSection({ summary }) {
+export function LifetimeTaxSection({ summary }) {
   if (!summary) return null;
+  const smart = summary.lifetimeTaxSmart;
+  const naive = summary.lifetimeTaxNaive;
+  // Naive minus smart: positive means this order pays less tax, negative means
+  // it pays more. A report line reading "saves -$1,303" reads like a typo, and
+  // a $1,303 gap on a six-figure lifetime tax bill is noise, so say which of
+  // the two happened instead of printing a signed saving.
+  const diff = summary.taxSavings;
+  const share = naive > 0 ? Math.abs(diff) / naive : 1;
+  const verdict =
+    Math.abs(diff) < 1
+      ? "Both orders pay the same lifetime tax, to the dollar. The difference is when the tax is paid and how much is left in the Roth at the end."
+      : share < 0.01
+        ? `On lifetime tax alone the two orders are a wash: they land within ${formatMoney(Math.abs(diff))}, under 1% of the bill. The order still changes when the tax is paid and what is left in the Roth.`
+        : diff > 0
+          ? `Drawing in this order pays ${formatMoney(diff)} less lifetime tax than draining pre-tax accounts first.`
+          : `Drawing in this order pays ${formatMoney(-diff)} more lifetime tax than draining pre-tax accounts first. What it buys instead is below: more left in the Roth, and fewer years on the Medicare surcharge.`;
+
   return (
     <section className="pr-section pr-row">
       <h2>Lifetime Tax Summary</h2>
       <div className="pr-two-col">
-        <div><span>Smart Waterfall lifetime tax</span><strong>{formatMoney(summary.lifetimeTaxSmart)}</strong></div>
-        <div><span>No-plan (pretax-first) lifetime tax</span><strong>{formatMoney(summary.lifetimeTaxNaive)}</strong></div>
+        <div><span>Tax paid, this order</span><strong>{formatMoney(smart)}</strong></div>
+        <div><span>Tax paid, pre-tax first</span><strong>{formatMoney(naive)}</strong></div>
+        <div><span>Roth left at the end, this order</span><strong>{formatMoney(summary.finalRothSmart)}</strong></div>
+        <div><span>Roth left at the end, pre-tax first</span><strong>{formatMoney(summary.finalRothNaive)}</strong></div>
+        <div><span>Years on the Medicare surcharge</span><strong>{summary.irmaaYearsTriggered ?? 0}</strong></div>
       </div>
       <p className="pr-note">
-        Following the tax-optimal sourcing order above saves an estimated{" "}
-        <strong>{formatMoney(summary.taxSavings)}</strong> in lifetime taxes compared to draining
-        pre-tax accounts first with no plan. This estimate assumes today's tax law holds for your
-        entire retirement — verify with a CPA before acting on any single year's figures.
+        {verdict}{" "}
+        Both columns use today's tax law for your whole retirement. Check any single year with a
+        CPA before acting on it.
       </p>
     </section>
   );

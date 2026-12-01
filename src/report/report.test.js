@@ -7,7 +7,7 @@
  */
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import PrintReport, { formatMoney, IS_PLACEHOLDER } from "./PrintReport";
+import PrintReport, { formatMoney, IS_PLACEHOLDER, LifetimeTaxSection } from "./PrintReport";
 
 // The real printable report is not part of the public repository (REQUIREMENTS §20):
 // what ships here is a placeholder with the same export shape, so `npm run build`
@@ -72,6 +72,46 @@ const BASE_MC = {
 };
 
 const BASE_STRESS = { rate: 0.74, N: 2000 };
+
+describe("Lifetime tax verdict", () => {
+  // The report used to print `saves an estimated ${taxSavings}` with taxSavings
+  // = naive - smart, so an order that cost MORE rendered as "saves -$1,303".
+  const base = {
+    lifetimeTaxSmart: 100_000,
+    lifetimeTaxNaive: 98_697,
+    taxSavings: -1_303,
+    finalRothSmart: 300_000,
+    finalRothNaive: 280_000,
+    irmaaYearsTriggered: 2,
+  };
+  const html = (summary) => renderToStaticMarkup(<LifetimeTaxSection summary={summary} />);
+
+  test("a negative gap reads as a cost, never as a signed saving", () => {
+    const out = html(base);
+    expect(out).not.toMatch(/saves/i);
+    expect(out).not.toContain("-$1,303");
+    expect(out).toMatch(/\$1,303 more lifetime tax/);
+  });
+
+  test("a gap under 1% of the bill is called a wash, either direction", () => {
+    expect(html({ ...base, taxSavings: 500 })).toMatch(/are a wash/);
+    expect(html({ ...base, taxSavings: -500 })).toMatch(/are a wash/);
+    expect(html({ ...base, taxSavings: 0 })).toMatch(/pay the same lifetime tax/);
+  });
+
+  test("a real saving is stated as one", () => {
+    const out = html({ ...base, lifetimeTaxSmart: 80_000, taxSavings: 18_697 });
+    expect(out).toMatch(/\$18,697 less lifetime tax/);
+  });
+
+  test("shows the two numbers that say why the order matters", () => {
+    const out = html(base);
+    expect(out).toContain("Roth left at the end, this order");
+    expect(out).toContain("$300,000");
+    expect(out).toContain("$280,000");
+    expect(out).toContain("Years on the Medicare surcharge");
+  });
+});
 
 describeReport("PrintReport", () => {
   test("renders without crashing given a minimal params+mc fixture", () => {
