@@ -47,7 +47,8 @@ import fs from "fs";
 import { METRIC_CARDS, formulaFor, provenanceFor } from "./provenance.js";
 import path from "path";
 
-const SRC = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
+// RothLadder moved to forecast/RothLadder.jsx; its metric cards still count.
+const SRC = ["App.jsx", "forecast/RothLadder.jsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 
 /**
  * App.jsx with comments removed.
