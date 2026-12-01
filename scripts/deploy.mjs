@@ -69,11 +69,16 @@ Note it is marked skip-worktree, so git will not show it as changed.`);
 }
 console.log(green("✓") + ` real report on disk ${dim(`(${src.split("\n").length} lines)`)}`);
 
-// ── Gate 2: build ────────────────────────────────────────────────────────────
+// ── Gate 2: the verification page counts are true ────────────────────────────
+// The page says every test passes; refuse to ship if that is stale or false.
+console.log("\n▸ checking the verification page counts…\n");
+run("node", ["scripts/verification-counts.mjs", "--check"]);
+
+// ── Gate 3: build ────────────────────────────────────────────────────────────
 console.log("\n▸ building…\n");
 run("npx", ["react-scripts", "build"]);
 
-// ── Gate 3: the real report survived into the bundle ─────────────────────────
+// ── Gate 4: the real report survived into the bundle ─────────────────────────
 const dir = "build/static/js";
 const bundle = readdirSync(dir)
   .filter((f) => /^main\..*\.js$/.test(f))
@@ -100,7 +105,7 @@ console.log("\n▸ deploying to Cloudflare Pages…\n");
 run("npx", ["wrangler", "pages", "deploy", "build",
             "--project-name=" + PROJECT, "--branch=" + BRANCH, "--commit-dirty=true"]);
 
-// ── Gate 4: confirm what production actually serves ──────────────────────────
+// ── Gate 5: confirm what production actually serves ──────────────────────────
 // The deploy can succeed and the CDN still serve the previous bundle, and a
 // git-triggered Pages build can land on top at any moment. Checking the live
 // origin is the only statement worth making.
