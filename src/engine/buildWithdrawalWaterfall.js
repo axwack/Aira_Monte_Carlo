@@ -43,6 +43,7 @@ import {
 // IRS ">10 years younger" gate.
 import { jointRmdDivisor } from "../data/jointRmdTable.js";
 import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCashFlowEvents, spendingSmileFactor, expectedHealthcareShock } from "./expenses.js";
+import { computeAcaSubsidy, acaMagi } from "./aca.js";
 import { jobContributionsForYear } from "./contributions.js";
 import { spouseAgeAt, personsAtLeastAge, spouseDeathOnPrimaryClock, filesJointlyAt, planEndAgeOnPrimaryClock, survivorAgeOnPrimaryClock, survivorIsPrimary, spouseAgeOffset } from "./ages.js";
 import { earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_RATE, EARLY_PENALTY_AGE } from "./earlyWithdrawal.js";
@@ -570,6 +571,40 @@ export function buildWithdrawalWaterfall(params = {}) {
   const fedBaseAt  = (a) => (mfjAt(a) ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE);
   const stateBrAt  = (a) => (twoHousehold ? null : getStateBrackets(stateOfResidence, mfjAt(a)));
 
+  // ── ACA marketplace premiums before Medicare ──────────────────────────────
+  // Off unless a benchmark premium is supplied: there is no defensible default,
+  // and inventing one would price a plan the user never entered.
+  //
+  // shortcut: the premium is priced on the FIRST pass's MAGI and charged flat in
+  // the second (see the two-pass block at the bottom). Pretax draws raise MAGI,
+  // so pass 2's MAGI moves a little. Upgrade when the premium is solved inside
+  // the year's fixed point.
+  const acaBenchToday  = Math.max(0, Number(params.acaBenchmarkPremium) || 0);
+  const acaCliffReturns = params.acaCliffReturns !== false;
+  const ACA_MEDICARE_AGE = 65;
+
+  /** Members under 65 — a 66-year-old with a 62-year-old spouse still buys a plan. */
+  const acaCoveredAt = (a) => (a < ACA_MEDICARE_AGE ? 1 : 0)
+    + (mfjAt(a) && spAgeAt(a) < ACA_MEDICARE_AGE ? 1 : 0);
+  /** Benchmark for the covered fraction of the tax household, in that year's dollars. */
+  const acaBenchAt = (a, iF) => {
+    const heads = mfjAt(a) ? 2 : 1;
+    const covered = acaCoveredAt(a);
+    return covered ? acaBenchToday * iF * (covered / heads) : 0;
+  };
+  /** Net premium after the credit, given a MAGI. Pure; used by both passes. */
+  const acaNetPremiumAt = (a, iF, yr, magiNow) => {
+    if (acaBenchToday <= 0) return { premium: 0, bench: 0 };
+    const bench = acaBenchAt(a, iF);
+    if (!bench) return { premium: 0, bench: 0 };
+    const sub = computeAcaSubsidy({
+      magi: magiNow, householdSize: mfjAt(a) ? 2 : 1, state: stateOfResidence,
+      benchmarkPremium: bench, year: yr, cliffReturns: acaCliffReturns,
+    });
+    return { premium: Math.round(sub.netPremium), bench: Math.round(bench) };
+  };
+
+
   // Pinned per-year conversion amounts from the Conversion Plan tab (calendar year → $).
   const overrideMap = new Map();
   for (const o of conversionOverrides) {
@@ -732,7 +767,7 @@ export function buildWithdrawalWaterfall(params = {}) {
   const smartDrawOrder = resolveDrawOrder(orderingMode, withdrawalOrder);
 
   // ── Scenario runner ────────────────────────────────────────────────────────
-  function runScenario(isSmart) {
+  function runScenario(isSmart, acaSchedule = null) {
     let pretax = pretax0, roth = roth0, taxable = taxable0, cash = cash0;
     // Smart and naive each track their own basis (they draw taxable
     // differently year to year), both seeded from the same taxableBasis0.
@@ -1013,6 +1048,11 @@ export function buildWithdrawalWaterfall(params = {}) {
       // the two can no longer both be positive, so nothing is counted twice.
       const baseNeed = Math.max(0, spSmiled + housingCost + carveoutCost + ev.total - fixedIncome - otherIncTotal);
 
+      // ACA premium for this year, priced on the FIRST pass's MAGI and charged
+      // here as a fixed cost. Pass 1 carries no schedule, so it charges nothing
+      // and only reports the MAGI the schedule is built from.
+      const acaCharged = acaSchedule ? (acaSchedule.get(yr) || 0) : 0;
+
       // Income surplus.
       // The `Math.max(0, …)` above discards every dollar of income beyond
       // spending, but the tax on that income was still charged to the
@@ -1064,7 +1104,7 @@ export function buildWithdrawalWaterfall(params = {}) {
       // extra passes free once converged (typically pass 5-7).
       for (let pass = 0; pass < 12; pass++) {
         // Surplus income funds the tax bill before any asset is sold (§34).
-        let need = Math.max(0, baseNeed + taxDue - rmd - incomeSurplus);
+        let need = Math.max(0, baseNeed + acaCharged + taxDue - rmd - incomeSurplus);
         fromCash = 0; fromTaxable = 0; fromPretax = 0; fromRoth = 0;
         pretaxCapReason = "uncapped";
 
@@ -1507,7 +1547,7 @@ export function buildWithdrawalWaterfall(params = {}) {
       // Update buckets.
       // The cascade draws above already include the year's tax bill (taxDue).
       // Excess RMD (forced out beyond spending + taxes) is reinvested in taxable.
-      const rmdExcess = Math.max(0, rmd - (baseNeed + taxDue));
+      const rmdExcess = Math.max(0, rmd - (baseNeed + acaCharged + taxDue));
       // Basis consumed by the draw = draw − realized gain (the non-gain, return-
       // of-basis portion); reinvested rmdExcess is fresh money, so it's fresh
       // basis dollar-for-dollar. No growth on basis — only the balance grows below.
@@ -1615,6 +1655,13 @@ export function buildWithdrawalWaterfall(params = {}) {
       rows.push({
         age, yr,
         ss, annuityRental: annuity, fixedIncomeTotal: fixedIncome,
+        // ACA, for the pre-65 UI. `acaPremium` is what the year actually
+        // charged (pass 2); `acaMagi` is this year's own MAGI, which is what
+        // the NEXT pass would price on. They differ by design — see the
+        // shortcut note beside acaNetPremiumAt.
+        acaMagi:      acaBenchToday > 0 ? Math.round(acaMagi({ magi: tax.magi, grossSocialSecurity: ss, taxableSocialSecurity: tax.taxSS })) : 0,
+        acaPremium:   Math.round(acaCharged),
+        acaSubsidy:   acaBenchToday > 0 ? Math.max(0, Math.round(acaBenchAt(age, iF) - acaCharged)) : 0,
         rmd, rmdActive,
         fromCash, fromTaxable, fromPretax, pretaxCapReason, convCapReason,
         convTaxFromTaxable, convTaxFromCash, convTaxFromPretax, convToRoth,
@@ -1693,7 +1740,7 @@ export function buildWithdrawalWaterfall(params = {}) {
         eventInflow: Math.round(ev.inflow),
         eventLabels: ev.hits.map(h => h.label),
         otherIncome: Math.round(otherIncTotal),
-        needFromPort: Math.round(baseNeed),
+        needFromPort: Math.round(baseNeed + acaCharged),
         // Gross portfolio outflow for spending + taxes. The cascade draws
         // already fund the tax bill, so don't add tax on top; RMD is a real
         // outflow too. In a conversion year the conversion's OWN tax is a
@@ -1717,7 +1764,26 @@ export function buildWithdrawalWaterfall(params = {}) {
     };
   }
 
-  const smart = runScenario(true);
+  // ACA is a two-pass year, for the same reason the IRMAA conversion is
+  // re-sized: the premium depends on MAGI, MAGI depends on the draws, and the
+  // draws depend on the premium. Pass 1 charges nothing and reports MAGI; the
+  // schedule is priced from that MAGI; pass 2 charges it. Stop at two passes —
+  // the residual move in pass 2's MAGI is the documented shortcut, and solving
+  // it inside the year's fixed point is the upgrade.
+  let smart = runScenario(true);
+  if (acaBenchToday > 0) {
+    const schedule = new Map();
+    for (const r of smart.rows) {
+      if (!acaCoveredAt(r.age)) continue;
+      const iF = Math.pow(1 + infR, r.yr - BASE_YEAR);
+      const { premium } = acaNetPremiumAt(
+        r.age, iF, r.yr,
+        acaMagi({ magi: r.magi, grossSocialSecurity: r.ss, taxableSocialSecurity: r.taxSS }),
+      );
+      schedule.set(r.yr, premium);
+    }
+    if (schedule.size) smart = runScenario(true, schedule);
+  }
   const naive = runScenario(false);
 
   const summary = {
