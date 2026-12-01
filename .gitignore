@@ -132,3 +132,6 @@ pnpm-workspace.yaml
 
 # Not part of AiRA (separate Guesty/Vista Cay project); never commit
 guesty_setup/
+
+# Comments moved out of App.jsx (scripts/strip-comments.mjs); local only
+src/App.comments.md
