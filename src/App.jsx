@@ -124,6 +124,7 @@ import { TaxDetailsModal } from "./report/TaxDetailsModal";
 import { SAMPLE_START_YEAR, SAMPLE_END_YEAR, resolveSampleRange, MC_PATHS, MC_PATHS_LABEL, MC_PATH_MIN, MC_PATH_MAX } from "./engine/mcSampling";
 import { GK_INFLATION_CAP, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, GK_FLOOR_DEFAULT_PCT, GK_CEILING_DEFAULT_PCT, guytonKlingerWithdrawal } from "./engine/guytonKlinger";
 import { MCAdvancedSettings } from "./planInputs/MCAdvancedSettings";
+import { maxConversionUnderCap } from "./engine/maxConversionUnderCap";
 import { ANumInput, selectAllOnFocus } from "./planInputs/inputs";
 import { InfoModal, withAlpha } from "./InfoModal";
 export { SAMPLE_START_YEAR, SAMPLE_END_YEAR, MC_PATHS, MC_PATHS_LABEL, MC_PATH_MIN, MC_PATH_MAX, GK_FLOOR_DEFAULT_PCT, GK_CEILING_DEFAULT_PCT, withAlpha };
@@ -821,16 +822,6 @@ export function irmaaTargetRoom(filingStatus, inflFactor, magiSoFar) {
   return Math.max(0, getIrmaaCeiling(1, filingStatus, inflFactor) - magiSoFar);
 }
 
-/*#C0153*/
-export function shrinkToIrmaaCap(amt, magiFor, cap) {
-  for (let i = 0; i < 3 && amt > 0; i++) {
-    const over = magiFor(amt) - cap;
-    if (over <= 0) break;
-    amt = Math.max(0, amt - over);
-  }
-  return amt;
-}
-
 /*#C0154*/
 function getBracketCeiling(target, filingStatus, inflFactor) {
   const mfj = filingStatus !== "single";
@@ -1345,7 +1336,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
           };
           //#C0254
           if (p.rothConversionTarget === "irmaa" || irmaaOnMC) {
-            convAmt = shrinkToIrmaaCap(convAmt, (a) => withConvFor(a).magi, getIrmaaCeiling(1, filingStatus, inflFactor));
+            convAmt = maxConversionUnderCap({ magiAtConv: (a) => withConvFor(a).magi, convAmt, capMagi: getIrmaaCeiling(1, filingStatus, inflFactor) });
           }
           let convTax = convTaxFor(convAmt);
 
