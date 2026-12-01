@@ -22,7 +22,6 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "prebuild": "node scripts/verification-counts.mjs",
     "build": "react-scripts build",
     "test": "react-scripts test --env=jsdom",
     "counts": "node scripts/verification-counts.mjs",
