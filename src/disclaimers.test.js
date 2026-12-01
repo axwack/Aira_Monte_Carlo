@@ -11,7 +11,8 @@
 const fs = require("fs");
 const path = require("path");
 
-const SRC = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
+// SectionDisclaimer moved to report/SectionDisclaimer.jsx (2026-12-01); its callers stay in App.jsx.
+const SRC = ["App.jsx", "report/SectionDisclaimer.jsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 
 /** Body of a top-level `function Name(` up to the next top-level function. */
 function bodyOf(name) {
