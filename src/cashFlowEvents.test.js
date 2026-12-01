@@ -383,6 +383,7 @@ describe("the accumulation-phase CHART projections also apply one-off inflows", 
   const SRC  = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
 
   /** Source between two anchors, so the assertion is scoped to one loop. */
+  // Comment anchors are tags now: //#C0448 and //#C0732 are in src/App.comments.md.
   const between = (startAnchor, endAnchor) => {
     const i = SRC.indexOf(startAnchor);
     expect(i).toBeGreaterThan(-1);            // anchor drifted → fix the anchor
@@ -392,7 +393,7 @@ describe("the accumulation-phase CHART projections also apply one-off inflows", 
   };
 
   test("FanChart's pre-retirement line deposits inflows in the year they arrive", () => {
-    const body = between("// Deterministic accumulation path", "return pts;");
+    const body = between("//#C0448", "return pts;");
     expect(body).toContain("computeCashFlowEvents");
     // Must use the engines' year mapping (accumulation year y = CURRENT_YEAR + y),
     // not an age, or the deposit lands in the wrong calendar year.
@@ -400,7 +401,7 @@ describe("the accumulation-phase CHART projections also apply one-off inflows", 
   });
 
   test("the Net Worth chart's accumulation branch deposits them too", () => {
-    const body = between("// Accumulation phase: grow from current portfolio", "port = Number.isFinite(acc)");
+    const body = between("//#C0732", "port = Number.isFinite(acc)");
     expect(body).toContain("computeCashFlowEvents");
     expect(body).toContain("CURRENT_YEAR");
   });
@@ -435,8 +436,8 @@ describe("the accumulation-phase CHART projections also apply one-off inflows", 
     // The engines treat pre-retirement outflows as paid from wages. If a chart
     // started subtracting `.total`, it would contradict every engine.
     for (const anchor of [
-      ["// Deterministic accumulation path", "return pts;"],
-      ["// Accumulation phase: grow from current portfolio", "port = Number.isFinite(acc)"],
+      ["//#C0448", "return pts;"],
+      ["//#C0732", "port = Number.isFinite(acc)"],
     ]) {
       const body = between(anchor[0], anchor[1]);
       expect(body).toMatch(/computeCashFlowEvents\([^;]*\)\s*\.inflow|\)\.inflow/s);
