@@ -1,7 +1,7 @@
 /** College tab: owner-only (server-verified) until it is on sale; renders, prices, saves. */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import { RothLadder } from "./App";
+import { RothLadder } from "./forecast/RothLadder";
 
 // The real check pings /api/admin with the admin secret; stand in for its answer.
 let mockOwner = false;

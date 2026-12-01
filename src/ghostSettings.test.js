@@ -26,7 +26,8 @@
  * "…wait, why DOESN'T this affect anything?"
  */
 
-import { BLANK_PROFILE, runMC, runStress, simulateDeterministicWithStrategy, SAMPLE_START_YEAR, SAMPLE_END_YEAR } from "./App";
+import { BLANK_PROFILE, runMC, runStress, simulateDeterministicWithStrategy } from "./App";
+import { SAMPLE_START_YEAR, SAMPLE_END_YEAR } from "./engine/mcSampling";
 import { buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall.js";
 import { resolveGlidepathSwitchAge, glidepathEqPct, LEGACY_GLIDEPATH_SWITCH_AGE } from "./engine/glidepath.js";
 
