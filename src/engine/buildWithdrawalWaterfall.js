@@ -1307,6 +1307,11 @@ export function buildWithdrawalWaterfall(params = {}) {
       // conversionRoomAllCliffs() can extend the min(...) below with ACA / LTCG /
       // NIIT rooms and report which cliff actually bound, without a rewrite.
       let convCapReason = null;
+      // The MAGI ceiling the IRMAA cap implies, in the year's own dollars. Kept
+      // apart from `ceilingConv` because the conversion→MAGI map is not linear:
+      // a conversion raises taxable Social Security, so room measured against
+      // pre-conversion income overshoots the cap it was sized to.
+      let irmaaCapMagi = null;
       // The two numbers a user needs to check the conversion themselves, in
       // the same year's dollars the row is stated in. This is reported
       // because a user did exactly this arithmetic and reached the wrong
@@ -1374,7 +1379,8 @@ export function buildWithdrawalWaterfall(params = {}) {
             // added Sep 2026). Omitting the latter let a conversion sized here
             // push true MAGI past the IRMAA tier even with the guard on, once
             // taxableYieldPct > 0 — dormant at that field's default of 0.
-            const irmaaCapConv = Math.round(irmaaTier1 * iF) - realizedGain - taxableQualYield - dedConv;
+            irmaaCapMagi = Math.round(irmaaTier1 * iF);
+            const irmaaCapConv = irmaaCapMagi - realizedGain - taxableQualYield - dedConv;
             if (irmaaCapConv < ceilingConv) {
               ceilingConv = irmaaCapConv;
               convCapReason = "irmaa_ceil";
@@ -1389,6 +1395,39 @@ export function buildWithdrawalWaterfall(params = {}) {
           const room = Math.max(0, ceilingConv + dedConv - taxNoConv.totInc);
           if (room > 500) convAmt = Math.min(room, pretaxAfterDraw);
           else convCapReason = null;
+
+          // When the IRMAA cap bound, re-size against the MAGI this year will
+          // actually report instead of trusting `room`. `room` is measured from
+          // pre-conversion income, but converting raises taxable Social Security
+          // (up to $0.85 per $1), so the result sits above the ceiling it was
+          // sized to — a clamp would cap the overshoot and still strand bracket
+          // room. Monotone: a larger conversion never lowers MAGI, so bisect.
+          if (irmaaCapMagi != null && convAmt > 0) {
+            const magiAtConv = (c) => yearTax(
+              age, yr, fromPretax + c, ss, annuity, rmd, iF, otherIncTaxable,
+              realizedGain + taxableQualYield, magiLookback,
+            ).magi;
+            // A conversion of $c lifts MAGI by at least $c, so anything above
+            // the cap itself cannot fit. Clamping `hi` to the cap also keeps the
+            // search finite when a profile carries a non-finite balance:
+            // `hi = convAmt = Infinity` never converges, which is how this
+            // pinned a jest worker at 100% CPU (ghostSettings).
+            const hi = Math.min(Math.floor(convAmt), Math.round(irmaaCapMagi));
+            if (Number.isFinite(hi) && hi > 0) {
+              if (magiAtConv(hi) <= irmaaCapMagi) {
+                convAmt = hi;
+              } else {
+                let lo = 0, top = hi;
+                // 40 halvings covers any finite range; the clamp above is what
+                // guarantees termination, not the counter.
+                for (let i = 0; i < 40 && top - lo > 1; i++) {
+                  const mid = Math.floor((lo + top) / 2);
+                  if (magiAtConv(mid) <= irmaaCapMagi) lo = mid; else top = mid;
+                }
+                convAmt = lo;
+              }
+            }
+          }
         }
       }
 
