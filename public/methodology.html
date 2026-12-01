@@ -82,15 +82,17 @@ married: $32,000 → $44,000</div>
   <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
 
   <h2 id="niit">5. Investment Income Tax</h2>
-  <p>The 3.8% surtax applies to the smaller of your realized gains or the amount your income exceeds the threshold. The thresholds are fixed in law and not indexed.</p>
-  <div class="f">niit = 0.038 × min(gains, max(0, income − threshold))
+  <p>The 3.8% surtax applies to the smaller of your net investment income or the amount your income exceeds the threshold. The planner counts realized gains and qualified dividends, which covers the large majority of retiree investment income. Interest and ordinary dividends are not included, so a household living on interest can owe less here than the law says. The thresholds are fixed in law and not indexed.</p>
+  <div class="f">niit = 0.038 × min(gains + qualified dividends, max(0, income − threshold))
 single $200,000 · married $250,000</div>
   <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
 
   <h2 id="irmaa">6. Medicare Surcharge</h2>
   <p>Medicare Part B and D cost more above an income threshold. The planner prices the surcharge on the income you reported two years earlier, because that is how Medicare bills it. Thresholds rise with inflation. For 2026 the first tier starts at $218,000 for a couple and adds $2,296.80 a year for two people.</p>
+  <p>For the first two retirement years there is no earlier income to read, because working-year wages are not modeled. Those years fall back to the same year's income, which is the closest honest answer available.</p>
   <div class="f">surcharge = irmaaTable[highest tier your income clears]
-income used = the year two years before this one</div>
+income used = the year two years before this one
+years 1-2 of the plan: this year's own income instead</div>
   <p class="src">src/data/irmaa2026.js, src/engine/yearEnd.js</p>
 
   <h2 id="rmd">7. Required Withdrawals</h2>
@@ -115,10 +117,12 @@ optional: pretax → cash → taxable → roth</div>
   <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
 
   <h2 id="gk">11. Spending Guardrails</h2>
-  <p>Spending adjusts when the withdrawal rate drifts far from where it started. A 20% drift moves spending by 10%. No cut is made with 15 years or less left. Inflation passed through to spending is capped at 6%.</p>
+  <p>Spending adjusts when the withdrawal rate drifts far from where it started. A 20% drift moves spending by 10%. No cut is made with 15 years or less left. Inflation passed through to spending is capped at 6%. Two more rules change the numbers a reader would check on: the inflation raise is skipped after a losing year, and spending is held between a floor and a ceiling, 65% and 135% of your core spend by default.</p>
   <div class="f">if rate &lt; start × 0.80 → spend × 1.10
 if rate &gt; start × 1.20 and yearsLeft &gt; 15 → spend × 0.90
-inflation growth capped at 6%</div>
+inflation raise only when last year's return was 0 or better
+inflation growth capped at 6%
+spend held between floor and ceiling (65% / 135% of core)</div>
   <p class="src">src/engine/guytonKlinger.js</p>
 
   <h2 id="montecarlo">12. Monte Carlo</h2>
@@ -134,9 +138,11 @@ inflation = inflation[i]</div>
   <p class="src">src/engine/earlyWithdrawal.js</p>
 
   <h2 id="roth">14. Roth Conversions</h2>
-  <p>A conversion plan fills the 22% bracket by default, and can be aimed at a Medicare surcharge ceiling instead. The planner checks each year's conversion against the surcharge tier it would trigger, and you can pin a year to your own amount.</p>
-  <div class="f">convert = bracketCeiling − (income already taxed at that ceiling)
-guard: converted income must stay under the surcharge tier</div>
+  <p>Two different defaults. The main plan converts nothing unless you ask it to. The Roth Conversions tab fills the 22% bracket, or caps at the first Medicare surcharge tier instead. Each year's conversion is re-sized against the income the year actually reports, not the room calculated before it, so a conversion that makes Social Security taxable cannot push past the ceiling it was aimed at. You can pin a year to your own amount.</p>
+  <div class="f">convert = ceiling − income already taxed at that ceiling
+then re-size against the MAGI the year reports
+IRMAA-Safe: tier-1 cap at every age, before 63 as well</div>
+  <p>The surcharge reads income from two years back, so a conversion before 63 costs no Medicare premium. The cap still applies there: it is the same rule at every age rather than a second one, and it keeps the plan ready for the year the lookback starts to bite.</p>
   <p class="src">src/engine/rothConversionPlan.js</p>
 
   <h2 id="pre">15. Years Before Retirement</h2>
@@ -153,6 +159,7 @@ guard: converted income must stay under the surcharge tier</div>
     <li><b>Reverse mortgages.</b> Not modeled.</li>
     <li><b>Divorce.</b> Not modeled.</li>
     <li><b>The Social Security earnings test.</b> Wage income is not modeled, so there is nothing to withhold against.</li>
+    <li><b>Part of the investment income tax.</b> The 3.8% surtax is charged on realized gains and qualified dividends only. Interest and ordinary dividends are left out, which understates it for income drawn from cash and bonds.</li>
     <li><b>Federal credits and the alternative minimum tax.</b> Not modeled.</li>
     <li><b>Local income tax.</b> Not modeled.</li>
   </ul>

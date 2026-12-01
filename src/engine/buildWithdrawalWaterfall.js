@@ -1407,11 +1407,11 @@ export function buildWithdrawalWaterfall(params = {}) {
               age, yr, fromPretax + c, ss, annuity, rmd, iF, otherIncTaxable,
               realizedGain + taxableQualYield, magiLookback,
             ).magi;
-            // A conversion of $c lifts MAGI by at least $c, so anything above
-            // the cap itself cannot fit. Clamping `hi` to the cap also keeps the
-            // search finite when a profile carries a non-finite balance:
-            // `hi = convAmt = Infinity` never converges, which is how this
-            // pinned a jest worker at 100% CPU (ghostSettings).
+            // MAGI = conversion + terms that are never negative (true for IRMAA
+            // and ACA MAGI), so anything above the cap cannot fit. Clamping `hi`
+            // to the cap keeps the search range finite by construction — the
+            // unbounded version hung ghostSettings, where a conversion that
+            // moved between passes kept re-entering the loop.
             const hi = Math.min(Math.floor(convAmt), Math.round(irmaaCapMagi));
             if (Number.isFinite(hi) && hi > 0) {
               if (magiAtConv(hi) <= irmaaCapMagi) {

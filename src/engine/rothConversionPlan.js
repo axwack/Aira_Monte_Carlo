@@ -22,7 +22,11 @@ const MIN_REMAINING_BALANCE = 10_000;
 const ROTH_MODE_TO_TARGET = {
   fill_10: "10", fill_12: "12", fill_22: "22", fill_24: "24",
   fill_32: "32", fill_35: "35", fill_37: "37",
-  irmaa_safe: "22",
+  // IRMAA-Safe is the tier-1 MAGI cap at EVERY age, not "fill 22% and guard
+  // from 63". Two names for one rule is how the waterfall and this tab drifted
+  // apart; the engine already has the ceiling ("irmaa" = 218_000 MFJ /
+  // 109_000 single, indexed) and binds it at every age.
+  irmaa_safe: "irmaa",
   no_convert: "off",
 };
 
@@ -204,7 +208,8 @@ function classifyRow(r, retireAge, ssAge, target, overrideMap) {
 
   const override = overrideMap.get(r.yr);
   const capReason = r.conversionAmount > 0
-    ? (override !== undefined ? (override === 0 ? "manual $0" : "manual override") : `mode ${target}%`)
+    ? (override !== undefined ? (override === 0 ? "manual $0" : "manual override")
+       : (target === "irmaa" ? "mode IRMAA-Safe" : `mode ${target}%`))
     : "";
 
   const brPct = Math.round((r.marginalBracket || 0) * 100);
