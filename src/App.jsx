@@ -117,20 +117,12 @@ import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGri
 import { jointRmdDivisor } from './data/jointRmdTable.js';
 import { STATE_BRACKETS } from './data/stateBrackets.js';
 import { irmaaTableFor } from './data/irmaa2027.js';
-
 //#C0003
-
 /*#C0004*/
-
-
 /*#C0005*/
 /*#C0006*/
-
 /*#C0007*/
-
 /*#C0008*/
-
-
 /*#C0009*/
 const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
@@ -266,12 +258,8 @@ function readCssVar(name) {
   if (typeof document === 'undefined') return '';
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
-
-
 //#C0036
-
 //#C0037
-
 //#C0038
 const GK_INFLATION_CAP = 0.06;
 //#C0039
@@ -285,7 +273,6 @@ const SEQ_2000_2012 = [
 ];
 
 //#C0043
-
 /*#C0044*/
 export function computeInitialWR(p) {
   const currentAge = p.currentAge || 35;
@@ -339,7 +326,6 @@ function getStateBrackets(state, isMFJ) {
   return isMFJ ? entry.mfj : entry.single;
 }
 
-
 //#C0048
 export const getStrategyLabel = (strategy) => STRATEGY_LABELS[strategy] || strategy;
 
@@ -356,7 +342,6 @@ export const getStrategyDescription = (strategy) => {
 };
 
 //#C0049
-
 //#C0050
 export { _defaultBucket, accountBucketPieces, expandAccountBuckets, clampBucket };
 
@@ -654,7 +639,6 @@ const ANALOGUES = [
     color: "var(--negative)",
   },
 ];
-
 
 //#C0121
 function mulberry32(seed) {
