@@ -115,6 +115,39 @@ describeReport("PrintReport", () => {
     expect(html).toMatch(/Roth Conversion Plan/);
   });
 
+  describe("college section (built by App.jsx, rendered here as-is)", () => {
+    test("renders it between Lifetime Tax and the disclaimer", () => {
+      const html = renderToStaticMarkup(
+        <PrintReport params={BASE_PARAMS} mc={BASE_MC} stress={BASE_STRESS} rmdAge={75} buildTag="[test] v0.0.0.0"
+          collegeSection={<div>College Probe</div>} />
+      );
+      expect(html).toContain("College Probe");
+      expect(html).toContain('class="pr-college"');
+      // It starts on its own page in print, so it must not also carry the
+      // `pr-section` "keep it whole" class, which fights a forced break.
+      expect(html).not.toContain('class="pr-college pr-section"');
+      expect(html).toMatch(/\.pr-college \{[^}]*break-before: page/);
+      expect(html.indexOf("College Probe")).toBeGreaterThan(html.indexOf("Lifetime Tax Summary"));
+      expect(html.indexOf("College Probe")).toBeLessThan(html.indexOf("Not Financial Advice"));
+    });
+
+    test("locked mode never prints it", () => {
+      const html = renderToStaticMarkup(
+        <PrintReport params={BASE_PARAMS} mc={BASE_MC} stress={BASE_STRESS} rmdAge={75} buildTag="[test] v0.0.0.0"
+          locked={true} collegeSection={<div>College Probe</div>} />
+      );
+      expect(html).not.toContain("College Probe");
+    });
+
+    test("absent by default — the report is unchanged for everyone else", () => {
+      const html = renderToStaticMarkup(
+        <PrintReport params={BASE_PARAMS} mc={BASE_MC} stress={BASE_STRESS} rmdAge={75} buildTag="[test] v0.0.0.0" />
+      );
+      // The class name still appears in PRINT_CSS; assert the ELEMENT is absent.
+      expect(html).not.toContain('class="pr-college"');
+    });
+  });
+
   describe("locked mode (credit paywall)", () => {
     test("default (no `locked` prop) behaves exactly as before — Print button present, no unlock card", () => {
       const html = renderToStaticMarkup(

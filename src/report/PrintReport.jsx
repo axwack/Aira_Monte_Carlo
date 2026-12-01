@@ -668,6 +668,12 @@ const PRINT_CSS = `
        since browsers can't honor "avoid" on content bigger than a page. */
     .pr-section { page-break-inside: avoid; }
     .pr-row { page-break-inside: avoid; }
+    /* The College analysis is its own document — its own h1 and two to three
+       pages long — so it starts on a fresh page. 'avoid' is the wrong tool for
+       a block taller than a page (it does nothing) and forces the gap anyway
+       when it is just under one. The near-blank-page lesson above was about
+       SHORT sections; this one is not short. */
+    .pr-college { page-break-before: always; break-before: page; }
     /* Disclaimer always gets its own final page, deliberately — legal/liability
        text reads as an afterthought when it's crammed onto whatever room is
        left after Lifetime Tax Summary. */
@@ -696,7 +702,7 @@ const PRINT_CSS = `
  * calls unlockReport(), internal state flips the view to unlocked in place
  * without needing to close/reopen the overlay.
  */
-export default function PrintReport({ params = {}, mc, stress, rmdAge, onClose, locked = false }) {
+export default function PrintReport({ params = {}, mc, stress, rmdAge, onClose, locked = false, collegeSection = null }) {
   const waterfall = useMemo(() => buildWithdrawalWaterfall(params), [params]);
   const rows = waterfall?.smart?.rows ?? [];
   const [justUnlocked, setJustUnlocked] = useState(false);
@@ -736,6 +742,13 @@ export default function PrintReport({ params = {}, mc, stress, rmdAge, onClose, 
               <WithdrawalScheduleSection rows={rows} endAge={params.endAge} />
               <RothConversionSection rows={rows} />
               <LifetimeTaxSection summary={waterfall?.summary} />
+              {/* College analysis, built by App.jsx (CollegeReport's
+                  CollegeAnalysisBody) for viewers who have College access and
+                  have entered College inputs. Null otherwise; whoever builds it
+                  owns the gating, so nothing is computed or hidden here. */}
+              {collegeSection && (
+                <div className="pr-college">{collegeSection}</div>
+              )}
             </>
           )}
 
