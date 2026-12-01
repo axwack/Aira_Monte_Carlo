@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How We Check The Math | AiRA</title>
+<meta name="description" content="What AiRA tests, what its tax tables are pinned to, what the tests cannot prove, and how to run them yourself.">
+<link rel="canonical" href="https://aira.tiredtoretire.com/verification">
+<style>
+  :root { --bg:#0e1218; --card:#151b24; --line:#243040; --text:#e8edf5; --text2:#c0c9d6; --muted:#9aa6ba; --accent:#7ab8f5; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f8fb; --card:#fff; --line:#d5dce6; --text:#142033; --text2:#34445c; --muted:#56657c; --accent:#1b6fc2; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 72px; }
+  a { color:var(--accent); }
+  .back { font-size:14px; font-weight:700; text-decoration:none; }
+  h1 { font-size:clamp(28px,5vw,40px); line-height:1.1; margin:20px 0 12px; letter-spacing:-0.01em; }
+  h2 { font-size:22px; margin:40px 0 10px; }
+  p, li { color:var(--text2); font-size:16px; }
+  ul { padding-left:22px; }
+  code { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:14px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1px 6px; color:var(--text); }
+  .f { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:14px; color:var(--text); background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:6px; padding:10px 12px; margin:10px 0 12px; overflow-x:auto; white-space:pre-wrap; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:16px 0; }
+  .note p { margin:0; }
+  table { border-collapse:collapse; width:100%; margin:10px 0 16px; font-size:15px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--text); font-size:13px; letter-spacing:0.02em; }
+  td { color:var(--text2); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back To AiRA</a>
+  <h1>How We Check The Math</h1>
+  <p>AiRA runs one test suite against its own engine. This page says what that suite covers, what it cannot prove, and how to run it yourself. It is shorter than it could be because we have not yet run a comparison against a second, independent tax model.</p>
+
+  <h2>The Suite</h2>
+  <div class="f">Test files:  115
+Tests:       1582
+Result:      all passing</div>
+  <p>Run it with <code>npm test</code>. Every test runs in a browser-like environment against the same engine files the planner uses, so a test passing means that exact code path passed.</p>
+
+  <h2>What Is Pinned To A Source</h2>
+  <p>Where a number comes from a published table, a test holds it there. If someone edits the table by hand, the test fails on the number, not on a description of it.</p>
+  <table>
+    <tr><th>What</th><th>Checked against</th></tr>
+    <tr><td>Taxable Social Security</td><td>IRS Publication 915 provisional income tiers</td></tr>
+    <tr><td>Required withdrawal divisors</td><td>IRS Publication 590-B, Uniform and Table II</td></tr>
+    <tr><td>Medicare surcharge tiers</td><td>CMS 2026 Part B and Part D premium fact sheet</td></tr>
+    <tr><td>Start ages</td><td>SECURE 2.0 Act, ages 73 and 75 by birth year</td></tr>
+    <tr><td>State brackets</td><td>Each state's own 2026 table</td></tr>
+    <tr><td>Social Security claiming</td><td>SSA reduction and delayed credit rules</td></tr>
+  </table>
+
+  <h2>What The Suite Also Checks</h2>
+  <ul>
+    <li><b>Engine properties.</b> Things that must hold for any plan: money in equals money out, a bucket never goes negative, the waterfall never funds more than it draws.</li>
+    <li><b>Known plans.</b> A set of saved plans with expected output, so a change that quietly moves a number is caught even when no rule was touched.</li>
+    <li><b>Table shapes.</b> Every state has both filing statuses, every surcharge tier has a floor and an amount, every divisor is present for every age.</li>
+    <li><b>The early-withdrawal rules.</b> The 10% penalty, the age-55 separation exception and the five-year payment series each have their own cases.</li>
+  </ul>
+
+  <h2>What This Cannot Prove</h2>
+  <p>A test we write shares our reading of the law. If we misread a rule, the test will agree with us and pass. That is the limit of a self-check, and it is the reason the next section matters.</p>
+  <ul>
+    <li><b>No independent tax model comparison.</b> We have not run the same households through a second, separately built tax engine and published the differences. This is the largest gap in our evidence.</li>
+    <li><b>No credentialed review.</b> No tax professional has audited the engine.</li>
+    <li><b>One tax year at a time.</b> The tables are 2026. Later years rely on the indexing rules, which are tested, not on published future tables that do not exist yet.</li>
+    <li><b>No test of the market model against reality.</b> The simulation is tested for internal consistency, not for whether real markets behave like the sample.</li>
+  </ul>
+
+  <h2>What Is Not Modeled At All</h2>
+  <p>These are listed on the <a href="/methodology#gaps">methodology page</a> as well, because they change how a result should be read: health coverage before 65, long-term care, charitable distributions, reverse mortgages, divorce, the Social Security earnings test, federal credits, the alternative minimum tax and local income tax.</p>
+
+  <h2>Check It Yourself</h2>
+  <p>The source is on <a href="https://github.com/axwack/Aira_Monte_Carlo" rel="noopener">GitHub</a>. Clone it, run <code>npm install</code>, then <code>npm test</code>. The engine is in <code>src/engine</code>, the published tables are in <code>src/data</code>, and the <a href="/methodology">methodology page</a> names the file behind each calculation.</p>
+
+  <div class="note"><p><b>Found a wrong number?</b> Email <a href="mailto:tiredtoretire@gmail.com?subject=AiRA%20wrong%20number">tiredtoretire@gmail.com</a> with the screen, the figure you see, the figure you expect and the rule or source behind it. A precise report gets checked and fixed.</p></div>
+
+  <p><a href="/methodology">How AiRA does the math</a> · <a href="/contribute">Contribute or check the math</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AiRA Does The Math | AiRA</title>
+<meta name="description" content="Every calculation in the AiRA retirement planner, section by section: the formula, what it does, and the file it lives in.">
+<link rel="canonical" href="https://aira.tiredtoretire.com/methodology">
+<style>
+  :root { --bg:#0e1218; --card:#151b24; --line:#243040; --text:#e8edf5; --text2:#c0c9d6; --muted:#9aa6ba; --accent:#7ab8f5; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f8fb; --card:#fff; --line:#d5dce6; --text:#142033; --text2:#34445c; --muted:#56657c; --accent:#1b6fc2; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 72px; }
+  a { color:var(--accent); }
+  .back { font-size:14px; font-weight:700; text-decoration:none; }
+  h1 { font-size:clamp(28px,5vw,40px); line-height:1.1; margin:20px 0 12px; letter-spacing:-0.01em; }
+  h2 { font-size:22px; margin:40px 0 10px; }
+  p, li { color:var(--text2); font-size:16px; }
+  ul { padding-left:22px; }
+  code { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:14px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1px 6px; color:var(--text); }
+  .f { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:14px; color:var(--text); background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:6px; padding:10px 12px; margin:10px 0 12px; overflow-x:auto; white-space:pre-wrap; }
+  .src { font-size:13px; color:var(--muted); margin:0 0 4px; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:16px 0; }
+  .note p { margin:0; }
+  .toc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .toc ol { margin:6px 0 0; padding-left:22px; columns:2; column-gap:28px; }
+  .toc li { font-size:14px; margin:2px 0; }
+  @media (max-width:560px) { .toc ol { columns:1; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back To AiRA</a>
+  <h1>How AiRA Does The Math</h1>
+  <p>Every number the planner shows comes from the code listed below. This page is the short version of what each calculation does, so you can check any figure yourself or send it to someone who will.</p>
+
+  <div class="toc">
+    <b>Sections</b>
+    <ol>
+      <li><a href="#accumulation">Growing The Portfolio</a></li>
+      <li><a href="#ss">Social Security</a></li>
+      <li><a href="#provisional">Taxable Social Security</a></li>
+      <li><a href="#ltcg">Capital Gains</a></li>
+      <li><a href="#niit">Investment Income Tax</a></li>
+      <li><a href="#irmaa">Medicare Surcharge</a></li>
+      <li><a href="#rmd">Required Withdrawals</a></li>
+      <li><a href="#state">State Tax</a></li>
+      <li><a href="#order">Withdrawal Order</a></li>
+      <li><a href="#basis">Brokerage Cost Basis</a></li>
+      <li><a href="#gk">Spending Guardrails</a></li>
+      <li><a href="#montecarlo">Monte Carlo</a></li>
+      <li><a href="#early">Early Withdrawals</a></li>
+      <li><a href="#roth">Roth Conversions</a></li>
+      <li><a href="#pre">Years Before Retirement</a></li>
+      <li><a href="#gaps">What This Does Not Model</a></li>
+    </ol>
+  </div>
+
+  <h2 id="accumulation">1. Growing The Portfolio</h2>
+  <p>Each account grows at its own rate for one year, then that year's contribution is added. A contribution does not earn a return in the year it is made. Cash and HSA grow at the cash rate; everything else grows at the pre-retirement return.</p>
+  <div class="f">balanceₙ = balanceₙ₋₁ × (1 + r) + contribution
+cash = balanceₙ₋₁ × (1 + cashRate) + contribution</div>
+  <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="ss">2. Social Security</h2>
+  <p>Your benefit starts from the full-retirement-age amount and is adjusted for the age you claim. Claiming before full retirement age reduces it permanently. Claiming later adds 8% a year up to 70. Full retirement age comes from your birth year. A spousal benefit adds only the amount by which half your partner's full benefit exceeds your own.</p>
+  <div class="f">benefit = fullRetirementBenefit × claimAgeFactor
+spousal = max(0, 0.50 × partnerFull − yourFull)</div>
+  <p class="src">src/engine/survivorBenefit.js, src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="provisional">3. Taxable Social Security</h2>
+  <p>Provisional income decides how much of your Social Security is taxed. Below the first threshold none is taxed. Between the thresholds up to half is. Above the second, up to 85%. These four thresholds are fixed in law and never indexed, so more of your Social Security becomes taxable as income rises.</p>
+  <div class="f">provisional = otherIncome + longTermGains + 0.50 × socialSecurity
+single:  $25,000 → $34,000
+married: $32,000 → $44,000</div>
+  <p class="src">src/engine/buildRothExplorer.js</p>
+
+  <h2 id="ltcg">4. Capital Gains</h2>
+  <p>Long-term gains are stacked on top of ordinary income, not taxed on their own. The gain is pushed through the 0%, 15% and 20% brackets starting at your ordinary-income line, so the same gain can be untaxed in a low-income year and taxed at the top rate in a high one.</p>
+  <div class="f">gainTax = tax(taxableIncome + gain, gainBrackets) − tax(taxableIncome, gainBrackets)</div>
+  <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="niit">5. Investment Income Tax</h2>
+  <p>The 3.8% surtax applies to the smaller of your realized gains or the amount your income exceeds the threshold. The thresholds are fixed in law and not indexed.</p>
+  <div class="f">niit = 0.038 × min(gains, max(0, income − threshold))
+single $200,000 · married $250,000</div>
+  <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="irmaa">6. Medicare Surcharge</h2>
+  <p>Medicare Part B and D cost more above an income threshold. The planner prices the surcharge on the income you reported two years earlier, because that is how Medicare bills it. Thresholds rise with inflation. For 2026 the first tier starts at $218,000 for a couple and adds $2,296.80 a year for two people.</p>
+  <div class="f">surcharge = irmaaTable[highest tier your income clears]
+income used = the year two years before this one</div>
+  <p class="src">src/data/irmaa2026.js, src/engine/yearEnd.js</p>
+
+  <h2 id="rmd">7. Required Withdrawals</h2>
+  <p>Pre-tax accounts must pay out a minimum each year once you reach your start age. The start age is 73 if you were born 1951 to 1959, and 75 if you were born in 1960 or later. The divisor comes from the IRS Uniform Lifetime Table, or the Joint and Last Survivor table when your spouse is more than 10 years younger.</p>
+  <div class="f">requiredWithdrawal = balance ÷ divisor(age)</div>
+  <p class="src">src/data/jointRmdTable.js, src/engine/rulesEngine.js</p>
+
+  <h2 id="state">8. State Tax</h2>
+  <p>All 50 states plus DC have their own bracket table. States with no income tax are recorded as no tax rather than as a zero rate, so they cannot be mistaken for a table that failed to load.</p>
+  <div class="f">stateTax = progressiveTax(taxableIncome, stateBrackets[filingStatus])</div>
+  <p class="src">src/data/stateBrackets.js</p>
+
+  <h2 id="order">9. Withdrawal Order</h2>
+  <p>By default money comes out of cash first, then the brokerage account, then pre-tax accounts, then Roth. You can also choose pre-tax first, or set your own order. The order matters because each bucket is taxed differently.</p>
+  <div class="f">default: cash → taxable → pretax → roth
+optional: pretax → cash → taxable → roth</div>
+  <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="basis">10. Brokerage Cost Basis</h2>
+  <p>Only the gain inside a brokerage withdrawal is taxed, not the whole withdrawal. Basis is tracked as a share of the balance and starts at 70% unless you change it. Growth is unrealized, so that share falls over time even though no basis has been spent.</p>
+  <div class="f">gain = withdrawal × (1 − basis ÷ balance)</div>
+  <p class="src">src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="gk">11. Spending Guardrails</h2>
+  <p>Spending adjusts when the withdrawal rate drifts far from where it started. A 20% drift moves spending by 10%. No cut is made with 15 years or less left. Inflation passed through to spending is capped at 6%.</p>
+  <div class="f">if rate &lt; start × 0.80 → spend × 1.10
+if rate &gt; start × 1.20 and yearsLeft &gt; 15 → spend × 0.90
+inflation growth capped at 6%</div>
+  <p class="src">src/engine/guytonKlinger.js</p>
+
+  <h2 id="montecarlo">12. Monte Carlo</h2>
+  <p>The simulation does not draw from a bell curve. It draws whole years from real market history: one draw picks a year, and that single year supplies the stock return, the bond return and the inflation rate together. That keeps real crashes and real bad pairings in the sample. The default is 3,000 paths. Returns are not clamped, so the worst years stay as bad as they were.</p>
+  <div class="f">i = random year from the history table
+return = equityWeight × stocks[i] + (1 − equityWeight) × bonds[i]
+inflation = inflation[i]</div>
+  <p class="src">src/engine/expectedReturn.js, src/App.jsx</p>
+
+  <h2 id="early">13. Early Withdrawals</h2>
+  <p>Money taken from a pre-tax account before 59½ usually carries a 10% penalty on top of income tax. Three exceptions are modeled: separation from service at 55 or later from the plan of the employer you left, a series of substantially equal payments that must run at least five years, and the account being an employer plan rather than an IRA.</p>
+  <div class="f">penalty = 0.10 × preTaxWithdrawal   (before 59½, no exception)</div>
+  <p class="src">src/engine/earlyWithdrawal.js</p>
+
+  <h2 id="roth">14. Roth Conversions</h2>
+  <p>A conversion plan fills the 22% bracket by default, and can be aimed at a Medicare surcharge ceiling instead. The planner checks each year's conversion against the surcharge tier it would trigger, and you can pin a year to your own amount.</p>
+  <div class="f">convert = bracketCeiling − (income already taxed at that ceiling)
+guard: converted income must stay under the surcharge tier</div>
+  <p class="src">src/engine/rothConversionPlan.js</p>
+
+  <h2 id="pre">15. Years Before Retirement</h2>
+  <p>The simulation runs from today, not from your retirement date. Working years get their own returns, their own contributions and their own one-off inflows, so a bad decade before you stop working is part of the same path and affects what you retire with.</p>
+  <div class="f">for each working year: grow, then add contributions and inflows</div>
+  <p class="src">src/App.jsx, src/engine/buildWithdrawalWaterfall.js</p>
+
+  <h2 id="gaps">16. What This Does Not Model</h2>
+  <p>This list is deliberate. Knowing what is missing is part of reading the output correctly.</p>
+  <ul>
+    <li><b>Health coverage before 65.</b> Marketplace premiums and subsidies are not priced into the projection. The calculation exists in the code but is not connected to the plan.</li>
+    <li><b>Long-term care.</b> You can enter a care cost as an expense, but there is no care event, no state cost table and no insurance policy model.</li>
+    <li><b>Qualified charitable distributions.</b> Mentioned in the guidance text, not calculated.</li>
+    <li><b>Reverse mortgages.</b> Not modeled.</li>
+    <li><b>Divorce.</b> Not modeled.</li>
+    <li><b>The Social Security earnings test.</b> Wage income is not modeled, so there is nothing to withhold against.</li>
+    <li><b>Federal credits and the alternative minimum tax.</b> Not modeled.</li>
+    <li><b>Local income tax.</b> Not modeled.</li>
+  </ul>
+
+  <div class="note"><p><b>Found a wrong number?</b> Email <a href="mailto:tiredtoretire@gmail.com?subject=AiRA%20methodology">tiredtoretire@gmail.com</a> with the screen, the figure you see and the rule behind the figure you expect. A precise report gets checked and fixed. <a href="/verification">How we check the math</a> lists what is tested.</p></div>
+
+  <p><a href="/contribute">Contribute or check the math</a> · <a href="/verification">How we check the math</a></p>
+</main>
+</body>
+</html>
