@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 
-const SRC = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
+// RothLadder moved to forecast/RothLadder.jsx; the ratchet still covers it.
+const SRC = ["App.jsx", "forecast/RothLadder.jsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]/u;
 const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l);
 

@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 
-const SRC = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
+// RothLadder moved to forecast/RothLadder.jsx; the ratchet still covers it.
+const SRC = ["App.jsx", "forecast/RothLadder.jsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 const COLOR = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\([0-9., ]+\)/g;
 const skip = (l) => /^\s*(\/\/|\/\*|\*|\{\/\*)/.test(l) || /^\s*--[a-z0-9-]+\s*:/.test(l); // comments and the theme's own definitions
 
