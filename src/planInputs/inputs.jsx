@@ -6,9 +6,8 @@ import { parseNumericEntry } from "../parseNumericEntry";
  * src/planInputs/MCAdvancedSettings.jsx can use them without importing App.jsx
  * back (App imports MCAdvancedSettings, so that direction was a cycle).
  *
- * shortcut: App.jsx still carries its own copy of these two until
- * APP_JSX_REQUESTS #40 deletes it and imports from here. Until then, change
- * both copies or neither.
+ * App.jsx now imports these from here and keeps no copy (#40, 0c41962), so this
+ * is the only implementation.
  */
 
 /*#C0812*/
