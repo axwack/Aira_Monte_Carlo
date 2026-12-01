@@ -13,7 +13,7 @@
 import { runMC } from "./App";
 // Sampling moved to src/engine/mcSampling.js on 2026-12-01; the path grid is still App's.
 import { resolveSampleRange, SAMPLE_START_YEAR, SAMPLE_END_YEAR } from "./engine/mcSampling";
-import { MC_PATHS, MC_PATH_MIN, MC_PATH_MAX } from "./App";
+import { MC_PATHS, MC_PATH_MIN, MC_PATH_MAX } from "./engine/mcSampling";
 
 const BASE = {
   currentAge: 60,

@@ -16,3 +16,9 @@ export function resolveSampleRange(p) {
   if (start === 0 && end === SP500.length - 1) return null;  // full → fast path
   return { start, count: end - start + 1, lo: SAMPLE_START_YEAR + start, hi: SAMPLE_START_YEAR + end };
 }
+
+export const MC_PATHS = 3000;            //#C0013
+export const MC_PATHS_LABEL = MC_PATHS.toLocaleString();      //#C0015
+//#C0017
+export const MC_PATH_MIN = 500;
+export const MC_PATH_MAX = 20000;

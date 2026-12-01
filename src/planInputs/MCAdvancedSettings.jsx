@@ -1,10 +1,10 @@
-import { SAMPLE_END_YEAR, SAMPLE_START_YEAR, resolveSampleRange } from "../engine/mcSampling";
+import { MC_PATHS, MC_PATHS_LABEL, MC_PATH_MAX, MC_PATH_MIN, SAMPLE_END_YEAR, SAMPLE_START_YEAR, resolveSampleRange } from "../engine/mcSampling";
 import { useMemo } from "react";
 import { BONDS, INFL, SP500, expectedReturn } from "../engine/expectedReturn.js";
 import { AGE_LIMITS } from "../data/ageLimits.js";
-import { GK_ADJUST_PCT, GK_BAND_PCT, GK_INFLATION_CAP, GK_LONGEVITY_YEARS } from "../engine/guytonKlinger";
+import { GK_ADJUST_PCT, GK_BAND_PCT, GK_CEILING_DEFAULT_PCT, GK_FLOOR_DEFAULT_PCT, GK_INFLATION_CAP, GK_LONGEVITY_YEARS } from "../engine/guytonKlinger";
 import { effectiveRetireAge } from "../engine/buildWithdrawalWaterfall.js";
-import { GK_CEILING_DEFAULT_PCT, GK_FLOOR_DEFAULT_PCT, InfoModal, MC_PATHS, MC_PATHS_LABEL, MC_PATH_MAX, MC_PATH_MIN } from "../App";
+import { InfoModal } from "../InfoModal";
 // Inputs come from ./inputs, not App.jsx: App imports this component, so reaching
 // back for them was a cycle (App -> MCAdvancedSettings -> App).
 import { ANumInput, selectAllOnFocus } from "./inputs";
