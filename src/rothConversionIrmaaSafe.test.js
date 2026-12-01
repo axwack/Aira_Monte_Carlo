@@ -45,11 +45,15 @@ describe("IRMAA-Safe caps MAGI at tier 1 before 63 too", () => {
   });
 
   test("MAGI stays at or under the tier-1 floor", () => {
-    expect(firstYear("irmaa_safe").totInc).toBeLessThanOrEqual(TIER1_MFJ_2026);
+    expect(firstYear("irmaa_safe").magi).toBeLessThanOrEqual(TIER1_MFJ_2026);
   });
 
   test("it still converts a meaningful amount rather than collapsing to zero", () => {
     expect(firstYear("irmaa_safe").conv).toBeGreaterThan(0);
+    // Being under the cap is not enough — the cap has to be used. The engine
+    // bisects to the largest conversion that fits, so MAGI lands within a few
+    // dollars of the tier rather than leaving the room unclaimed.
+    expect(firstYear("irmaa_safe").magi).toBeGreaterThan(TIER1_MFJ_2026 - 10);
   });
 
   test("filling the 22% bracket instead does overshoot the tier", () => {
