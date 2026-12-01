@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { irmaaTargetRoom, shrinkToIrmaaCap, calcYearTax } from "./App";
+import { irmaaTargetRoom, calcYearTax } from "./App";
+import { maxConversionUnderCap } from "./engine/maxConversionUnderCap";
 
 // IRMAA tier 1 is a MAGI limit (request #38). A conversion also makes more
 // Social Security taxable, so sizing from pre-conversion MAGI alone overshoots.
@@ -17,13 +18,13 @@ describe("IRMAA cap in Monte Carlo", () => {
     const room = irmaaTargetRoom("mfj", 1, magiFor(0));
     expect(magiFor(room)).toBeGreaterThan(218_000);          // the old sizing overshoots
 
-    const conv = shrinkToIrmaaCap(room, magiFor, 218_000);
+    const conv = maxConversionUnderCap({ magiAtConv: magiFor, convAmt: room, capMagi: 218_000 });
     expect(magiFor(conv)).toBeLessThanOrEqual(218_000);
-    expect(magiFor(conv)).toBeGreaterThan(200_000);          // not shrunk far below the cap
+    expect(magiFor(conv)).toBeGreaterThan(218_000 - 10);     // lands on the cap, not below it
   });
 
   test("runMC applies the cap for IRMAA-Safe and for the guard", () => {
     const SRC = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
-    expect(SRC).toMatch(/if \(p\.rothConversionTarget === "irmaa" \|\| irmaaOnMC\) \{\s*convAmt = shrinkToIrmaaCap\(/);
+    expect(SRC).toMatch(/if \(p\.rothConversionTarget === "irmaa" \|\| irmaaOnMC\) \{\s*convAmt = maxConversionUnderCap\(/);
   });
 });
