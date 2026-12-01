@@ -24,7 +24,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall.js";
-import { TaxDetailsModal } from "./App";
+import { TaxDetailsModal } from "./report/TaxDetailsModal";
 
 // react-dom only treats act() as the ambient environment when this flag is set;
 // without it React logs an "environment is not configured to support act"
