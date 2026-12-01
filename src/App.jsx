@@ -139,10 +139,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Home screen: the inputs come first`;
-export const BUILD_TIME = "2026-10-04T12:00:00Z";
+export const BUILD_TAG = `v${APP_VERSION} - Changes to MAGI, Website Glossary and IRMAA Caps`;
+export const BUILD_TIME = "2026-12-01T12:00:00Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
