@@ -12601,23 +12601,39 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
 
         <section id="lp-paid" className="lp-section">
           <h2 className="lp-h2">What&rsquo;s Paid</h2>
-          <p className="lp-p" style={{ maxWidth: "62ch" }}>
-            The planner is free. Three things cost money, and each one says what it does before you pay.
+          <p className="lp-p" style={{ maxWidth: "62ch", marginBottom: 18 }}>
+            The planner is free. Two things you can buy, and what each one does. AI analysis also runs on prepaid
+            credits, because every answer costs AI usage.
           </p>
-          <div className="lp-grid3">
-            <a className="lp-tile lp-tile-btn" href="/paid">
-              <h3 className="lp-h3">The Report <span className="lp-paid">Paid</span></h3>
-              <p className="lp-p">A printable plan you keep: Monte Carlo results, the stress test, every year&rsquo;s withdrawals and the Roth schedule. 250 credits for 24 hours, or buy once.</p>
-            </a>
-            <a className="lp-tile lp-tile-btn" href="/paid">
-              <h3 className="lp-h3">College Pass <span className="lp-paid">$29</span></h3>
-              <p className="lp-p">What a Roth conversion costs you in financial aid, per child and per aid year, with the Pell standing. Twelve months.</p>
-            </a>
-            <a className="lp-tile lp-tile-btn" href="/paid">
-              <h3 className="lp-h3">AI Analysis <span className="lp-paid">Credits</span></h3>
-              <p className="lp-p">Prepaid credits for the written analysis, because every answer costs AI usage. Packs from $5.</p>
-            </a>
-          </div>
+
+          <LpReveal className="lp-feature">
+            <div className="lp-feature-text">
+              <div className="lp-eyebrow">The Report · $9</div>
+              <h3 className="lp-h3 lp-h3-big">A Plan You Can Print And Keep</h3>
+              <p className="lp-p">The same engine you already ran, written out in full: every assumption, the stress test, each year&rsquo;s withdrawals and the Roth schedule. Buy once and keep it, or spend 250 credits for 24 hours.</p>
+              <ul className="lp-bullets">
+                <li>Monte Carlo results across 3,000 paths</li>
+                <li>Stress test, year-by-year withdrawals and lifetime tax</li>
+                <li>Every assumption printed, so a reviewer can check it</li>
+              </ul>
+            </div>
+            <figure className="lp-shot"><img src="/landing/report.png" alt="The printable report listing what it includes: Monte Carlo results, stress test, year-by-year withdrawals, Roth conversion schedule and lifetime tax summary." loading="lazy" /><figcaption>What the report includes, printed for the record.</figcaption></figure>
+          </LpReveal>
+
+          <LpReveal className="lp-feature lp-flip">
+            <div className="lp-feature-text">
+              <div className="lp-eyebrow">College Pass · $29</div>
+              <h3 className="lp-h3 lp-h3-big">What A Conversion Costs In Financial Aid</h3>
+              <p className="lp-p">A Roth conversion raises the income FAFSA reads, which raises your Student Aid Index, which can cost you aid. The College tab prices both sides and tells you whether converting still pays.</p>
+              <ul className="lp-bullets">
+                <li>Your SAI per child, for every aid year</li>
+                <li>Aid lost, the break-even later rate, and Pell standing</li>
+                <li>Twelve months from purchase, one payment</li>
+              </ul>
+            </div>
+            <figure className="lp-shot"><img src="/landing/college.png" alt="The College tab: a 2026 conversion of $56,000 saving $9,593, worth doing if the later tax rate is above 4.9 percent, with the children table below." loading="lazy" /><figcaption>The College tab, using example numbers.</figcaption></figure>
+          </LpReveal>
+
           <p className="lp-p" style={{ marginTop: 16 }}>
             <a href="/paid" style={{ color: "var(--accent)", fontWeight: 700 }}>What each paid part does, in one page</a>
           </p>
