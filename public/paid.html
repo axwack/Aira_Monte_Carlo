@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What The Paid Parts Do | AiRA</title>
+<meta name="description" content="AiRA is free. Two parts are paid: the Report, a printable plan you keep, and the College Pass, which prices a Roth conversion against financial aid.">
+<link rel="canonical" href="https://aira.tiredtoretire.com/paid">
+<style>
+  :root { --bg:#0e1218; --card:#151b24; --line:#243040; --text:#e8edf5; --text2:#c0c9d6; --muted:#9aa6ba; --accent:#7ab8f5; --gold:#c9a267; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f8fb; --card:#fff; --line:#d5dce6; --text:#142033; --text2:#34445c; --muted:#56657c; --accent:#1b6fc2; --gold:#8a6a2f; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Arial, Helvetica, sans-serif; line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 72px; }
+  a { color:var(--accent); }
+  .back { font-size:14px; font-weight:700; text-decoration:none; }
+  h1 { font-size:clamp(28px,5vw,40px); line-height:1.1; margin:20px 0 12px; letter-spacing:-0.01em; }
+  h2 { font-size:22px; margin:40px 0 8px; }
+  h3 { font-size:16px; margin:22px 0 6px; }
+  p, li { color:var(--text2); font-size:16px; }
+  ul { padding-left:22px; }
+  li { margin:4px 0; }
+  .tag { display:inline-block; margin-left:8px; padding:1px 8px; border:1px solid var(--gold); border-radius:999px; color:var(--gold); font-size:12px; font-weight:700; vertical-align:middle; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:16px 0; }
+  .note p { margin:0; }
+  code { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:14px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1px 6px; color:var(--text); }
+  .lead { font-size:17px; }
+  footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back To AiRA</a>
+  <h1>What The Paid Parts Do</h1>
+  <p class="lead">AiRA is free. The planner, the market simulation, the tax model and the two math pages cost nothing, and nothing needs signing up for to start planning. Two parts are paid. This page says exactly what each one does, so you can decide without hunting through the app.</p>
+
+  <h2>The Report <span class="tag">Paid</span></h2>
+  <p>A printable plan you keep. Hand it to a spouse, take it to an adviser, or file it with your tax records. It is not a second calculation: it is the same engine you already ran, written out in full and laid out to read on paper.</p>
+
+  <h3>What is in it</h3>
+  <ul>
+    <li><b>Monte Carlo Results</b> — success rate across 3,000 paths, with percentile bands.</li>
+    <li><b>Stress Test</b> — how the plan holds through a 2000–2012 style sequence of returns.</li>
+    <li><b>Year-by-Year Withdrawals</b> — which account funds each year, and the tax on it.</li>
+    <li><b>Roth Conversion Schedule</b> — conversion amounts by year and the bracket they fill.</li>
+    <li><b>Lifetime Tax Summary</b> — total tax paid, and the saving against no withdrawal plan.</li>
+    <li><b>Assumptions and Will The Money Last?</b> — every input the projection used, so a reviewer can check it.</li>
+  </ul>
+
+  <div class="note"><p><b>One purchase, not a subscription.</b> The report unlocks permanently and stays yours. The free planner keeps working whether you buy it or not.</p></div>
+
+  <h2>The College Pass <span class="tag">Paid</span></h2>
+  <p>Puts a price on what a Roth conversion costs you in financial aid. It is the one part of AiRA that asks about your children, and it answers a question the rest of the planner cannot: whether converting this year costs more in lost aid than it saves in later tax.</p>
+
+  <h3>What it answers</h3>
+  <ul>
+    <li><b>Your Student Aid Index, per child, per aid year</b> — built from the income FAFSA actually reads, which is the tax year two years before the aid year.</li>
+    <li><b>Aid lost</b> — the drop in need when a conversion raises that index. A family whose index already exceeds the cost of attendance loses nothing, and the tab says so instead of showing a false cost.</li>
+    <li><b>Break-even tax rate</b> — the later rate at which the conversion still pays for itself after the aid it cost.</li>
+    <li><b>Pell standing for each child</b> — including the automatic maximum, which is decided by income and family size rather than by the index.</li>
+    <li><b>Whether your assets count at all</b> — the exemption for parents under the AGI threshold on a simple return.</li>
+  </ul>
+
+  <p>The calculation follows Formula A of the federal <i>2027-28 Student Aid Index and Pell Grant Eligibility Guide</i>. The tables and thresholds are cited in the code, in <code>src/forecast/fafsaSai.js</code>, so anyone can check a figure against the source.</p>
+
+  <div class="note"><p><b>Twelve months, then it stops.</b> The College Pass covers one aid cycle rather than renewing itself.</p></div>
+
+  <h2>What Stays Free</h2>
+  <p>Everything else. The plan, the 3,000-path simulation, the tax model with all 50 states and DC, the Medicare surcharge guard, the withdrawal order, the Roth conversion ladder, the guardrails, and the results charts. The <a href="/methodology">math page</a> and the <a href="/verification">test page</a> are free too, because a calculator nobody can check is not worth using.</p>
+
+  <div class="note"><p><b>Not financial advice.</b> These are planning tools. They cannot predict markets, and they do not replace a CPA or a fee-only adviser.</p></div>
+
+  <footer>
+    <p><a href="/">Open AiRA</a> · <a href="/methodology">How The Math Works</a> · <a href="/verification">How We Check The Math</a> · <a href="/contribute">Contribute</a></p>
+  </footer>
+</main>
+</body>
+</html>
