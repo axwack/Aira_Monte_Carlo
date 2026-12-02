@@ -246,13 +246,22 @@ export const RULES = [
   {
     id: "fafsa-window",
     category: "FAFSA/CSS",
-    law: "Higher Education Act — CSS Profile lookback",
+    // No `law` field on purpose. The old one said "Higher Education Act — CSS
+    // Profile lookback", which asserts two different things as one: the HEA
+    // governs Title IV aid (FAFSA, prior-prior-year income), while the CSS
+    // Profile is a College Board product, not federal law. Optional field —
+    // absent beats wrong.
     priority: "yellow",
     condition: ({ assumptions, currentYear }) =>
       (assumptions?.fafsaEndYear || 0) >= currentYear,
     action: "Minimize AGI — FAFSA years active",
+    // Points at the College tab rather than naming a bracket. The engine cannot
+    // price the aid cost itself (buildCollegeAnalysis needs the children and
+    // the plan, and lives in src/forecast/), and when SAI already exceeds the
+    // cost of attendance there is no aid to lose — so "cap at 12%" was advice
+    // that could be wrong for the household reading it.
     reason: ({ assumptions }) =>
-      `CSS/FAFSA through ${assumptions.fafsaEndYear} — cap Roth conversions at 12% bracket`,
+      `CSS/FAFSA through ${assumptions.fafsaEndYear} — see the College tab for the aid cost of a conversion`,
     deadline: ({ assumptions }) => `Spring ${assumptions.fafsaEndYear}`,
   },
   {
