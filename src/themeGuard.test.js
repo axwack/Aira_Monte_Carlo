@@ -14,7 +14,7 @@ test("no new hard-coded hex colors in App.jsx", () => {
 });
 
 test("no all-caps labels, purple gradients or hand-typed mono font in the app's own screens", () => {
-  for (const f of ["App.jsx", "forecast/RothLadder.jsx", "ai/ai-analysis.js", "forecast/CheckpointsPanel.jsx", "forecast/CollegeAidPanel.jsx", "CountdownCard.jsx", "report/PrintReport.jsx", "report/TaxDetailsModal.jsx", "report/SectionDisclaimer.jsx", "planInputs/RealEstateSection.jsx", "planInputs/BudgetEditor.jsx", "planInputs/MCAdvancedSettings.jsx", "planInputs/inputs.jsx"]) {
+  for (const f of ["App.jsx", "forecast/RothLadder.jsx", "ai/ai-analysis.js", "forecast/CheckpointsPanel.jsx", "forecast/CollegeAidPanel.jsx", "forecast/CollegePreview.jsx", "CountdownCard.jsx", "report/PrintReport.jsx", "report/TaxDetailsModal.jsx", "report/SectionDisclaimer.jsx", "planInputs/RealEstateSection.jsx", "planInputs/BudgetEditor.jsx", "planInputs/MCAdvancedSettings.jsx", "planInputs/inputs.jsx"]) {
     const s = read(f);
     expect([f, count(/textTransform:\s*"uppercase"|text-transform:\s*uppercase/g, s)]).toEqual([f, 0]);
     expect([f, count(/linear-gradient\(135deg/g, s)]).toEqual([f, 0]);
@@ -24,7 +24,7 @@ test("no all-caps labels, purple gradients or hand-typed mono font in the app's 
 
 test("no emoji in the app's own screens", () => {
   const emoji = /[\u{1F300}-\u{1FAFF}]/u;
-  for (const f of ["App.jsx", "forecast/RothLadder.jsx", "ai/ai-analysis.js", "forecast/CheckpointsPanel.jsx", "forecast/CollegeAidPanel.jsx", "CountdownCard.jsx", "about.js", "report/PrintReport.jsx", "report/TaxDetailsModal.jsx", "report/SectionDisclaimer.jsx", "planInputs/RealEstateSection.jsx", "planInputs/BudgetEditor.jsx", "planInputs/MCAdvancedSettings.jsx", "planInputs/inputs.jsx"]) {
+  for (const f of ["App.jsx", "forecast/RothLadder.jsx", "ai/ai-analysis.js", "forecast/CheckpointsPanel.jsx", "forecast/CollegeAidPanel.jsx", "forecast/CollegePreview.jsx", "CountdownCard.jsx", "about.js", "report/PrintReport.jsx", "report/TaxDetailsModal.jsx", "report/SectionDisclaimer.jsx", "planInputs/RealEstateSection.jsx", "planInputs/BudgetEditor.jsx", "planInputs/MCAdvancedSettings.jsx", "planInputs/inputs.jsx"]) {
     const lines = read(f).split("\n").filter((l) => emoji.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l));
     expect([f, lines]).toEqual([f, []]);
   }

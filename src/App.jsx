@@ -110,7 +110,7 @@ import { track } from "./analytics.js";
 import { solveRetirementDate, GEMINI_MODELS, DEFAULT_GEMINI_MODEL, AiUsageBadge, BILLING_ENABLED /*#C0002*/ } from "./ai/ai-analysis.js";
 import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessModal, useStripeReturn, useRestoreReturn, useCreditBalance, useReportUnlocked, useReportCapability , getStoredJWT, MIN_CREDITS_TO_RUN, LOW_BALANCE_WARN_AT, getStoredRecoveryLink } from "./billing/credits.js";
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
-import { useFeatureAccess } from "./billing/featureAccess.js";
+import { useCollegeAccess } from "./billing/featureAccess.js";
 import PrintReport from "./report/PrintReport.jsx";
 import { AGE_LIMITS } from './data/ageLimits.js';
 import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,ReferenceDot,Legend,RadarChart,PolarGrid,PolarAngleAxis,PolarRadiusAxis,Radar,PieChart,Pie,Cell,} from "recharts";
@@ -12758,7 +12758,7 @@ export default function AiRAForecaster() {
   const reportCapable = useReportCapability();
   //#C0945
   const ownerVerified = useOwnerVerified();
-  const collegeLinkRoot = useFeatureAccess("college");
+  const { on: collegeOnRoot } = useCollegeAccess();
   //#C0946
   const [stripeToast, setStripeToast] = useState(null);
   const stripeReturn  = useStripeReturn();
@@ -12775,8 +12775,13 @@ export default function AiRAForecaster() {
     //#C0948
     const reportBuy = stripeReturn.packId === "report";
     //#C0949
-    const stalled = reportBuy && !stripeReturn.reportUnlocked;
-    const okMsg = reportBuy
+    const collegeBuy = stripeReturn.packId === "college";
+    const stalled = (reportBuy && !stripeReturn.reportUnlocked) || (collegeBuy && !stripeReturn.collegeUnlocked);
+    const okMsg = collegeBuy
+      ? (stripeReturn.collegeUnlocked
+          ? "College Pass active for 12 months. Open Roth Conversions, then the College tab."
+          : `Payment received. Your College Pass is taking longer than usual to turn on. Reload this page in a minute. If the College tab is still locked, email ${FEEDBACK_EMAIL} with your Stripe receipt.`)
+      : reportBuy
       ? (stripeReturn.reportUnlocked
           //#C0950
           ? "Report unlocked — it's yours permanently. Press ▶ Run Monte Carlo, then Report."
@@ -14528,7 +14533,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
           rmdAge={rmdAge}
           onClose={() => setShowReport(false)}
           //#C1060
-          collegeSection={(ownerVerified || collegeLinkRoot || process.env.NODE_ENV === "development") && params?.college?.children?.length
+          collegeSection={collegeOnRoot && params?.college?.children?.length
             ? <CollegeAnalysisBody {...buildCollegeAnalysis({ saved: params.college, ...collegeDeps(params) })} firstYear={CURRENT_YEAR} currentAge={params.currentAge} />
             : null}
          locked={ownerVerified ? false : (!reportCapable || (BILLING_ENABLED && !reportUnlocked))}

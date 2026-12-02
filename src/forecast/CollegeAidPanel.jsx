@@ -20,10 +20,6 @@ const NumIn = ({ value, onChange, step = 1000, label }) => (
     onFocus={(e) => e.target.select()} onChange={(e) => onChange(Number(e.target.value) || 0)} />
 );
 
-// The College Pass is a paid one-year pass. There is no purchase flow yet, so
-// everyone sees the badge; the panel itself still works.
-export const COLLEGE_PAID = false;
-
 /** Small "Paid" pill for paid features: a label, not a lock. */
 export function PaidBadge({ onClick }) {
   const style = {
@@ -37,7 +33,7 @@ export function PaidBadge({ onClick }) {
     : <span style={style} title="Part of the College Pass">Paid</span>;
 }
 
-export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor, currentAge }) {
+export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor, currentAge, passUntil = null }) {
   const [assetsOverride, setAssetsOverride] = useState(saved?.assetsOverride ?? null);
   const [pricingOpen, setPricingOpen] = useState(false);
   const [aidHelpOpen, setAidHelpOpen] = useState(false);
@@ -92,11 +88,10 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
       )}
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
         <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>College Planner</span>
-        {!COLLEGE_PAID && <PaidBadge onClick={() => setPricingOpen(true)} />}
-        {!COLLEGE_PAID && (
+        <PaidBadge onClick={() => setPricingOpen(true)} />
+        {passUntil && (
           <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
-            Part of the College Pass, $29 for one tax year.{" "}
-            <button type="button" className="sb-edit" onClick={() => setPricingOpen(true)}>See Pricing</button>
+            College Pass active until {new Date(passUntil).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}.
           </span>
         )}
       </div>

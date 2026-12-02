@@ -7,12 +7,12 @@ import { buildConversionPlan, buildConversionLadder, buildWaterfallComparison } 
 import { maxConversionUnder } from "./maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./fafsaSai.js";
 import CollegeAidPanel, { PaidBadge } from "./CollegeAidPanel";
+import CollegePreview from "./CollegePreview";
 import HelpPage from "../HelpPage";
 import { spouseAgeAt } from "../engine/ages.js";
 import { expandAccountBuckets } from "../engine/buckets.js";
 import { formulaFor } from "../provenance.js";
-import { useOwnerVerified } from "../billing/admin-panel.js";
-import { useFeatureAccess } from "../billing/featureAccess.js";
+import { useCollegeAccess } from "../billing/featureAccess.js";
 import {
   fmtDollar, getStandardDeduction, getIrmaaCeiling, PillTab, INFO_ACCENT, collegeDeps, CURRENT_YEAR,
   FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, calcYearTax, getStateBrackets,
@@ -199,9 +199,7 @@ export function RothLadder({ params, onSaveConversionOverride, onRemoveConversio
   const [cyBizNW,       setCyBizNW]       = useState(savedTR.bizNW ?? 0);
   const [aidHelpOpen,   setAidHelpOpen]   = useState(false);
   //#C0489
-  const ownerVerified = useOwnerVerified();
-  const collegeLink = useFeatureAccess("college");
-  const collegeOn = ownerVerified || collegeLink || process.env.NODE_ENV === "development";
+  const { on: collegeOn, until: collegeUntil } = useCollegeAccess();
 
   //#C0490
   const loadPinIntoCalculator = (pin) => {
@@ -468,7 +466,7 @@ const modeDescs = {
           options={[
             ["thisyear", "Tax Room"],
             //#C0502
-            ...(collegeOn ? [["college", <>College <PaidBadge /></>]] : []),
+            ["college", <>College <PaidBadge /></>],
             ["optimized", "Conversion Plan"],
             ["taxes", "Taxes"],
             ["table", "Year-by-Year"],
@@ -660,14 +658,15 @@ const modeDescs = {
         </div>
       )}
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
-      {view === "college" && collegeOn && (
+      {view === "college" && (collegeOn ? (
         <CollegeAidPanel
           {...collegeDeps(params)}
           saved={params?.college}
           currentAge={params?.currentAge}
+          passUntil={collegeUntil}
           onSave={(v) => onAssumptionChange?.("college", v)}
         />
-      )}
+      ) : <CollegePreview onClose={() => setView("thisyear")} />)}
       {view === "thisyear" && (() => {
         const isMFJ   = (params?.filingStatus || "mfj") !== "single";
         const infRate = (params?.inf ?? 2.5) / 100;

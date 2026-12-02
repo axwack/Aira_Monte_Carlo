@@ -2,7 +2,8 @@
  * POST /api/webhook
  * Stripe webhook handler — listens for:
  *   checkout.session.completed  — credit customer on purchase
- *   charge.refunded             — deduct credits proportional to refund (H2)
+ *   charge.refunded             — deduct credits proportional to refund (H2);
+ *                                 a College Pass refund revokes the pass instead
  *   charge.dispute.created      — lock customer account on chargeback (H2)
  *
  * Security model:
@@ -21,6 +22,12 @@ const PACK_CREDITS = {
   starter: 5_000,
   value:   10_000,
   pro:     15_000,
+};
+
+// Products sold for an entitlement, not credits: packId → ledger row type.
+const PRODUCT_TYPE = {
+  report:  "report_purchase",
+  college: "college_purchase",
 };
 
 export function onRequestOptions() {
@@ -142,12 +149,14 @@ async function handleCheckoutCompleted(event, env) {
   // Handled BEFORE the credits path because `PACK_CREDITS` has no entry for it,
   // so it would otherwise fall into the "unknown pack" rejection below and the
   // customer would have paid for nothing.
-  if (packId === "report") {
+  // The College Pass takes the same path: a zero-credit entitlement row.
+  const productType = PRODUCT_TYPE[packId];
+  if (productType) {
     try {
       const existing = await env.DB.prepare(
-        "SELECT id FROM credit_transactions WHERE stripe_session_id = ? AND type = 'report_purchase'"
-      ).bind(sessionId).first();
-      if (existing) return json({ received: true, note: "report already granted" });
+        "SELECT id FROM credit_transactions WHERE stripe_session_id = ? AND type = ?"
+      ).bind(sessionId, productType).first();
+      if (existing) return json({ received: true, note: `${packId} already granted` });
 
       await env.DB.batch([
         // The customer row must exist for the unlock lookup to find anything, but
@@ -162,12 +171,12 @@ async function handleCheckoutCompleted(event, env) {
         `).bind(customerId, email),
         env.DB.prepare(`
           INSERT INTO credit_transactions (customer_id, type, amount, stripe_session_id)
-          VALUES (?, 'report_purchase', 0, ?)
-        `).bind(customerId, sessionId),
+          VALUES (?, ?, 0, ?)
+        `).bind(customerId, productType, sessionId),
       ]);
-      console.log(`[webhook] Report purchased by ${customerId}`);
+      console.log(`[webhook] ${packId} purchased by ${customerId}`);
     } catch (e) {
-      console.error("[webhook] report grant failed:", e.message);
+      console.error(`[webhook] ${packId} grant failed:`, e.message);
       return json({ error: "Database error" }, 500);
     }
     return json({ received: true });
@@ -231,6 +240,35 @@ async function handleChargeRefunded(event, env) {
   // row's stripe_session_id and refuse to process the same event.id twice.
   if (await alreadyProcessed(env, event.id, "refund")) {
     return json({ received: true, note: "duplicate refund event" });
+  }
+
+  // A refunded College Pass ends the pass; it never touches the credit balance.
+  // Any refund amount revokes (it is a single $29 item). Looked up per refund,
+  // because the charge does not carry the checkout's packId.
+  if (charge?.payment_intent) {
+    let sessions;
+    try {
+      sessions = await stripeGet(env.STRIPE_SECRET_KEY, `/checkout/sessions?payment_intent=${encodeURIComponent(charge.payment_intent)}&limit=1`);
+    } catch (e) {
+      console.error("[webhook] charge.refunded: session lookup failed:", e.message);
+      return json({ error: "Stripe lookup failed" }, 500);   // Stripe retries
+    }
+    if (sessions?.data?.[0]?.metadata?.packId === "college") {
+      if (await alreadyProcessed(env, event.id, "college_revoke")) {
+        return json({ received: true, note: "duplicate college refund event" });
+      }
+      try {
+        await env.DB.prepare(`
+          INSERT INTO credit_transactions (customer_id, type, amount, stripe_session_id)
+          VALUES (?, 'college_revoke', 0, ?)
+        `).bind(customerId, event.id ?? null).run();
+      } catch (e) {
+        console.error("[webhook] college revoke failed:", e.message);
+        return json({ error: "Database error" }, 500);
+      }
+      console.log(`[webhook] College Pass refunded, revoked for ${customerId}`);
+      return json({ received: true });
+    }
   }
 
   // Credits to deduct for *this* event only (handles partial refunds via the
