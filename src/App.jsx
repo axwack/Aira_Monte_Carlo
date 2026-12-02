@@ -2679,6 +2679,7 @@ const CSS = `
   .lp-wrap { width:100%; max-width:760px; }
   .lp-brand { display:flex; align-items:center; justify-content:space-between; margin-bottom:clamp(30px,6vw,52px); }
   .lp-eyebrow { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:16px; }
+  .lp-paid { display:inline-block; margin-left:8px; padding:1px 8px; border:1px solid var(--accent-gold); border-radius:999px; color:var(--accent-gold); font-size:12px; font-weight:700; vertical-align:middle; letter-spacing:0; }
   .lp-answer { font-size:clamp(29px,6vw,50px); font-weight:400; line-height:1.05; letter-spacing:-0.03em; color:var(--text-primary); margin:0; }
   .lp-age { color:var(--accent-teal); font-family:var(--font-mono); }
   .lp-answer.short .lp-age { color:var(--accent-gold); }
@@ -12361,6 +12362,7 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
           <nav className="lp-nav" aria-label="Page sections">
             <a href="#lp-how">How It Works</a>
             <a href="#lp-trust">What We Check</a>
+            <a href="#lp-paid">What&rsquo;s Paid</a>
             <button className="lp-nav-btn" onClick={startNow}>{savedPlan ? "Open My Saved Plan" : "Open The App"}</button>
           </nav>
         </header>
@@ -12597,6 +12599,30 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
           </div>
         </section>
 
+        <section id="lp-paid" className="lp-section">
+          <h2 className="lp-h2">What&rsquo;s Paid</h2>
+          <p className="lp-p" style={{ maxWidth: "62ch" }}>
+            The planner is free. Three things cost money, and each one says what it does before you pay.
+          </p>
+          <div className="lp-grid3">
+            <a className="lp-tile lp-tile-btn" href="/paid">
+              <h3 className="lp-h3">The Report <span className="lp-paid">Paid</span></h3>
+              <p className="lp-p">A printable plan you keep: Monte Carlo results, the stress test, every year&rsquo;s withdrawals and the Roth schedule. 250 credits for 24 hours, or buy once.</p>
+            </a>
+            <a className="lp-tile lp-tile-btn" href="/paid">
+              <h3 className="lp-h3">College Pass <span className="lp-paid">$29</span></h3>
+              <p className="lp-p">What a Roth conversion costs you in financial aid, per child and per aid year, with the Pell standing. Twelve months.</p>
+            </a>
+            <a className="lp-tile lp-tile-btn" href="/paid">
+              <h3 className="lp-h3">AI Analysis <span className="lp-paid">Credits</span></h3>
+              <p className="lp-p">Prepaid credits for the written analysis, because every answer costs AI usage. Packs from $5.</p>
+            </a>
+          </div>
+          <p className="lp-p" style={{ marginTop: 16 }}>
+            <a href="/paid" style={{ color: "var(--accent)", fontWeight: 700 }}>What each paid part does, in one page</a>
+          </p>
+        </section>
+
         <footer className="lp-foot">
           <div className="lp-foot-grid">
             <div>
@@ -12609,6 +12635,7 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
               <button type="button" onClick={startNow}>{savedPlan ? "Open My Saved Plan" : "Open The App"}</button>
               <a href="#lp-how">How It Works</a>
               <a href="#lp-trust">What We Check</a>
+              <a href="#lp-paid">What&rsquo;s Paid</a>
             </nav>
             <nav aria-label="Check My Work">
               <h3>Check My Work</h3>
