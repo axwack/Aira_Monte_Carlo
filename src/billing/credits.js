@@ -283,10 +283,25 @@ export async function purchaseReport() {
     try { localStorage.setItem(REPORT_UNLOCK_KEY, JSON.stringify({ unlockedUntil: null, permanent: true })); } catch {}
     return { success: true, stub: true };
   }
+  return checkoutProduct("report");
+}
+
+/** Buy the College Pass (365 days). Same Stripe path as the report. */
+export async function purchaseCollegePass() {
+  track("college_checkout_start");
+  if (!BILLING_ENABLED) {
+    console.warn("[BILLING STUB] Would redirect to Stripe for the College Pass");
+    return { success: true, stub: true };
+  }
+  return checkoutProduct("college");
+}
+
+// Redirects to Stripe Checkout for a one-off product (report, college).
+async function checkoutProduct(packId) {
   const res = await fetch("/api/checkout", {
     method:  "POST",
     headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify({ packId: "report" }),
+    body:    JSON.stringify({ packId }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -295,7 +310,7 @@ export async function purchaseReport() {
     // see "No such price: price_1U4...", but without it anywhere the
     // failure is indistinguishable from a network blip and takes ten
     // guesses to fix.
-    if (err.stripeError) console.error("[checkout] Stripe rejected the report price:", err.stripeError, "—", err.hint || "");
+    if (err.stripeError) console.error(`[checkout] Stripe rejected the ${packId} price:`, err.stripeError, "—", err.hint || "");
     throw new Error(
       err.stripeError
         ? "This purchase isn't available right now — we've been notified."
@@ -405,6 +420,41 @@ export function useReportCapability() {
   return capable;
 }
 
+// ─── College Pass access ──────────────────────────────────────────────────────
+
+const ACCESS_CHANGED = "aira:access-changed";
+
+/** Tell every mounted access hook to ask the server again (after a purchase). */
+export function notifyAccessChanged() {
+  try { window.dispatchEvent(new Event(ACCESS_CHANGED)); } catch {}
+}
+
+/** Subscribe to notifyAccessChanged; returns the unsubscribe function. */
+export function onAccessChanged(fn) {
+  try { window.addEventListener(ACCESS_CHANGED, fn); } catch { return () => {}; }
+  return () => window.removeEventListener(ACCESS_CHANGED, fn);
+}
+
+/**
+ * Server check for `feature` (signed link `token` and/or the stored JWT).
+ * Returns { ok, until }; any failure is { ok: false } — the server decides.
+ */
+export async function fetchFeatureAccess(feature, token = null) {
+  const jwt = getStoredJWT();
+  if (!jwt && !token) return { ok: false, until: null };
+  try {
+    const q = `feature=${encodeURIComponent(feature)}${token ? `&token=${encodeURIComponent(token)}` : ""}`;
+    const res = await fetch(`/api/access?${q}`, jwt ? { headers: { Authorization: `Bearer ${jwt}` } } : undefined);
+    if (!res.ok) return { ok: false, until: null };
+    const d = await res.json();
+    return { ok: !!d.ok, until: d.until || null };
+  } catch { return { ok: false, until: null }; }
+}
+
+export async function fetchCollegeAccess() {
+  return (await fetchFeatureAccess("college")).ok;
+}
+
 /** Authoritative check — asks the server for the ledger-derived window. */
 export async function fetchReportUnlockStatus() {
   const jwt = getStoredJWT();
@@ -496,6 +546,19 @@ export async function verifyStripeSession(sessionId, nonce) {
     // is idempotent and arrives on Stripe's retry — so say so honestly rather
     // than showing a failure for a payment that succeeded.
     return { packId, reportUnlocked: false, restoreUrl };
+  }
+
+  // Same for the College Pass: poll /api/access until the webhook's grant lands,
+  // then tell every open College gate to check again.
+  if (packId === "college") {
+    for (let i = 0; i < 6; i++) {
+      if (await fetchCollegeAccess()) {
+        notifyAccessChanged();
+        return { packId, collegeUnlocked: true, restoreUrl };
+      }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    return { packId, collegeUnlocked: false, restoreUrl };
   }
 
   // If credits are 0 the webhook hasn’t fired yet — poll /api/balance for up to 12s
@@ -637,8 +700,8 @@ export function useStripeReturn() {
       // packId/reportUnlocked must survive to the caller — the return-page toast
       // branches on them, and destructuring only `credits` here is what would
       // send a report buyer down the credits wording.
-      .then(({ credits, restoreUrl, packId, reportUnlocked }) =>
-        setStatus({ success: true, credits, restoreUrl, packId, reportUnlocked }))
+      .then(({ credits, restoreUrl, packId, reportUnlocked, collegeUnlocked }) =>
+        setStatus({ success: true, credits, restoreUrl, packId, reportUnlocked, collegeUnlocked }))
       .catch(e => setStatus({ success: false, error: e.message }));
   }, []);
 

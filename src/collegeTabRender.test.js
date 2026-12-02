@@ -1,4 +1,4 @@
-/** College tab: owner-only (server-verified) until it is on sale; renders, prices, saves. */
+/** College tab: everyone sees it; without the College Pass it is a preview. Renders, prices, saves. */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { RothLadder } from "./forecast/RothLadder";
@@ -32,12 +32,19 @@ function setInput(el, value) {
   el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-test("College tab stays hidden from everyone but the verified owner, even with the old URL flag", () => {
+test("without the College Pass the tab shows the preview and Buy, never the planner, even with the old URL flag", () => {
   mockOwner = false;
   window.history.pushState({}, "", "/?college=1");
   const m = mount();
-  expect(tabNamed(m.container, "College Paid")).toBeUndefined();
+  act(() => { tabNamed(m.container, "College Paid").click(); });
+  const dialog = document.body.querySelector('[role="dialog"]');
+  expect(dialog.textContent).toContain("Buy the College Pass, $29");
+  expect(dialog.textContent).toContain("Example Family, Not Yours");
+  expect(document.body.textContent).not.toContain("Children In College");
+  act(() => { [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Not Now").click(); });
+  expect(document.body.querySelector('[role="dialog"]')).toBeNull();   // back to Tax Room
   m.done();
+  window.history.pushState({}, "", "/");
 });
 
 test("for the owner it lists the FAFSA tax years and prices a conversion", () => {
@@ -56,7 +63,7 @@ test("for the owner it lists the FAFSA tax years and prices a conversion", () =>
   expect(document.body.textContent).toContain("Range Of Outcomes If The Tax Comes From Savings");
   act(() => { [...document.body.querySelectorAll(".college-print button")].find((b) => b.textContent === "Close").click(); });
   expect(document.body.querySelector(".college-print")).toBeNull();
-  expect(m.container.textContent).toContain("Part of the College Pass");
+  expect(m.container.textContent).not.toContain("Buy the College Pass");
   expect(m.container.textContent).toMatch(/Suggested: (convert \$[\d,]+ over these years|no conversion in these years)/);
   const use = [...m.container.querySelectorAll("button")].find((b) => b.textContent === "Use Suggested Conversions");
   act(() => { use.click(); });
@@ -81,9 +88,9 @@ test("parents' assets come from the profile's cash and taxable accounts, with an
   const reset = [...container.querySelectorAll("button")].find((b) => b.textContent === "Reset To Profile");
   act(() => { reset.click(); });
   expect(assets.value).toBe("75000");
-  const pricing = [...container.querySelectorAll("button")].find((b) => b.textContent === "See Pricing");
+  const pricing = [...container.querySelectorAll("button")].find((b) => b.textContent === "Paid");
   act(() => { pricing.click(); });
-  expect(document.body.textContent).toContain("College Pass: $29 for One Tax Year");
+  expect(document.body.textContent).toContain("College Pass: $29 for 12 Months");
   act(() => root.unmount());
   container.remove();
   window.history.pushState({}, "", "/");

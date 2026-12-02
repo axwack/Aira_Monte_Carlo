@@ -23,6 +23,9 @@ const PACK_PRICE_ENV = {
   // branch, which must exist before this line can safely be used — a price the
   // webhook cannot honour would take money and deliver nothing).
   report:  "STRIPE_PRICE_REPORT",
+  // College Pass, 365 days. Granted by webhook.js PRODUCT_TYPE; migration 012
+  // must be applied before this can take money.
+  college: "STRIPE_PRICE_COLLEGE",
 };
 
 // 30 minutes of wall-clock time to land on /api/verify-session before the
