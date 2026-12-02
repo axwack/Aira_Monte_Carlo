@@ -47,6 +47,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const [income, setIncome] = useState(saved?.income || {});
   // Suggestion settings: the rate you expect to pay if you convert after the FAFSA years,
   // and the bracket the suggestion may fill up to.
+  const [moreIncome, setMoreIncome] = useState(false);
   const [laterPct, setLaterPct] = useState(saved?.laterPct ?? 22);
   const [bracket, setBracket] = useState(saved?.bracket ?? 0.22);
   // Save to the profile on every edit (the app autosaves the profile), not on first render.
@@ -61,6 +62,10 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   });
   const setInc = (y, k, v) => setIncome((m) => ({ ...m, [y]: { ...incomeFor(y), [k]: v } }));
   const setChild = (i, k, v) => setChildren((cs) => cs.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
+  const setStudent = (i, k, v) => setChild(i, "student", { ...(children[i].student || {}), [k]: v });
+  const extra = [["selfEmp", "Self-Employment"], ["ss", "Social Security"], ["adjust", "SAI Adjustments"], ["fedTax", "Fed Tax Paid"]];
+  // Show the extra columns whenever one holds a value, so nothing counts unseen.
+  const showExtra = moreIncome || [...fafsaIncomeYears(children).keys()].some((y) => extra.some(([k]) => incomeFor(y)[k]));
 
   const years = [...fafsaIncomeYears(children).keys()];
   // A tax year that has ended can't take a conversion any more: no suggestion for it.
@@ -141,7 +146,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
       <div className="chart-card">
         <div className="ct">Children In College</div>
         <table className="roth-tbl">
-          <thead><tr><th>Name</th><th>First Fall</th><th>Years</th><th>Cost Of Attendance / Year</th><th /></tr></thead>
+          <thead><tr><th>Name</th><th>First Fall</th><th>Years</th><th>Cost Of Attendance / Year</th><th>Student AGI</th><th>Student Wages</th><th>Student Tax Paid</th><th>Student Savings</th><th /></tr></thead>
           <tbody>
             {children.map((c, i) => (
               <tr key={i}>
@@ -149,6 +154,9 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                 <td><NumIn label="First fall" value={c.start} step={1} onChange={(v) => setChild(i, "start", v)} /></td>
                 <td><NumIn label="Years" value={c.years} step={1} onChange={(v) => setChild(i, "years", v)} /></td>
                 <td><NumIn label="Cost of attendance" value={c.coa} onChange={(v) => setChild(i, "coa", v)} /></td>
+                {[["income", "Student AGI"], ["wages", "Student wages"], ["taxPaid", "Student tax paid"], ["assets", "Student savings"]].map(([k, lbl]) => (
+                  <td key={k}><NumIn label={lbl} value={c.student?.[k] || 0} onChange={(v) => setStudent(i, k, v)} /></td>
+                ))}
                 <td>{children.length > 1 && (
                   <button type="button" className="sb-edit" onClick={() => setChildren((cs) => cs.filter((_, j) => j !== i))}>Remove</button>
                 )}</td>
@@ -161,7 +169,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
           Add Child
         </button>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 10 }}>
-          {[["Family Size (Incl. Students)", "familySize", 1], ["Parents' Cash + Investments", "assets", 1000], ["Business Net Worth", "businessNetWorth", 1000]].map(([lbl, k, step]) => (
+          {[["Family Size (Incl. Students)", "familySize", 1], ["Parents' Cash + Investments", "assets", 1000], ["Business Net Worth (Not Excluded)", "businessNetWorth", 1000]].map(([lbl, k, step]) => (
             <label key={k} style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
               {lbl}
               <NumIn label={lbl} value={household[k]} step={step}
@@ -174,7 +182,18 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             ? <>Cash + investments from your profile&apos;s cash and taxable accounts ({money(profileAssets)}). Edit to override. </>
             : <>Overridden; your profile&apos;s cash and taxable accounts total {money(profileAssets)}.{" "}
                 <button type="button" className="sb-edit" onClick={() => setAssetsOverride(null)}>Reset To Profile</button>{" "}</>}
-          FAFSA does not count retirement accounts or your home.
+          FAFSA does not count retirement accounts or your home. Leave out a family business with 100 or fewer
+          full-time employees and a family farm you live on.
+        </div>
+        {[["benefits", "Someone In The Family Received A Listed Federal Benefit (Medicaid, SNAP, Free Or Reduced Lunch, EITC, Marketplace Credit, WIC, SSI, Housing, TANF)"],
+          ["simpleReturn", "Simple Return: No Schedule A, B, D, E, F Or H, And Schedule C Within $10,000"]].map(([k, lbl]) => (
+          <label key={k} style={{ display: "flex", gap: 6, marginTop: 6, fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
+            <input type="checkbox" aria-label={k} checked={Boolean(household[k])} onChange={(e) => setHousehold((h) => ({ ...h, [k]: e.target.checked }))} />
+            {lbl}
+          </label>
+        ))}
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 4 }}>
+          A benefit, or income under $60,000 with a simple return, means FAFSA skips parent and student assets. The boxes apply to every year shown.
         </div>
       </div>
 
@@ -193,6 +212,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             </select>
           </label>
           <button type="button" className="sb-edit" onClick={useSuggestions}>Use Suggested Conversions</button>
+          <button type="button" className="sb-edit" onClick={() => setMoreIncome((v) => !v)}>{showExtra ? "Extra Income Fields Shown" : "Show More Income Fields"}</button>
         </div>
         {lastYear != null && (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", marginBottom: 6 }}>
@@ -202,8 +222,8 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         <table className="roth-tbl">
           <thead>
             <tr>
-              <th>Tax Year</th><th>Counts For</th><th>Wages</th><th>Other Income</th><th>Capital Gains</th><th>Suggested</th><th>Roth Conversion</th>
-              <th>AGI</th><th>SAI</th><th>Aid Lost</th><th>Tax On Conversion</th><th>Cost Per $1</th>
+              <th>Tax Year</th><th>Counts For</th><th>Wages</th><th>Other Income</th><th>Capital Gains</th>{showExtra && extra.map(([k, l]) => <th key={k}>{l}</th>)}<th>Suggested</th><th>Roth Conversion</th>
+              <th>AGI</th><th>SAI</th><th>Pell</th><th>Aid Lost</th><th>Tax On Conversion</th><th>Cost Per $1</th>
             </tr>
           </thead>
           <tbody>
@@ -218,13 +238,17 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                   {["wages", "other", "gains"].map((k) => (
                     <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k]} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
                   ))}
+                  {showExtra && extra.map(([k, l]) => (
+                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k] || 0} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
+                  ))}
                   <td style={{ ...num, color: "var(--accent-teal)", fontWeight: 700 }}
                     title={r.best ? `Saves about ${money(r.best.saving)} against converting later at ${laterPct}%` : undefined}>
                     {past(r) ? <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>Year Ended</span> : r.best ? money(r.best.conv) : "–"}
                   </td>
                   <td style={{ minWidth: 90 }}><NumIn label={`conversion ${r.taxYear}`} value={inc.conversion} onChange={(v) => setInc(r.taxYear, "conversion", v)} /></td>
                   <td style={num}>{money(r.agi)}</td>
-                  <td style={num}>{r.conv > 0 ? `${money(r.sai0)} → ${money(r.sai1)}` : money(r.sai0)}</td>
+                  <td style={num}>{r.byStudent.map((b) => <div key={b.name} style={{ whiteSpace: "nowrap" }}>{r.conv > 0 ? `${money(b.sai0)} → ${money(b.sai1)}` : money(b.sai0)}</div>)}</td>
+                  <td style={num}>{r.byStudent.map((b) => <div key={b.name} style={{ whiteSpace: "nowrap" }}>{r.conv > 0 && b.pell0 !== b.pell1 ? `${b.pell0} → ${b.pell1}` : b.pell0}</div>)}</td>
                   <td style={{ ...num, color: r.aidLost > 0 ? "var(--accent-red, #ef4444)" : undefined }}>{money(r.aidLost)}</td>
                   <td style={num}>{money(r.convTax)}</td>
                   <td style={num}>{r.conv > 0 ? `${Math.round((r.cost / r.conv) * 100)}¢` : "–"}</td>
@@ -254,9 +278,12 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
 
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.5 }}>
         <button type="button" className="sb-edit" onClick={() => setAidHelpOpen(true)}>How The Student Aid Index Works</button>{" "}
-        Federal SAI, 2027-28 formula, parents' side. Aid lost assumes the school meets full need: it is the drop in
-        cost of attendance minus SAI, so a family whose SAI is already above the cost loses nothing. The student's own
-        income and assets are not included. CSS Profile schools use their own formula. Tax uses your filing status
+        Federal SAI, 2027-28 formula. Aid lost assumes the school meets full need: it is the drop in
+        cost of attendance minus SAI (a negative SAI counts as zero), so a family whose SAI is already above the cost
+        loses nothing. Pell is a standing only; Partial and Minimum use 2026-27 amounts until 2027-28 is published.
+        SAI Adjustments means untaxed additions (IRA deductions, tax-exempt interest, untaxed pensions) minus taxable
+        grants, education credits and work-study. Fed Tax Paid, if entered, is the tax before any conversion.
+        CSS Profile schools use their own formula. Tax uses your filing status
         and state from Plan inputs; capital gains are taxed at long-term rates, on top of other income.
       </div>
     </div>

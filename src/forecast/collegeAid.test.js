@@ -1,5 +1,5 @@
-import { fafsaIncomeYears, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis } from "./collegeAid";
-import { parentContribution } from "./fafsaSai";
+import { fafsaIncomeYears, yearOutcome, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis } from "./collegeAid";
+import { parentContribution, studentAid, assetsExempt } from "./fafsaSai";
 
 test("each aid year reads income from two years earlier; siblings share a tax year", () => {
   const m = fafsaIncomeYears([
@@ -40,6 +40,15 @@ test("no aid lost when the SAI is already above the cost of attendance", () => {
   expect(row.sai0).toBeGreaterThan(5_000);
   expect(row.aidLost).toBe(0);
   expect(row.cost).toBe(row.convTax);
+});
+
+test("a negative SAI never pushes need above the cost of attendance", () => {
+  const children = [{ name: "A", start: 2028, years: 1, coa: 60_000 }];
+  const inc = { wages: 20_000, other: 0, gains: 0, conversion: 80_000 };
+  const [row] = collegeAidRows({ children, incomeFor: () => inc, taxFor, household });
+  expect(row.sai0).toBeLessThan(0);
+  expect(row.sai1).toBeGreaterThan(0);
+  expect(row.aidLost).toBe(row.sai1);   // need falls from the full 60,000 to 60,000 - sai1
 });
 
 test("suggests no conversion while each dollar would cost aid, and fills the bracket once aid is gone", () => {
@@ -85,4 +94,44 @@ test("buildCollegeAnalysis: saved inputs first, then a Tax Room year, then zeros
   expect(a.rows.map((r) => r.taxYear)).toEqual([2026, 2027]);
   expect(a.rows[0].conv).toBe(10_000);
   expect(a.rows[0].best).not.toBeNull();
+});
+
+// Expected values worked from the 2027-28 SAI guide, Formula A: family of 4, MFJ, $40,000 wages.
+const hh4 = { mfj: true, familySize: 4, earned: 40_000, income: 117_000, fedTaxPaid: 6_000 };
+
+test("student income and savings add to the SAI", () => {
+  const sai = (student) => studentAid({ household: hh4, agi: 117_000, student }).sai;
+  expect(sai({})).toBe(17_295);
+  expect(sai({ assets: 12_000 })).toBe(19_695);
+  expect(sai({ income: 4_577 })).toBe(17_295);
+  expect(sai({ income: 20_000 })).toBe(21_185);
+});
+
+test("assets are skipped for a benefit, or low AGI with a simple return", () => {
+  expect(assetsExempt({ agi: 117_000, benefits: true })).toBe(true);
+  expect(assetsExempt({ agi: 59_999, simpleReturn: true })).toBe(true);
+  expect(assetsExempt({ agi: 60_000, simpleReturn: true })).toBe(false);
+  expect(assetsExempt({ agi: 30_000 })).toBe(false);
+  const args = { taxYear: 2026, students: [{ name: "A", coa: 60_000, student: { assets: 12_000 } }], inc: { wages: 117_000 }, conv: 0, taxFor };
+  const rich = { ...household, assets: 100_000 };
+  expect(yearOutcome({ ...args, household: rich }).sai0).toBeGreaterThan(yearOutcome({ ...args, household: { ...rich, benefits: true } }).sai0);
+  expect(yearOutcome({ ...args, household: { ...rich, benefits: true } }).sai0).toBe(yearOutcome({ ...args, household }).sai0 - 2_400);
+});
+
+test("Pell: automatic maximum up to 175% of poverty, none far above it", () => {
+  const at = (agi) => studentAid({ household: { ...hh4, income: agi, fedTaxPaid: 0 }, agi, student: {} });
+  expect(at(34_000)).toEqual({ sai: -1_500, pell: "Maximum" });
+  expect(at(56_263).pell).toBe("Maximum");   // 175% of $32,150
+  expect(at(56_263).sai).toBeLessThanOrEqual(0);
+  expect(at(117_000).pell).toBe("None");
+});
+
+test("self-employment counts as work; adjustments and an actual tax figure feed the SAI", () => {
+  const args = { taxYear: 2026, students: [{ coa: 60_000 }], conv: 0, taxFor, household };
+  const sai = (inc) => yearOutcome({ ...args, inc }).sai0;
+  const flat = (_y, inc) => ({ magi: (inc.other || 0) + (inc.selfEmp || 0), taxableIncome: 0, fedTax: 0, totalTax: 0 });
+  const as = (inc) => yearOutcome({ ...args, taxFor: flat, inc }).sai0;
+  expect(as({ selfEmp: 100_000 })).toBeLessThan(as({ other: 100_000 }));
+  expect(sai({ wages: 100_000, adjust: 5_000 })).toBeGreaterThan(sai({ wages: 100_000 }));
+  expect(sai({ wages: 100_000, fedTax: 30_000 })).toBeLessThan(sai({ wages: 100_000 }));
 });

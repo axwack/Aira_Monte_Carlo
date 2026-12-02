@@ -5,10 +5,10 @@
  * FAFSA reads a tax year's income for the aid year two years later (2026
  * income -> 2028-29). Need = cost of attendance - SAI; aid lost is the drop in
  * need, so a family whose SAI is already above the cost loses nothing.
- * shortcut: assumes the school meets full need and leaves out the student's own
- * contribution; CSS Profile schools use their own formula.
+ * shortcut: assumes the school meets full need; CSS Profile schools use their own
+ * formula. Each child's own income and savings are entered once and used every year.
  */
-import { parentContribution, SAI_2027_28 } from "./fafsaSai";
+import { studentAid, assetsExempt } from "./fafsaSai";
 
 /** Tax year -> the students whose aid year it feeds. */
 export function fafsaIncomeYears(children) {
@@ -19,27 +19,50 @@ export function fafsaIncomeYears(children) {
       const aid = c.start + k;
       const taxYear = aid - 2;
       if (!byYear.has(taxYear)) byYear.set(taxYear, []);
-      byYear.get(taxYear).push({ name: c.name, coa: c.coa || 0, aidYear: `${aid}-${String(aid + 1).slice(2)}` });
+      byYear.get(taxYear).push({ ...(c.student && { student: c.student }), name: c.name, coa: c.coa || 0, aidYear: `${aid}-${String(aid + 1).slice(2)}` });
     }
   }
   return new Map([...byYear].sort((a, b) => a[0] - b[0]));
 }
 
-const sai = (hh) => Math.max(SAI_2027_28.saiFloor, parentContribution(hh).contribution);
-
-/** One tax year with `conv` converted: AGI, SAI before/after, aid lost, tax, total cost. */
+/**
+ * One tax year with `conv` converted: AGI, SAI before/after, aid lost, tax, total cost.
+ * Optional income fields: selfEmp (taxed and counted as work), ss (Social Security),
+ * adjust (SAI untaxed additions minus offsets), fedTax (actual tax before the
+ * conversion, replacing the estimate).
+ */
 export function yearOutcome({ taxYear, students, inc, conv, taxFor, household }) {
   const base = taxFor(taxYear, inc, 0);
   const withC = conv > 0 ? taxFor(taxYear, inc, conv) : base;
-  const hh = { ...household, income: base.magi, fedTaxPaid: base.fedTax, earned: inc.wages || 0 };
-  const sai0 = sai(hh);
-  const sai1 = conv > 0 ? sai({ ...hh, income: withC.magi, fedTaxPaid: withC.fedTax }) : sai0;
-  const need = (s) => students.reduce((t, st) => t + Math.max(0, st.coa - s), 0);
-  const aidLost = need(sai0) - need(sai1);
+  const run = (t) => {
+    const exempt = assetsExempt({ agi: t.magi, benefits: household.benefits, simpleReturn: household.simpleReturn });
+    const paid = inc.fedTax > 0 ? inc.fedTax + (t.fedTax - base.fedTax) : t.fedTax;
+    const hh = {
+      ...household,
+      income: t.magi + (inc.adjust || 0), fedTaxPaid: paid, earned: (inc.wages || 0) + (inc.selfEmp || 0),
+      ...(exempt && { assets: 0, businessNetWorth: 0 }),
+    };
+    const each = students.map((st) => {
+      const own = st.student || {};
+      return studentAid({ household: hh, agi: t.magi, student: exempt ? { ...own, assets: 0 } : own });
+    });
+    // A negative SAI counts as 0 here: need never exceeds the cost of attendance.
+    const need = students.reduce((sum, st, i) => sum + Math.max(0, st.coa - Math.max(0, each[i].sai)), 0);
+    return { each, need, exempt };
+  };
+  const before = run(base);
+  const after = conv > 0 ? run(withC) : before;
+  const aidLost = before.need - after.need;
   const convTax = withC.totalTax - base.totalTax;
   const cost = convTax + aidLost;
   // Break-even later tax rate: converting pays off only if you'd pay more than this per dollar later.
-  return { agi: withC.magi, taxable: withC.taxableIncome, sai0, sai1, aidLost, convTax, cost, breakEven: conv > 0 ? cost / conv : null };
+  return {
+    agi: withC.magi, taxable: withC.taxableIncome,
+    sai0: before.each[0]?.sai ?? 0, sai1: after.each[0]?.sai ?? 0,
+    byStudent: students.map((st, i) => ({ name: st.name, sai0: before.each[i].sai, sai1: after.each[i].sai, pell0: before.each[i].pell, pell1: after.each[i].pell })),
+    assetsExempt: after.exempt,
+    aidLost, convTax, cost, breakEven: conv > 0 ? cost / conv : null,
+  };
 }
 
 /**
@@ -117,7 +140,7 @@ export function lognormalConversionRange({ conv, cost, laterRate, years, mean = 
   return { p10: at(0.1), p50: at(0.5), p90: at(0.9), winShare: adv.filter((a) => a > 0).length / adv.length };
 }
 
-export const EMPTY_INCOME = { wages: 0, other: 0, gains: 0, conversion: 0 };
+export const EMPTY_INCOME = { wages: 0, other: 0, gains: 0, conversion: 0, selfEmp: 0, ss: 0, adjust: 0, fedTax: 0 };
 
 /**
  * The College analysis from saved inputs: the one builder both the College tab

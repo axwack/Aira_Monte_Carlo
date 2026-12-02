@@ -4558,7 +4558,7 @@ function collegeDeps(params) {
     profileAssets: (params?.accounts || []).filter((a) => a.category === "cash" || a.category === "taxable").reduce((t, a) => t + (a.balance || 0), 0),
     pinIncome: (yr) => {
       const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr && o.w2 !== undefined);
-      return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), gains: 0, conversion: 0 } : null;
+      return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), ss: pin.ss || 0, gains: 0, conversion: 0 } : null;
     },
     bracketTopFor: (yr, rate) => {
       const fB = idxB(mfj ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE, Math.pow(1 + (params?.inf ?? 2.5) / 100, yr - CURRENT_YEAR));
@@ -4567,7 +4567,7 @@ function collegeDeps(params) {
     taxFor: (yr, inc, conv) => {
       const age = (params?.currentAge || 0) + (yr - CURRENT_YEAR);
       return calcYearTax(
-        age, yr, 0, 0, (inc.wages || 0) + (inc.other || 0), 0, conv, params?.twoHousehold || false,
+        age, yr, 0, inc.ss || 0, (inc.wages || 0) + (inc.other || 0) + (inc.selfEmp || 0), 0, conv, params?.twoHousehold || false,
         (params?.inf ?? 2.5) / 100, params?.filingStatus || "mfj", params?.stateOfResidence || "NJ",
         inc.gains || 0, null, spouseAgeAt(params, age)
       );

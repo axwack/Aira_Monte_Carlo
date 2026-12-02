@@ -117,7 +117,8 @@ export function CollegeAnalysisBody({ rows, children, household, laterPct, brack
           <thead><tr><th>Name</th><th>First Fall</th><th>Years</th><th>Cost Of Attendance / Year</th></tr></thead>
           <tbody>{children.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.start}</td><td>{c.years}</td><td>{money(c.coa)}</td></tr>)}</tbody>
         </table>
-        <p>Family size {household.familySize}; parents&apos; cash and investments {money(household.assets)}; business net worth {money(household.businessNetWorth)}.</p>
+        <p>Family size {household.familySize}; parents&apos; cash and investments {money(household.assets)}; business net worth {money(household.businessNetWorth)}.
+        {household.benefits ? " A federal benefit was reported, so assets are not counted." : ""}</p>
 
         {range && (
           <>
@@ -150,7 +151,7 @@ export function CollegeAnalysisBody({ rows, children, household, laterPct, brack
         <h2>What This Leaves Out</h2>
         <ul>
           <li>Aid lost assumes the school meets full need. Merit aid does not depend on the SAI.</li>
-          <li>CSS Profile schools use their own formula. The student&apos;s own income and assets are not included.</li>
+          <li>CSS Profile schools use their own formula. Pell amounts for 2027-28 are not yet published.</li>
           <li>The 2027-28 federal tables are used for every year until newer ones are published.</li>
         </ul>
         <div className="cp-foot"><span>AiRA College Planner</span><span>Illustrative</span></div>
