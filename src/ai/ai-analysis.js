@@ -13,6 +13,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { plainText, helpContext, HELP_CHAT_RULES } from "../helpChat.js";
+import { initialWRpct } from "../engine/initialWR.js";
 import { hasEnoughCredits, deductCredits, MIN_CREDITS_TO_RUN, getStoredJWT, fetchCreditBalance, syncCreditBalance } from "../billing/credits.js";
 /**
  * Shared persona for every Gemini call.
@@ -46,7 +47,8 @@ async function callViaProxy(type, data) {
   const res = await fetch("/api/analyze", {
     method:  "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
-    body:    JSON.stringify({ type, ...data }),
+    // The server can't compute the withdrawal rate, so every plan goes up with it.
+    body:    JSON.stringify({ type, ...data, ...(data.values && { values: { wrPct: wrOf(data.values), ...data.values } }) }),
   });
   if (res.status === 401) throw new Error("Session expired — please log in again.");
   if (res.status === 402) throw new Error("Insufficient AiRA credits. Please purchase more.");
@@ -347,8 +349,12 @@ export function profileIsComplete(values, mcResults) {
 
 // ─── Context builders ─────────────────────────────────────────────────────────
 
+// values.wrPct is set when the plan has been slimmed and can no longer be recomputed.
+const wrOf = (values) => values.wrPct !== undefined ? values.wrPct : initialWRpct(values);
+const fmtWR = (values, digits = 1) => wrOf(values)?.toFixed(digits) ?? "N/A";
+
 function ctxHealth(values, mcResults) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(1) : "N/A";
+  const swr = fmtWR(values);
   return [
     `MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}% | SWR: ${swr}%`,
     `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,
@@ -357,7 +363,7 @@ function ctxHealth(values, mcResults) {
 }
 
 function ctxNarrative(values, mcResults) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(2) : "N/A";
+  const swr = fmtWR(values, 2);
   const accts = (values.accounts || []).filter(a => a.balance > 0)
     .map(a => `${a.name} (${a.category}): $${a.balance.toLocaleString()}`).join(", ");
   return [
@@ -385,7 +391,7 @@ function ctxRoth(values) {
 }
 
 function ctxWithdrawal(values, mcResults) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(1) : "N/A";
+  const swr = fmtWR(values);
   return [
     `SWR: ${swr}% | MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}%`,
     `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,
@@ -394,7 +400,7 @@ function ctxWithdrawal(values, mcResults) {
 }
 
 function ctxActionPlan(values, mcResults, cards) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(1) : "N/A";
+  const swr = fmtWR(values);
   const accts = (values.accounts || []).filter(a => a.balance > 0);
   const preTax = accts.filter(a => a.category === "pretax").reduce((s, a) => s + a.balance, 0);
   const roth   = accts.filter(a => a.category === "roth").reduce((s, a) => s + a.balance, 0);
@@ -417,7 +423,7 @@ function healthFallback(values, mcResults) {
   const grade = score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F";
   const flags = [];
   if (rate < 0.80)                                    flags.push("Success rate below 80% — plan needs restructuring.");
-  if (values.sp / values.port > 0.05)                 flags.push("Withdrawal rate exceeds 5% — consider reducing spending.");
+  if (wrOf(values) > 5)                               flags.push("Withdrawal rate exceeds 5% — consider reducing spending.");
   if ((values.ssAge || 67) < 67)                      flags.push("Early SS claim — consider delaying to 67–70 for a higher benefit.");
   if (["CA","NJ"].includes(values.stateOfResidence))  flags.push(`${values.stateOfResidence} has high income tax — consider domicile planning.`);
   return { score, grade, summary: `Rules-based score (AI unavailable). ${(rate * 100).toFixed(1)}% MC success rate.`, flags };
@@ -640,6 +646,7 @@ export async function askHelp(question, history, entries, geminiApiKey, geminiMo
 
 export async function runAIActionPlan(values, mcResults, cards = []) {
   const slimValues = {
+    wrPct:              initialWRpct(values),
     port:               values.port,
     sp:                 values.sp,
     currentAge:         values.currentAge,
