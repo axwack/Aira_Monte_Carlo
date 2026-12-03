@@ -551,7 +551,15 @@ export async function onRequestPost({ request, env }) {
       : "No API key — add your Gemini API key in Profile → Assumptions" }, customerId ? 500 : 401);
   }
 
-  // ── Pre-call balance check (billing mode only) ─────────────────────────
+  // ── Pre-call balance check + reservation (billing mode only) ───────────
+  // The post-call deduction below is an atomic conditional UPDATE, but it only
+  // runs AFTER the (expensive) Gemini call — too late to stop concurrent
+  // requests from the same customer all passing a plain balance SELECT and
+  // all triggering a real paid Gemini call before any of them is charged.
+  // Reserving MIN_CREDITS_GUARD atomically up front closes that race: once
+  // in-flight reservations consume the balance, further concurrent requests
+  // fail here, before the Gemini call, not after.
+  let reserved = false;
   if (customerId && env.DB) {
     // A token minted before a customer merge carries the merged-away id.
     customerId = await canonicalCustomerId(env.DB, customerId);
@@ -565,13 +573,25 @@ export async function onRequestPost({ request, env }) {
     if (customer && customer.status === "disputed") {
       return json({ error: "Account suspended. Please contact support." }, 403);
     }
-    if (!customer || customer.credits < MIN_CREDITS_GUARD) {
+    const reserve = await env.DB.prepare(
+      "UPDATE customers SET credits = credits - ? WHERE stripe_customer_id = ? AND credits >= ?"
+    ).bind(MIN_CREDITS_GUARD, customerId, MIN_CREDITS_GUARD).run();
+    if (reserve.meta?.changes !== 1) {
       return json({ error: "Insufficient AiRA credits. Please purchase a credit pack to continue." }, 402);
     }
+    reserved = true;
   }
+  const releaseReservation = async () => {
+    if (!reserved) return;
+    reserved = false;
+    await env.DB.prepare(
+      "UPDATE customers SET credits = credits + ? WHERE stripe_customer_id = ?"
+    ).bind(MIN_CREDITS_GUARD, customerId).run()
+      .catch(e => console.error("[analyze] reservation release failed:", e.message));
+  };
 
   const { type, values, mcResults, question, history, cards } = body;
-  if (!type || !values) return json({ error: "Missing type or values" }, 400);
+  if (!type || !values) { await releaseReservation(); return json({ error: "Missing type or values" }, 400); }
 
   // ── Gemini call ──────────────────────────────────────────────────
   const usageBucket = [];
@@ -587,12 +607,17 @@ export async function onRequestPost({ request, env }) {
       case "chat":          result = await handleChat(apiKey, values, mcResults, question, history, usageBucket); break;
       case "helpchat":      result = await handleHelpChat(apiKey, question, history, body.helpEntries, usageBucket); break;
       case "timesensitive": result = await handleTimeSensitive(apiKey, values, mcResults, usageBucket);           break;
-      default:              return json({ error: `Unknown type: ${type}` }, 400);
+      default:              await releaseReservation(); return json({ error: `Unknown type: ${type}` }, 400);
     }
   } catch (err) {
+    await releaseReservation();
     console.error(`[analyze] ${type} failed:`, err.message);
     return json({ error: err.message }, 502);
   }
+
+  // Settle the reservation before the real, token-based deduction below so
+  // deductD1Credits sees the customer's true pre-call balance.
+  await releaseReservation();
 
   // ── Post-call credit deduction (billing mode only) ────────────────────
   let creditsUsed = 0;

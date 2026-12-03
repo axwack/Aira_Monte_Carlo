@@ -56,7 +56,11 @@ describe("/api/analyze", () => {
     }));
     const db = fakeDb({
       "SELECT credits, status": { first: { credits: 60, status: "active" } },
-      "credits - ?": { run: { meta: { changes: 0 } } },
+      // The reservation UPDATE ("SET credits = credits - ?") passes — 60 >= the
+      // MIN_CREDITS_GUARD reservation — so the call proceeds; only the real,
+      // token-based deduction UPDATE (padded "SET credits    = credits - ?,")
+      // fails: 200 credits owed against a 60-credit balance.
+      "SET credits    = credits - ?,": { run: { meta: { changes: 0 } } },
     });
     const res = await analyze({
       request: new Request("https://x/api/analyze", {
@@ -67,7 +71,10 @@ describe("/api/analyze", () => {
     });
     const body = await res.json();
     expect(body._refunded).toBeUndefined();
-    expect(db.log.some((s) => s.includes("credits = credits + ?"))).toBe(false);
+    // The reservation is released ("credits = credits + ?" with no trailing
+    // comma) regardless of outcome; only the AI-2 *refund* query (comma +
+    // updated_at) must not run here.
+    expect(db.log.some((s) => s.includes("credits = credits + ?,"))).toBe(false);
     // ...and the balance is drained, or every later call above the guard is free.
     expect(db.log.some((s) => s.includes("SET credits = 0"))).toBe(true);
   });
