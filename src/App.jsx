@@ -12360,9 +12360,9 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
         <header className="lp-top">
           <div className="logo">AiRA <span className="logo-sub">Freedom Financial</span></div>
           <nav className="lp-nav" aria-label="Page sections">
+            <a href="#lp-paid">What&rsquo;s Paid</a>
             <a href="#lp-how">How It Works</a>
             <a href="#lp-trust">What We Check</a>
-            <a href="#lp-paid">What&rsquo;s Paid</a>
             <button className="lp-nav-btn" onClick={startNow}>{savedPlan ? "Open My Saved Plan" : "Open The App"}</button>
           </nav>
         </header>
@@ -12570,7 +12570,7 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
           </LpReveal>
 
           <p className="lp-p" style={{ marginTop: 16 }}>
-            <a href="/paid" style={{ color: "var(--accent)", fontWeight: 700 }}>What each paid part does, in one page</a>
+            <a href="/pricing" style={{ color: "var(--accent)", fontWeight: 700 }}>What each paid part does, in one page</a>
           </p>
         </section>
 
@@ -12649,9 +12649,9 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
             <nav aria-label="Use It">
               <h3>Use It</h3>
               <button type="button" onClick={startNow}>{savedPlan ? "Open My Saved Plan" : "Open The App"}</button>
+              <a href="#lp-paid">What&rsquo;s Paid</a>
               <a href="#lp-how">How It Works</a>
               <a href="#lp-trust">What We Check</a>
-              <a href="#lp-paid">What&rsquo;s Paid</a>
             </nav>
             <nav aria-label="Check My Work">
               <h3>Check My Work</h3>
