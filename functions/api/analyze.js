@@ -97,8 +97,11 @@ function getText(res) {
 
 // ─── Context builders ─────────────────────────────────────────────────────────
 
+// The browser computes the header's rate and sends it. Never derive it from sp / port.
+const fmtWR = (values, digits = 1) => Number.isFinite(values.wrPct) ? values.wrPct.toFixed(digits) : "N/A";
+
 function ctxActionPlan(values, mcResults, cards) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(1) : "N/A";
+  const swr = fmtWR(values);
   const accts = (values.accounts || []).filter(a => a.balance > 0);
   const preTax = accts.filter(a => a.category === "pretax").reduce((s, a) => s + a.balance, 0);
   const roth   = accts.filter(a => a.category === "roth").reduce((s, a) => s + a.balance, 0);
@@ -113,7 +116,7 @@ function ctxActionPlan(values, mcResults, cards) {
 }
 
 function ctxHealth(values, mcResults) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(1) : "N/A";
+  const swr = fmtWR(values);
   return [
     `MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}% | SWR: ${swr}%`,
     `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,
@@ -122,7 +125,7 @@ function ctxHealth(values, mcResults) {
 }
 
 function ctxNarrative(values, mcResults) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(2) : "N/A";
+  const swr = fmtWR(values, 2);
   const accts = (values.accounts || []).filter(a => a.balance > 0)
     .map(a => `${a.name} (${a.category}): $${a.balance.toLocaleString()}`).join(", ");
   return [
@@ -150,7 +153,7 @@ function ctxRoth(values) {
 }
 
 function ctxWithdrawal(values, mcResults) {
-  const swr = values.port > 0 ? ((values.sp / values.port) * 100).toFixed(1) : "N/A";
+  const swr = fmtWR(values);
   return [
     `SWR: ${swr}% | MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}%`,
     `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,

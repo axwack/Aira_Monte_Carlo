@@ -74,6 +74,7 @@ import { expectedReturn, SP500, BONDS, INFL } from "./engine/expectedReturn.js";
 import { resolveGlidepathSwitchAge, glidepathEquityWeight, glidepathEqPct } from "./engine/glidepath.js";
 import { jobContributionsForYear, householdAnnualContribution, totalRetirementIncome } from "./engine/contributions.js";
 import { explainScore } from "./engine/explainScore.js";
+import { computeInitialWR } from "./engine/initialWR.js";
 import { buildConversionPlan, buildConversionLadder, buildWaterfallComparison } from "./engine/rothConversionPlan.js";
 import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCashFlowEvents, spendingSmileFactor, healthcareShockDraw, expectedHealthcareShock } from "./engine/expenses.js";
 import { scheduleSpendForYear, parseExpenseCsv, resolveSpendGuardrails, SINGLE_YEAR_TEMPLATE, MULTI_YEAR_TEMPLATE } from "./engine/expenseImport.js";
@@ -265,59 +266,14 @@ const SEQ_2000_2012 = [
   0.151, 0.021, 0.16,
 ];
 
-//#C0043
-/*#C0044*/
-export function computeInitialWR(p) {
-  const currentAge = p.currentAge || 35;
-  const retireAge = p.retireAge || 65;
-  const yrsToRetire = Math.max(0, retireAge - currentAge);
-  const eqPct = p.preRetireEq ?? 91;
-  const nominalRate = expectedReturn(eqPct) / 100;
-  const inflRate = (p.inf ?? 2.5) / 100;
-  const accumRate = nominalRate - inflRate;
-  const hsaAnnual = p.hsaContrib != null ? p.hsaContrib : (p.hsaMonthly || 0) * 12;
-  const annualAdds = (p.contrib || 0) + (p.employerContrib || 0) + hsaAnnual
-    + (p.taxableContrib || 0) + (p.rothContrib || 0);
-  const growth = (yrs) => Math.pow(1 + accumRate, yrs);
-  const projectedPort = (p.port || 0) * growth(yrsToRetire) +
-    (yrsToRetire > 0 && accumRate > 0
-      ? annualAdds * (growth(yrsToRetire) - 1) / accumRate
-      : annualAdds * yrsToRetire);
-  //#C0045
-  const baseSpend = p.sp || 0;
-  const ssAtRetire = computeHouseholdSS(p, retireAge);
-  const rentalAtRetire = (p.ab > 0 ? p.ab : 0) + (p.propIncome || 0);
-  const retireCalYear = CURRENT_YEAR + (retireAge - currentAge);
-  const { total: otherIncAtRetire } = computeOtherIncome(p.otherIncomes, retireCalYear);
-  const housingType = p.housingType || "own";
-  let housingAtRetire = 0;
-  if (housingType === "own" && p.mortBalance > 0) {
-    const ms = mortgageSchedule(p.mortBalance, p.mortRate ?? 6.5, p.mortStart || "2020-01", p.mortTerm || 30, p.mortExtra || 0);
-    housingAtRetire = mortgageAnnualPayments(ms).get(retireCalYear) || 0;
-  } else if (housingType === "rent") {
-    housingAtRetire = p.annualRent || 0;
-  }
-  const carveoutAtRetire = (p.carveouts || []).reduce((sum, c) => {
-    return sum + (retireCalYear <= (c.endYear || 9999) ? (c.annual || 0) : 0);
-  }, 0);
-  //#C0046
-  const oneOffAtRetire = computeCashFlowEvents(p.cashFlowEvents, retireCalYear, inflRate * 100, CURRENT_YEAR).total
-    / Math.pow(1 + inflRate, Math.max(0, retireCalYear - CURRENT_YEAR));
-  const steadyDraw = Math.max(0, baseSpend - ssAtRetire - rentalAtRetire - otherIncAtRetire) + housingAtRetire + carveoutAtRetire;
-  const initDrawEst = steadyDraw + oneOffAtRetire;
-  const pctOf = (draw) => projectedPort > 0 ? (draw / projectedPort) * 100 : 0;
-  const initWRpct = pctOf(initDrawEst);
-  const steadyWRpct = pctOf(steadyDraw);
-  return { initWRpct, steadyWRpct, projectedPort, initDrawEst, steadyDraw, oneOffAtRetire, baseSpend, ssAtRetire, rentalAtRetire,
-    otherIncAtRetire, housingAtRetire, carveoutAtRetire, annualAdds, accumRate, nominalRate, inflRate, yrsToRetire };
-}
-
 
 function getStateBrackets(state, isMFJ) {
   const entry = STATE_BRACKETS[state];
   if (!entry) return null; //#C0047
   return isMFJ ? entry.mfj : entry.single;
 }
+
+export { computeInitialWR };
 
 //#C0048
 export const getStrategyLabel = (strategy) => STRATEGY_LABELS[strategy] || strategy;
@@ -9026,7 +8982,7 @@ function CardDetailPanel({ card, onClose }) {
 }
 
 //#C0761
-function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rmdAgeProp }) {
+export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rmdAgeProp }) {
   const currentYear = new Date().getFullYear();
   const retireYear = currentYear + ((params?.retireAge || 60) - (params?.currentAge || 56));
   const daysToRetire = formatRemaining(
@@ -9118,6 +9074,7 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
   const baseCards = evaluateRulesEngine({
     params, mc, assumptions,
     currentYear, retireYear, daysToRetire,
+    wrPct: computeInitialWR(params).steadyWRpct,
   });
 
   //#C0765
@@ -9151,7 +9108,8 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4, flexWrap: "wrap" }}>
 
         {/*#C0769*/}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0 }}>
+        {/* flex-basis auto, not 0: at 0 the credits box never wraps and covers the button on phones */}
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, flex: "1 1 auto", minWidth: 0 }}>
           <button
             onClick={() => runAI(baseCards)}
             disabled={!canRunAI}
@@ -9202,6 +9160,8 @@ function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmdAge: rm
             borderRadius: 10,
             padding:      "10px 16px",
             flexShrink:   0,
+            flexWrap:     "wrap",
+            maxWidth:     "100%",
           }}>
             <div>
               <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-purple)", marginBottom: 2 }}>

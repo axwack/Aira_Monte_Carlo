@@ -13,7 +13,9 @@
  *   reason    — string OR (ctx) => string
  *   deadline  — string OR (ctx) => string
  *
- * ctx = { params, mc, assumptions, currentYear, retireYear, daysToRetire }
+ * ctx = { params, mc, assumptions, currentYear, retireYear, daysToRetire, wrPct }
+ * wrPct is the header's withdrawal rate (computeInitialWR().steadyWRpct), in percent.
+ * Never derive it from sp / port: that divides retirement spending by today's balance.
  */
 
 // buildRothExplorer.js only imports expectedReturn.js, so pulling from it here
@@ -43,7 +45,6 @@ function hsaTotal(params) {
 }
 function preTaxPct(params) { return params.port > 0 ? preTaxTotal(params) / params.port : 0; }
 function rothPct(params)   { return params.port > 0 ? rothTotal(params)   / params.port : 0; }
-function swr(params)       { return params.port > 0 ? (params.sp / params.port) * 100 : 0; }
 
 /**
  * RMD start age for the Action Plan cards — has to match every engine.
@@ -121,9 +122,9 @@ export const RULES = [
     id: "swr-danger",
     category: "Withdrawal Rate",
     priority: "red",
-    condition: ({ params }) => swr(params) > 5.0,
+    condition: ({ wrPct }) => wrPct > 5.0,
     action: "Withdrawal rate dangerously high",
-    reason: ({ params }) => `${swr(params).toFixed(1)}% — safe benchmark is 4%`,
+    reason: ({ wrPct }) => `${wrPct.toFixed(1)}% at retirement — safe benchmark is 4%`,
     deadline: "Now",
   },
   {
@@ -382,9 +383,9 @@ export const RULES = [
     id: "swr-conservative",
     category: "Withdrawal Rate",
     priority: "green",
-    condition: ({ params }) => swr(params) <= 3.5,
+    condition: ({ wrPct }) => wrPct <= 3.5,
     action: "Withdrawal rate conservative",
-    reason: ({ params }) => `${swr(params).toFixed(1)}% — strong margin of safety`,
+    reason: ({ wrPct }) => `${wrPct.toFixed(1)}% at retirement — strong margin of safety`,
     deadline: "Monitor",
   },
   {
@@ -402,10 +403,10 @@ export const RULES = [
     id: "guardrails-healthy",
     category: "Guardrails",
     priority: "green",
-    condition: ({ mc, params }) => mc && mc.rate >= 0.85 && swr(params) <= 4,
+    condition: ({ mc, wrPct }) => mc && mc.rate >= 0.85 && wrPct <= 4,
     action: "Guyton-Klinger guardrails healthy",
-    reason: ({ params }) =>
-      `Floor $${(params.gkFloor || 0).toLocaleString()} · Ceiling $${(params.gkCeiling || 0).toLocaleString()} · WR ${swr(params).toFixed(1)}%`,
+    reason: ({ params, wrPct }) =>
+      `Floor $${(params.gkFloor || 0).toLocaleString()} · Ceiling $${(params.gkCeiling || 0).toLocaleString()} · WR ${wrPct.toFixed(1)}%`,
     deadline: "Monitor",
   },
   {
