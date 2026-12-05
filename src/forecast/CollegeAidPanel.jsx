@@ -33,10 +33,11 @@ export function PaidBadge({ onClick }) {
     : <span style={style} title="Part of the College Pass">Paid</span>;
 }
 
-export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor, currentAge, passUntil = null }) {
+export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor, currentAge, passUntil = null, lifetimeStart = null }) {
   const [assetsOverride, setAssetsOverride] = useState(saved?.assetsOverride ?? null);
   const [pricingOpen, setPricingOpen] = useState(false);
   const [aidHelpOpen, setAidHelpOpen] = useState(false);
+  const [howOpen, setHowOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [children, setChildren] = useState(saved?.children || [{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }]);
   const [hh, setHousehold] = useState(saved?.household || { familySize: 4, businessNetWorth: 0 });
@@ -83,12 +84,14 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
           firstYear={firstYear} currentAge={currentAge} onClose={() => setReportOpen(false)} />
       )}
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
+      {howOpen && <HelpPage entries={ABOUT_FEATURES} initialId="college-how-it-works" onClose={() => setHowOpen(false)} />}
       {pricingOpen && (
         <HelpPage entries={ABOUT_FEATURES} initialId="pricing" onClose={() => setPricingOpen(false)} />
       )}
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
         <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>College Planner</span>
         <PaidBadge onClick={() => setPricingOpen(true)} />
+        <button type="button" className="sb-edit" onClick={() => setHowOpen(true)}>How This Works</button>
         {passUntil && (
           <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
             College Pass active until {new Date(passUntil).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}.
@@ -117,6 +120,16 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                     Worth converting if your tax rate later is above {((laterPct / 100 - b.saving / b.conv) * 100).toFixed(1)}%.
                   </div>
                 )}
+                {b.conv > 0 && (
+                  <div style={{ marginTop: 4, color: "var(--text-secondary)" }}>
+                    The cost of converting now: {money(b.convTax)} in tax plus {money(b.aidLost)} in lost aid. SAI goes from {money(o.sai0)} to {money(b.sai1)}.
+                  </div>
+                )}
+                {lifetimeStart?.amount > 0 && (
+                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
+                    Your lifetime plan on the Conversion Plan tab starts in {lifetimeStart.year} at {money(lifetimeStart.amount)}. That plan fills a tax bracket and does not count college aid, so it answers a different question than this one.
+                  </div>
+                )}
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
                   Uses the {firstYear} income in the table below. Change the later tax rate or the bracket to see how the number moves.{" "}
                   <button type="button" className="sb-edit" onClick={() => setReportOpen(true)}>Print The Full Analysis</button>
@@ -130,14 +143,6 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
           )}
         </div>
       )}
-      <div className="chart-card" style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.55 }}>
-        <div className="ct">How This Works</div>
-        <ol style={{ margin: 0, paddingLeft: 18 }}>
-          <li>Add each child and the school&apos;s yearly cost of attendance. AiRA lists every tax year whose income FAFSA reads (two years before each aid year).</li>
-          <li>Check each year&apos;s income. Years you saved in Tax Room fill in on their own.</li>
-          <li>For each year, AiRA suggests the Roth conversion that saves the most. Converting now costs the tax plus the aid you lose, because a higher income raises your Student Aid Index (SAI). Converting later costs your later tax rate. Once your SAI is above the cost of attendance there is no aid left to lose, so only tax counts.</li>
-        </ol>
-      </div>
       <div className="chart-card">
         <div className="ct">Children In College</div>
         <table className="roth-tbl">
