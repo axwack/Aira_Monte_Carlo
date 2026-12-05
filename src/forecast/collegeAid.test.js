@@ -135,3 +135,7 @@ test("self-employment counts as work; adjustments and an actual tax figure feed 
   expect(sai({ wages: 100_000, adjust: 5_000 })).toBeGreaterThan(sai({ wages: 100_000 }));
   expect(sai({ wages: 100_000, fedTax: 30_000 })).toBeLessThan(sai({ wages: 100_000 }));
 });
+
+test("a year typed into Years is capped, not looped", () => {
+  expect(fafsaIncomeYears([{ name: "A", start: 2028, years: 2027, coa: 1 }]).size).toBe(8);
+});

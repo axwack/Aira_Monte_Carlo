@@ -106,6 +106,8 @@ graphify-out/
 *.mjs
 !scripts/deploy.mjs
 !scripts/verification-counts.mjs
+!scripts/pull-college-costs.mjs
+!scripts/college-costs.test.mjs
 
 # ── Fork/install scope ───────────────────────────────────────────────────────
 # The repo ships only what is needed to clone, `npm install`, run, test and
@@ -122,7 +124,7 @@ build/
 docs/
 test_profiles/
 tests/
-data/
+/data/
 AGENTS.md
 PRODUCT.md
 agent-marks.json
