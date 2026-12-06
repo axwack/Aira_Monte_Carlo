@@ -1,4 +1,4 @@
-import { fafsaIncomeYears, yearOutcome, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis } from "./collegeAid";
+import { fafsaIncomeYears, yearOutcome, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis, nextChildName } from "./collegeAid";
 import { parentContribution, studentAid, assetsExempt } from "./fafsaSai";
 
 test("each aid year reads income from two years earlier; siblings share a tax year", () => {
@@ -138,4 +138,30 @@ test("self-employment counts as work; adjustments and an actual tax figure feed 
 
 test("a year typed into Years is capped, not looped", () => {
   expect(fafsaIncomeYears([{ name: "A", start: 2028, years: 2027, coa: 1 }]).size).toBe(8);
+});
+
+describe("nextChildName", () => {
+  test("single Child 1 -> Child 2", () => {
+    expect(nextChildName([{ name: "Child 1" }])).toBe("Child 2");
+  });
+
+  test("Child 2 -> Child 3", () => {
+    expect(nextChildName([{ name: "Child 2" }])).toBe("Child 3");
+  });
+
+  test("gap: Child 1 and Child 3 -> Child 4", () => {
+    expect(nextChildName([{ name: "Child 1" }, { name: "Child 3" }])).toBe("Child 4");
+  });
+
+  test("renamed child: [Sam] -> Child 2", () => {
+    expect(nextChildName([{ name: "Sam" }])).toBe("Child 2");
+  });
+
+  test("empty list -> Child 1", () => {
+    expect(nextChildName([])).toBe("Child 1");
+  });
+
+  test("multiple gaps: Child 1, Child 5 -> Child 3 (length+1=3, free)", () => {
+    expect(nextChildName([{ name: "Child 1" }, { name: "Child 5" }])).toBe("Child 3");
+  });
 });

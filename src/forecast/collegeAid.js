@@ -10,6 +10,14 @@
  */
 import { studentAid, assetsExempt } from "./fafsaSai";
 
+/** Return the next unique child name like "Child N". */
+export function nextChildName(children) {
+  const names = new Set(children.map(c => c.name));
+  let n = children.length + 1;
+  while (names.has(`Child ${n}`)) n++;
+  return `Child ${n}`;
+}
+
 /** Tax year -> the students whose aid year it feeds. */
 export function fafsaIncomeYears(children) {
   const byYear = new Map();

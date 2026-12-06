@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { buildCollegeAnalysis, fafsaIncomeYears, EMPTY_INCOME as EMPTY } from "./collegeAid";
+import { buildCollegeAnalysis, fafsaIncomeYears, EMPTY_INCOME as EMPTY, nextChildName } from "./collegeAid.js";
 import HelpPage from "../HelpPage";
 import { ABOUT_FEATURES } from "../about";
 import CollegeReport from "./CollegeReport";
@@ -160,7 +160,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
           </tbody>
         </table>
         <button type="button" className="sb-edit" style={{ marginTop: 6 }}
-          onClick={() => setChildren((cs) => [...cs, { name: `Child ${cs.length + 1}`, start: firstYear + 3, years: 4, coa: 40_000 }])}>
+          onClick={() => setChildren((cs) => [...cs, { name: nextChildName(cs), start: firstYear + 3, years: 4, coa: 40_000 }])}>
           Add Child
         </button>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 10 }}>
