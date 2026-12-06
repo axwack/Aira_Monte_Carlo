@@ -2,6 +2,7 @@
   "name": "react",
   "version": "9.2.2",
   "description": "",
+  "license": "AGPL-3.0-or-later",
   "keywords": [],
   "main": "src/index.js",
   "dependencies": {

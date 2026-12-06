@@ -69,6 +69,11 @@ memory/
 *.md
 !README.md
 !CHANGELOG.md
+# Licence documents must ship with the code: a user who pulls the repo asked for
+# exactly this and could not tell what they were allowed to do without them.
+!LICENSE
+!COMMERCIAL.md
+!CONTRIBUTING.md
 
 # ── Agent workspace ──────────────────────────────────────────────────────────
 # Ignore the folder's CONTENTS (not the folder itself, or the un-ignores below

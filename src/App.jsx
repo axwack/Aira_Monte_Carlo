@@ -12618,6 +12618,7 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
               <a href="https://github.com/axwack/Aira_Monte_Carlo" target="_blank" rel="noopener noreferrer">Source On GitHub</a>
               <a href="/methodology">How The Math Works</a>
               <a href="/verification">How We Check The Math</a>
+              <a href="https://github.com/axwack/Aira_Monte_Carlo/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License (AGPL-3.0)</a>
               <a href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("AiRA wrong number")}`}>Report A Wrong Number</a>
             </nav>
             <nav aria-label="Help Build It">
