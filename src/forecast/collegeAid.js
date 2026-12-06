@@ -22,7 +22,7 @@ export function nextChildName(children) {
 export function fafsaIncomeYears(children) {
   const byYear = new Map();
   for (const c of children) {
-    const years = Math.max(1, Math.round(c.years) || 1);
+    const years = Math.min(8, Math.max(1, Math.round(c.years) || 1));   // capped: a typed year (2027) would freeze the tab
     for (let k = 0; k < years; k++) {
       const aid = c.start + k;
       const taxYear = aid - 2;
