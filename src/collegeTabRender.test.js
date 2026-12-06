@@ -19,11 +19,11 @@ const P = {
   accounts: [{ id: "1", category: "pretax", balance: 800_000 }],
 };
 
-function mount() {
+function mount(params = P) {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
-  act(() => { root.render(<RothLadder params={P} onSaveConversionOverride={() => {}} />); });
+  act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} />); });
   return { container, done: () => { act(() => root.unmount()); container.remove(); } };
 }
 const tabNamed = (c, name) => [...c.querySelectorAll("button")].find((b) => b.textContent.trim() === name);
@@ -120,4 +120,14 @@ test("College inputs save to the profile and come back on the next visit", () =>
   expect(b.container.querySelector(`input[aria-label="conversion ${y - 2}"]`).value).toBe("25000");
   b.done();
   window.history.pushState({}, "", "/");
+});
+
+test("Lifetime Plan box: with Bracket Fill Off it says no conversions are planned, not that a schedule is recommended", () => {
+  const off = mount({ ...P, rothConversionTarget: "off" });
+  expect(off.container.textContent).toContain("No conversions are planned");
+  expect(off.container.textContent).not.toContain("multi-year conversion schedule is recommended");
+  off.done();
+  const on = mount();
+  expect(on.container.textContent).not.toContain("No conversions are planned");
+  on.done();
 });
