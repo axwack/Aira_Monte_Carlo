@@ -43,11 +43,27 @@ This tool was created to address the limitations of generic retirement calculato
 ### Installation
 
 ```bash
-git clone https://github.com/yourusername/aira-forecaster.git
-cd aira-forecaster
+git clone https://github.com/axwack/Aira_Monte_Carlo.git
+cd Aira_Monte_Carlo
 npm install
-npm run dev
+npm start      # http://localhost:3000
 ```
+
+Nothing is uploaded anywhere: the app runs entirely in your browser, and your plan is stored in local storage on your own machine.
+
+To check the engine yourself, `npm test` runs the full suite (1,639 tests).
+
+## 📄 License
+
+AiRA is licensed under the **GNU Affero General Public License, version 3 or later**. The full text is in [LICENSE](./LICENSE).
+
+**Running it yourself is unconstrained.** You can run, copy, modify and fork it for your own use, including privately, and you never have to publish anything. If you want to adapt it for your own retirement planning and keep your numbers on your own machine, the licence already allows that and asks nothing of you.
+
+**If you distribute it, or host it for other people.** The AGPL asks two things: keep the copyright notices, and if you run a *modified* version as a network service, offer its source to the people using it. An unmodified copy served as-is needs nothing extra. That is the whole difference from MIT — it is the clause that stops a company taking this, closing it, and selling it back to you.
+
+**If you cannot meet those terms.** A commercial licence is available for companies that cannot or will not publish their changes. See [COMMERCIAL.md](./COMMERCIAL.md).
+
+**Contributing.** See [CONTRIBUTING.md](./CONTRIBUTING.md). Contributions need the CLA, because the project offers two licences and can only do that if it holds the rights to every line.
 
 ### DISCLAIMER
 
