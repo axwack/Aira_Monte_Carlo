@@ -92,10 +92,10 @@ export function buildFile(ids, response, pulled) {
   };
 }
 
-async function main() {
+export async function main(args = process.argv.slice(2), dir = new URL("../data/college/", import.meta.url)) {
   const env = fileURLToPath(new URL("../.env", import.meta.url));
   if (existsSync(env)) process.loadEnvFile(env);
-  const ids = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_IDS;
+  const ids = args.length ? args : DEFAULT_IDS;
   // shortcut: one request, 100 ids max; add paging when a pull needs more.
   if (ids.length > 100 || !ids.every((i) => /^\d{6}$/.test(i))) throw new Error("Give 1-100 six-digit IPEDS ids");
   const key = process.env.SCORECARD_API_KEY || "DEMO_KEY";
@@ -105,7 +105,6 @@ async function main() {
     { headers: { "X-Api-Key": key }, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`Scorecard API returned HTTP ${res.status}`);
   const file = buildFile(ids, await res.json(), new Date().toISOString().slice(0, 10));
-  const dir = new URL("../data/college/", import.meta.url);
   mkdirSync(dir, { recursive: true });
   const out = new URL("costs.json", dir);
   const tmp = new URL("costs.json.tmp", dir);
