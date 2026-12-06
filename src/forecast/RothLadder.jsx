@@ -625,7 +625,11 @@ const modeDescs = {
               Matches the "Roth Conv" figure for {conversionPlan.recommendedSchedule[0]?.year ?? "year 1"} on the Withdrawal Schedule tab. Does not count college aid; see the College tab for {CURRENT_YEAR}.
             </div>
           </div>
-          {conversionPlan.needs_schedule ? (
+          {conversionPlan.recommendedSchedule.length === 0 ? (
+            <div style={{ color: "var(--text-muted)", marginTop: 4 }}>
+              No conversions are planned, so there is no schedule to show. Pick a Bracket Fill strategy above to see one.
+            </div>
+          ) : conversionPlan.needs_schedule ? (
             <>
               <div style={{ color: "var(--accent-gold)", marginTop: 6 }}>
                 A multi-year conversion schedule is recommended because:
