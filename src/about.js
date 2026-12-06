@@ -721,6 +721,22 @@ Cards with no badge have not yet been reviewed by AI. Run AI again at any time t
     verified: "2026-12-02",
   },
   {
+    id:    "college-how-it-works",
+    group: "Tax Modeling",
+    icon:  "",
+    title: "How The College Planner Works",
+    keywords: ["college", "college planner", "roth conversion", "fafsa", "aid", "break-even"],
+    body:  "<p class='help-lede'>The College Planner answers one question: should you convert to Roth this year, given that this year's income sets your child's aid two years from now?</p>" +
+      "<ol><li>Add each child and the school's yearly cost of attendance. AiRA lists every tax year whose income FAFSA reads (two years before each aid year).</li>" +
+      "<li>Check each year's income. Years you saved in Tax Room fill in on their own.</li>" +
+      "<li>For each year, AiRA suggests the Roth conversion that saves the most. Converting now costs the tax plus the aid you lose, because a higher income raises your Student Aid Index (SAI). Converting later costs your later tax rate. Once your SAI is above the cost of attendance there is no aid left to lose, so only tax counts.</li></ol>" +
+      "<h3 class='help-sub'>Why It Differs From The Conversion Plan</h3><p class='help-p'>The Conversion Plan tab fills a tax bracket every year from retirement on and does not count college aid. The College Planner looks only at the years FAFSA reads. The two numbers are for different years and different goals, so they will not match.</p>" +
+      "<h3 class='help-sub'>The Later Tax Rate Is Your Guess</h3><p class='help-p'>The saving depends on the tax rate you expect to pay on this money later. The break-even rate shows how low that guess can go before converting now stops paying off.</p>" +
+      "<p class='help-p'>These are estimates from the federal FAFSA formula, not tax or financial advice. CSS Profile schools count income their own way. A Roth conversion cannot be undone.</p>",
+    source: "src/forecast/collegeAid.js (bestConversion, yearOutcome); src/forecast/fafsaSai.js",
+    verified: "2026-12-05",
+  },
+  {
     id:    "student-aid-index",
     group: "Tax Modeling",
     icon:  "",

@@ -69,6 +69,8 @@ test("rows carry the suggestion when asked", () => {
     suggest: { laterRate: 0.22, bracketTopFor: () => 150_000 },
   });
   expect(row.best.conv).toBe(10_000);
+  // The tax and lost aid shown under the headline add up to the cost behind the saving.
+  expect(row.best.convTax + row.best.aidLost).toBeCloseTo(0.22 * row.best.conv - row.best.saving);
 });
 
 test("lognormal range: with no tax on savings gains the years cancel; taxed savings tip it to the Roth", () => {

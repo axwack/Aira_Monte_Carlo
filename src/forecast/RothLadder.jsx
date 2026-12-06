@@ -494,6 +494,8 @@ const modeDescs = {
         </button>
       </div>
       <InputsPanel />
+      {/* The lifetime bracket-fill plan; College has its own controls and ignores it. */}
+      {view !== "college" && (<>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <div
           style={{
@@ -617,10 +619,10 @@ const modeDescs = {
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
             <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)" }}>
-              Recommended Conversion — Year 1: {fmtDollar(conversionPlan.recommendedSchedule[0]?.amount || 0)}
+              Lifetime Plan, Starts {conversionPlan.recommendedSchedule[0]?.year ?? "Year 1"}: {fmtDollar(conversionPlan.recommendedSchedule[0]?.amount || 0)}
             </div>
             <div style={{ color: "var(--text-muted)" }}>
-              Matches the "Roth Conv" figure for {conversionPlan.recommendedSchedule[0]?.year ?? "year 1"} on the Withdrawal Schedule tab
+              Matches the "Roth Conv" figure for {conversionPlan.recommendedSchedule[0]?.year ?? "year 1"} on the Withdrawal Schedule tab. Does not count college aid; see the College tab for {CURRENT_YEAR}.
             </div>
           </div>
           {conversionPlan.needs_schedule ? (
@@ -657,6 +659,7 @@ const modeDescs = {
           )}
         </div>
       )}
+      </>)}
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {view === "college" && (collegeOn ? (
         <CollegeAidPanel
@@ -665,6 +668,7 @@ const modeDescs = {
           currentAge={params?.currentAge}
           passUntil={collegeUntil}
           onSave={(v) => onAssumptionChange?.("college", v)}
+          lifetimeStart={conversionPlan.recommendedSchedule[0]}
         />
       ) : <CollegePreview onClose={() => setView("thisyear")} />)}
       {view === "thisyear" && (() => {
