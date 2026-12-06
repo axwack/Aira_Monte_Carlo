@@ -1,4 +1,4 @@
-import { fafsaIncomeYears, yearOutcome, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis } from "./collegeAid";
+import { fafsaIncomeYears, yearOutcome, collegeAidRows, bestConversion, lognormalConversionRange, buildCollegeAnalysis, nextChildName } from "./collegeAid";
 import { parentContribution, studentAid, assetsExempt } from "./fafsaSai";
 
 test("each aid year reads income from two years earlier; siblings share a tax year", () => {
@@ -136,7 +136,9 @@ test("self-employment counts as work; adjustments and an actual tax figure feed 
   expect(sai({ wages: 100_000, fedTax: 30_000 })).toBeLessThan(sai({ wages: 100_000 }));
 });
 
-import { nextChildName } from "./collegeAid.js";
+test("a year typed into Years is capped, not looped", () => {
+  expect(fafsaIncomeYears([{ name: "A", start: 2028, years: 2027, coa: 1 }]).size).toBe(8);
+});
 
 describe("nextChildName", () => {
   test("single Child 1 -> Child 2", () => {
@@ -163,4 +165,3 @@ describe("nextChildName", () => {
     expect(nextChildName([{ name: "Child 1" }, { name: "Child 5" }])).toBe("Child 3");
   });
 });
-
