@@ -39,7 +39,9 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const [aidHelpOpen, setAidHelpOpen] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
-  const [children, setChildren] = useState(saved?.children || [{ name: "Child 1", start: firstYear + 1, years: 4, coa: 40_000 }]);
+  const [children, setChildren] = useState(saved?.children || []);
+  // The first child starts next fall; later ones default three years after this year.
+  const addChild = () => setChildren((cs) => [...cs, { name: nextChildName(cs), start: firstYear + (cs.length ? 3 : 1), years: 4, coa: 40_000 }]);
   const [hh, setHousehold] = useState(saved?.household || { familySize: 4, businessNetWorth: 0 });
   const [income, setIncome] = useState(saved?.income || {});
   // Suggestion settings: the rate you expect to pay if you convert after the FAFSA years,
@@ -145,6 +147,12 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
       )}
       <div className="chart-card">
         <div className="ct">Children In College</div>
+        {children.length === 0 ? (
+          <div style={{ color: "var(--text-secondary)" }}>
+            No children entered yet.{" "}
+            <button type="button" className="sb-edit" onClick={addChild}>Add a child</button>
+          </div>
+        ) : (<>
         <table className="roth-tbl">
           <thead><tr><th>Name</th><th>First Fall</th><th>Years</th><th>Cost Of Attendance / Year</th><th>Student AGI</th><th>Student Wages</th><th>Student Tax Paid</th><th>Student Savings</th><th /></tr></thead>
           <tbody>
@@ -157,17 +165,18 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                 {[["income", "Student AGI"], ["wages", "Student wages"], ["taxPaid", "Student tax paid"], ["assets", "Student savings"]].map(([k, lbl]) => (
                   <td key={k}><NumIn label={lbl} value={c.student?.[k] || 0} onChange={(v) => setStudent(i, k, v)} /></td>
                 ))}
-                <td>{children.length > 1 && (
-                  <button type="button" className="sb-edit" onClick={() => setChildren((cs) => cs.filter((_, j) => j !== i))}>Remove</button>
-                )}</td>
+                <td>
+                  <button type="button" className="sb-edit" aria-label={`Delete ${c.name || "child"}`}
+                    onClick={() => setChildren((cs) => cs.filter((_, j) => j !== i))}>Delete</button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <button type="button" className="sb-edit" style={{ marginTop: 6 }}
-          onClick={() => setChildren((cs) => [...cs, { name: nextChildName(cs), start: firstYear + 3, years: 4, coa: 40_000 }])}>
+        <button type="button" className="sb-edit" style={{ marginTop: 6 }} onClick={addChild}>
           Add Child
         </button>
+        </>)}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 10 }}>
           {[["Family Size (Incl. Students)", "familySize", 1], ["Parents' Cash + Investments", "assets", 1000], ["Business Net Worth (Not Excluded)", "businessNetWorth", 1000]].map(([lbl, k, step]) => (
             <label key={k} style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>

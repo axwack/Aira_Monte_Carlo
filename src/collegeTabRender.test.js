@@ -26,6 +26,7 @@ function mount(params = P) {
   act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} />); });
   return { container, done: () => { act(() => root.unmount()); container.remove(); } };
 }
+const addFirstChild = (c) => act(() => { [...c.querySelectorAll("button")].find((b) => b.textContent === "Add a child").click(); });
 const tabNamed = (c, name) => [...c.querySelectorAll("button")].find((b) => b.textContent.trim() === name);
 function setInput(el, value) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, String(value));
@@ -51,7 +52,8 @@ test("for the owner it lists the FAFSA tax years and prices a conversion", () =>
   mockOwner = true;
   const m = mount();
   act(() => { tabNamed(m.container, "College Paid").click(); });
-  const y = new Date().getFullYear() + 1;            // first fall defaults to next year
+  addFirstChild(m.container);
+  const y = new Date().getFullYear() + 1;            // the first child's first fall defaults to next year
   expect(m.container.textContent).toContain(`Income from ${y + 2} on no longer counts for FAFSA.`);
   act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 2}"]`), 90_000); });
   act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y - 2}"]`), 30_000); });
@@ -106,6 +108,7 @@ test("College inputs save to the profile and come back on the next visit", () =>
     const root = createRoot(container);
     act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} onAssumptionChange={onAssumptionChange} />); });
     act(() => { tabNamed(container, "College Paid").click(); });
+    if (!params.college) addFirstChild(container);
     return { container, done: () => { act(() => root.unmount()); container.remove(); } };
   };
   const y = new Date().getFullYear() + 1;
@@ -130,4 +133,19 @@ test("Lifetime Plan box: with Bracket Fill Off it says no conversions are planne
   const on = mount();
   expect(on.container.textContent).not.toContain("No conversions are planned");
   on.done();
+});
+
+test("Children: a first visit shows only an Add link; every child has Delete, including the last one", () => {
+  mockOwner = true;
+  const m = mount();
+  act(() => { tabNamed(m.container, "College Paid").click(); });
+  expect(m.container.textContent).toContain("No children entered yet.");
+  expect(m.container.querySelector('input[aria-label="Child name"]')).toBeNull();
+  addFirstChild(m.container);
+  expect(m.container.querySelectorAll('input[aria-label="Child name"]').length).toBe(1);
+  act(() => { m.container.querySelector('button[aria-label="Delete Child 1"]').click(); });
+  expect(m.container.querySelector('input[aria-label="Child name"]')).toBeNull();
+  expect(m.container.textContent).toContain("No children entered yet.");
+  m.done();
+  window.history.pushState({}, "", "/");
 });
