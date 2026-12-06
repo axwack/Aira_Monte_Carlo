@@ -85,7 +85,7 @@ export function bestConversion({ taxYear, students, inc, taxFor, household, late
     const o = yearOutcome({ taxYear, students, inc, conv: x, taxFor, household });
     if (o.taxable > bracketTop) break;
     const saving = laterRate * x - o.cost;
-    if (saving > best.saving) best = { conv: x, saving };
+    if (saving > best.saving) best = { conv: x, saving, convTax: o.convTax, aidLost: o.aidLost, sai1: o.sai1 };
   }
   return best;
 }
