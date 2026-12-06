@@ -21,10 +21,10 @@ What you do **not** get: support, a warranty, an SLA, or the right to use the Ai
 
 | | |
 |---|---|
-| **$500 per year**, per company | For a product or service that keeps generating revenue |
-| **$1,500 once** | For a one-off deployment you will not keep updating |
+| **$2,000 per year**, per company | For a product or service that keeps generating revenue |
+| **$20,000 once** | For a perpetual licence, if you would rather buy it outright |
 
-One price, no tiers, no negotiation, invoiced on request. That is deliberately low: the point is not to extract money from you, it is to keep AiRA open for everyone else. If your situation does not fit either row, say so and we will work something out.
+Invoiced on request, no revenue share and no royalty — a royalty cannot be a licence term under the AGPL, and it would be unenforceable anyway. These are the prices for a company that intends to build a business on this. If you are a single consultant or a small shop, say so in the email and we will work something out; being quoted the standard price should not be the reason you go and use the AGPL instead.
 
 ## How to buy it
 
