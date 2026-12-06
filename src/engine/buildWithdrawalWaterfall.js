@@ -583,8 +583,13 @@ export function buildWithdrawalWaterfall(params = {}) {
   const acaCliffReturns = params.acaCliffReturns !== false;
   const ACA_MEDICARE_AGE = 65;
 
-  /** Members under 65 — a 66-year-old with a 62-year-old spouse still buys a plan. */
-  const acaCoveredAt = (a) => (a < ACA_MEDICARE_AGE ? 1 : 0)
+  /**
+   * Members under 65 — a 66-year-old with a 62-year-old spouse still buys a plan.
+   * The self term runs on `perPersonAgeAt`, not `a`: after the first death `a` is
+   * the primary's clock, so a 60-year-old survivor was charged nothing while a
+   * 70-year-old survivor was charged for a plan nobody was buying.
+   */
+  const acaCoveredAt = (a) => (perPersonAgeAt(a) < ACA_MEDICARE_AGE ? 1 : 0)
     + (mfjAt(a) && spAgeAt(a) < ACA_MEDICARE_AGE ? 1 : 0);
   /** Benchmark for the covered fraction of the tax household, in that year's dollars. */
   const acaBenchAt = (a, iF) => {
@@ -1770,10 +1775,14 @@ export function buildWithdrawalWaterfall(params = {}) {
   // schedule is priced from that MAGI; pass 2 charges it. Stop at two passes —
   // the residual move in pass 2's MAGI is the documented shortcut, and solving
   // it inside the year's fixed point is the upgrade.
-  let smart = runScenario(true);
-  if (acaBenchToday > 0) {
+  //
+  // BOTH scenarios run it. The smart-vs-naive comparison prices the withdrawal
+  // ORDER, so a premium only one side pays leaves the extra draws that fund it
+  // inflating smart's tax — the "savings" figure would count a cost naive never
+  // had. Each scenario is priced from its own pass-1 MAGI, since its draws differ.
+  const acaScheduleFor = (scenario) => {
     const schedule = new Map();
-    for (const r of smart.rows) {
+    for (const r of scenario.rows) {
       if (!acaCoveredAt(r.age)) continue;
       const iF = Math.pow(1 + infR, r.yr - BASE_YEAR);
       const { premium } = acaNetPremiumAt(
@@ -1782,9 +1791,17 @@ export function buildWithdrawalWaterfall(params = {}) {
       );
       schedule.set(r.yr, premium);
     }
-    if (schedule.size) smart = runScenario(true, schedule);
-  }
-  const naive = runScenario(false);
+    return schedule;
+  };
+  const withAca = (isSmart) => {
+    const first = runScenario(isSmart);
+    if (acaBenchToday <= 0) return first;
+    const schedule = acaScheduleFor(first);
+    return schedule.size ? runScenario(isSmart, schedule) : first;
+  };
+
+  const smart = withAca(true);
+  const naive = withAca(false);
 
   const summary = {
     lifetimeTaxSmart:    smart.totalTax,
