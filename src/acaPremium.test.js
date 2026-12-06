@@ -1,4 +1,5 @@
 import { buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall.js";
+import { filesJointlyAt } from "./engine/ages.js";
 
 // ACA premiums before Medicare. Off unless a benchmark is supplied, so these
 // profiles are the only ones that exercise it.
@@ -74,5 +75,44 @@ describe("ACA premium before Medicare", () => {
       acaBenchmarkPremium: 12_000,
     });
     expect(r.acaPremium + r.acaSubsidy).toBe(6_000);
+  });
+
+  test("the naive scenario pays the premium too, so a comparison is apples to apples", () => {
+    // The smart-vs-naive comparison exists to price the withdrawal ORDER. If
+    // only smart pays a premium, the extra draws that fund it raise smart's tax
+    // and the "savings" figure counts a cost one side never had. Before the fix
+    // naive's rows carried acaPremium 0 because runScenario(false) was called
+    // without a schedule.
+    const r = buildWithdrawalWaterfall(base);
+    expect(r.smart.rows[0].acaPremium).toBeGreaterThan(0);
+    expect(r.naive.rows[0].acaPremium).toBeGreaterThan(0);
+  });
+
+  test("a survivor under 65 is charged a plan when the primary's clock is past it", () => {
+    // Primary dies at 68 on their own clock and the spouse is ten years younger,
+    // so the survivor is 58 and still buys marketplace coverage. acaCoveredAt
+    // measured the self term on `a` (the primary's clock), saw 68, and charged
+    // nothing for a plan that is really being bought.
+    const Y = new Date().getFullYear();
+    const profile = {
+      ...base,
+      currentAge: 60, retireAge: 60, sp: 40_000, filingStatus: "mfj",
+      dob: `${Y - 60}-01-01`,
+      spouse: {
+        enabled: true, dob: `${Y - 50}-01-01`,
+        deathAge: 68, firstToDie: "primary",
+        ssb: 0, ssAge: 67, ssPia: 0, retireAge: null,
+        contrib: 0, employerContrib: 0, rothContrib: 0,
+        survivorClaimAge: null, survivorBenefitAtClaim: 0,
+      },
+      acaBenchmarkPremium: 12_000,
+    };
+    const r = buildWithdrawalWaterfall(profile);
+    // Find a year the household is actually single: age 68 is still joint (the
+    // death lands on that birthday), so the survivor's first plan year is 69.
+    const survivorRow = r.smart.rows.find((row) => !filesJointlyAt(profile, row.age));
+    expect(survivorRow).toBeTruthy();
+    expect(survivorRow.age).toBeGreaterThan(68);
+    expect(survivorRow.acaPremium).toBeGreaterThan(0);
   });
 });
