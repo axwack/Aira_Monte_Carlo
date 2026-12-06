@@ -135,3 +135,32 @@ test("self-employment counts as work; adjustments and an actual tax figure feed 
   expect(sai({ wages: 100_000, adjust: 5_000 })).toBeGreaterThan(sai({ wages: 100_000 }));
   expect(sai({ wages: 100_000, fedTax: 30_000 })).toBeLessThan(sai({ wages: 100_000 }));
 });
+
+import { nextChildName } from "./collegeAid.js";
+
+describe("nextChildName", () => {
+  test("single Child 1 -> Child 2", () => {
+    expect(nextChildName([{ name: "Child 1" }])).toBe("Child 2");
+  });
+
+  test("Child 2 -> Child 3", () => {
+    expect(nextChildName([{ name: "Child 2" }])).toBe("Child 3");
+  });
+
+  test("gap: Child 1 and Child 3 -> Child 4", () => {
+    expect(nextChildName([{ name: "Child 1" }, { name: "Child 3" }])).toBe("Child 4");
+  });
+
+  test("renamed child: [Sam] -> Child 2", () => {
+    expect(nextChildName([{ name: "Sam" }])).toBe("Child 2");
+  });
+
+  test("empty list -> Child 1", () => {
+    expect(nextChildName([])).toBe("Child 1");
+  });
+
+  test("multiple gaps: Child 1, Child 5 -> Child 3 (length+1=3, free)", () => {
+    expect(nextChildName([{ name: "Child 1" }, { name: "Child 5" }])).toBe("Child 3");
+  });
+});
+
