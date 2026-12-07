@@ -9653,7 +9653,7 @@ function RealEstateStep({ values, onChange }) {
                 {equity < 0 ? "-" : ""}{fmtDollar(Math.abs(equity))}
               </span>
               {(prop.income||0) > 0 && (
-                <span style={{ fontSize: "var(--fs-small)", color:"#059669" }}>
+                <span style={{ fontSize: "var(--fs-small)", color:"var(--positive)" }}>
                   · {fmtDollar(prop.income)}/yr income
                 </span>
               )}
@@ -13969,7 +13969,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     })()}
                   </div>
                   <div>
-                    <span style={{ color: "#059669" }}>Rental:</span> {assumptions.abReliability || 80}% reliability per year
+                    <span style={{ color: "var(--positive)" }}>Rental:</span> {assumptions.abReliability || 80}% reliability per year
                   </div>
                   <div>
                     <span style={{ color: "var(--chart-1)" }}>Healthcare:</span> {assumptions.hcProb || 3.5}% shock risk age {assumptions.hcShockAge || 72}+
