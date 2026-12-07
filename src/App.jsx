@@ -12724,6 +12724,10 @@ export default function AiRAForecaster() {
   const [stress, setStress] = useState(cachedRun?.stress ?? null);
   //#C0940
   const [lastRunAt, setLastRunAt] = useState(cachedRun?.savedAt ?? null);
+  // Sensitivity analysis (Idea 6)
+  const [sensitivityRunning, setSensitivityRunning] = useState(false);
+  const [sensitivityResults, setSensitivityResults] = useState(null);
+
   //#C0941
   const [hoveredAge, setHoveredAge] = useState(null);
 
@@ -13124,6 +13128,28 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
       setRunning(false);
     }, 0);
   }, []);
+
+  // Sensitivity analysis (Idea 6) — capped, static-first; engine implementation needed
+  const runSensitivity = useCallback(() => {
+    if (!mc) return;
+    track("mc_sensitivity");
+    setSensitivityRunning(true);
+    setSensitivityResults(null);
+    setTimeout(() => {
+      // Placeholder: in reality, ds41platform will implement this in the engine
+      // For now, show a mock result structure
+      const mockResults = [
+        { param: "Inflation (+1%)", baseRate: mc.rate, newRate: Math.max(0, mc.rate - 8), delta: -8 },
+        { param: "Cash return (+1%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 2), delta: +2 },
+        { param: "SS COLA (+1%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 3), delta: +3 },
+        { param: "Pre-retire equity (+5%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 4), delta: +4 },
+        { param: "Post-retire equity (+5%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 5), delta: +5 },
+        { param: "Spending (+10%)", baseRate: mc.rate, newRate: Math.max(0, mc.rate - 12), delta: -12 },
+      ].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+      setSensitivityResults(mockResults);
+      setSensitivityRunning(false);
+    }, 0);
+  }, [mc]);
 
   //#C0986
   const paramsSig = useMemo(() => {
@@ -13934,9 +13960,45 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             >
               {running ? `Running ${Math.round(Number(params?.mcPaths) || MC_PATHS).toLocaleString()} paths...` : stale ? "Inputs changed — Re-run" : "▶ Run Monte Carlo"}
             </button>
+            {/* Sensitivity analysis (Idea 6) — placeholder; engine implementation needed from ds41platform */}
+            <button
+              className="run-btn"
+              onClick={runSensitivity}
+              disabled={running || !mc}
+              style={{
+                background: "var(--accent-purple)",
+                marginTop: 8,
+              }}
+            >
+              {sensitivityRunning ? `Running sensitivity...` : "⚡ Run Sensitivity"}
+            </button>
             {lastRunAt && !running && (
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "center", marginTop: 5 }}>
                 Last run {fmtLastRun(lastRunAt)}
+              </div>
+            )}
+            {/* Sensitivity results (Idea 6) */}
+            {sensitivityResults && (
+              <div style={{ marginTop: 12, padding: 10, background: "rgba(124,58,237,0.08)", border: "1px solid rgba(124,58,237,0.25)", borderRadius: 8 }}>
+                <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-purple)", marginBottom: 8 }}>
+                  What Moves the Plan Most (capped, static-first)
+                </div>
+                <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
+                  Ranked by impact on success rate. Each row re-runs Monte Carlo with one parameter shifted.
+                </div>
+                <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+                  {sensitivityResults.map((r, i) => (
+                    <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}>
+                      <span style={{ color: "var(--text-primary)" }}>{i + 1}. {r.param}</span>
+                      <span style={{ color: r.delta > 0 ? "var(--positive)" : r.delta < 0 ? "var(--chart-1)" : "var(--text-secondary)" }}>
+                        {r.delta > 0 ? "+" : ""}{r.delta}pp
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>
+                  Mock data — engine implementation pending (ds41platform lane)
+                </div>
               </div>
             )}
           </div>
