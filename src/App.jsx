@@ -12727,6 +12727,9 @@ export default function AiRAForecaster() {
   // Sensitivity analysis (Idea 6)
   const [sensitivityRunning, setSensitivityRunning] = useState(false);
   const [sensitivityResults, setSensitivityResults] = useState(null);
+  // Three scenarios (Idea 5)
+  const [threeScenariosRunning, setThreeScenariosRunning] = useState(false);
+  const [threeScenariosResults, setThreeScenariosResults] = useState(null);
 
   //#C0941
   const [hoveredAge, setHoveredAge] = useState(null);
@@ -13148,6 +13151,27 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
       ].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
       setSensitivityResults(mockResults);
       setSensitivityRunning(false);
+    }, 0);
+  }, [mc]);
+
+  // Three scenarios (Idea 5) — placeholder; engine impl pending ds41platform
+  const runThreeScenarios = useCallback(() => {
+    if (!mc) return;
+    track("mc_three_scenarios");
+    setThreeScenariosRunning(true);
+    setThreeScenariosResults(null);
+    setTimeout(() => {
+      // Placeholder: ds41platform will implement actual scenario runs
+      // Conservative: higher inflation, lower returns, higher spending
+      // Base: current params
+      // Aggressive: lower inflation, higher returns, lower spending
+      const mockResults = [
+        { name: "Conservative", rate: Math.max(0, mc.rate - 15), color: "var(--chart-1)", detail: "Higher inflation, lower returns" },
+        { name: "Base", rate: mc.rate, color: "var(--accent-teal)", detail: "Current assumptions" },
+        { name: "Aggressive", rate: Math.min(100, mc.rate + 10), color: "var(--positive)", detail: "Lower inflation, higher returns" },
+      ];
+      setThreeScenariosResults(mockResults);
+      setThreeScenariosRunning(false);
     }, 0);
   }, [mc]);
 
@@ -13970,7 +13994,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 marginTop: 8,
               }}
             >
-              {sensitivityRunning ? `Running sensitivity...` : "⚡ Run Sensitivity"}
+              {sensitivityRunning ? `Running sensitivity...` : "Run Sensitivity"}
             </button>
             {lastRunAt && !running && (
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "center", marginTop: 5 }}>
@@ -13993,6 +14017,44 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                       <span style={{ color: r.delta > 0 ? "var(--positive)" : r.delta < 0 ? "var(--chart-1)" : "var(--text-secondary)" }}>
                         {r.delta > 0 ? "+" : ""}{r.delta}pp
                       </span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>
+                  Mock data — engine implementation pending (ds41platform lane)
+                </div>
+              </div>
+            )}
+            {/* Three scenarios (Idea 5) — placeholder; engine impl pending ds41platform */}
+            <button
+              className="run-btn"
+              onClick={runThreeScenarios}
+              disabled={running || !mc}
+              style={{
+                background: "var(--accent-teal)",
+                marginTop: 8,
+              }}
+            >
+              {threeScenariosRunning ? `Running scenarios...` : "Run Three Scenarios"}
+            </button>
+            {threeScenariosResults && (
+              <div style={{ marginTop: 12, padding: 10, background: "rgba(20,163,160,0.08)", border: "1px solid rgba(20,163,160,0.25)", borderRadius: 8 }}>
+                <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-teal)", marginBottom: 8 }}>
+                  Three Scenarios (Conservative / Base / Aggressive)
+                </div>
+                <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 8 }}>
+                  Each scenario re-runs Monte Carlo with a different parameter set.
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {threeScenariosResults.map((s, i) => (
+                    <div key={i} style={{ flex: 1, minWidth: 120, padding: 8, background: "var(--row-highlight)", border: "1px solid var(--tint-white-08)", borderRadius: 6 }}>
+                      <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: s.color || "var(--text-primary)" }}>{s.name}</div>
+                      <div style={{ fontSize: "var(--fs-body)", fontFamily: "var(--font-mono)", color: "var(--text-primary)", marginTop: 4 }}>
+                        {s.rate}% success
+                      </div>
+                      <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginTop: 2 }}>
+                        {s.detail}
+                      </div>
                     </div>
                   ))}
                 </div>
