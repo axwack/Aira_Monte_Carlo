@@ -270,3 +270,22 @@ html[data-theme="brand"] .run-btn-scen:disabled {
 html[data-theme="brand"] .recharts-legend-item-text {
   color: var(--text-secondary) !important;
 }
+
+/* Form controls carry their dark-theme colours inline — 169 hard-coded uses of
+   #0d1b2a / #0a1628 (ground), #1e3a5f (border) and #e2e8f0 (ink) across the
+   app. Inline styles beat a stylesheet, so a single scoped rule with
+   !important is the honest way to theme them without a 169-line edit that
+   would have to be repeated by hand every time a field is added.
+   Checkboxes and radios are excluded: they are native widgets and follow
+   `color-scheme: light` on their own. */
+html[data-theme="brand"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme="brand"] select,
+html[data-theme="brand"] textarea {
+  background: var(--card-bg-raised) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="brand"] input::placeholder,
+html[data-theme="brand"] textarea::placeholder {
+  color: var(--text-faint) !important;
+}

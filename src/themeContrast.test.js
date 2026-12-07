@@ -185,6 +185,20 @@ describe("the brand stylesheet keeps its structure", () => {
     expect(unscoped).toEqual([]);
   });
 
+  test("form controls are themed, because their colours live inline", () => {
+    // 169 hard-coded uses of #0d1b2a / #0a1628 / #1e3a5f / #e2e8f0 style the
+    // inputs directly. An inline style beats a stylesheet, so the brand theme
+    // needs one !important rule over form controls — and it has to stay, or
+    // every number field in the app renders dark-on-dark again.
+    const rule = css.match(/html\[data-theme="brand"\] input:not\(\[type="checkbox"\]\)[\s\S]*?\{[\s\S]*?\}/);
+    expect(rule).not.toBeNull();
+    expect(rule[0]).toMatch(/background:\s*var\(--card-bg-raised\)\s*!important/);
+    expect(rule[0]).toMatch(/color:\s*var\(--text-primary\)\s*!important/);
+    // Checkboxes and radios are native widgets and must be left alone.
+    expect(rule[0]).toMatch(/type="checkbox"/);
+    expect(rule[0]).toMatch(/type="radio"/);
+  });
+
   test("font faces are self-hosted, not a third-party request", () => {
     expect(css).toMatch(/@font-face/);
     expect(css).not.toMatch(/fonts\.googleapis\.com/);
