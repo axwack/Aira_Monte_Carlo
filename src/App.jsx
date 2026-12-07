@@ -2768,6 +2768,10 @@ const CSS = `
   .tog { width:34px; height:18px; border:0; padding:0; border-radius:9px; cursor:pointer; position:relative; transition:background 0.2s; flex-shrink:0; }
   .tok { position:absolute; top:2px; width:14px; height:14px; border-radius:50%; background:white; transition:left 0.2s; box-shadow:0 1px 3px var(--tint-black-40); }
   .run-btn { width:100%; padding:10px; background:var(--accent); border:none; border-radius:6px; color:var(--bg-base); font-size:13px; font-weight:700; cursor:pointer; font-family:var(--font-sans); transition:all 0.2s; letter-spacing:-0.01em; flex-shrink:0; }
+  /* Secondary run buttons. Fills live here rather than inline so the brand
+     theme can restyle their hover and disabled states. */
+  .run-btn-sens { background:var(--accent-purple); border:1px solid transparent; }
+  .run-btn-scen { background:var(--accent-teal); border:1px solid transparent; }
   .run-btn:hover { opacity:0.9; }
   .run-btn:disabled { opacity:0.4; cursor:not-allowed; box-shadow:none; }
   .main { padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
@@ -14096,13 +14100,10 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </button>
             {/* Sensitivity analysis (Idea 6) — placeholder; engine implementation needed from ds41platform */}
             <button
-              className="run-btn"
+              className="run-btn run-btn-sens"
               onClick={runSensitivity}
               disabled={running || !mc}
-              style={{
-                background: "var(--accent-purple)",
-                marginTop: 8,
-              }}
+              style={{ marginTop: 8 }}
             >
               {sensitivityRunning ? `Running sensitivity...` : "Run Sensitivity"}
             </button>
@@ -14137,13 +14138,10 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             )}
             {/* Three scenarios (Idea 5) — placeholder; engine impl pending ds41platform */}
             <button
-              className="run-btn"
+              className="run-btn run-btn-scen"
               onClick={runThreeScenarios}
               disabled={running || !mc}
-              style={{
-                background: "var(--accent-teal)",
-                marginTop: 8,
-              }}
+              style={{ marginTop: 8 }}
             >
               {threeScenariosRunning ? `Running scenarios...` : "Run Three Scenarios"}
             </button>

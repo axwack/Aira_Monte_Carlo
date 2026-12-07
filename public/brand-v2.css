@@ -93,6 +93,34 @@ html[data-theme="brand"] {
   --bg-warning: rgba(201, 162, 103, 0.16);
   --bg-danger: rgba(217, 70, 60, 0.1);
 
+  /* Natural — the warm material ramp the channel brand already runs on
+     (cream ground, navy ink, gold brackets). Added so a secondary control can
+     be a quiet surface instead of a second primary or a block of ink.
+     Rule of use: natural is a SURFACE, never a text colour, and never the
+     accent. Teal stays "lasts", red stays "runs out", gold stays "limit". */
+  --natural-50: #faf7f1;   /* paper */
+  --natural-100: #f2ede3;  /* washi */
+  --natural-200: #e7e0d2;  /* linen */
+  --natural-300: #d8cfc0;  /* stone */
+  --natural-400: #c3b8a5;  /* sand */
+  --natural-500: #a99e8c;  /* clay */
+  --natural-700: #6f6555;  /* bark — the darkest natural that still works as text */
+  --natural-900: #3b342a;  /* umber — text on any natural surface */
+
+  /* Semantic aliases, so components ask for a role, not a ramp step. */
+  --surface-natural: var(--natural-100);
+  --surface-natural-raised: var(--natural-50);
+  --border-natural: var(--natural-300);
+  --text-on-natural: var(--natural-900);
+  --text-on-natural-muted: var(--natural-700);
+
+  /* Secondary run buttons (sensitivity, three scenarios). The buttons read
+     these vars inline; the dark theme keeps its own fills via the fallbacks in
+     App.jsx, so nothing here changes the dark palette. */
+  --btn-alt-bg: var(--natural-200);
+  --btn-alt-ink: var(--natural-900);
+  --btn-alt-border: var(--natural-400);
+
   /* Neutral tints: white alpha was built for a dark ground; invert to ink. */
   --tint-white-02: rgba(31, 38, 56, 0.02);
   --tint-white-03: rgba(31, 38, 56, 0.03);
@@ -189,4 +217,27 @@ html[data-theme="brand"] .sl-nudge-btn:hover:not(:disabled) {
 html[data-theme="brand"] .sidebar {
   background: var(--bg-base);
   border-right-color: var(--card-border);
+}
+
+/* Secondary run buttons: a warm linen fill with umber text, one step down from
+   the blue primary. Hover darkens one step rather than brightening, which is
+   what a light surface needs. Run Monte Carlo stays Carbon Blue.
+   The fills live on these classes, not in inline styles, because an inline
+   background cannot be overridden by :hover or :disabled. */
+html[data-theme="brand"] .run-btn-sens,
+html[data-theme="brand"] .run-btn-scen {
+  background: var(--btn-alt-bg);
+  color: var(--btn-alt-ink);
+  border: 1px solid var(--btn-alt-border);
+  transition: background 0.15s ease;
+}
+html[data-theme="brand"] .run-btn-sens:hover:not(:disabled),
+html[data-theme="brand"] .run-btn-scen:hover:not(:disabled) {
+  background: var(--natural-300);
+}
+html[data-theme="brand"] .run-btn-sens:disabled,
+html[data-theme="brand"] .run-btn-scen:disabled {
+  background: var(--natural-100);
+  color: var(--natural-500);
+  border-color: var(--natural-300);
 }
