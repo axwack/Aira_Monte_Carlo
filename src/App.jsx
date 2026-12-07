@@ -3145,6 +3145,58 @@ function CollapsibleAboutCard({ entry, defaultOpen = false, open: controlled, on
   );
 }
 
+/* Theme selector: the dark default, or the brand v2 palette. The choice is
+   stored in localStorage.aira_theme, which the inline bootstrap in
+   public/index.html reads before first paint, so a reload does not flash dark
+   first. Two explicit options rather than an on/off switch, because a switch
+   cannot say which palette is the one currently on. */
+function ThemeSwitch() {
+  const [theme, setTheme] = useState(() => {
+    if (typeof document === "undefined") return "dark";
+    return document.documentElement.getAttribute("data-theme") === "brand" ? "brand" : "dark";
+  });
+
+  const choose = (next) => {
+    setTheme(next);
+    try {
+      if (next === "brand") {
+        document.documentElement.setAttribute("data-theme", "brand");
+        window.localStorage.setItem("aira_theme", "brand");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        window.localStorage.setItem("aira_theme", "dark");
+      }
+    } catch (e) {
+      /* storage blocked: the palette still switches for this session */
+    }
+  };
+
+  return (
+    <div role="group" aria-label="Colour theme" style={{ display: "inline-flex", border: "1px solid var(--card-border)", borderRadius: 7, overflow: "hidden" }}>
+      {[{ id: "dark", label: "Dark", title: "Dark palette" }, { id: "brand", label: "Brand", title: "Brand kit palette" }].map((opt) => (
+        <button
+          key={opt.id}
+          onClick={() => choose(opt.id)}
+          aria-pressed={theme === opt.id}
+          title={opt.title}
+          style={{
+            padding: "5px 10px",
+            border: "none",
+            cursor: "pointer",
+            fontFamily: "var(--font-sans)",
+            fontSize: "var(--fs-small)",
+            fontWeight: theme === opt.id ? 700 : 400,
+            background: theme === opt.id ? "var(--accent)" : "transparent",
+            color: theme === opt.id ? "var(--bg-base)" : "var(--text-secondary)",
+          }}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function AboutButton() {
   const [open, setOpen] = React.useState(false);
   const [tab, setTab] = React.useState(0);
@@ -13711,6 +13763,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 </div>
               )}
             </div>
+            <ThemeSwitch />
             <a
               href={aboutLink("Buy me a coffee")}
               target="_blank"
