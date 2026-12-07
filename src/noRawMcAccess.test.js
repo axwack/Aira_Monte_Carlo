@@ -83,6 +83,14 @@ const ALLOWED = {
     // history), not a live display re-derived on every render — there is
     // nothing for it to disagree with at read time the way a UI card can.
     "medianTerminal: mc.term?.p50 ?? null,",
+    // Median Run, Illustrative table (Idea 7) — array-wide render of the
+    // age-by-age percentile table, one row per age. There is no single-age
+    // selector call that could replace this; the whole array is needed.
+    "{mc && mc.pcts && (",
+    "{mc.pcts.map((row, i) => (",
+    "i < mc.pcts.length - 1",
+    '<tr key={row.age} style={{ borderBottom: i < mc.pcts.length - 1 ? "1px solid var(--tint-white-04)" : "none" }}>',
+    "const medianRunPcts = mc && mc.pcts ? mc.pcts : null;",
   ],
   "engine/mcSelectors.js": [
     // selectPortfolioAtAge()'s own implementation — the one place allowed to

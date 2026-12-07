@@ -7996,6 +7996,49 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
 
 
 
+
+      {/* Median Run, Illustrative (Idea 7) */}
+      // eslint-disable-next-line no-restricted-properties — array-wide render of age-by-age percentile table; no single-age selector can replace this
+      const medianRunPcts = mc && mc.pcts ? mc.pcts : null;
+      {medianRunPcts && (
+        <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: 16, scrollMarginTop: 16 }}>
+          <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 12 }}>
+            Median Run, Illustrative
+          </div>
+          <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 10 }}>
+            Year-by-year portfolio value at key percentiles. <strong>Illustrative only</strong> — not a projection of your actual path.
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid var(--tint-white-08)" }}>
+                  <th style={{ textAlign: "left", padding: "6px 10px", color: "var(--text-faint)" }}>Age</th>
+                  <th style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-faint)" }}>P10</th>
+                  <th style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-faint)" }}>P25</th>
+                  <th style={{ textAlign: "right", padding: "6px 10px", color: "var(--accent-teal)", fontWeight: 700 }}>Median (P50)</th>
+                  <th style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-faint)" }}>P75</th>
+                  <th style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-faint)" }}>P90</th>
+                  <th style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-faint)" }}>Alive</th>
+                </tr>
+              </thead>
+              <tbody>
+                {medianRunPcts.map((row, i) => (
+                    <tr key={row.age} style={{ borderBottom: i < medianRunPcts.length - 1 ? "1px solid var(--tint-white-04)" : "none" }}>
+                    <td style={{ textAlign: "left", padding: "6px 10px", color: "var(--text-primary)" }}>{row.age}</td>
+                    <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-secondary)" }}>{fmtDollar(row.p10)}</td>
+                    <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-secondary)" }}>{fmtDollar(row.p25)}</td>
+                    <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--accent-teal)", fontWeight: 700 }}>{fmtDollar(row.p50)}</td>
+                    <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-secondary)" }}>{fmtDollar(row.p75)}</td>
+                    <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-secondary)" }}>{fmtDollar(row.p90)}</td>
+                    <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--text-muted)" }}>{Math.round(row.alive * 100)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/*#C0714*/}
 
 
