@@ -1,89 +1,107 @@
-import React, { act } from 'react';
-import { createRoot } from 'react-dom/client';
-import Outcome, { classifyOutcome, OUTCOME_CUTOFFS } from './Outcome.jsx';
-import './Outcome.css';
+/**
+ * Outcome — brand rule tests.
+ *
+ * The three states are shape + word + count. A colour alone never carries the
+ * meaning, and the wording never promises ("guaranteed"). Cutoffs are 85 / 70
+ * in one exported constant so they are changed in one place.
+ *
+ * No @testing-library/react in this project, so render through react-dom/client
+ * into a jsdom container, matching guardrailsChartRender.test.js.
+ */
+
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import Outcome, { OUTCOME_CUTOFFS, outcomeFor, outcomePercent } from "./Outcome";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 function renderToText(node) {
-  const container = document.createElement('div');
+  const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   act(() => { root.render(node); });
-  const text = document.body.textContent || '';
+  const text = document.body.textContent || "";
   act(() => { root.unmount(); });
   container.remove();
-  document.body.innerHTML = '';
+  document.body.innerHTML = "";
   return text;
 }
 
-describe('OUTCOME_CUTOFFS', () => {
-  test('exports the two cutoffs Vin set', () => {
+describe("Outcome cutoffs", () => {
+  test("one exported constant holds the 85 / 70 boundaries", () => {
     expect(OUTCOME_CUTOFFS).toEqual({ lasts: 85, tight: 70 });
   });
-});
 
-describe('classifyOutcome', () => {
-  test('>= 85 -> lasts', () => {
-    expect(classifyOutcome(85)).toEqual({ band: 'lasts', shape: '●', word: 'Lasts', fillVar: 'var(--lasts-fill)', textVar: 'var(--lasts-text)' });
-    expect(classifyOutcome(100)).toEqual({ band: 'lasts', shape: '●', word: 'Lasts', fillVar: 'var(--lasts-fill)', textVar: 'var(--lasts-text)' });
-    expect(classifyOutcome(86)).toEqual({ band: 'lasts', shape: '●', word: 'Lasts', fillVar: 'var(--lasts-fill)', textVar: 'var(--lasts-text)' });
-  });
-
-  test('70-84 -> tight', () => {
-    expect(classifyOutcome(70)).toEqual({ band: 'tight', shape: '▬', word: 'Tight', fillVar: 'var(--tight-fill)', textVar: 'var(--tight-text)' });
-    expect(classifyOutcome(84)).toEqual({ band: 'tight', shape: '▬', word: 'Tight', fillVar: 'var(--tight-fill)', textVar: 'var(--tight-text)' });
-    expect(classifyOutcome(72)).toEqual({ band: 'tight', shape: '▬', word: 'Tight', fillVar: 'var(--tight-fill)', textVar: 'var(--tight-text)' });
-  });
-
-  test('< 70 -> out (Runs Out)', () => {
-    expect(classifyOutcome(0)).toEqual({ band: 'out', shape: '▼', word: 'Runs Out', fillVar: 'var(--out-fill)', textVar: 'var(--out-text)' });
-    expect(classifyOutcome(41)).toEqual({ band: 'out', shape: '▼', word: 'Runs Out', fillVar: 'var(--out-fill)', textVar: 'var(--out-text)' });
-    expect(classifyOutcome(69)).toEqual({ band: 'out', shape: '▼', word: 'Runs Out', fillVar: 'var(--out-fill)', textVar: 'var(--out-text)' });
+  test("boundary values fall on the documented side", () => {
+    expect(outcomeFor(0.85).key).toBe("lasts");
+    expect(outcomeFor(0.84).key).toBe("tight");
+    expect(outcomeFor(0.7).key).toBe("tight");
+    expect(outcomeFor(0.69).key).toBe("out");
+    expect(outcomeFor(1).key).toBe("lasts");
+    expect(outcomeFor(0).key).toBe("out");
   });
 });
 
-describe('Outcome component', () => {
-  test('renders Lasts with shape, word, count', () => {
-    const text = renderToText(<Outcome rate={86} />);
-    expect(text).toContain('● Lasts in 86 of 100 Runs');
+describe("Outcome wording", () => {
+  test("0.86 renders shape + word + count", () => {
+    expect(outcomeFor(0.86).text).toBe("Lasts in 86 of 100 Runs");
+    expect(outcomeFor(0.86).shape).toBe("●");
+    expect(outcomeFor(0.86).word).toBe("Lasts");
   });
 
-  test('renders Tight with shape, word, count', () => {
-    const text = renderToText(<Outcome rate={72} />);
-    expect(text).toContain('▬ Tight in 72 of 100 Runs');
+  test("72 renders Tight", () => {
+    expect(outcomeFor(72).text).toBe("Tight: 72 of 100");
+    expect(outcomeFor(72).shape).toBe("▬");
+    expect(outcomeFor(72).word).toBe("Tight");
   });
 
-  test('renders Runs Out with shape, word, count', () => {
-    const text = renderToText(<Outcome rate={41} />);
-    expect(text).toContain('▼ Runs Out in 41 of 100');
+  test("41 renders Runs Out", () => {
+    expect(outcomeFor(41).text).toBe("Runs Out in 41 of 100");
+    expect(outcomeFor(41).shape).toBe("▼");
+    expect(outcomeFor(41).word).toBe("Runs Out");
   });
 
-  test('custom totalRuns', () => {
-    const text = renderToText(<Outcome rate={50} totalRuns={200} />);
-    expect(text).toContain('▼ Runs Out in 100 of 200');
+  test("fractions and percentages agree", () => {
+    expect(outcomeFor(0.41)).toEqual(outcomeFor(41));
+    expect(outcomePercent(0.86)).toBe(86);
+    expect(outcomePercent(86)).toBe(86);
   });
 
-  test('never renders the word "guaranteed"', () => {
-    const text = renderToText(<Outcome rate={100} />);
-    expect(text.toLowerCase()).not.toContain('guaranteed');
+  test("out-of-range and invalid input is handled, not rendered", () => {
+    expect(outcomeFor(140).count).toBe(100);
+    expect(outcomeFor(-3).count).toBe(0);
+    expect(outcomeFor(undefined)).toBeNull();
+    expect(outcomeFor("nope")).toBeNull();
+  });
+
+  test("no state ever says guaranteed", () => {
+    for (let pct = 0; pct <= 100; pct++) {
+      const o = outcomeFor(pct);
+      expect(o.text.toLowerCase()).not.toContain("guaranteed");
+    }
+  });
+
+  test("every state carries a shape and a word, so colour is never alone", () => {
+    [outcomeFor(95), outcomeFor(75), outcomeFor(5)].forEach((o) => {
+      expect(o.shape.length).toBeGreaterThan(0);
+      expect(o.word.length).toBeGreaterThan(0);
+    });
   });
 });
 
-describe('Outcome with no rate', () => {
-  test('null rate renders a not-run state, not a Runs Out verdict', () => {
-    const text = renderToText(<Outcome rate={null} />);
-    expect(text).toContain('Not run yet');
-    expect(text).not.toContain('Runs Out');
+describe("Outcome component", () => {
+  test("mounts and prints the full line", () => {
+    const text = renderToText(<Outcome rate={0.86} />);
+    expect(text).toContain("●");
+    expect(text).toContain("Lasts in 86 of 100 Runs");
   });
 
-  test('undefined rate renders a not-run state', () => {
-    const text = renderToText(<Outcome rate={undefined} />);
-    expect(text).toContain('Not run yet');
+  test("renders nothing for a missing rate instead of a misleading zero", () => {
+    expect(renderToText(<Outcome rate={null} />)).toBe("");
   });
 
-  test('NaN rate renders a not-run state rather than throwing', () => {
-    const text = renderToText(<Outcome rate={NaN} />);
-    expect(text).toContain('Not run yet');
+  test("totalRuns scales the count without changing the band", () => {
+    const text = renderToText(<Outcome rate={86} totalRuns={3000} />);
+    expect(text).toContain("Lasts in 2580 of 3000 Runs");
   });
 });

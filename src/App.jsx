@@ -96,7 +96,7 @@ import BudgetEditor, { budgetLinesToCsv, lineError } from "./planInputs/BudgetEd
 import { NavContext, GoStep } from "./NavContext";
 import CheckpointsPanel from "./forecast/CheckpointsPanel";
 import HelpPage from "./HelpPage";
-import Outcome from "./Outcome.jsx";
+import Outcome from "./Outcome";
 import { INCOME_LABELS } from "./engine/incomeLabels";
 import { bucketColor } from "./engine/bucketColors";
 import { retirementTarget, formatRemaining } from "./engine/retirementTarget";
@@ -3002,103 +3002,6 @@ const CSS = `
     .tab { min-width:44px; font-size:var(--fs-small); padding:5px 3px; }
     .hdr { justify-content:center; }
   }
-
-/**
- * Brand v2 tokens — opt-in via [data-theme="brand"] on <html> or localStorage theme=brand.
- * Ground #F6F8FA, Ink #1F2638, Muted #525C70.
- * Teal #14A3A0 fills / #0B6F6D text — "Lasts".
- * Red  #D9463C fills / #B4322A text — "Runs Out" (one payoff per scene).
- * Gold #C9A267 fills / #7F6028 text — "Limit/Threshold" (fills only on light).
- * Carbon Blue #0F62FE — links, buttons, mark accent only. Never an outcome.
- * Fonts: IBM Plex Sans / IBM Plex Mono (self-hosted from public/fonts/).
- * Old names kept as aliases: --accent-teal, --accent-gold, --positive, --negative.
- */
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/IBMPlexSans.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('/fonts/IBMPlexMono-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('/fonts/IBMPlexMono-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-[data-theme="brand"] {
-  /* Ground & text */
-  --ground: #F6F8FA;
-  --ink: #1F2638;
-  --muted: #525C70;
-
-  /* Outcomes (colour + shape + word together — never colour alone) */
-  --lasts-fill: #14A3A0;
-  --lasts-text: #0B6F6D;
-  --tight-fill: #C9A267;
-  --tight-text: #7F6028;
-  --out-fill: #D9463C;
-  --out-text: #B4322A;
-
-  /* Actions — Carbon Blue only for links, buttons, mark */
-  --action: #0F62FE;
-
-  /* Aliases for old names (tests and components still use them during transition) */
-  --accent-teal: var(--lasts-fill);
-  --accent-gold: var(--tight-fill);
-  --positive: var(--lasts-fill);
-  --negative: var(--out-fill);
-
-  /* Fonts */
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-
-  /* Background layers */
-  --bg-base: var(--ground);
-  --bg-card: #FFFFFF;
-  --bg-elevated: #FFFFFF;
-  --border-subtle: #D0D5DD;
-
-  /* Text on ground */
-  --text-primary: var(--ink);
-  --text-secondary: var(--muted);
-  --text-on-card: var(--ink);
-  --text-muted: var(--muted);
-
-  /* Input / control */
-  --input-bg: #FFFFFF;
-  --input-border: #D0D5DD;
-  --input-focus: var(--action);
-  --input-placeholder: var(--muted);
-
-  /* Chart tints (light-ground alpha ramps; replace dark --tint-white-* families) */
-  --tint-lasts-10: rgba(20, 163, 160, 0.10);
-  --tint-lasts-20: rgba(20, 163, 160, 0.20);
-  --tint-lasts-30: rgba(20, 163, 160, 0.30);
-  --tint-out-10: rgba(217, 70, 60, 0.10);
-  --tint-out-20: rgba(217, 70, 60, 0.20);
-  --tint-out-30: rgba(217, 70, 60, 0.30);
-  --tint-limit-10: rgba(201, 162, 103, 0.10);
-  --tint-limit-20: rgba(201, 162, 103, 0.20);
-  --tint-limit-30: rgba(201, 162, 103, 0.30);
-  --tint-action-10: rgba(15, 98, 254, 0.10);
-  --tint-action-20: rgba(15, 98, 254, 0.20);
-  --tint-action-30: rgba(15, 98, 254, 0.30);
-
-  /* Rate colours — map to outcomes, not the old 4-band scale */
-  --rate-lasts: var(--lasts-fill);
-  --rate-tight: var(--tight-fill);
-  --rate-out: var(--out-fill);
-}
 `;
 
 //#C0372
@@ -6982,21 +6885,6 @@ function stressRateColor(rate) {
   return "var(--out-fill)";                        // "Runs Out"
 }
 
-//#C0656
-function ScenarioGauge({ pct, color }) {
-  const r = 24, circ = 2 * Math.PI * r;
-  const dash = circ * Math.max(0, Math.min(100, pct)) / 100;
-  return (
-    <svg width="58" height="58" viewBox="0 0 58 58" style={{ flexShrink: 0 }}>
-      <circle cx="29" cy="29" r={r} fill="none" stroke="var(--card-border)" strokeWidth="5" />
-      <circle cx="29" cy="29" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round"
-        strokeDasharray={`${dash} ${circ}`} transform="rotate(-90 29 29)" />
-      <text x="29" y="34" textAnchor="middle" fill={color} fontSize="16" fontWeight="700"
-        fontFamily="var(--font-mono)">{pct == null ? "—" : Math.round(pct)}</text>
-    </svg>
-  );
-}
-
 //#C0657
 function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
   const [severity, setSeverity] = useState(-0.40);
@@ -7203,21 +7091,21 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
               borderRadius: 12, padding: "13px 15px",
               ...(s.id === "crash" && crashOpen ? { gridColumn: "1 / -1", order: -1 } : null),
             }}>
-              <div style={{ display: "flex", gap: 12 }}>
-                <Outcome rate={rate == null ? null : rate * 100} totalRuns={measured ? MC_PATHS : STRESS_QUICK_PATHS} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)" }}>
-                    {s.label}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "3px 0 1px" }}>
-                    <span style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color, fontFamily: "var(--font-mono)", lineHeight: 1 }}>
-                      {deltaPP == null ? "—" : `${deltaPP > 0 ? "+" : ""}${deltaPP.toFixed(0)}`}
-                    </span>
-                    <span style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", fontWeight: 700 }}>%</span>
-                  </div>
-                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
-                    {rate == null ? "—" : fmtPct(rate)}
-                  </div>
+              <div>
+                <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)" }}>
+                  {s.label}
+                </div>
+                <div style={{ margin: "4px 0 2px" }}>
+                  <Outcome rate={rate == null ? null : rate * 100} />
+                </div>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "3px 0 1px" }}>
+                  <span style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color, fontFamily: "var(--font-mono)", lineHeight: 1 }}>
+                    {deltaPP == null ? "—" : `${deltaPP > 0 ? "+" : ""}${deltaPP.toFixed(0)}`}
+                  </span>
+                  <span style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)", fontWeight: 700 }}>%</span>
+                </div>
+                <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
+                  {rate == null ? "—" : fmtPct(rate)}
                 </div>
               </div>
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 9, lineHeight: 1.45 }}>{s.sub}</div>
