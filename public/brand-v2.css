@@ -58,8 +58,14 @@ html[data-theme="brand"] {
   --text-muted: #525c70;
   --text-faint: #66707f;
 
-  /* Action: Carbon Blue is links, buttons and the mark only. */
+  /* Action: Carbon Blue is links, buttons and the mark only.
+     Carbon Blue 50 (#0f62fe) is a FILL. As text on the Cool White ground it
+     measures 3.9:1, under the 4.5:1 small-text floor, so text uses Carbon Blue
+     70 — the same rule the file already applies to teal and gold.
+     --text-on-accent is the label colour ON an accent fill. */
   --accent: #0f62fe;
+  --accent-text: #0043ce;
+  --text-on-accent: #ffffff;
   --accent-purple: #3a4358;
   --accent-ai: #3a4358;
 

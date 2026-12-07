@@ -2857,7 +2857,7 @@ const CSS = `
      reads as connected to the panel below, plus the teal/green highlighter
      underline that was already carrying the state. The tint is one step of
      the same accent so the tab and its panel look like one surface. */
-  .tab.on { color:var(--accent-teal); border-bottom-color:var(--accent-teal); font-weight:700; background:color-mix(in srgb, var(--accent-teal) 12%, transparent); }
+  .tab.on { color:var(--accent-text, var(--accent-teal)); border-bottom-color:var(--accent-teal); font-weight:700; background:color-mix(in srgb, var(--accent-teal) 12%, transparent); }
   .tab.on::after { transform:scaleX(1); }
   .chart-card { background:var(--tint-white-03); border:1px solid var(--tint-white-08); border-radius:11px; padding:15px 17px; }
   .ct { font-size:18px; color:var(--text-muted); margin-bottom:12px; font-weight:400; }
@@ -2912,12 +2912,12 @@ const CSS = `
   .roth-tbl td:first-child { text-align:left; font-family:var(--font-sans); color:var(--text-primary); }
   .gold { background:var(--tint-amber-07); }
   .gk-bar { background:rgba(14,165,233,0.07); border:1px solid rgba(14,165,233,0.2); border-radius:9px; padding:11px 15px; font-size:12px; color:#bae6fd; }
-  .cfg-btn { display:block; width:100%; margin:0 0 12px; padding:9px 12px; border:0; border-radius:8px; background:var(--accent-teal); color:#04201c; font-size:13px; font-weight:700; letter-spacing:0.02em; cursor:pointer; text-align:center; }
+  .cfg-btn { display:block; width:100%; margin:0 0 12px; padding:9px 12px; border:0; border-radius:8px; background:var(--accent-teal); color:var(--text-on-accent, #04201c); font-size:13px; font-weight:700; letter-spacing:0.02em; cursor:pointer; text-align:center; }
   .cfg-btn:hover { filter:brightness(1.08); }
   .cfg-btn:focus-visible, .sb-edit:focus-visible, .donut-btn:focus-visible, .tog:focus-visible, .info-trig:focus-visible, .sb-title[role=button]:focus-visible { outline:2px solid var(--accent-teal); outline-offset:2px; }
   .cfg-launch { margin:0; min-height:44px; flex-shrink:0; }
   .cfg-launch:active { transform:translateY(1px); }
-  .cfg-launch[aria-current] { background:transparent; color:var(--accent-teal); box-shadow:inset 0 0 0 1.5px var(--accent-teal); }
+  .cfg-launch[aria-current] { background:transparent; color:var(--accent-text, var(--accent-teal)); box-shadow:inset 0 0 0 1.5px var(--accent-teal); }
   .assume-row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; width:100%; padding:7px 0; border:0; border-top:1px solid var(--tint-white-06); background:none; color:var(--text-primary); font:inherit; font-size:12px; text-align:left; cursor:pointer; }
   .assume-row span:last-child { color:var(--accent-teal); font-size:var(--fs-small); font-weight:700; text-decoration:underline; flex-shrink:0; }
   .assume-row:focus-visible { outline:2px solid var(--accent-teal); outline-offset:2px; }
@@ -8594,7 +8594,7 @@ export function NetWorthTab({ p, mc, inf, real }) {
             <div className="met" title={hint}>
               <div className="ml">{label}</div>
               {/*#C0743*/}
-              <div className="mv" style={{ color: "#4ade80", fontSize: "var(--fs-h2)" }}>{fmtDollar(monthly)}</div>
+              <div className="mv" style={{ color: "var(--positive)", fontSize: "var(--fs-h2)" }}>{fmtDollar(monthly)}</div>
               <div className="ms">{note}</div>
             </div>
           );
