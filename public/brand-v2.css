@@ -179,3 +179,14 @@ html[data-theme="brand"] .sl-nudge-btn:hover:not(:disabled) {
   color: var(--text-primary);
   border-color: var(--card-border);
 }
+
+/* The sidebar used to be a dark island. `.sidebar` hard-codes a navy
+   background (App.jsx), while this theme turns every text and tint token to
+   ink, so anything inside it — the sensitivity and scenario panels most
+   visibly — rendered dark-on-dark at about 1.4:1. Give it the page surface
+   instead; the cards are already `--card-bg` and the tint tokens are already
+   inverted, so borders, dividers and hover states follow on their own. */
+html[data-theme="brand"] .sidebar {
+  background: var(--bg-base);
+  border-right-color: var(--card-border);
+}
