@@ -1,0 +1,181 @@
+/*
+ * AiRA brand v2 (draft) — opt-in light theme.
+ *
+ * Loaded for every visitor, but nothing here applies unless
+ * <html data-theme="brand"> is set (see the inline bootstrap in index.html:
+ * ?theme=brand, or a stored "brand" choice). With the attribute absent the
+ * app keeps its existing dark tokens byte-for-byte.
+ *
+ * Source of truth: aira-brand-v2/tokens.json (BRAND.md).
+ * Base colours are fills; *-text variants are the only values allowed as text
+ * on the Cool White ground (Teal #14A3A0 and Gold #C9A267 fail as text).
+ */
+
+/* IBM Plex Sans / Mono, self-hosted (OFL). No third-party font request. */
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans.ttf") format("truetype");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-Medium.ttf") format("truetype");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-theme="brand"] {
+  color-scheme: light;
+
+  /* Type */
+  --font-sans: "IBM Plex Sans", Arial, "Helvetica Neue", Helvetica,
+    "Liberation Sans", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono",
+    "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Surfaces */
+  --bg-base: #f6f8fa;
+  --bg-hdr: rgba(246, 248, 250, 0.96);
+  --card-bg: #ffffff;
+  --card-bg-raised: #ffffff;
+  --card-border: #d5dbe5;
+  --divider: #e2e7ee;
+  --card-shadow: 0 1px 2px rgba(31, 38, 56, 0.06);
+
+  /* Text */
+  --text-primary: #1f2638;
+  --text-secondary: #3a4358;
+  --text-muted: #525c70;
+  --text-faint: #66707f;
+
+  /* Action: Carbon Blue is links, buttons and the mark only. */
+  --accent: #0f62fe;
+  --accent-purple: #3a4358;
+  --accent-ai: #3a4358;
+
+  /* Outcome and limit semantics (fills + text variants). */
+  --lasts: #14a3a0;
+  --lasts-text: #0b6f6d;
+  --out: #d9463c;
+  --out-text: #b4322a;
+  --limit: #c9a267;
+  --limit-text: #7f6028;
+  /* Fill aliases used by the Stress cards (Particle's App.jsx hunk). */
+  --lasts-fill: #14a3a0;
+  --tight-fill: #c9a267;
+  --tight-text: #7f6028;
+  --out-fill: #d9463c;
+  --rate-lasts: var(--lasts-fill);
+  --rate-tight: var(--tight-fill);
+  --rate-out: var(--out-fill);
+
+  /* Migration aliases: old names keep working, now mapped to brand roles.
+     `--accent-teal` was the retired blue in practice, so it stays action blue:
+     mapping it to teal text would paint buttons as "lasts" outcomes. */
+  --accent-teal: #0f62fe;
+  --accent-gold: #7f6028;
+  --positive: #0b6f6d;
+  --negative: #b4322a;
+
+  /* Semantic status backgrounds */
+  --bg-info: rgba(15, 98, 254, 0.08);
+  --bg-success: rgba(20, 163, 160, 0.12);
+  --bg-warning: rgba(201, 162, 103, 0.16);
+  --bg-danger: rgba(217, 70, 60, 0.1);
+
+  /* Neutral tints: white alpha was built for a dark ground; invert to ink. */
+  --tint-white-02: rgba(31, 38, 56, 0.02);
+  --tint-white-03: rgba(31, 38, 56, 0.03);
+  --tint-white-04: rgba(31, 38, 56, 0.04);
+  --tint-white-05: rgba(31, 38, 56, 0.05);
+  --tint-white-06: rgba(31, 38, 56, 0.06);
+  --tint-white-07: rgba(31, 38, 56, 0.07);
+  --tint-white-08: rgba(31, 38, 56, 0.08);
+  --tint-white-09: rgba(31, 38, 56, 0.09);
+  --tint-white-10: rgba(31, 38, 56, 0.1);
+  --tint-white-12: rgba(31, 38, 56, 0.12);
+  --tint-white-14: rgba(31, 38, 56, 0.14);
+  --tint-white-15: rgba(31, 38, 56, 0.15);
+
+  /* Status tints re-tinted off the brand roles. */
+  --tint-amber-07: rgba(201, 162, 103, 0.07);
+  --tint-amber-08: rgba(201, 162, 103, 0.08);
+  --tint-amber-35: rgba(201, 162, 103, 0.35);
+  --tint-green-05: rgba(20, 163, 160, 0.05);
+  --tint-green-07: rgba(20, 163, 160, 0.07);
+  --tint-red-05: rgba(217, 70, 60, 0.05);
+  --tint-red-07: rgba(217, 70, 60, 0.07);
+  --tint-red-08: rgba(217, 70, 60, 0.08);
+  --tint-red-15: rgba(217, 70, 60, 0.15);
+  --tint-red-20: rgba(217, 70, 60, 0.2);
+  --tint-red-25: rgba(217, 70, 60, 0.25);
+  --tint-red-30: rgba(217, 70, 60, 0.3);
+  --tint-sky-06: rgba(15, 98, 254, 0.06);
+  --tint-sky-07: rgba(15, 98, 254, 0.07);
+  --tint-sky-20: rgba(15, 98, 254, 0.2);
+  --tint-sky-25: rgba(15, 98, 254, 0.25);
+  --tint-sky-30: rgba(15, 98, 254, 0.3);
+  --tint-sky-45: rgba(15, 98, 254, 0.45);
+  --tint-sky-500-10: rgba(15, 98, 254, 0.1);
+  --tint-sky-500-18: rgba(15, 98, 254, 0.18);
+  --tint-sky-500-25: rgba(15, 98, 254, 0.25);
+  --tint-sky-500-45: rgba(15, 98, 254, 0.45);
+  --tint-teal-600-06: rgba(20, 163, 160, 0.06);
+  --tint-teal-600-08: rgba(20, 163, 160, 0.08);
+  --tint-teal-600-25: rgba(20, 163, 160, 0.25);
+  --tint-indigo-05: rgba(15, 98, 254, 0.05);
+  --tint-indigo-15: rgba(15, 98, 254, 0.15);
+  --tint-indigo-20: rgba(15, 98, 254, 0.2);
+  --tint-indigo-30: rgba(15, 98, 254, 0.3);
+  --tint-indigo-40: rgba(15, 98, 254, 0.4);
+  --tint-violet-400-30: rgba(15, 98, 254, 0.3);
+  --tint-violet-600-08: rgba(15, 98, 254, 0.08);
+  --tint-orange-10: rgba(201, 162, 103, 0.1);
+  --tint-orange-25: rgba(201, 162, 103, 0.25);
+  --tint-orange-35: rgba(201, 162, 103, 0.35);
+  --tint-slate-400-15: rgba(82, 92, 112, 0.15);
+  --row-highlight: rgba(15, 98, 254, 0.05);
+
+  /* Data palette: red is the bad colour, one red only. */
+  --chart-1: #b4322a;
+  --chart-2: #0f62fe;
+  --chart-3: #c9a267;
+  --chart-4: #3a4358;
+  --chart-5: #14a3a0;
+  --chart-6: #7f6028;
+  --chart-7: #b4322a;
+  --chart-8: #0f62fe;
+  --chart-9: #525c70;
+  --chart-10: #1f2638;
+  --chart-11: #0b6f6d;
+}
+
+/* Outcome line: shape, word and colour always travel together. */
+.outcome {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font-weight: 600;
+}
+.outcome-shape {
+  font-size: 0.9em;
+}
+
+/* Stragglers that hard-code a light colour for the dark ground. */
+html[data-theme="brand"] .logo {
+  color: var(--text-primary);
+}
+html[data-theme="brand"] .sl-nudge-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--card-border);
+}

@@ -11,6 +11,27 @@
     -->
 	<link rel="manifest" href="%PUBLIC_URL%/manifest.json">
 	<link rel="shortcut icon" href="%PUBLIC_URL%/favicon.ico">
+	<!-- Brand v2 light theme, opt-in only: ?theme=brand, or a stored choice.
+	     Set before first paint so there is no dark flash. With no attribute the
+	     dark tokens in App.jsx are unchanged. -->
+	<script>
+		(function () {
+			try {
+				var params = new URLSearchParams(window.location.search);
+				var requested = params.get("theme");
+				if (requested === "brand" || requested === "light" || requested === "dark") {
+					window.localStorage.setItem("aira_theme", requested);
+				}
+				var stored = window.localStorage.getItem("aira_theme");
+				if (stored === "brand" || stored === "light") {
+					document.documentElement.setAttribute("data-theme", "brand");
+				}
+			} catch (e) {
+				/* storage blocked: stay on the default dark theme */
+			}
+		})();
+	</script>
+	<link rel="stylesheet" href="%PUBLIC_URL%/brand-v2.css">
 	<!--
       Notice the use of %PUBLIC_URL% in the tags above.
       It will be replaced with the URL of the `public` folder during the build.
