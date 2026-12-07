@@ -10519,6 +10519,29 @@ function AssumptionsPanel({ values, onChange }) {
             <ANumInput value={values.annualRent} onSet={(v) => onChange("annualRent", v)} min={0} max={MAX_MONEY_INPUT} step={500} />
           </ARow>
         )}
+        {/* Long-Term Care one-off switch (off by default, pilot) */}
+        <ARow label="Long-Term Care" field="carveouts.ltc" desc="Enable a dedicated long-term care cost. When on, a carveout is added that the engine inflates each year until the end age.">
+          <Toggle
+            val={(values.carveouts || []).some(c => /long.?term|ltc|nursing/i.test(c.label || ""))}
+            onChange={(enabled) => {
+              const current = values.carveouts || [];
+              if (enabled) {
+                // Add LTC carveout if not present
+                if (!current.some(c => /long.?term|ltc|nursing/i.test(c.label || ""))) {
+                  onChange("carveouts", [
+                    ...current,
+                    { id: "ltc-" + Date.now(), label: "Long-Term Care", annual: 0, endYear: values.endAge || 95 }
+                  ]);
+                }
+              } else {
+                // Remove LTC carveout
+                onChange("carveouts", current.filter(c => !/long.?term|ltc|nursing/i.test(c.label || "")));
+              }
+            }}
+            accent="var(--accent-purple)"
+            hint="Long-term care (nursing home, home health aide) is a common late-retirement cost. Turn this on to model it as a separate carveout that inflates annually. The amount and end year can be edited below when enabled."
+          />
+        </ARow>
         <div style={{ marginTop: 12 }}>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", fontWeight: 700, marginBottom: 8 }}>
             Other Expenses or One Time Obligations (HOA fees, subscriptions, etc. )
