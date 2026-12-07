@@ -74,6 +74,7 @@ import { expectedReturn, SP500, BONDS, INFL } from "./engine/expectedReturn.js";
 import { resolveGlidepathSwitchAge, glidepathEquityWeight, glidepathEqPct } from "./engine/glidepath.js";
 import { jobContributionsForYear, householdAnnualContribution, totalRetirementIncome } from "./engine/contributions.js";
 import { explainScore } from "./engine/explainScore.js";
+import { runSensitivity as computeSensitivity, runScenarios as computeScenarios } from "./engine/scenarioRuns.js";
 import { computeInitialWR } from "./engine/initialWR.js";
 import { buildConversionPlan, buildConversionLadder, buildWaterfallComparison } from "./engine/rothConversionPlan.js";
 import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCashFlowEvents, spendingSmileFactor, healthcareShockDraw, expectedHealthcareShock } from "./engine/expenses.js";
@@ -131,6 +132,13 @@ import { maxConversionUnderCap } from "./engine/maxConversionUnderCap";
 import { ANumInput, selectAllOnFocus } from "./planInputs/inputs";
 import { InfoModal, withAlpha } from "./InfoModal";
 export { SAMPLE_START_YEAR, SAMPLE_END_YEAR, MC_PATHS, MC_PATHS_LABEL, MC_PATH_MIN, MC_PATH_MAX, GK_FLOOR_DEFAULT_PCT, GK_CEILING_DEFAULT_PCT, withAlpha };
+
+// Idea 5/6 panels (Walkthrough: "what moves the plan most", "three scenarios").
+// Enough paths to see a real difference above the noise, few enough to stay
+// synchronous. One path count and one seed for every run inside a panel, or the
+// comparison measures the random draw instead of the parameter.
+const SENSITIVITY_PATHS = 500;
+const SENSITIVITY_SEED = 43;
 //#C0003
 /*#C0004*/
 /*#C0005*/
@@ -13175,45 +13183,51 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
     }, 0);
   }, []);
 
-  // Sensitivity analysis (Idea 6) — capped, static-first; engine implementation needed
+  // Sensitivity analysis (Idea 6). The engine owns the factors and the ranking;
+  // runMC is passed in as the runner, so this panel and the headline number come
+  // from the same simulation. One seed and one path count for every run.
   const runSensitivity = useCallback(() => {
     if (!mc) return;
     track("mc_sensitivity");
     setSensitivityRunning(true);
     setSensitivityResults(null);
     setTimeout(() => {
-      // Placeholder: in reality, ds41platform will implement this in the engine
-      // For now, show a mock result structure
-      const mockResults = [
-        { param: "Inflation (+1%)", baseRate: mc.rate, newRate: Math.max(0, mc.rate - 8), delta: -8 },
-        { param: "Cash return (+1%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 2), delta: +2 },
-        { param: "SS COLA (+1%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 3), delta: +3 },
-        { param: "Pre-retire equity (+5%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 4), delta: +4 },
-        { param: "Post-retire equity (+5%)", baseRate: mc.rate, newRate: Math.min(100, mc.rate + 5), delta: +5 },
-        { param: "Spending (+10%)", baseRate: mc.rate, newRate: Math.max(0, mc.rate - 12), delta: -12 },
-      ].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
-      setSensitivityResults(mockResults);
+      const p = paramsRef.current;
+      const planAge = p.endAge || 90;
+      const out = computeSensitivity({
+        baseParams: p,
+        runner: (pp, paths, seed) => runMC(pp, planAge, paths, seed, true),
+        paths: SENSITIVITY_PATHS,
+        seed: SENSITIVITY_SEED,
+      });
+      setSensitivityResults(out.factors.map((f) => ({ param: f.label, delta: f.deltaPp })));
       setSensitivityRunning(false);
     }, 0);
   }, [mc]);
 
-  // Three scenarios (Idea 5) — placeholder; engine impl pending ds41platform
+  // Three scenarios (Idea 5). The engine owns the three bundles; every run uses
+  // the same seed and path count so the three numbers are comparable.
   const runThreeScenarios = useCallback(() => {
     if (!mc) return;
     track("mc_three_scenarios");
     setThreeScenariosRunning(true);
     setThreeScenariosResults(null);
     setTimeout(() => {
-      // Placeholder: ds41platform will implement actual scenario runs
-      // Conservative: higher inflation, lower returns, higher spending
-      // Base: current params
-      // Aggressive: lower inflation, higher returns, lower spending
-      const mockResults = [
-        { name: "Conservative", rate: Math.max(0, mc.rate - 15), color: "var(--chart-1)", detail: "Higher inflation, lower returns" },
-        { name: "Base", rate: mc.rate, color: "var(--accent-teal)", detail: "Current assumptions" },
-        { name: "Aggressive", rate: Math.min(100, mc.rate + 10), color: "var(--positive)", detail: "Lower inflation, higher returns" },
-      ];
-      setThreeScenariosResults(mockResults);
+      const p = paramsRef.current;
+      const planAge = p.endAge || 90;
+      const rows = computeScenarios({
+        baseParams: p,
+        runner: (pp, paths, seed) => runMC(pp, planAge, paths, seed, true),
+        paths: SENSITIVITY_PATHS,
+        seed: SENSITIVITY_SEED,
+      });
+      const color = { conservative: "var(--chart-1)", base: "var(--accent-teal)", aggressive: "var(--positive)" };
+      const detail = {
+        conservative: "Hotter inflation, less stock, more spending",
+        base: "Your assumptions as entered",
+        aggressive: "Cooler inflation, more stock, less spending",
+      };
+      setThreeScenariosResults(rows.map((r) => ({ name: r.name, rate: r.ratePct, color: color[r.id], detail: detail[r.id] })));
       setThreeScenariosRunning(false);
     }, 0);
   }, [mc]);
@@ -14064,7 +14078,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   ))}
                 </div>
                 <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>
-                  Mock data — engine implementation pending (ds41platform lane)
+                  {SENSITIVITY_PATHS} paths per run, one fixed seed. Deltas are percentage points of success rate; below about 1 point they sit inside the sampling noise, and a plan at 99% has almost no room to move.
                 </div>
               </div>
             )}
@@ -14102,7 +14116,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   ))}
                 </div>
                 <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>
-                  Mock data — engine implementation pending (ds41platform lane)
+                  {SENSITIVITY_PATHS} paths per run, one fixed seed, so the three numbers are comparable. Below about 1 point, the gaps are sampling noise rather than a difference in the plan.
                 </div>
               </div>
             )}
