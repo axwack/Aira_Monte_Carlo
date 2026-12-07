@@ -20,7 +20,7 @@ export function SectionDisclaimer({ children, summary }) {
     >
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
         <span style={{ minWidth: 0 }}>
-          <strong style={{ color: "#fbbf24" }}>Not financial advice.</strong>{" "}
+          <strong style={{ color: "var(--warn-text, #fbbf24)" }}>Not financial advice.</strong>{" "}
           {summary || "Hypothetical model projections, not predictions. Consult a licensed professional before acting."}
         </span>
         <button
@@ -29,7 +29,7 @@ export function SectionDisclaimer({ children, summary }) {
           aria-expanded={open}
           style={{
             background: "none", border: "none", padding: 0, cursor: "pointer",
-            color: "#fbbf24", fontSize: "var(--fs-small)", fontWeight: 700, fontFamily: "var(--font-sans)",
+            color: "var(--warn-text, #fbbf24)", fontSize: "var(--fs-small)", fontWeight: 700, fontFamily: "var(--font-sans)",
             whiteSpace: "nowrap", textDecoration: "underline", textUnderlineOffset: 2,
           }}
         >

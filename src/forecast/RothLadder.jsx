@@ -275,6 +275,9 @@ const domLabel = isNoTaxState
   ? "No Tax State Move or Out of Country"
   : `${state} Domicile (with tax)`;
   const domColor = isNoTaxState ? "var(--positive)" : "var(--chart-3)";
+  // The dot is a fill and keeps the chart colour; the label is TEXT on the card
+  // ground, so it needs the -text variant (gold #c9a267 is 2.2:1 on Cool White).
+  const domTextColor = isNoTaxState ? "var(--positive)" : "var(--chart-3-text, var(--chart-3))";
   
   const modeLabels = {
       no_convert: "Off",
@@ -533,7 +536,7 @@ const modeDescs = {
         <span
           style={{ width: 8, height: 8, borderRadius: 4, background: domColor }}
         />
-        <span style={{ color: domColor, fontWeight: 700 }}>
+        <span style={{ color: domTextColor, fontWeight: 700 }}>
           Domicile: {domLabel}
         </span>
         <span style={{ color: "var(--text-faint)" }}>

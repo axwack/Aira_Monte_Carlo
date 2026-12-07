@@ -6100,7 +6100,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
             border: "1px solid rgba(251,191,36,0.22)", borderRadius: 6, padding: "8px 10px",
             marginBottom: 10, lineHeight: 1.5,
           }}>
-            <strong style={{ color: "#fbbf24" }}>Simplified schedule.</strong> This "{strategyLabel}" view uses
+            <strong style={{ color: "var(--warn-text, #fbbf24)" }}>Simplified schedule.</strong> This "{strategyLabel}" view uses
             one blended growth rate for your whole portfolio, not the real per-account draws the
             Sourcing section above uses — and it never models a Roth conversion (Roth Conv. always
             reads $0 here). Its Fed/State Tax figures ARE borrowed from the Sourcing section's real
@@ -6204,7 +6204,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
                         return (
                           <InfoModal
                             title="Why Portfolio End differs this year"
-                            accent="#fbbf24"
+                            accent="var(--warn-text, #fbbf24)"
                             trigger={
                               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontWeight: 400, whiteSpace: "nowrap" }}>
                                 {delta >= 0 ? "+" : "−"}{fmtDollar(Math.abs(delta))} vs Sourcing
@@ -6608,7 +6608,7 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
                 style={{
                   background: active ? "var(--tint-sky-500-18)" : "var(--row-highlight)",
                   border: `1px solid ${active ? "#0ea5e9" : "var(--tint-white-10)"}`,
-                  color: active ? "#0ea5e9" : "var(--text-secondary)",
+                  color: active ? "var(--sky-text, #0ea5e9)" : "var(--text-secondary)",
                   borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", cursor: "pointer", fontWeight: active ? 600 : 400,
                 }}
               >{opt.label}</button>
@@ -7890,6 +7890,10 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
   const [showInputs, setShowInputs] = useState(false);
   const [showGaps, setShowGaps] = useState(false);
 
+  // Age-by-age percentile bands for the "Median Run, Illustrative" table.
+  // eslint-disable-next-line no-restricted-properties -- array-wide render of an age-by-age table; no single-age selector can replace this
+  const medianRunPcts = mc && mc.pcts ? mc.pcts : null;
+
   //#C0700
   const effRetireAge = effectiveRetireAge(params.retireAge, params.currentAge);
   const accPhase = effRetireAge > params.currentAge
@@ -8030,7 +8034,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         if (!ex.drivers.length) return null;
         const tone = {
           risk:  { fg: "var(--chart-1)", tag: "Biggest risk" },
-          watch: { fg: "#fdba74", tag: "Worth knowing" },
+          watch: { fg: "var(--warn-soft, #fdba74)", tag: "Worth knowing" },
           good:  { fg: "var(--positive)", tag: "Working for you" },
         };
         return (
@@ -8061,9 +8065,9 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
 
 
 
-      {/* Median Run, Illustrative (Idea 7) */}
-      // eslint-disable-next-line no-restricted-properties — array-wide render of age-by-age percentile table; no single-age selector can replace this
-      const medianRunPcts = mc && mc.pcts ? mc.pcts : null;
+      {/* Median Run, Illustrative (Idea 7). The array it reads is hoisted to the
+          top of this component: a const declared here is JSX text, not a
+          statement, so the render threw "medianRunPcts is not defined". */}
       {medianRunPcts && (
         <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: 16, scrollMarginTop: 16 }}>
           <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 12 }}>
@@ -8695,7 +8699,7 @@ export function NetWorthTab({ p, mc, inf, real }) {
           <div style={{
             marginTop: 8, padding: "10px 12px", borderRadius: 8,
             background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-            fontSize: "var(--fs-small)", color: "#fdba74", lineHeight: 1.55,
+            fontSize: "var(--fs-small)", color: "var(--warn-soft, #fdba74)", lineHeight: 1.55,
           }}>
             <strong>The line stops at age {lastDataAge}.</strong> The last Monte Carlo run covers
             ages {p.retireAge}–{lastDataAge}, not through {planAge}, so ages {lastDataAge + 1}–{planAge} are
@@ -9276,7 +9280,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
                     onClick={() => setShowRestore(true)}
                     style={{
                       marginTop: 6, background: "rgba(13,148,136,0.18)",
-                      border: "1px solid var(--tint-sky-45)", color: "var(--accent-teal)",
+                      border: "1px solid var(--tint-sky-45)", color: "var(--accent-text, var(--accent-teal))",
                       borderRadius: 6, padding: "5px 12px", fontSize: "var(--fs-label)",
                       fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
                     }}
@@ -10762,7 +10766,7 @@ function AssumptionsPanel({ values, onChange }) {
           <div style={{
             marginTop: 8, padding: "10px 12px", borderRadius: 8,
             background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-            fontSize: "var(--fs-small)", color: "#fdba74", lineHeight: 1.55,
+            fontSize: "var(--fs-small)", color: "var(--warn-soft, #fdba74)", lineHeight: 1.55,
           }}>
             <strong>Legacy setting — now identical to 'From taxable'.</strong> This option used to
             pay conversion tax from an unlimited outside pot the simulation never tracked, which
@@ -11007,7 +11011,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               <div style={{
                 marginTop: 4, padding: "10px 12px", borderRadius: 8,
                 background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-                fontSize: "var(--fs-small)", color: "#fdba74", lineHeight: 1.55,
+                fontSize: "var(--fs-small)", color: "var(--warn-soft, #fdba74)", lineHeight: 1.55,
               }}>
                 <strong>Not yet modelled past your retirement.</strong> Your spouse keeps working until
                 you are {Math.round(spouseStopOnPrimaryClock)}, but AiRA currently stops all
@@ -11165,7 +11169,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                       style={{
                         background: (sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.18)" : "transparent",
                         border: `1px solid ${(sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.55)" : "#1e3a5f"}`,
-                        color: (sp.firstToDie || "spouse") === val ? "#fdba74" : "var(--text-secondary)",
+                        color: (sp.firstToDie || "spouse") === val ? "var(--warn-soft, #fdba74)" : "var(--text-secondary)",
                         borderRadius: 6, padding: "5px 12px", fontSize: "var(--fs-label)", cursor: "pointer", fontWeight: 700,
                       }}
                     >{lbl}</button>
@@ -11233,7 +11237,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
 
                     <div style={{
                       margin: "-8px 0 16px", padding: "10px 12px", borderRadius: 8, fontSize: "var(--fs-small)", lineHeight: 1.6,
-                      background: "rgba(251,146,60,0.09)", border: "1px solid rgba(251,146,60,0.3)", color: "#fdba74",
+                      background: "rgba(251,146,60,0.09)", border: "1px solid rgba(251,146,60,0.3)", color: "var(--warn-soft, #fdba74)",
                     }}>
                       <strong>
                         {firstDeathHeadline(primarySurvives, deathAtYourAge, survAgeAtDeath)}
@@ -14153,14 +14157,22 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 8 }}>
                   Each scenario re-runs Monte Carlo with a different parameter set.
                 </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {/* Three rows, not three columns. The sidebar is ~315px, so at
+                    120px a card wrapped the third onto its own row and the
+                    comparison stopped reading as a comparison; at three equal
+                    columns the rate split across two lines instead. Name and
+                    rate on one line, the assumptions underneath. */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {threeScenariosResults.map((s, i) => (
-                    <div key={i} style={{ flex: 1, minWidth: 120, padding: 8, background: "var(--row-highlight)", border: "1px solid var(--tint-white-08)", borderRadius: 6 }}>
-                      <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: s.color || "var(--text-primary)" }}>{s.name}</div>
-                      <div style={{ fontSize: "var(--fs-body)", fontFamily: "var(--font-mono)", color: "var(--text-primary)", marginTop: 4 }}>
-                        {s.rate}% success
+                    <div key={i} style={{ padding: "7px 10px", background: "var(--row-highlight)", border: "1px solid var(--tint-white-08)", borderRadius: 6 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                        <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: s.color || "var(--text-primary)" }}>{s.name}</span>
+                        <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)", whiteSpace: "nowrap" }}>
+                          {s.rate}%{" "}
+                          <span style={{ fontFamily: "var(--font-sans)", fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>success</span>
+                        </span>
                       </div>
-                      <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginTop: 2 }}>
+                      <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginTop: 3 }}>
                         {s.detail}
                       </div>
                     </div>

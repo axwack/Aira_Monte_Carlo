@@ -183,16 +183,32 @@ html[data-theme="brand"] {
   /* Data palette: red is the bad colour, one red only. */
   --chart-1: #b4322a;
   --chart-2: #0f62fe;
-  --chart-3: #c9a267;
+  /* Chart 3 is used for bars AND for text in this app (tax rows, phase labels).
+     On Cool White the gold fill is 2.2:1 as type, so the brand step is the
+     limit-text gold. Bars stay legible; text becomes readable. */
+  --chart-3: #7f6028;
   --chart-4: #3a4358;
-  --chart-5: #14a3a0;
+  /* Chart 5 is the 75th-percentile series AND a text colour (fan legend, bucket
+     rows, the LIVE tag). The teal fill is 2.9:1 as type on Cool White, so the
+     brand step is the lasts-text teal. */
+  --chart-5: #0b6f6d;
   --chart-6: #7f6028;
   --chart-7: #b4322a;
   --chart-8: #0f62fe;
   --chart-9: #525c70;
   --chart-10: #1f2638;
   --chart-11: #0b6f6d;
-}
+
+  /* Chart series used as TEXT (legend labels, callouts) needs a darker step:
+     the series fills above are meant for marks, not for 12px type. */
+  --chart-1-text: #b4322a;
+  --chart-3-text: #7f6028;
+
+  /* Sky-500 is the Pre-Tax account colour. As a pill label on Cool White it is
+     2.6:1, so text uses sky-700. */
+  --sky-text: #0369a1;
+  --warn-text: #8a6a2f;
+  --warn-soft: #7f6028;}
 
 /* Outcome line: shape, word and colour always travel together. */
 .outcome {
@@ -246,4 +262,11 @@ html[data-theme="brand"] .run-btn-scen:disabled {
   background: var(--natural-100);
   color: var(--natural-500);
   border-color: var(--natural-300);
+}
+
+/* Recharts prints each legend label in its series colour. The swatch already
+   carries that colour, so the label can afford to be readable: 12px sky-500 on
+   Cool White is 2.6:1. Scoped to the brand theme; dark keeps its legends. */
+html[data-theme="brand"] .recharts-legend-item-text {
+  color: var(--text-secondary) !important;
 }
