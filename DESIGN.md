@@ -102,8 +102,11 @@ As of 2026-12-07 that audit reports **zero failures on all five main tabs** in t
 - **`aira-brand-v2/tokens.json` (the video and print source of truth) is not in this repository.** The natural ramp
   and the corrected chart steps exist only in `public/brand-v2.css`; the other file needs the same values or the
   two will drift.
-- **The audit is not a committed test.** It is browser JS run by hand, so a regression is invisible until someone
-  runs it again. It should become a test.
+- **The DOM audit is still manual; the token rules are not.** `src/themeContrast.test.js` runs in CI and covers the
+  token layer: text tokens against both light grounds, the chart series this app paints as text, the banned
+  dark-ground literals, a ratchet on raw text colours, and rule scoping. What it cannot do is walk a rendered
+  page — jsdom resolves neither CSS variables nor layout — so the tab-by-tab sweep above stays a manual step when
+  a component's own colours change.
 - **Not yet swept:** modals other than `InfoModal` (Help, Year End), the Analysis sub-tabs, and the printable Report.
 - **The dark theme was not re-measured** with the same rigour. Its surfaces are translucent, and compositing them
   correctly needs a different approach than the light one.
@@ -116,3 +119,4 @@ As of 2026-12-07 that audit reports **zero failures on all five main tabs** in t
 | 2026-12-07 | Natural ramp added; `Run Sensitivity` and `Run Three Scenarios` moved to it, and their fills moved from inline styles into classes so `:hover` and `:disabled` work |
 | 2026-12-07 | `InfoModal` moved from a hard-coded `#0f1729` to `--card-bg-raised`; every dialog in the app inherited the bug |
 | 2026-12-07 | Contrast sweep: 11 failures fixed, `--chart-3` and `--chart-5` darkened at the token level |
+| 2026-12-07 | The token rules became `src/themeContrast.test.js`; it found seven `#fbbf24` uses in `about.js` on its first run |
