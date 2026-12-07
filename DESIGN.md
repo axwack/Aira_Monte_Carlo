@@ -61,6 +61,24 @@ block of ink.
 Semantic aliases: `--surface-natural`, `--surface-natural-raised`, `--border-natural`, `--text-on-natural`,
 `--text-on-natural-muted`, and the secondary-button pair `--btn-alt-bg / --btn-alt-ink / --btn-alt-border`.
 
+### Form chrome and chart axes
+
+The app's inputs, selects and chart axes were built dark-first: 169 hard-coded uses of `#0d1b2a` / `#0a1628`
+(ground), `#1e3a5f` (border, axis stroke) and `#e2e8f0` (ink). All of them now read a token with the dark value as
+the fallback, so the dark theme is unchanged and the brand theme gets:
+
+| Token | Value | Use |
+|---|---|---|
+| `--field-bg` | `#ffffff` | input, select and textarea ground |
+| `--field-border` | `#d5dbe5` | their border, and chart axis lines |
+| `--field-ink` | `#1f2638` | their text |
+| `--field-accent` | `#0b6f6d` | accent text inside a field |
+| `--chart-axis` | `#c3cbd8` | Recharts axis stroke |
+| `--pretax-fill` | `#0ea5e9` | the Pre-Tax stacked bar |
+
+`var()` also works inside an SVG presentation attribute (`stroke="var(--chart-axis)"`), which is why the axis
+lines could be tokenised rather than left as literals. Verified in a browser, not assumed.
+
 ### Chart series that double as text
 
 `--chart-3` and `--chart-5` are used for bars **and** for type in this app, so the brand maps them to their
@@ -107,6 +125,9 @@ As of 2026-12-07 that audit reports **zero failures on all five main tabs** in t
   dark-ground literals, a ratchet on raw text colours, and rule scoping. What it cannot do is walk a rendered
   page — jsdom resolves neither CSS variables nor layout — so the tab-by-tab sweep above stays a manual step when
   a component's own colours change.
+- **The remaining 91 raw text colours.** The dark-ground chrome is tokenised, but other one-off colours
+  (`#0ea5e9` sky, `#c084fc` purple, assorted greens) are still literals. The test ratchets the count so it cannot
+  grow; it does not shrink it.
 - **Not yet swept:** modals other than `InfoModal` (Help, Year End), the Analysis sub-tabs, and the printable Report.
 - **The dark theme was not re-measured** with the same rigour. Its surfaces are translucent, and compositing them
   correctly needs a different approach than the light one.
@@ -120,3 +141,4 @@ As of 2026-12-07 that audit reports **zero failures on all five main tabs** in t
 | 2026-12-07 | `InfoModal` moved from a hard-coded `#0f1729` to `--card-bg-raised`; every dialog in the app inherited the bug |
 | 2026-12-07 | Contrast sweep: 11 failures fixed, `--chart-3` and `--chart-5` darkened at the token level |
 | 2026-12-07 | The token rules became `src/themeContrast.test.js`; it found seven `#fbbf24` uses in `about.js` on its first run |
+| 2026-12-07 | 169 dark-ground form-chrome literals tokenised, plus 13 SVG axis strokes; a scoped `!important` rule themes any control the inline styles miss |

@@ -780,13 +780,13 @@ export function RecoveryLinkModal({ url, expiresAt, onClose }) {
         background: "rgba(15,23,42,0.98)", border: "1px solid rgba(94,234,212,0.35)",
         borderRadius: 14, padding: "24px 22px", maxWidth: 520, width: "100%",
       }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: "#5eead4", marginBottom: 8 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: "var(--field-accent, #5eead4)", marginBottom: 8 }}>
           🔑 Save your recovery link
         </div>
         <div style={{ fontSize: 12.5, color: "#94a3b8", lineHeight: 1.6, marginBottom: 14 }}>
           AiRA has no accounts or passwords, so your credits are tied to <strong>this browser</strong>.
           This link is how you get them back if you clear your browser data, switch browsers, or move
-          to a new computer. <strong style={{ color: "#e2e8f0" }}>Bookmark it or email it to yourself now</strong> —
+          to a new computer. <strong style={{ color: "var(--field-ink, #e2e8f0)" }}>Bookmark it or email it to yourself now</strong> —
           we cannot show it to you again later if you lose access to this browser.
         </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
@@ -795,7 +795,7 @@ export function RecoveryLinkModal({ url, expiresAt, onClose }) {
             value={url}
             onFocus={(e) => e.target.select()}
             style={{
-              flex: 1, background: "#0a1628", border: "1px solid #1e3a5f", color: "#5eead4",
+              flex: 1, background: "var(--field-bg, #0a1628)", border: "1px solid var(--field-border, #1e3a5f)", color: "var(--field-accent, #5eead4)",
               borderRadius: 6, padding: "6px 8px", fontSize: 11, fontFamily: "monospace",
             }}
           />
@@ -891,7 +891,7 @@ export function RestoreAccessModal({ onClose, onRestored }) {
   };
 
   const field = {
-    width: "100%", background: "#0a1628", border: "1px solid #1e3a5f", color: "#e2e8f0",
+    width: "100%", background: "var(--field-bg, #0a1628)", border: "1px solid var(--field-border, #1e3a5f)", color: "var(--field-ink, #e2e8f0)",
     borderRadius: 6, padding: "8px 10px", fontSize: 12, fontFamily: "monospace",
   };
 
@@ -904,7 +904,7 @@ export function RestoreAccessModal({ onClose, onRestored }) {
         background: "rgba(15,23,42,0.98)", border: "1px solid rgba(94,234,212,0.35)",
         borderRadius: 14, padding: "24px 22px", maxWidth: 560, width: "100%",
       }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: "#5eead4", marginBottom: 8 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: "var(--field-accent, #5eead4)", marginBottom: 8 }}>
           🔑 Restore your credits on this device
         </div>
 
@@ -931,7 +931,7 @@ export function RestoreAccessModal({ onClose, onRestored }) {
               borderRadius: 8, padding: "10px 12px", marginBottom: 14,
               fontSize: 12, color: "#cbd5e1", lineHeight: 1.7,
             }}>
-              <strong style={{ color: "#e2e8f0" }}>To move credits to this device:</strong>
+              <strong style={{ color: "var(--field-ink, #e2e8f0)" }}>To move credits to this device:</strong>
               <div>1. Open AiRA on the computer where your credits already work.</div>
               <div>2. Action Plan tab → click <strong>🔑 recovery link</strong> → Copy.</div>
               <div>3. Paste it below. (Or just open that link in this browser.)</div>
@@ -1001,7 +1001,7 @@ export function CreditPackModal({ onClose }) {
         minWidth:     340,
         maxWidth:     420,
       }}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0", marginBottom: 6 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: "var(--field-ink, #e2e8f0)", marginBottom: 6 }}>
           Buy AiRA Credits
         </div>
         <div style={{ fontSize: 12, color: "#64748b", marginBottom: 20, lineHeight: 1.5 }}>
@@ -1043,7 +1043,7 @@ export function CreditPackModal({ onClose }) {
             }}
           >
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--field-ink, #e2e8f0)" }}>
                 {pack.label}
                 {pack.highlight && (
                   <span style={{ marginLeft: 8, fontSize: 10, color: "#a78bfa", fontWeight: 700 }}>

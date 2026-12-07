@@ -132,7 +132,12 @@ describe("no dark-ground colour comes back as a bare literal", () => {
   // the brand theme: 1.6:1, 1.7:1, 1.6:1, 1.2:1, and a navy dialog ground.
   // They may still appear as a FALLBACK inside var(--token, #hex) — that is
   // exactly how the dark theme keeps its values — but never as the value.
-  const BANNED = ["#fbbf24", "#fdba74", "#4ade80", "#059669"];
+  const BANNED = [
+    // dark-ground type
+    "#fbbf24", "#fdba74", "#4ade80", "#059669",
+    // dark-ground form chrome, tokenised on 2026-12-07
+    "#0d1b2a", "#0a1628", "#1e3a5f", "#e2e8f0", "#5eead4",
+  ];
   // The billing admin panel is an internal surface that is always dark, and is
   // never rendered under the brand palette. Allowed, on the record.
   const INTERNAL = ["src/billing/admin-panel.js"];
@@ -160,11 +165,12 @@ describe("no dark-ground colour comes back as a bare literal", () => {
   });
 
   test("the count of raw text colours does not grow", () => {
-    // 118 occurrences today (counted as matches, not lines). This is a ratchet,
-    // not a target: replace one with a token and lower the number. It exists so
-    // a new `color: "#ff9a00"` has to be paid for, which is the only way the
-    // remaining ones ever go down.
-    const RATCHET = 118;
+    // 91 occurrences today (counted as matches, not lines) — down from 118 when
+    // the dark-ground form chrome was tokenised. This is a ratchet, not a
+    // target: replace one with a token and lower the number. It exists so a new
+    // `color: "#ff9a00"` has to be paid for, which is the only way the rest ever
+    // go down.
+    const RATCHET = 91;
     const pattern = /color\s*:\s*"#[0-9a-fA-F]{3,8}"/g;
     const count = sourceFiles().reduce((n, file) => n + (fs.readFileSync(file, "utf8").match(pattern) || []).length, 0);
     expect(count).toBeLessThanOrEqual(RATCHET);

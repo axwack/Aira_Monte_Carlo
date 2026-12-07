@@ -571,7 +571,7 @@ const PRINT_CSS = `
     font-size: var(--fs-body); font-weight: 700; font-family: var(--font-sans);
   }
   .aira-print-controls .pr-btn-print { background: #0d9488; color: #fff; }
-  .aira-print-controls .pr-btn-close { background: #334155; color: #e2e8f0; }
+  .aira-print-controls .pr-btn-close { background: #334155; color:var(--field-ink,#e2e8f0); }
   .pr-report-wrap { position: relative; max-width: 800px; margin: 0 auto; }
   .print-report.pr-blurred {
     filter: blur(7px);
@@ -585,7 +585,7 @@ const PRINT_CSS = `
   }
   .pr-unlock-card {
     background: rgba(15,23,42,0.97); border: 1px solid var(--card-border);
-    border-radius: 14px; padding: 28px 32px; text-align: center; color: #e2e8f0;
+    border-radius: 14px; padding: 28px 32px; text-align: center; color:var(--field-ink,#e2e8f0);
     font-family: var(--font-sans); box-shadow: 0 8px 40px rgba(0,0,0,0.5);
     max-width: 320px;
   }
@@ -604,7 +604,7 @@ const PRINT_CSS = `
   }
   .pr-btn-unlock-secondary {
     margin-top: 8px; background: transparent; border: 1px solid rgba(255,255,255,0.2);
-    color: #e2e8f0; border-radius: 8px; padding: 8px 18px; font-size: 12px; cursor: pointer;
+    color:var(--field-ink,#e2e8f0); border-radius: 8px; padding: 8px 18px; font-size: 12px; cursor: pointer;
   }
   .pr-unlock-error { color: #f87171; font-size: 11px; margin-top: 8px; }
   .print-report {

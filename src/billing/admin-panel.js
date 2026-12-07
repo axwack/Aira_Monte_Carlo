@@ -140,7 +140,7 @@ const S = {
     width: 420, maxHeight: "80vh", overflowY: "auto",
     background: "rgba(10,14,26,0.97)", border: "1px solid rgba(139,92,246,0.4)",
     borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
-    fontFamily: "monospace", fontSize: 12, color: "#e2e8f0",
+    fontFamily: "monospace", fontSize: 12, color: "var(--field-ink, #e2e8f0)",
   },
   header: {
     background: "rgba(139,92,246,0.15)", borderBottom: "1px solid rgba(139,92,246,0.25)",
@@ -151,7 +151,7 @@ const S = {
   label: { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 3 },
   input: {
     width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)",
-    borderRadius: 6, padding: "6px 8px", color: "#e2e8f0", fontSize: 12, outline: "none",
+    borderRadius: 6, padding: "6px 8px", color: "var(--field-ink, #e2e8f0)", fontSize: 12, outline: "none",
     boxSizing: "border-box",
   },
   btn: (color = "#7c3aed") => ({
@@ -437,7 +437,7 @@ function RestoreLinkSection({ secret, disabled }) {
               value={result.url}
               onFocus={e => e.target.select()}
               style={{
-                flex: 1, background: "#0a1628", border: "1px solid #1e3a5f", color: "#5eead4",
+                flex: 1, background: "var(--field-bg, #0a1628)", border: "1px solid var(--field-border, #1e3a5f)", color: "var(--field-accent, #5eead4)",
                 borderRadius: 6, padding: "4px 8px", fontSize: 10, fontFamily: "monospace",
               }}
             />

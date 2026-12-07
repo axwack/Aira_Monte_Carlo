@@ -208,7 +208,17 @@ html[data-theme="brand"] {
      2.6:1, so text uses sky-700. */
   --sky-text: #0369a1;
   --warn-text: #8a6a2f;
-  --warn-soft: #7f6028;}
+  --warn-soft: #7f6028;
+
+  /* Form controls and chart chrome. Every dark-ground literal in src now reads
+     var(--token, <its old dark value>), so those fallbacks keep the dark theme
+     byte-for-byte and these values do the work when the palette flips. */
+  --field-bg: #ffffff;
+  --field-border: #d5dbe5;
+  --field-ink: #1f2638;
+  --field-accent: #0b6f6d;
+  --chart-axis: #c3cbd8;
+  --pretax-fill: #0ea5e9;}
 
 /* Outcome line: shape, word and colour always travel together. */
 .outcome {

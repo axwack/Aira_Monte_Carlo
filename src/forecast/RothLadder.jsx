@@ -772,7 +772,7 @@ const modeDescs = {
           : 0;
 
         const inputStyle = {
-          width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f",
+          width: "100%", background: "var(--field-bg, #0d1b2a)", border: "1px solid var(--field-border, #1e3a5f)",
           color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)",
           fontFamily: "var(--font-mono)", textAlign: "right",
         };
@@ -1141,11 +1141,11 @@ const modeDescs = {
                 />
                 <XAxis
                   dataKey="yr"
-                  stroke="#1e3a5f"
+                  stroke="var(--chart-axis, #1e3a5f)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                 />
                 <YAxis
-                  stroke="#1e3a5f"
+                  stroke="var(--chart-axis, #1e3a5f)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                   tickFormatter={(v) => fmtDollar(v)}
                   width={MONEY_AXIS_WIDTH}
@@ -1372,17 +1372,17 @@ const modeDescs = {
                 />
                 <XAxis
                   dataKey="age"
-                  stroke="#1e3a5f"
+                  stroke="var(--chart-axis, #1e3a5f)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                 />
                 <YAxis
-                  stroke="#1e3a5f"
+                  stroke="var(--chart-axis, #1e3a5f)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                   tickFormatter={(v) => fmtDollar(v)}
                   width={MONEY_AXIS_WIDTH}
                 />
                 <Tooltip content={<Tip />} />
-                <Bar dataKey="pT" name="Pre-Tax" stackId="a" fill="#1e3a5f" />
+                <Bar dataKey="pT" name="Pre-Tax" stackId="a" fill="var(--pretax-fill, #1e3a5f)" />
                 <Bar
                   dataKey="ro"
                   name="Roth"
@@ -1456,11 +1456,11 @@ const modeDescs = {
                   />
                   <XAxis
                     dataKey="age"
-                    stroke="#1e3a5f"
+                    stroke="var(--chart-axis, #1e3a5f)"
                     tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                   />
                   <YAxis
-                    stroke="#1e3a5f"
+                    stroke="var(--chart-axis, #1e3a5f)"
                     tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                     tickFormatter={(v) => fmtDollar(v)}
                     width={MONEY_AXIS_WIDTH}
@@ -1579,8 +1579,8 @@ const modeDescs = {
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={taxChartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barCategoryGap="20%" barGap={2}>
                       <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-                      <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-                      <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+                      <XAxis dataKey="age" stroke="var(--chart-axis, #1e3a5f)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+                      <YAxis stroke="var(--chart-axis, #1e3a5f)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
                       <Tooltip content={<TaxYearTip />} />
                       <Bar dataKey="opt_fed"   stackId="opt" fill="var(--chart-8)"                name="OPT Federal" />
                       <Bar dataKey="opt_st"    stackId="opt" fill="var(--chart-3)"                name="OPT State" />
@@ -1625,8 +1625,8 @@ const modeDescs = {
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={incChartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barCategoryGap="20%" barGap={2}>
                       <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-                      <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-                      <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+                      <XAxis dataKey="age" stroke="var(--chart-axis, #1e3a5f)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+                      <YAxis stroke="var(--chart-axis, #1e3a5f)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
                       <Tooltip content={<IncYearTip />} />
                       <Bar dataKey="opt_ss"   stackId="opt" fill="var(--accent-teal)"                  name="OPT Social Sec." />
                       <Bar dataKey="opt_ab"   stackId="opt" fill="var(--accent-gold)"                  name="OPT Annuity" />
@@ -1677,8 +1677,8 @@ const modeDescs = {
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-                  <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-                  <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => (v * 100).toFixed(0) + "%"} width={36} />
+                  <XAxis dataKey="age" stroke="var(--chart-axis, #1e3a5f)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+                  <YAxis stroke="var(--chart-axis, #1e3a5f)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => (v * 100).toFixed(0) + "%"} width={36} />
                   <Tooltip content={<RateTip />} />
                   <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} />
                   <Line type="monotone" dataKey="OPT Rate" stroke="var(--positive)" strokeWidth={2} dot={false} />

@@ -267,11 +267,11 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
 <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
   <div style="background:rgba(96,165,250,0.07);border:1px solid rgba(96,165,250,0.2);border-radius:9px;padding:12px 14px">
     <div style="font-size:var(--fs-small);font-weight:700;color:var(--text-primary);margin-bottom:6px">Future dollars</div>
-    <div style="font-size:12px;color:#e2e8f0;line-height:1.65">The number that would actually print on a statement in that year. <strong>$3M at age 85 really is $3M on paper.</strong> Economists call this "nominal."</div>
+    <div style="font-size:12px;color:var(--field-ink,#e2e8f0);line-height:1.65">The number that would actually print on a statement in that year. <strong>$3M at age 85 really is $3M on paper.</strong> Economists call this "nominal."</div>
   </div>
   <div style="background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2);border-radius:9px;padding:12px 14px">
     <div style="font-size:var(--fs-small);font-weight:700;color:var(--text-primary);margin-bottom:6px">Today's dollars</div>
-    <div style="font-size:12px;color:#e2e8f0;line-height:1.65">That same money re-expressed as what it would buy <strong>right now</strong> — the only way to judge whether it's enough, since you already know what things cost today. Economists call this "real."</div>
+    <div style="font-size:12px;color:var(--field-ink,#e2e8f0);line-height:1.65">That same money re-expressed as what it would buy <strong>right now</strong> — the only way to judge whether it's enough, since you already know what things cost today. Economists call this "real."</div>
   </div>
 </div>
 
@@ -326,7 +326,7 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
     keywords: ["still funded","success rate","monte carlo","probability","chance of success","depletion"],
     body:  `<p class='help-lede'>The <strong>Still Funded</strong> column in the Age-by-Age Projection Bands table (Forecast tab, under the fan chart) answers one question per age: <em>in what share of the simulated futures did your accounts still have money at this age?</em></p><p class='help-p'>
           The Monte Carlo replays your exact plan through thousands of alternate market histories — same accounts, same spending rule, same taxes; only the year-by-year sequence of returns and inflation differs, each drawn from roughly a century of real S&amp;P 500, bond, and CPI data. If the table says <strong>96.5% at age 85</strong>, then in 96.5% of those simulated histories your portfolio was still positive at 85. The other <strong>3.5%</strong> are the histories where the portfolio hit zero at some age <em>at or before</em> 85 — the engine marks a path as failed in the first year its four buckets (cash, taxable, pre-tax, Roth) can't cover that year's spending plus taxes. Nearly all failures are <em>sequence-of-returns</em> cases: a 2000-style or 1970s-style stretch of bad markets in your first retirement years, when withdrawals from a shrinking portfolio do permanent damage.<br/><br/>
-          <strong style="color:#5eead4;">Two things the failure percentage does NOT mean</strong><br/>
+          <strong style="color:var(--field-accent,#5eead4);">Two things the failure percentage does NOT mean</strong><br/>
           • <strong>It is not a chance of having zero income.</strong> Social Security, rental, and pension income keep paying in every simulated path — they can't run out in the model. A "failed" path means living on those guaranteed streams alone from the failure age onward, with no portfolio to top them up. Whether that's a catastrophe or a survivable floor depends on how big your guaranteed income is relative to your spending.<br/>
           • <strong>It is not a literal forecast.</strong> It's conditional on the model's assumptions — that historical return patterns repeat in reassembled form, and that the spending rule is followed mechanically. Real retirees adapt. Guardrail strategies (Guyton-Klinger, Smart Waterfall) simulate some of that adaptation by trimming spending in bad markets; the failure paths are the ones where even those cuts weren't enough.<br/><br/>
           <strong style="color:var(--warn-text,#fbbf24);">How to read it alongside the percentile columns</strong><br/>
@@ -351,7 +351,7 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
           <strong style="color:var(--warn-text,#fbbf24);">Where it breaks: short retirements</strong><br/>
           When the <em>entire planning horizon</em> is 15 years (e.g. retire at 60, plan to 70), GK's longevity clause is active from day one. The safety brake never arms. If markets crash early, spending stays elevated, and the portfolio bleeds out. The paradoxical result: running a plan-to-70 scenario can show <em>lower</em> Monte Carlo success rates than the same setup with plan-to-87, even though the shorter retirement should be easier to fund.<br/><br/>
           We surfaced this empirically while testing the Plan-to-Age slider at 5.7% WR: plan-to-70 scored ~75% success while plan-to-87 scored ~92% — same money, same spending, only the horizon changed.<br/><br/>
-          <strong style="color:#5eead4;">AiRA's fix — Smart Waterfall hybrid</strong><br/>
+          <strong style="color:var(--field-accent,#5eead4);">AiRA's fix — Smart Waterfall hybrid</strong><br/>
           The Smart Waterfall strategy (default in Profile → Withdrawal) splits at the 15-year threshold:<br/>
           • <strong>yearsRemaining &gt; 15</strong> → use Guyton-Klinger guardrails (adaptive, can cut spending in bad markets)<br/>
           • <strong>yearsRemaining ≤ 15</strong> → use Bengen 4% rule (inflation-only, no portfolio reaction)<br/><br/>
@@ -370,7 +370,7 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
     title: "Withdrawal Plan — The Two Questions",
     keywords: ["withdrawal plan","which account first","how much to withdraw","sourcing","schedule"],
     body:  `<p class='help-lede'>The <strong>Withdrawal Plan</strong> tab is one tab with two collapsible sections.</p><p class='help-p'>They show the same underlying data through two different lenses — use them together, not as alternatives. The tax math is shared: both schedules use the same source-aware engine, so per-year fed/state tax agree.<br/><br/>
-          <strong style="color:#5eead4;">Section 1 — “Where does each year's spending come from?”</strong><br/>
+          <strong style="color:var(--field-accent,#5eead4);">Section 1 — “Where does each year's spending come from?”</strong><br/>
           Account-by-account sourcing. The engine walks the optimal order — cash → taxable brokerage → pre-tax (capped at your chosen bracket ceiling) → Roth last — and applies tax only where it's actually owed. Taxable-brokerage draws realize long-term capital gains on the growth portion (tracked with average-cost basis from your "Taxable cost basis %" profile setting), taxed at the 0/15/20% LTCG rates plus NIIT where applicable — not as ordinary income. Pre-tax draws stop at your bracket ceiling so you don't cross into a higher tier. Includes a Smart vs Naive (pretax-first) comparison showing how much tax the optimal ordering saves you, and flags landmines per year: SS torpedo, IRMAA triggered, RMDs active.<br/><br/>
           <strong style="color:var(--warn-text,#fbbf24);">Section 2 — “How does my chosen strategy pace spending year by year?”</strong><br/>
           Shows the trajectory of the <em>one</em> withdrawal strategy you've picked in Profile → Withdrawal. AiRA supports ten strategies (Guyton-Klinger, Fixed %, Vanguard Dynamic, VPW, CAPE, Kitces Ratcheting, Endowment, 1/N, 95% Rule, Risk-Based), but this view runs only the one selected. To compare two strategies, swap the selection in Profile and revisit this view — the schedule recomputes live.<br/><br/>
@@ -391,12 +391,12 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
 .ttm-label{font-size:var(--fs-small);font-weight:700;color:var(--text-muted);margin:1.2rem 0 .5rem}
 .ttm-acct-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:1.2rem}
 .ttm-acct-card{background:#182038;border-radius:9px;border:.5px solid rgba(96,165,250,0.12);padding:10px 12px}
-.ttm-acct-name{font-weight:700;font-size:12px;color:#e2e8f0;margin-bottom:4px}
+.ttm-acct-name{font-weight:700;font-size:12px;color:var(--field-ink,#e2e8f0);margin-bottom:4px}
 .ttm-acct-detail{font-size:var(--fs-small);color:#94a3b8;line-height:1.55}
 .ttm-scroll{overflow-x:auto;margin-bottom:1.2rem;border-radius:8px}
 .ttm-matrix{width:100%;border-collapse:collapse;min-width:480px}
 .ttm-matrix th{font-size:var(--fs-small);font-weight:400;color:#94a3b8;text-align:left;padding:6px 9px;border-bottom:1px solid rgba(96,165,250,0.12);white-space:nowrap}
-.ttm-matrix td{font-size:var(--fs-small);padding:6px 9px;border-bottom:.5px solid rgba(96,165,250,0.08);vertical-align:middle;color:#e2e8f0}
+.ttm-matrix td{font-size:var(--fs-small);padding:6px 9px;border-bottom:.5px solid rgba(96,165,250,0.08);vertical-align:middle;color:var(--field-ink,#e2e8f0)}
 .ttm-matrix tr:last-child td{border-bottom:none}
 .ttm-matrix .ttm-rl{font-weight:400;color:#94a3b8;font-size:var(--fs-small)}
 .ttm-matrix .ttm-col-tax{background:rgba(96,165,250,0.04)}
@@ -409,8 +409,8 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
 .ttm-rx{background:#3a0a0a;color:#f87171}
 .ttm-rn{background:#1e2d4d;color:#475569}
 .ttm-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.9rem}
-.ttm-flag{background:rgba(239,159,39,0.08);border:1px solid rgba(239,159,39,0.35);border-radius:7px;padding:9px 13px;margin-bottom:8px;font-size:var(--fs-small);color:#e2e8f0;line-height:1.6}
-.ttm-warn{background:rgba(226,75,74,0.08);border:1px solid rgba(226,75,74,0.35);border-radius:7px;padding:9px 13px;margin-bottom:8px;font-size:var(--fs-small);color:#e2e8f0;line-height:1.6}
+.ttm-flag{background:rgba(239,159,39,0.08);border:1px solid rgba(239,159,39,0.35);border-radius:7px;padding:9px 13px;margin-bottom:8px;font-size:var(--fs-small);color:var(--field-ink,#e2e8f0);line-height:1.6}
+.ttm-warn{background:rgba(226,75,74,0.08);border:1px solid rgba(226,75,74,0.35);border-radius:7px;padding:9px 13px;margin-bottom:8px;font-size:var(--fs-small);color:var(--field-ink,#e2e8f0);line-height:1.6}
 </style>
 <p class='help-lede'>How the IRS treats each dollar depending on where it lives — federal rules. State treatment varies; check your domicile.</p>
 
@@ -551,14 +551,14 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
     title: "Tax Drag Adjustment",
     keywords: ["tax drag","taxable account","dividends","capital gains","after-tax return","adjustment"],
     body:  `<p class='help-lede'><strong>What is tax drag?</strong> Every dollar you withdraw from a pre-tax account is taxed as ordinary income before you can spend it.</p><p class='help-p'> "Tax drag" is the gross-up factor AiRA applies so the after-tax cash you keep matches your stated annual spending. If your spend target is $80,000 and your effective drag is 10%, the engine pulls $88,000 from the portfolio so $80,000 lands in your pocket.<br/><br/>
-            <strong style="color:#e2e8f0;">Why it varies by year:</strong> Tax exposure isn't flat across retirement. The drag percentage rises in three stages:<br/>
+            <strong style="color:var(--field-ink,#e2e8f0);">Why it varies by year:</strong> Tax exposure isn't flat across retirement. The drag percentage rises in three stages:<br/>
             • <strong>Before Social Security claims</strong> — lowest drag. You're living off taxable / Roth draws with no SS income on the return.<br/>
             • <strong>SS started, before RMDs</strong> — moderate drag. SS becomes partially taxable; provisional-income math starts to bite.<br/>
             • <strong>RMD age and beyond</strong> — highest drag. Forced pre-tax withdrawals stack with SS taxation and IRMAA exposure.<br/><br/>
-            <strong style="color:#e2e8f0;">Filing status matters:</strong> Single filers see higher drag than MFJ at every stage — halved brackets and a halved standard deduction mean the same dollar of income hits a higher marginal rate sooner.<br/><br/>
-            <strong style="color:#e2e8f0;">Toggle ON (default):</strong> Realistic mode. Withdrawals are grossed up so the spend number you entered is the after-tax amount you actually get to use. This is what you should leave on for any plan you intend to act on.<br/><br/>
-            <strong style="color:#e2e8f0;">Toggle OFF:</strong> Pre-tax view. Useful for sanity-checking the underlying portfolio dynamics without tax noise, but it overstates how long your money lasts because Uncle Sam still takes his cut in real life.<br/><br/>
-            <strong style="color:#e2e8f0;">Note:</strong> This is the engine's <em>simplified</em> drag model for the high-level success-rate view. The detailed year-by-year withdrawal schedule (and the Roth conversion explorer) compute exact federal + state + IRMAA tax using full progressive brackets — not the drag approximation.</p>`,
+            <strong style="color:var(--field-ink,#e2e8f0);">Filing status matters:</strong> Single filers see higher drag than MFJ at every stage — halved brackets and a halved standard deduction mean the same dollar of income hits a higher marginal rate sooner.<br/><br/>
+            <strong style="color:var(--field-ink,#e2e8f0);">Toggle ON (default):</strong> Realistic mode. Withdrawals are grossed up so the spend number you entered is the after-tax amount you actually get to use. This is what you should leave on for any plan you intend to act on.<br/><br/>
+            <strong style="color:var(--field-ink,#e2e8f0);">Toggle OFF:</strong> Pre-tax view. Useful for sanity-checking the underlying portfolio dynamics without tax noise, but it overstates how long your money lasts because Uncle Sam still takes his cut in real life.<br/><br/>
+            <strong style="color:var(--field-ink,#e2e8f0);">Note:</strong> This is the engine's <em>simplified</em> drag model for the high-level success-rate view. The detailed year-by-year withdrawal schedule (and the Roth conversion explorer) compute exact federal + state + IRMAA tax using full progressive brackets — not the drag approximation.</p>`,
     source: "",
     verified: "",
   },
@@ -598,9 +598,9 @@ Your checking account for retirement. This is the money that pays your bills rig
 The bridge bucket. Bonds, balanced funds, dividend-paying stocks, REITs — conservative investments that can be liquidated safely when markets are down. When Bucket 1 runs low, you sell from here to refill it. Hold 5–10 years of spending here so you're never forced to touch Bucket 3 during a downturn. Target return: 3–5%. In AiRA, your taxable brokerage and pre-tax IRA default to Bucket 2.<br/><br/>
 <strong style="color:#10b981;">Bucket 3 — Long-Term Growth (10+ years)</strong><br/>
 The engine room. Stocks, ETFs, growth funds, international equity — assets that can drop 40% and you don't care, because you don't need this money for a decade or more. Target return: 6–8%. This is where your Roth IRA lives. Let it compound. In AiRA, Roth and HSA accounts default to Bucket 3.<br/><br/>
-<strong style="color:#e2e8f0;">Why it works:</strong> Sequence-of-returns risk — a crash in your first few years of retirement — is the biggest threat to a retirement plan. Buckets address it by ensuring you always have 1–2 years of cash on hand. You never sell stocks when they're down 40%. You wait, draw from cash, and refill when the market recovers.<br/><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">Why it works:</strong> Sequence-of-returns risk — a crash in your first few years of retirement — is the biggest threat to a retirement plan. Buckets address it by ensuring you always have 1–2 years of cash on hand. You never sell stocks when they're down 40%. You wait, draw from cash, and refill when the market recovers.<br/><br/>
 <strong style="color:var(--warn-text,#fbbf24);">What AiRA simulates, and what it leaves to you:</strong> Turning on <strong>Bucket investing</strong> (Withdrawal Plan → Account draw order) makes the simulation invest each bucket according to its tag — B1 grows at your cash rate, safe from a crash — and pass Bucket 2's yield across to Bucket 1 each year until Bucket 1 hits its target. The <em>refill protocol</em> — selling Bucket 3 to top up Bucket 1 after a good year, and holding off after a bad one — is guidance the Buckets tab gives you to act on, not something the simulation performs. Your draw order is unchanged by the setting.<br/><br/>
-<strong style="color:#e2e8f0;">An honest note on the numbers:</strong> Research by Michael Kitces (2014) found that a bucket strategy which avoids selling low but never <em>buys</em> low performs about the same as simply rebalancing a total-return portfolio every year — the discipline captures half the benefit, not both halves. Expect buckets to make a crash easier to live through rather than to produce a materially higher success rate. That behavioral value is real, and it is the honest reason to use them.</p>`,
+<strong style="color:var(--field-ink,#e2e8f0);">An honest note on the numbers:</strong> Research by Michael Kitces (2014) found that a bucket strategy which avoids selling low but never <em>buys</em> low performs about the same as simply rebalancing a total-return portfolio every year — the discipline captures half the benefit, not both halves. Expect buckets to make a crash easier to live through rather than to produce a materially higher success rate. That behavioral value is real, and it is the honest reason to use them.</p>`,
     source: "",
     verified: "",
   },
@@ -611,14 +611,14 @@ The engine room. Stocks, ETFs, growth funds, international equity — assets tha
     title: "Setting Up Your Buckets",
     keywords: ["bucket setup","refill","bucket targets","cash reserve","years of spending","allocation"],
     body:  `<p class='help-lede'>AiRA assigns each account to a bucket automatically based on account type, but you can override any assignment.</p><p class='help-p'><br/><br/>
-<strong style="color:#e2e8f0;">Default assignments:</strong><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">Default assignments:</strong><br/>
 • <strong style="color:#94a3b8;">Cash / Savings</strong> → Bucket 1 (your spending runway)<br/>
 • <strong style="color:var(--warn-text,#fbbf24);">Taxable Brokerage</strong> → Bucket 2 (sell here first when B1 runs low)<br/>
 • <strong style="color:#0ea5e9;">Pre-Tax IRA / 401(k)</strong> → Bucket 2 (bracket-limited draws)<br/>
 • <strong style="color:#a78bfa;">Roth IRA</strong> → Bucket 3 (last resort, let it grow)<br/>
 • <strong style="color:#34d399;">HSA</strong> → Bucket 3 (tax-free for medical, treat as growth)<br/><br/>
-<strong style="color:#e2e8f0;">To override:</strong> Go to <strong>Profile → Savings</strong>. Each account row has <strong>[B1] [B2] [B3]</strong> buttons. Click the button for the bucket you want that account assigned to. The button highlights when active.<br/><br/>
-<strong style="color:#e2e8f0;">Common override scenarios:</strong><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">To override:</strong> Go to <strong>Profile → Savings</strong>. Each account row has <strong>[B1] [B2] [B3]</strong> buttons. Click the button for the bucket you want that account assigned to. The button highlights when active.<br/><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">Common override scenarios:</strong><br/>
 • You hold bonds <em>inside</em> your Roth → reassign that Roth account to B2<br/>
 • You have a Solo 401(k) you want to keep as long-term growth → reassign to B3<br/>
 • You have a money market inside a taxable account → reassign to B1<br/><br/>
@@ -642,13 +642,13 @@ Act on this. The directive shows step-by-step which account to sell from, how mu
 &nbsp;&nbsp;<strong>Step 1</strong> — Sell from your taxable brokerage (0% LTCG if you're in a low bracket)<br/>
 &nbsp;&nbsp;<strong>Step 2</strong> — Withdraw from your pre-tax IRA / 401(k), limited to stay within your current bracket<br/>
 &nbsp;&nbsp;<strong>Step 3</strong> — Roth only as an emergency (never touch this if B2 has anything left)<br/><br/>
-<strong style="color:#e2e8f0;">Floor and target thresholds (adjustable in the Buckets tab):</strong><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">Floor and target thresholds (adjustable in the Buckets tab):</strong><br/>
 • B1 Floor = 1 year of planned spending (replenishment trigger)<br/>
 • B1 Target = your chosen years × annual spend (default 3 years)<br/>
 • B2 Floor = 5 years of spending (default)<br/>
 • B2 Target = max(your chosen years, SS-gap years) × annual spend<br/><br/>
-<strong style="color:#e2e8f0;">AiRA uses threshold-based replenishment, not sequential depletion.</strong> Some bucket calculators deplete B1 completely before touching B2. AiRA instead refills B1 from B2 before it runs dry — this is more tax-optimal because it lets you control the timing and tax bracket of each draw.<br/><br/>
-<strong style="color:#e2e8f0;">Tax guidance is live:</strong> The tax estimate in each step comes from AiRA's waterfall simulation — it uses your actual projected income in the first year of retirement to determine your marginal bracket and whether you're in the 0% LTCG zone.</p>`,
+<strong style="color:var(--field-ink,#e2e8f0);">AiRA uses threshold-based replenishment, not sequential depletion.</strong> Some bucket calculators deplete B1 completely before touching B2. AiRA instead refills B1 from B2 before it runs dry — this is more tax-optimal because it lets you control the timing and tax bracket of each draw.<br/><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">Tax guidance is live:</strong> The tax estimate in each step comes from AiRA's waterfall simulation — it uses your actual projected income in the first year of retirement to determine your marginal bracket and whether you're in the 0% LTCG zone.</p>`,
     source: "",
     verified: "",
   },
@@ -664,7 +664,7 @@ Act on this. The directive shows step-by-step which account to sell from, how mu
 <strong style="color:#818cf8;">AI insight</strong> — Gemini found something specific and quantitative to add for this card. The insight appears directly on the card face and in full detail when you open the card. Examples: the exact dollar amount you'd save by claiming SS at 70 vs 62 given your balance, the specific IRMAA threshold your projected MAGI is approaching, or the Roth conversion amount that fills your 12% bracket this year.<br/><br/>
 <strong style="color:#64748b;">AI reviewed</strong> — Gemini reviewed this card and agreed it is already comprehensive — there was nothing specific to add beyond what the rules engine already flagged. This confirms the card was not skipped.<br/><br/>
 Cards with no badge have not yet been reviewed by AI. Run AI again at any time to refresh — insights update based on your current profile and latest Monte Carlo run.<br/><br/>
-<strong style="color:#e2e8f0;">Note:</strong> AI analysis uses AiRA credits (powered by Google Gemini). Each run costs approximately 5 credits. Credits are deducted only after a successful response.</p>`,
+<strong style="color:var(--field-ink,#e2e8f0);">Note:</strong> AI analysis uses AiRA credits (powered by Google Gemini). Each run costs approximately 5 credits. Credits are deducted only after a successful response.</p>`,
     source: "",
     verified: "",
   },
@@ -675,7 +675,7 @@ Cards with no badge have not yet been reviewed by AI. Run AI again at any time t
     title: "Live Search — Real-Time Market & Tax Data",
     keywords: ["live search","real-time","market data","tax data","search","current rates"],
     body:  `<p class='help-lede'>The <strong style="color:#22d3ee;">Live Updates</strong> button on the Action Plan tab triggers a separate AI call that uses <strong>Google Search grounding</strong> — Gemini searches the web in real time before generating cards.</p><p class='help-p'>This is different from the standard AI analysis, which works entirely from your profile data.<br/><br/>
-<strong style="color:#e2e8f0;">What it searches for:</strong><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">What it searches for:</strong><br/>
 • Current IRS contribution limits (401k, IRA, HSA) and catch-up amounts<br/>
 • Federal tax bracket and standard deduction updates for the current year<br/>
 • Long-term capital gains thresholds and NIIT changes<br/>
@@ -685,8 +685,8 @@ Cards with no badge have not yet been reviewed by AI. Run AI again at any time t
 • Current 10-year Treasury yield and I-Bond rates<br/>
 • State-specific retirement income tax rules (based on your domicile)<br/>
 • SECURE 2.0 provisions taking effect this year<br/><br/>
-<strong style="color:#e2e8f0;">How to read Live cards:</strong> Each card carries a <strong style="color:#22d3ee;">LIVE</strong> badge and a source field showing which website or publication the data came from. Only cards with specific current numbers are created — if a search returns only general knowledge, no card is generated for that topic.<br/><br/>
-<strong style="color:#e2e8f0;">When to use it:</strong> Run Live Updates at the start of each year (after IRS announcements in November/December) or any time you suspect a tax law or benefit change may affect your plan. The standard AI analysis does not search the web — these two features complement each other.</p>`,
+<strong style="color:var(--field-ink,#e2e8f0);">How to read Live cards:</strong> Each card carries a <strong style="color:#22d3ee;">LIVE</strong> badge and a source field showing which website or publication the data came from. Only cards with specific current numbers are created — if a search returns only general knowledge, no card is generated for that topic.<br/><br/>
+<strong style="color:var(--field-ink,#e2e8f0);">When to use it:</strong> Run Live Updates at the start of each year (after IRS announcements in November/December) or any time you suspect a tax law or benefit change may affect your plan. The standard AI analysis does not search the web — these two features complement each other.</p>`,
     source: "",
     verified: "",
   },
