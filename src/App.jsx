@@ -88,6 +88,7 @@ import SectionHeader, { SECTION_TITLE_STYLE } from "./SectionHeader";
 import { parseNumericEntry } from "./parseNumericEntry";
 import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
 import { CollegeAnalysisBody } from "./forecast/CollegeReport";
+import { ProvenanceChip, ProvenanceContext, useProvenanceValue, createUserEdited, markUserEdited } from "./provenanceChip.jsx";
 import { buildCollegeAnalysis } from "./forecast/collegeAid";
 import DateField from "./DateField";
 import SpouseDobField from "./SpouseDobField";
@@ -10159,15 +10160,15 @@ function SavingsPanel({ values, onChange }) {
                     <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 6 }}>
                       Applies to your combined Taxable balance ({fmtDollar(catSum("taxable"))}) — not any single account above.
                     </div>
-                    <ARow label="Taxable cost basis" desc="Percent of your taxable brokerage balance that is cost basis (from your brokerage statement). The rest is unrealized gain — selling realizes it as LTCG income, taxed at 0/15/20% federal (plus state, plus NIIT above the MAGI threshold) and counted toward Social Security's provisional income and Medicare IRMAA.">
+                    <ARow label="Taxable cost basis" field="taxableBasisPct" desc="Percent of your taxable brokerage balance that is cost basis (from your brokerage statement). The rest is unrealized gain — selling realizes it as LTCG income, taxed at 0/15/20% federal (plus state, plus NIIT above the MAGI threshold) and counted toward Social Security's provisional income and Medicare IRMAA.">
                       <ANumInput value={values.taxableBasisPct ?? 70} onSet={(v) => onChange("taxableBasisPct", v)} min={0} max={100} step={5} suffix="%" />
                     </ARow>
                     {/*#C0807*/}
-                    <ARow label="Taxable annual yield" desc="Percent of your taxable brokerage balance assumed to be interest/dividend yield, taxed every year even if reinvested — the rest of its growth stays deferred until you sell, same as above. 0% (off) leaves your plan unchanged; a diversified stock+bond account is often 1.5–3%.">
+                    <ARow label="Taxable annual yield" field="taxableYieldPct" desc="Percent of your taxable brokerage balance assumed to be interest/dividend yield, taxed every year even if reinvested — the rest of its growth stays deferred until you sell, same as above. 0% (off) leaves your plan unchanged; a diversified stock+bond account is often 1.5–3%.">
                       <ANumInput value={values.taxableYieldPct ?? 0} onSet={(v) => onChange("taxableYieldPct", v)} min={0} max={10} step={0.5} suffix="%" />
                     </ARow>
                     {(values.taxableYieldPct ?? 0) > 0 && (
-                      <ARow label="— % of that yield taxed as ordinary income" desc="The rest of the yield above is taxed at qualified-dividend/LTCG rates instead. Interest (bonds, cash) is ordinary; qualified stock dividends get the lower rate — this is one blended split across your whole taxable balance, not per security.">
+                      <ARow label="— % of that yield taxed as ordinary income" field="taxableYieldOrdinaryPct" desc="The rest of the yield above is taxed at qualified-dividend/LTCG rates instead. Interest (bonds, cash) is ordinary; qualified stock dividends get the lower rate — this is one blended split across your whole taxable balance, not per security.">
                         <ANumInput value={values.taxableYieldOrdinaryPct ?? 50} onSet={(v) => onChange("taxableYieldOrdinaryPct", v)} min={0} max={100} step={5} suffix="%" />
                       </ARow>
                     )}
@@ -10229,7 +10230,7 @@ function AboutYouPanel({ values, onChange }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       {/*#C0809*/}
       <ACard title="Who You Are" accent="#0ea5e9" desc="Who you are. Your birthday is the input of record — age, D-Day and every accumulation year derive from it.">
-        <ARow label="Name" desc="Appears on the printable report and in the exported JSON filename (AiRA_Profile_&lt;name&gt;_YYYY-MM-DD.json). Not used in any calculation.">
+        <ARow label="Name" field="name" desc="Appears on the printable report and in the exported JSON filename (AiRA_Profile_&lt;name&gt;_YYYY-MM-DD.json). Not used in any calculation.">
           <input
             type="text"
             value={values.name || ""}
@@ -10250,10 +10251,10 @@ function AboutYouPanel({ values, onChange }) {
         >
           <AStateSelect value={values.stateOfResidence} onSet={(v) => onChange("stateOfResidence", v)} />
         </ARow>
-        <ARow label="Employer Start Date (Countdown to D-Day)" desc="Used for D-Day (Day of Retirement) progress bar (when you started your last job) and counting days until D-Day">
+        <ARow label="Employer Start Date (Countdown to D-Day)" field="employerStartDate" desc="Used for D-Day (Day of Retirement) progress bar (when you started your last job) and counting days until D-Day">
           <ADateInput value={values.employerStartDate} onSet={(v) => onChange("employerStartDate", v)} />
         </ARow>
-        <ARow label="Federal Filing Status" desc="Your marital status for federal taxes only — unrelated to the Solo Mode state-tax toggle. MFJ (married): $32,200 std deduction, wider brackets. Single (unmarried): $16,100 deduction, narrower brackets.">
+        <ARow label="Federal Filing Status" field="filingStatus" desc="Your marital status for federal taxes only — unrelated to the Solo Mode state-tax toggle. MFJ (married): $32,200 std deduction, wider brackets. Single (unmarried): $16,100 deduction, narrower brackets.">
           <select
             value={values.filingStatus || "mfj"}
             onChange={(e) => onChange("filingStatus", e.target.value)}
@@ -10264,7 +10265,7 @@ function AboutYouPanel({ values, onChange }) {
           </select>
         </ARow>
         {/*#C0810*/}
-        <ARow label="Include a spouse or partner" desc="Model two people instead of one. Turns on your spouse's own Social Security (their benefit, their claim age, survivor benefits) and lets their retirement contributions stop on their own retirement date. Off leaves your plan exactly as it is today.">
+        <ARow label="Include a spouse or partner" field="spouse.enabled" desc="Model two people instead of one. Turns on your spouse's own Social Security (their benefit, their claim age, survivor benefits) and lets their retirement contributions stop on their own retirement date. Off leaves your plan exactly as it is today.">
           <label style={{ display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: "var(--fs-label)", color: "var(--text-secondary)" }}>
             <input
               type="checkbox"
@@ -10317,14 +10318,24 @@ function AboutYouPanel({ values, onChange }) {
 }
 
 /*#C0811*/
-function ARow({ label, desc, children }) {
+function ARow({ label, desc, field, children }) {
+  // Provenance: "Your Input" once the user has typed into this field, else
+  // "Placeholder". Reads the shared map so call sites only pass the field path.
+  const edited = useProvenanceValue(field);
   return (
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 0", borderBottom:"1px solid var(--tint-white-06)" }}>
       <div>
         <div style={{ fontSize: "var(--fs-label)", color:"var(--text-primary)", fontWeight: 400 }}>{label}</div>
         {desc && <div style={{ fontSize: "var(--fs-label)", color:"var(--text-secondary)", marginTop:2 }}>{desc}</div>}
       </div>
-      <div style={{ marginLeft:16, flexShrink:0 }}>{children}</div>
+      <div style={{ marginLeft:16, flexShrink:0 }}>
+        {edited !== null && (
+          <div style={{ marginBottom: 4, display: "flex", justifyContent: "flex-end" }}>
+            <ProvenanceChip isEdited={edited} />
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }
@@ -10488,10 +10499,10 @@ function AssumptionsPanel({ values, onChange }) {
           Separate housing &amp; fixed obligations from core lifestyle spend. The MC engine adds each carveout to the portfolio draw automatically.
         </div>
         {/*#C0837*/}
-        <ARow label="Home / RE Annual Growth" desc="Annual appreciation rate applied to real estate values in the Net Worth projection.">
+        <ARow label="Home / RE Annual Growth" field="reGrowthRate" desc="Annual appreciation rate applied to real estate values in the Net Worth projection.">
           <ANumInput value={values.reGrowthRate} onSet={(v) => onChange("reGrowthRate", v)} min={0} max={10} step={0.5} suffix="%" />
         </ARow>
-        <ARow label="Housing type" desc="Own = mortgage P&amp;I drawn from portfolio until payoff. Rent = inflation-adjusted annual rent. None = housing already in core spend.">
+        <ARow label="Housing type" field="housingType" desc="Own = mortgage P&amp;I drawn from portfolio until payoff. Rent = inflation-adjusted annual rent. None = housing already in core spend.">
           <select
             value={values.housingType || "own"}
             onChange={(e) => onChange("housingType", e.target.value)}
@@ -10503,7 +10514,7 @@ function AssumptionsPanel({ values, onChange }) {
           </select>
         </ARow>
         {(values.housingType || "own") === "rent" && (
-          <ARow label="Annual rent" desc="Today's dollars — inflated each year in simulation">
+          <ARow label="Annual rent" field="annualRent" desc="Today's dollars — inflated each year in simulation">
             {/*#C0838*/}
             <ANumInput value={values.annualRent} onSet={(v) => onChange("annualRent", v)} min={0} max={MAX_MONEY_INPUT} step={500} />
           </ARow>
@@ -10582,7 +10593,7 @@ function AssumptionsPanel({ values, onChange }) {
           FAFSA / CSS College-Aid Protection — enter a year to cap Roth conversions during your child's college aid window. Leave blank to disable.
         </div>
         <div style={{ display: "flex", gap: 16, marginLeft: 4 }}>
-          <ARow label="FAFSA cap through year" desc="Cap conversions at 12% bracket through this year (FAFSA uses 2-yr prior income). Leave blank to skip.">
+          <ARow label="FAFSA cap through year" field="fafsaEndYear" desc="Cap conversions at 12% bracket through this year (FAFSA uses 2-yr prior income). Leave blank to skip.">
             <input
               type="number"
               value={values.fafsaEndYear || ""}
@@ -10593,7 +10604,7 @@ function AssumptionsPanel({ values, onChange }) {
                 onFocus={selectAllOnFocus}
               />
           </ARow>
-          <ARow label="CSS Profile cap through year" desc="Cap conversions at 22% bracket through this year (CSS Profile period). Leave blank to skip.">
+          <ARow label="CSS Profile cap through year" field="cssEndYear" desc="Cap conversions at 22% bracket through this year (CSS Profile period). Leave blank to skip.">
             <input
               type="number"
               value={values.cssEndYear || ""}
@@ -10606,7 +10617,7 @@ function AssumptionsPanel({ values, onChange }) {
           </ARow>
         </div>
         {/*#C0840*/}
-        <ARow label="Tax funding source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable / HSA / cash buckets — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
+        <ARow label="Tax funding source" field="taxFundingSource" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable / HSA / cash buckets — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
           <select
             value={values.taxFunding || "from_taxable"}
             onChange={(e) => onChange("taxFunding", e.target.value)}
@@ -10667,10 +10678,10 @@ function AssumptionsPanel({ values, onChange }) {
         >
           Monte Carlo Model Parameters
         </div>
-        <ARow label="Target Portfolio Value for Early Retirement" desc="This is your retirement goal. This is the number that answers, What number do I need to retire? What is my retirement $$$ where no matter what, I RETIRE!!.">
+        <ARow label="Target Portfolio Value for Early Retirement" field="earlyRetireTarget" desc="This is your retirement goal. This is the number that answers, What number do I need to retire? What is my retirement $$$ where no matter what, I RETIRE!!.">
           <ANumInput value={values.earlyRetireTarget} onSet={(v) => onChange("earlyRetireTarget", v)} min={0} max={MAX_MONEY_INPUT} step={50000} />
         </ARow>
-        <ARow label="Reassess Portfolio Target" desc="Portfolio value at which to start seriously planning exit. This number is a number where, if you hit this, would reconsider your target goal? This is a number that is a secondary decision. If you hit this, would you be ok with this goal if something caused a change in your plan,">
+        <ARow label="Reassess Portfolio Target" field="portfolioGoal" desc="Portfolio value at which to start seriously planning exit. This number is a number where, if you hit this, would reconsider your target goal? This is a number that is a secondary decision. If you hit this, would you be ok with this goal if something caused a change in your plan,">
           <ANumInput value={values.portfolioGoal} onSet={(v) => onChange("portfolioGoal", v)} min={0} max={MAX_MONEY_INPUT} step={50000} />
         </ARow>
         {/*#C0843*/}
@@ -10686,16 +10697,16 @@ function AssumptionsPanel({ values, onChange }) {
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>
           In each simulation year after the shock age, there is a random probability of a large one-time healthcare cost.
         </div>
-        <ARow label="Shock start age" desc="Age after which annual healthcare shocks can occur (default 72)">
+        <ARow label="Shock start age" field="hcShockAge" desc="Age after which annual healthcare shocks can occur (default 72)">
           <ANumInput value={values.hcShockAge} onSet={(v) => onChange("hcShockAge", v)} min={60} max={85} step={1} />
         </ARow>
-        <ARow label="Annual shock probability" desc="Chance of a shock in any given year (default 3.5%)">
+        <ARow label="Annual shock probability" field="hcProb" desc="Chance of a shock in any given year (default 3.5%)">
           <ANumInput value={values.hcProb} onSet={(v) => onChange("hcProb", v)} min={0} max={20} step={0.5} suffix="%" />
         </ARow>
-        <ARow label="Shock cost — minimum" desc="Low end of randomized healthcare shock cost (default $70,000)">
+        <ARow label="Shock cost — minimum" field="hcMin" desc="Low end of randomized healthcare shock cost (default $70,000)">
           <ANumInput value={values.hcMin} onSet={(v) => onChange("hcMin", v)} min={0} max={MAX_MONEY_INPUT} step={5000} />
         </ARow>
-        <ARow label="Shock cost — maximum" desc="High end of randomized healthcare shock cost (default $130,000)">
+        <ARow label="Shock cost — maximum" field="hcMax" desc="High end of randomized healthcare shock cost (default $130,000)">
           <ANumInput value={values.hcMax} onSet={(v) => onChange("hcMax", v)} min={0} max={MAX_MONEY_INPUT} step={5000} />
         </ARow>
       </ACard>
@@ -10713,7 +10724,7 @@ function AssumptionsPanel({ values, onChange }) {
       {/*#C0845*/}
       <ACard title="AI Assistant" accent="#c4b5fd" collapsible defaultOpen={false}
         desc="Optional. Bring your own free Gemini key to run AI analysis without spending AiRA credits.">
-        <ARow label="Gemini API Key" desc="Bring your own free key from Google AI Studio to unlock AI analysis.">
+        <ARow label="Gemini API Key" field="geminiApiKey" desc="Bring your own free key from Google AI Studio to unlock AI analysis.">
           <input
             type="password"
             value={values.geminiApiKey || ''}
@@ -10724,7 +10735,7 @@ function AssumptionsPanel({ values, onChange }) {
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ fontSize: "var(--fs-small)", color: "var(--chart-2)", marginLeft: 8 }}>Get free key →</a>
         </ARow>
         {/*#C0846*/}
-        <ARow label="AI Model" desc="Fetched live from Google using your key, so a model Google retires disappears from this list instead of failing mid-analysis.">
+        <ARow label="AI Model" field="geminiModel" desc="Fetched live from Google using your key, so a model Google retires disappears from this list instead of failing mid-analysis.">
           <select
             value={values.geminiModel || DEFAULT_GEMINI_MODEL}
             onChange={(e) => onChange('geminiModel', e.target.value)}
@@ -12829,13 +12840,28 @@ export default function AiRAForecaster() {
     return { ...BLANK_PROFILE };
   });
 
+  // User-edited tracking for provenance chips.
+  // When loading from localStorage, all fields start as "Your Input" (edited=true).
+  // For new profiles, all fields start as "Placeholder" (edited=false).
+  const [userEdited, setUserEdited] = useState(() => {
+    const saved = loadProfileFromLocal();
+    return createUserEdited(saved || BLANK_PROFILE, !!saved);
+  });
+
+  const markEdited = useCallback((path) => {
+    setUserEdited(prev => markUserEdited(prev, path));
+  }, []);
+
   const dismissWelcome = () => {
     setShowWelcome(false);
   };
 
   const updateAssumption = useCallback(
-    (key, val) => setAssumptions((prev) => ({ ...prev, [key]: val, ...(key === "dob" ? { dobIsEstimate: false } : {}) })),
-    []
+    (key, val) => {
+      setAssumptions((prev) => ({ ...prev, [key]: val, ...(key === "dob" ? { dobIsEstimate: false } : {}) }));
+      markEdited(key);
+    },
+    [markEdited]
   );
 
   //#C0956
@@ -13220,6 +13246,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   }
 
   return (
+    <ProvenanceContext.Provider value={userEdited}>
     <NavContext.Provider value={navigateToTab}><LeverContext.Provider value={focusLever}>
     <>
       <style>{CSS}</style>
@@ -14543,6 +14570,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
       )}
     </>
     </LeverContext.Provider></NavContext.Provider>
+    </ProvenanceContext.Provider>
   );
 }
 
