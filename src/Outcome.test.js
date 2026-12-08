@@ -49,40 +49,39 @@ describe("Outcome wording", () => {
     expect(outcomeFor(0.86).word).toBe("Lasts");
   });
 
-  test("72 renders Tight", () => {
-    expect(outcomeFor(72).text).toBe("Tight: 72 of 100");
-    expect(outcomeFor(72).shape).toBe("▬");
-    expect(outcomeFor(72).word).toBe("Tight");
+  test("0.72 renders Tight", () => {
+    expect(outcomeFor(0.72).text).toBe("Tight: 72 of 100");
+    expect(outcomeFor(0.72).shape).toBe("▬");
+    expect(outcomeFor(0.72).word).toBe("Tight");
   });
 
-  test("41 renders Runs Out", () => {
-    expect(outcomeFor(41).text).toBe("Runs Out in 41 of 100");
-    expect(outcomeFor(41).shape).toBe("▼");
-    expect(outcomeFor(41).word).toBe("Runs Out");
+  test("0.41 success renders the failing runs, not the successes", () => {
+    expect(outcomeFor(0.41).text).toBe("Runs Out in 59 of 100");
+    expect(outcomeFor(0.41).shape).toBe("▼");
+    expect(outcomeFor(0.41).word).toBe("Runs Out");
   });
 
-  test("fractions and percentages agree", () => {
-    expect(outcomeFor(0.41)).toEqual(outcomeFor(41));
-    expect(outcomePercent(0.86)).toBe(86);
-    expect(outcomePercent(86)).toBe(86);
+  test("1% success is not read as 100%", () => {
+    expect(outcomePercent(0.01)).toBe(1);
+    expect(outcomeFor(0.01).text).toBe("Runs Out in 99 of 100");
+    expect(renderToText(<Outcome rate={0.41} totalRuns={3000} />)).toContain("Runs Out in 1770 of 3000");
   });
-
   test("out-of-range and invalid input is handled, not rendered", () => {
-    expect(outcomeFor(140).count).toBe(100);
-    expect(outcomeFor(-3).count).toBe(0);
+    expect(outcomeFor(1.4).count).toBe(100);
+    expect(outcomeFor(-0.03).count).toBe(0);
     expect(outcomeFor(undefined)).toBeNull();
     expect(outcomeFor("nope")).toBeNull();
   });
 
   test("no state ever says guaranteed", () => {
     for (let pct = 0; pct <= 100; pct++) {
-      const o = outcomeFor(pct);
+      const o = outcomeFor(pct / 100);
       expect(o.text.toLowerCase()).not.toContain("guaranteed");
     }
   });
 
   test("every state carries a shape and a word, so colour is never alone", () => {
-    [outcomeFor(95), outcomeFor(75), outcomeFor(5)].forEach((o) => {
+    [outcomeFor(0.95), outcomeFor(0.75), outcomeFor(0.05)].forEach((o) => {
       expect(o.shape.length).toBeGreaterThan(0);
       expect(o.word.length).toBeGreaterThan(0);
     });
@@ -101,7 +100,7 @@ describe("Outcome component", () => {
   });
 
   test("totalRuns scales the count without changing the band", () => {
-    const text = renderToText(<Outcome rate={86} totalRuns={3000} />);
+    const text = renderToText(<Outcome rate={0.86} totalRuns={3000} />);
     expect(text).toContain("Lasts in 2580 of 3000 Runs");
   });
 });
