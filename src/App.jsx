@@ -6880,9 +6880,9 @@ const LTC_YEARS = 3;
 //#C0655
 function stressRateColor(rate) {
   if (rate == null) return "var(--text-muted)";
-  if (rate >= 0.85) return "var(--lasts-fill)";    // "Lasts"
-  if (rate >= 0.70) return "var(--tight-fill)";    // "Tight"
-  return "var(--out-fill)";                        // "Runs Out"
+  if (rate >= 0.85) return "var(--lasts-fill, var(--positive))";    // "Lasts"
+  if (rate >= 0.70) return "var(--tight-fill, var(--accent-gold))";    // "Tight"
+  return "var(--out-fill, var(--chart-1))";                      // "Runs Out"
 }
 
 //#C0657
@@ -7048,7 +7048,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
         const withDeath = est.base;
         const without   = est.noDeath;
         const pp        = (withDeath - without) * 100;      //#C0675
-        const col       = pp <= -10 ? "var(--out-fill)" : pp <= -3 ? "var(--tight-fill)" : "var(--lasts-fill)";
+        const col       = pp <= -10 ? "var(--out-fill, var(--negative))" : pp <= -3 ? "var(--tight-fill, var(--accent-gold))" : "var(--lasts-fill, var(--positive))";
         const whoDies   = p.spouse?.firstToDie === "primary" ? "your" : "your spouse's";
         return (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 10, marginBottom: 12 }}>
@@ -7096,7 +7096,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
                   {s.label}
                 </div>
                 <div style={{ margin: "4px 0 2px" }}>
-                  <Outcome rate={rate == null ? null : rate * 100} />
+                  <Outcome rate={rate} />
                 </div>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 4, margin: "3px 0 1px" }}>
                   <span style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color, fontFamily: "var(--font-mono)", lineHeight: 1 }}>
