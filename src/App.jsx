@@ -16,7 +16,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ---------------------------------------------------------------------
-ADDITIONAL TERMS (Dual Licensing):
+ADDITIONAL TERMS (Dual Licensing):nppm
 If the terms of the AGPL v3 are incompatible with your use of the software, 
 alternative commercial licensing terms are available. 
 Please contact us in the feedback section of the app for proprietary licensing options 
@@ -96,6 +96,8 @@ import BudgetEditor, { budgetLinesToCsv, lineError } from "./planInputs/BudgetEd
 import { NavContext, GoStep } from "./NavContext";
 import CheckpointsPanel from "./forecast/CheckpointsPanel";
 import HelpPage from "./HelpPage";
+import ScenarioTrio from "./forecast/ScenarioTrio";
+import { runScenarios } from "./engine/scenarioRuns";
 import Outcome from "./Outcome";
 import { INCOME_LABELS } from "./engine/incomeLabels";
 import { bucketColor } from "./engine/bucketColors";
@@ -6971,6 +6973,8 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
     setTimeout(() => {
       const out = { base: runMC(p, endAge, STRESS_QUICK_PATHS, 7, true).rate };
       scenarios.forEach((s) => { out[s.id] = s.run(STRESS_QUICK_PATHS, 7).rate; });
+      out.trio = runScenarios({ baseParams: p, paths: STRESS_QUICK_PATHS, seed: 7,
+        runner: (pp, paths, seed) => runMC(pp, endAge, paths, seed, true) });
       //#C0670
       out.noDeath = authoredDeath
         ? runMC({ ...p, spouse: { ...p.spouse, deathAge: null } }, endAge, STRESS_QUICK_PATHS, 7, true).rate
@@ -7075,6 +7079,8 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
           </div>
         );
       })()}
+
+      <ScenarioTrio rows={est?.trio} hasSpendingSchedule={!!p.spSchedule?.length} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 10 }}>
         {scenarios.map((s) => {
