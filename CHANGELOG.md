@@ -2,7 +2,21 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
-## Unreleased (since 1.3.0): Tax Room limits, IRMAA fixes, FAFSA, billing
+## 1.3.2 — Three Scenarios, College Pass, readable light theme
+
+- NEW: Stress test shows Conservative, Base and Aggressive side by side, filled by Quick check.
+- NEW: College Pass ($29 for 365 days) and a /pricing page. The College tab has a preview for visitors without it.
+- NEW: Opt-in light theme (add ?theme=brand to the address). The dark theme stays the default.
+- CHANGED: Stress cards say Lasts, Tight or Runs Out with a count of runs.
+- CHANGED: College tab is shorter, each child can be deleted, and "How This Works" is a dialog.
+- CHANGED: Licence is AGPL-3.0 with a published commercial option.
+- FIXED: College aid: need is capped at cost of attendance; asset exclusions, student share and Pell tiers applied; college years capped.
+- FIXED: ACA premiums are applied in both scenarios, and survivors are aged correctly.
+- FIXED: Action Plan and AI answers quote the withdrawal rate at the retirement date.
+- FIXED: Fields, dialogs and warnings that were unreadable in the light theme.
+- FIXED (billing): two AI requests at once could spend the same credits.
+
+## 1.3.1 — Tax Room limits, IRMAA fixes, FAFSA, billing
 
 - NEW: Tax Room can cap a Roth conversion by income or by tax. "Stop At Income (AGI)" keeps adjusted gross income, conversion included, under a number you enter. "Max Tax To Pay" (the old cash field, still defaulting to your cash) caps the tax. The suggestion fills your target bracket and stops at the first limit, and says which one stopped it.
 - NEW: Tax Room FAFSA estimate. Tick "Child In College" to see how much the conversion raises the Student Aid Index for the aid year two years out (2026 income counts for 2028-29). Uses the federal 2027-28 formula; CSS Profile schools use their own.

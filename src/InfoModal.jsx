@@ -40,7 +40,7 @@ export function InfoModal({ title, children, accent = "var(--chart-2)", trigger,
         ref={(el) => { if (el && !el.contains(document.activeElement)) el.focus(); }}
         onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } }}
         onClick={e => e.stopPropagation()}
-        style={{ outline:"none", background:"#0f1729", border:`1px solid ${withAlpha(accent, "44")}`, borderRadius:12,
+        style={{ outline:"none", background:"var(--card-bg-raised)", border:`1px solid ${withAlpha(accent, "44")}`, borderRadius:12,
           padding:28, maxWidth, width:"100%", boxShadow:"0 24px 60px var(--tint-black-60)",
           maxHeight: "calc(100vh - 48px)", display: "flex", flexDirection: "column" }}
       >

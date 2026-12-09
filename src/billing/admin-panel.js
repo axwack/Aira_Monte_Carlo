@@ -138,9 +138,9 @@ const S = {
   overlay: {
     position: "fixed", bottom: 80, right: 20, zIndex: 99990,
     width: 420, maxHeight: "80vh", overflowY: "auto",
-    background: "rgba(10,14,26,0.97)", border: "1px solid rgba(139,92,246,0.4)",
+    background: "var(--card-bg-raised)", border: "1px solid rgba(139,92,246,0.4)",
     borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
-    fontFamily: "monospace", fontSize: 12, color: "#e2e8f0",
+    fontFamily: "monospace", fontSize: 12, color: "var(--text-primary)",
   },
   header: {
     background: "rgba(139,92,246,0.15)", borderBottom: "1px solid rgba(139,92,246,0.25)",
@@ -151,7 +151,7 @@ const S = {
   label: { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 3 },
   input: {
     width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)",
-    borderRadius: 6, padding: "6px 8px", color: "#e2e8f0", fontSize: 12, outline: "none",
+    borderRadius: 6, padding: "6px 8px", color: "var(--text-primary)", fontSize: 12, outline: "none",
     boxSizing: "border-box",
   },
   btn: (color = "#7c3aed") => ({
@@ -164,7 +164,7 @@ const S = {
     marginTop: 6, padding: "7px 10px", borderRadius: 6, fontSize: 11, lineHeight: 1.5,
     background: ok ? "rgba(52,211,153,0.08)" : "rgba(248,113,113,0.08)",
     border: `1px solid ${ok ? "rgba(52,211,153,0.25)" : "rgba(248,113,113,0.25)"}`,
-    color: ok ? "#6ee7b7" : "#fca5a5", wordBreak: "break-all",
+    color: ok ? "var(--positive)" : "var(--negative)", wordBreak: "break-all",
   }),
   section: {
     borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 10, marginTop: 10,
@@ -437,7 +437,7 @@ function RestoreLinkSection({ secret, disabled }) {
               value={result.url}
               onFocus={e => e.target.select()}
               style={{
-                flex: 1, background: "#0a1628", border: "1px solid #1e3a5f", color: "#5eead4",
+                flex: 1, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--accent-teal)",
                 borderRadius: 6, padding: "4px 8px", fontSize: 10, fontFamily: "monospace",
               }}
             />
@@ -459,7 +459,7 @@ function RestoreLinkSection({ secret, disabled }) {
 
 function CustomerCard({ customer }) {
   const disputed  = customer.status === "disputed";
-  const statusCol = disputed ? "#fca5a5" : customer.status === "active" ? "#6ee7b7" : "#fbbf24";
+  const statusCol = disputed ? "var(--negative)" : customer.status === "active" ? "var(--positive)" : "var(--accent-gold)";
   const rows = [
     ["Customer",  customer.stripe_customer_id],
     ["Email",     customer.email || "—"],
@@ -479,7 +479,7 @@ function CustomerCard({ customer }) {
           <div style={{ width: 74, flexShrink: 0, color: "#64748b" }}>{k}</div>
           <div style={{
             flex: 1, wordBreak: "break-all",
-            color: k === "Status" ? statusCol : "#e2e8f0",
+            color: k === "Status" ? statusCol : "var(--text-primary)",
             fontWeight: k === "Status" || k === "Credits" ? 700 : 400,
           }}>{v}</div>
         </div>
@@ -512,11 +512,11 @@ function TxnTable({ txns }) {
         <tbody>
           {txns.map(t => (
             <tr key={t.id}>
-              <td style={{ ...cell, color: "#94a3b8", whiteSpace: "nowrap" }}>
+              <td style={{ ...cell, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                 {fmtEpoch(t.created_at)}
                 <div style={{ color: "#475569", fontSize: 9.5 }}>{fmtAgo(t.created_at)}</div>
               </td>
-              <td style={{ ...cell, color: "#cbd5e1" }}>
+              <td style={{ ...cell, color: "var(--text-secondary)" }}>
                 {t.type}
                 {t.stripe_session_id && (
                   <div style={{ color: "#475569", fontSize: 9, wordBreak: "break-all" }}>
@@ -526,7 +526,7 @@ function TxnTable({ txns }) {
               </td>
               <td style={{
                 ...cell, textAlign: "right", fontWeight: 700, whiteSpace: "nowrap",
-                color: Number(t.amount) > 0 ? "#6ee7b7" : Number(t.amount) < 0 ? "#fca5a5" : "#64748b",
+                color: Number(t.amount) > 0 ? "var(--positive)" : Number(t.amount) < 0 ? "var(--negative)" : "#64748b",
               }}>
                 {Number(t.amount) > 0 ? "+" : ""}{Number(t.amount ?? 0).toLocaleString()}
               </td>
@@ -623,7 +623,7 @@ function LocalStateSection() {
         <button onClick={clearAll} style={S.btn("#991b1b")}>Clear JWT + balance</button>
         <button onClick={clearAdminCfg} style={S.btn("#7f1d1d")}>Forget saved secret</button>
       </div>
-      {msg && <div style={{ marginTop: 6, fontSize: 11, color: "#94a3b8" }}>{msg}</div>}
+      {msg && <div style={{ marginTop: 6, fontSize: 11, color: "var(--text-muted)" }}>{msg}</div>}
     </div>
   );
 }

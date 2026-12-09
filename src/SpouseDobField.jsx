@@ -8,9 +8,9 @@ function localTodayIso() {
 }
 
 const INPUT_STYLE = {
-  background: "#0d1b2a",
-  border: "1px solid #1e3a5f",
-  color: "#e2e8f0",
+  background: "var(--bg-base)",
+  border: "1px solid var(--card-border)",
+  color: "var(--text-primary)",
   borderRadius: 6,
   padding: "5px 8px",
   fontSize: "var(--fs-label)",

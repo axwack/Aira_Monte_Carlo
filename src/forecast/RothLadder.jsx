@@ -83,7 +83,7 @@ const TaxYearTip = ({ active, payload, label }) => {
         <tfoot>
           <tr style={{ borderTop: "2px solid var(--tint-white-10)" }}>
             <td style={{ paddingTop: 5, fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)" }}>Total</td>
-            <td style={{ paddingTop: 5, textAlign: "right", fontSize: "var(--fs-label)", fontWeight: 700, paddingLeft: 12, color: delta > 0 ? "var(--chart-3)" : delta < 0 ? "var(--positive)" : "var(--text-secondary)" }}>{N(oTotal)}</td>
+            <td style={{ paddingTop: 5, textAlign: "right", fontSize: "var(--fs-label)", fontWeight: 700, paddingLeft: 12, color: delta > 0 ? "var(--accent-gold)" : delta < 0 ? "var(--positive)" : "var(--text-secondary)" }}>{N(oTotal)}</td>
             <td style={{ paddingTop: 5, textAlign: "right", fontSize: "var(--fs-label)", fontWeight: 700, paddingLeft: 8, color: "var(--text-secondary)" }}>{N(cTotal)}</td>
           </tr>
         </tfoot>
@@ -274,7 +274,7 @@ const state = params.stateOfResidence || "NJ";   //#C0498
 const domLabel = isNoTaxState
   ? "No Tax State Move or Out of Country"
   : `${state} Domicile (with tax)`;
-  const domColor = isNoTaxState ? "var(--positive)" : "var(--chart-3)";
+  const domColor = isNoTaxState ? "var(--positive)" : "var(--accent-gold)";
   
   const modeLabels = {
       no_convert: "Off",
@@ -582,7 +582,7 @@ const modeDescs = {
           <div className="ml">Lifetime Tax Delta</div>
           <div
             className="mv"
-            style={{ color: taxD > 0 ? "var(--chart-3)" : "var(--positive)", fontSize: "var(--fs-h2)" }}
+            style={{ color: taxD > 0 ? "var(--accent-gold)" : "var(--positive)", fontSize: "var(--fs-h2)" }}
           >
             {taxD > 0 ? "+" : ""}
             {fmtDollar(Math.abs(taxD))}
@@ -769,7 +769,7 @@ const modeDescs = {
           : 0;
 
         const inputStyle = {
-          width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f",
+          width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)",
           color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)",
           fontFamily: "var(--font-mono)", textAlign: "right",
         };
@@ -1006,7 +1006,7 @@ const modeDescs = {
                       <td style={{ fontFamily: "var(--font-mono)" }}>{fmtN(top)}</td>
                       <td style={{ color: room > 0 ? "var(--text-primary)" : "var(--text-faint)", fontFamily: "var(--font-mono)" }}>{fmtN(room)}</td>
                       <td style={{ color: "var(--chart-1)", fontFamily: "var(--font-mono)" }}>{fmtN(tax.fedInc)}</td>
-                      <td style={{ color: stateBr ? "var(--chart-3)" : "var(--positive)", fontFamily: "var(--font-mono)" }}>{fmtN(tax.stInc)}</td>
+                      <td style={{ color: stateBr ? "var(--accent-gold)" : "var(--positive)", fontFamily: "var(--font-mono)" }}>{fmtN(tax.stInc)}</td>
                       <td style={{ color: "var(--chart-1)", fontFamily: "var(--font-mono)", fontWeight: 700 }}>{fmtN(tax.total)}</td>
                       <td style={{ color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}>
                         {room > 0 ? ((tax.total / room) * 100).toFixed(1) + "%" : "—"}
@@ -1138,11 +1138,11 @@ const modeDescs = {
                 />
                 <XAxis
                   dataKey="yr"
-                  stroke="#1e3a5f"
+                  stroke="var(--card-border)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                 />
                 <YAxis
-                  stroke="#1e3a5f"
+                  stroke="var(--card-border)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                   tickFormatter={(v) => fmtDollar(v)}
                   width={MONEY_AXIS_WIDTH}
@@ -1240,7 +1240,7 @@ const modeDescs = {
                     <td style={{ color: isPast ? "#334155" : "var(--text-muted)" }}>{fmtDollar(r.pTStart || 0)}</td>
                     <td style={{ color: isPast ? "#334155" : isPinned ? "var(--accent-gold)" : "var(--text-primary)", fontWeight: isPinned ? 700 : 400 }}>{fmtDollar(r.conv)}</td>
                     <td style={{ color: isPast ? "#334155" : "var(--chart-1)" }}>{fmtDollar(r.fedT)}</td>
-                    <td style={{ color: isPast ? "#334155" : isNoTaxState ? "var(--positive)" : "var(--chart-3)" }}>
+                    <td style={{ color: isPast ? "#334155" : isNoTaxState ? "var(--positive)" : "var(--accent-gold)" }}>
                       {isNoTaxState ? "$0" : fmtDollar(r.stT)}
                     </td>
                     <td
@@ -1296,7 +1296,7 @@ const modeDescs = {
                   </td>
                   <td
                     style={{
-                      color: isNoTaxState ? "var(--positive)" : "var(--chart-3)",
+                      color: isNoTaxState ? "var(--positive)" : "var(--accent-gold)",
                       fontWeight: 700,
                     }}
                   >
@@ -1369,17 +1369,17 @@ const modeDescs = {
                 />
                 <XAxis
                   dataKey="age"
-                  stroke="#1e3a5f"
+                  stroke="var(--card-border)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                 />
                 <YAxis
-                  stroke="#1e3a5f"
+                  stroke="var(--card-border)"
                   tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                   tickFormatter={(v) => fmtDollar(v)}
                   width={MONEY_AXIS_WIDTH}
                 />
                 <Tooltip content={<Tip />} />
-                <Bar dataKey="pT" name="Pre-Tax" stackId="a" fill="#1e3a5f" />
+                <Bar dataKey="pT" name="Pre-Tax" stackId="a" fill="var(--card-border)" />
                 <Bar
                   dataKey="ro"
                   name="Roth"
@@ -1453,11 +1453,11 @@ const modeDescs = {
                   />
                   <XAxis
                     dataKey="age"
-                    stroke="#1e3a5f"
+                    stroke="var(--card-border)"
                     tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                   />
                   <YAxis
-                    stroke="#1e3a5f"
+                    stroke="var(--card-border)"
                     tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
                     tickFormatter={(v) => fmtDollar(v)}
                     width={MONEY_AXIS_WIDTH}
@@ -1576,8 +1576,8 @@ const modeDescs = {
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={taxChartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barCategoryGap="20%" barGap={2}>
                       <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-                      <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-                      <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+                      <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+                      <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
                       <Tooltip content={<TaxYearTip />} />
                       <Bar dataKey="opt_fed"   stackId="opt" fill="var(--chart-8)"                name="OPT Federal" />
                       <Bar dataKey="opt_st"    stackId="opt" fill="var(--chart-3)"                name="OPT State" />
@@ -1603,7 +1603,7 @@ const modeDescs = {
                       {ltRow("var(--chart-1)", "IRMAA Surcharges", opt.cIrmaa || 0, cur.cIrmaa || 0)}
                       <tr style={{ borderTop: "2px solid var(--tint-white-10)", background: "var(--card-bg)" }}>
                         <td style={{ padding: "6px 8px", fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)" }}>Total</td>
-                        <td style={{ padding: "6px 8px", textAlign: "right", fontSize: "var(--fs-label)", fontWeight: 700, color: taxD > 0 ? "var(--chart-3)" : "var(--positive)" }}>{fmtDollar(opt.cTax)}</td>
+                        <td style={{ padding: "6px 8px", textAlign: "right", fontSize: "var(--fs-label)", fontWeight: 700, color: taxD > 0 ? "var(--accent-gold)" : "var(--positive)" }}>{fmtDollar(opt.cTax)}</td>
                         <td style={{ padding: "6px 8px", textAlign: "right", fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-secondary)" }}>{fmtDollar(cur.cTax)}</td>
                       </tr>
                     </tbody>
@@ -1622,8 +1622,8 @@ const modeDescs = {
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={incChartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barCategoryGap="20%" barGap={2}>
                       <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-                      <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-                      <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+                      <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+                      <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
                       <Tooltip content={<IncYearTip />} />
                       <Bar dataKey="opt_ss"   stackId="opt" fill="var(--accent-teal)"                  name="OPT Social Sec." />
                       <Bar dataKey="opt_ab"   stackId="opt" fill="var(--accent-gold)"                  name="OPT Annuity" />
@@ -1674,8 +1674,8 @@ const modeDescs = {
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-                  <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-                  <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => (v * 100).toFixed(0) + "%"} width={36} />
+                  <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+                  <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => (v * 100).toFixed(0) + "%"} width={36} />
                   <Tooltip content={<RateTip />} />
                   <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} />
                   <Line type="monotone" dataKey="OPT Rate" stroke="var(--positive)" strokeWidth={2} dot={false} />
