@@ -16,7 +16,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ---------------------------------------------------------------------
-ADDITIONAL TERMS (Dual Licensing):nppm
+ADDITIONAL TERMS (Dual Licensing):
 If the terms of the AGPL v3 are incompatible with your use of the software, 
 alternative commercial licensing terms are available. 
 Please contact us in the feedback section of the app for proprietary licensing options 
@@ -143,10 +143,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.3.2";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Changes to MAGI, Website Glossary and IRMAA Caps`;
-export const BUILD_TIME = "2026-12-01T12:00:00Z";
+export const BUILD_TAG = `v${APP_VERSION} - Three Scenarios, College Pass and readable light theme`;
+export const BUILD_TIME = "2026-12-09T01:38:08Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
@@ -485,21 +485,21 @@ const ANALOGUES = [
     text: "Not flipping three heads in a row",
     stat: "87.5%",
     emoji: "",
-    color: "#6ee7b7",
+    color: "var(--positive)",
   },
   {
     min: 85,
     text: "A U.S. high-school freshman graduating on time",
     stat: "≈87%",
     emoji: "",
-    color: "#6ee7b7",
+    color: "var(--positive)",
   },
   {
     min: 85,
     text: "No ace showing up in two dealt cards",
     stat: "≈85%",
     emoji: "🃏",
-    color: "#6ee7b7",
+    color: "var(--positive)",
   },
   {
     min: 80,
@@ -2741,7 +2741,7 @@ const CSS = `
      it. minmax(0,1fr) removes that content-based floor so .main is held to
      the track's actual size and its own overflow rules (below) take over. */
   .layout { display:grid; grid-template-columns:340px minmax(0, 1fr); height:calc(100vh - 56px); overflow:hidden; }
-  .sidebar { border-right:1px solid var(--tint-white-08); padding:14px 12px; overflow-y:auto; background:rgba(10,15,30,0.78); display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+  .sidebar { border-right:1px solid var(--tint-white-08); padding:14px 12px; overflow-y:auto; background:var(--bg-base); display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
   .sb-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:var(--radius-card); padding:13px 12px; }
   .sb-title { font-size:var(--fs-label); font-weight:700; color:var(--text-muted); margin:0 0 10px; }
   .sl-row { display:flex; flex-direction:column; gap:6px; margin-bottom:13px; }
@@ -2750,7 +2750,7 @@ const CSS = `
   .sl-nudge-btn:active:not(:disabled) { transform:scale(0.94); }
   .sl-nudge-btn:disabled { opacity:0.22; cursor:not-allowed; }
   /* The value cell is now an editable input (typed entry can exceed the slider max). */
-  .sl-val-input { width:auto; min-width:70px; max-width:120px; text-align:center; background:rgba(15,23,42,0.65); border:1px solid var(--tint-white-12); border-radius:5px; padding:2px 6px; cursor:text; }
+  .sl-val-input { width:auto; min-width:70px; max-width:120px; text-align:center; background:var(--bg-base); border:1px solid var(--tint-white-12); border-radius:5px; padding:2px 6px; cursor:text; }
   .sl-val-input:hover { border-color:rgba(255,255,255,0.22); background:var(--tint-white-08); }
   .sl-val-input:focus { outline:none; border-color:var(--positive); background:rgba(90,209,240,0.12); color:var(--text-primary); box-shadow:0 0 0 2px var(--tint-sky-25); }
   .sl-label { font-size:12px; color:var(--text-secondary); font-weight:700; }
@@ -2783,7 +2783,7 @@ const CSS = `
      so this changes nothing for ordinary block boxes — it only removes the
      content-based floor for the specific flex/grid items that have one. */
   .main * { min-width:0; }
-  .flag-w { border-left:3px solid var(--accent-gold); background:var(--bg-warning); padding:7px 12px; font-size:12px; color:#fde68a; border-radius:0 8px 8px 0; margin-bottom:4px; font-weight:400; }
+  .flag-w { border-left:3px solid var(--accent-gold); background:var(--bg-warning); padding:7px 12px; font-size:12px; color:var(--accent-gold); border-radius:0 8px 8px 0; margin-bottom:4px; font-weight:400; }
   .flag-i { border-left:3px solid #38bdf8; background:rgba(56,189,248,0.08); color:#bae6fd; border-radius:0 8px 8px 0; padding:7px 12px; font-size:12px; margin-bottom:4px; font-weight:400; }
   /* ── Help / About body — the info-modal kit's rhythm, authored in HTML ──
      The Help modal and its cards render authored HTML from about.js via
@@ -2931,7 +2931,7 @@ const CSS = `
   .ap-item { font-size:12px; padding:6px 0; border-bottom:1px solid var(--tint-white-05); color:var(--text-secondary); }
   .ms-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; margin-top:2px; }
   .ms-line { width:2px; background:var(--tint-white-08); margin:0 4px; }
-  .tip-box { background:rgba(10,15,30,0.98); border:1px solid var(--tint-white-12); border-radius:8px; padding:9px 12px; font-size:14px; color:var(--text-primary); }
+  .tip-box { background:var(--card-bg-raised); border:1px solid var(--tint-white-12); border-radius:8px; padding:9px 12px; font-size:14px; color:var(--text-primary); }
   /* Scrollbars.
      These used to be 3px wide at 12% opacity — invisible on every platform,
      and worse on macOS, where the OS uses overlay scrollbars that stay
@@ -3160,7 +3160,7 @@ function AboutButton() {
     >
       <div
         onClick={e => e.stopPropagation()}
-        style={{ background:"#0f1729", border:"1px solid rgba(96,165,250,0.2)",
+        style={{ background:"var(--card-bg-raised)", border:"1px solid rgba(96,165,250,0.2)",
           borderRadius:14, padding:"24px 28px 28px", maxWidth:600, width:"100%",
           boxShadow:"0 24px 60px var(--tint-black-80)" }}
       >
@@ -3320,7 +3320,7 @@ function Hint({ text, width = 240 }) {
         <span
           style={{
             position: "absolute", bottom: "calc(100% + 8px)", left: "50%", transform: "translateX(-50%)",
-            width, background: "#0a1628", border: "1px solid #1e3a5f", borderRadius: 8,
+            width, background: "var(--bg-base)", border: "1px solid var(--card-border)", borderRadius: 8,
             padding: "9px 11px", fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55, fontWeight: 400,
             textAlign: "left", zIndex: 100001, boxShadow: "0 10px 30px var(--tint-black-60)", pointerEvents: "none",
           }}
@@ -4096,7 +4096,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
 
           {/*#C0456*/}
           <ReferenceLine yAxisId="port" x={retireAge} stroke="var(--accent-gold)" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "D-Day (Retirement Date)", fill: "var(--accent-gold)", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
-          <ReferenceLine yAxisId="port" x={ssAge} stroke="#c084fc" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "SS", fill: "#c084fc", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
+          <ReferenceLine yAxisId="port" x={ssAge} stroke="var(--accent-purple)" strokeWidth={1.5} strokeDasharray="4 3" label={{ value: "SS", fill: "var(--accent-purple)", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
           <ReferenceLine yAxisId="port" x={rmdAge} stroke="var(--positive)" strokeWidth={1} strokeDasharray="4 3" label={{ value: "RMD", fill: "var(--positive)", fontSize: "var(--fs-small)", fontWeight: 700, position: "top" }} />
 
           {/*#C0457*/}
@@ -4138,7 +4138,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
             <ReferenceDot
               yAxisId="port"
               x={currentAge} y={currentPort} r={7}
-              fill="var(--chart-2)" stroke="#0f1729" strokeWidth={2}
+              fill="var(--chart-2)" stroke="var(--card-bg-raised)" strokeWidth={2}
               label={{ value: nowPct ? `▶ Now · ${nowPct} %ile` : "▶ Now", fill: "var(--chart-2)", fontSize: "var(--fs-small)", position: "top" }}
             />
           )}
@@ -4454,8 +4454,8 @@ function IncomeExpenseStack({ title, subtitle, data, categories, hoverYr, hoverR
         <ResponsiveContainer width="100%" height={360}>
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} onMouseMove={onMove} onMouseLeave={onLeave}>
             <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-            <XAxis dataKey="yr" stroke="#1e3a5f" tick={{ fill: "#71a8f7", fontSize: "var(--fs-small)" }} />
-            <YAxis stroke="#1e3a5f" tick={{ fill: "#71a8f7", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+            <XAxis dataKey="yr" stroke="var(--card-border)" tick={{ fill: "var(--text-muted)", fontSize: "var(--fs-small)" }} />
+            <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-muted)", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
             <Tooltip content={<Tip />} />
             {categories.map(([key, color], i) => (
               <Bar key={key} dataKey={key} stackId="a" fill={color} radius={i === categories.length - 1 ? [2, 2, 0, 0] : undefined} />
@@ -4770,7 +4770,7 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
     ["pretax_first", "Pre-tax first", false],
   ];
   const radioLbl = { fontSize: "var(--fs-label)", color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 5, cursor: "pointer", whiteSpace: "nowrap" };
-  const arrow = (dis) => ({ background: dis ? "transparent" : "#0a1628", border: "1px solid #1e3a5f", color: dis ? "#334155" : "var(--accent-teal)", borderRadius: 4, width: 20, height: 18, cursor: dis ? "default" : "pointer", fontSize: "var(--fs-small)", lineHeight: 1, padding: 0 });
+  const arrow = (dis) => ({ background: dis ? "transparent" : "var(--bg-base)", border: "1px solid var(--card-border)", color: dis ? "#334155" : "var(--accent-teal)", borderRadius: 4, width: 20, height: 18, cursor: dis ? "default" : "pointer", fontSize: "var(--fs-small)", lineHeight: 1, padding: 0 });
 
   return (
     <div style={{
@@ -4797,7 +4797,7 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
       {mode === "custom" && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
           {customOrder.map((b, i) => (
-            <div key={b} style={{ display: "flex", alignItems: "center", gap: 6, background: "#0a1628", border: "1px solid #1e3a5f", borderRadius: 7, padding: "5px 8px" }}>
+            <div key={b} style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--bg-base)", border: "1px solid var(--card-border)", borderRadius: 7, padding: "5px 8px" }}>
               <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", fontWeight: 700, fontFamily: "var(--font-mono)" }}>{i + 1}</span>
               <span style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)" }}>{BUCKET_LABELS[b]}</span>
               <button style={arrow(i === 0)} disabled={i === 0} onClick={() => move(i, -1)} title="Move earlier">▲</button>
@@ -4818,7 +4818,7 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
 function SourcingGuardrails({ p, onAssumptionChange, summary }) {
   const set = onAssumptionChange ?? (() => {});
   const saved = summary?.taxSavings ?? 0;
-  const ctl = { background: "#0a1628", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer", fontFamily: "inherit" };
+  const ctl = { background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer", fontFamily: "inherit" };
   const lbl = { fontSize: "var(--fs-small)", color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" };
   return (
     <div style={{
@@ -4859,7 +4859,7 @@ function SourcingGuardrails({ p, onAssumptionChange, summary }) {
             width: "100%", marginTop: 6, padding: "8px 10px", borderRadius: 8,
             background: "var(--tint-red-08)", border: "1px solid var(--tint-red-25)",
           }}>
-            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "#fca5a5", marginBottom: 4 }}>
+            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--negative)", marginBottom: 4 }}>
               Retiring at {p.retireAge} — before 59.5
             </div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 6, lineHeight: 1.5 }}>
@@ -5042,8 +5042,8 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
             onChange={(e) => setPreviewStrategy(e.target.value)}
             style={{
               width: "100%",
-              background: "#0d1b2a",
-              border: "1px solid #1e3a5f",
+              background: "var(--bg-base)",
+              border: "1px solid var(--card-border)",
               color: "var(--text-primary)",
               borderRadius: 6,
               padding: "8px 10px",
@@ -5093,7 +5093,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
                   }}
                   style={{
                     padding: "7px 16px", fontSize: "var(--fs-label)", fontWeight: 700, borderRadius: 6,
-                    border: "none", background: "var(--accent-gold)", color: "#0d1b2a",
+                    border: "none", background: "var(--accent-gold)", color: "var(--bg-base)",
                     cursor: "pointer", whiteSpace: "nowrap",
                     boxShadow: "0 2px 10px var(--tint-amber-35)",
                   }}
@@ -5105,7 +5105,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
                   onClick={() => setPreviewStrategy(withdrawalStrategy)}
                   style={{
                     padding: "4px 10px", fontSize: "var(--fs-small)", borderRadius: 6,
-                    border: "1px solid #1e3a5f", background: "transparent",
+                    border: "1px solid var(--card-border)", background: "transparent",
                     color: "var(--text-secondary)", cursor: "pointer", whiteSpace: "nowrap",
                   }}
                   title="Discard the preview and go back to your saved default."
@@ -5267,7 +5267,7 @@ function WaterfallPlanView({ p, result }) {
         </div>
         <div className="met">
           <div className="ml">IRMAA Years Triggered</div>
-          <div className="mv" style={{ color: summary.irmaaYearsTriggered > 0 ? "var(--chart-3)" : "var(--positive)", fontSize: "var(--fs-h2)" }}>
+          <div className="mv" style={{ color: summary.irmaaYearsTriggered > 0 ? "var(--accent-gold)" : "var(--positive)", fontSize: "var(--fs-h2)" }}>
             {summary.irmaaYearsTriggered}
           </div>
           <div className="ms">{summary.ssTorpedoYears} SS torpedo yrs</div>
@@ -5310,8 +5310,8 @@ function WaterfallPlanView({ p, result }) {
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-            <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-            <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+            <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+            <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
             <Tooltip content={<Tip />} />
             <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} />
             <Bar dataKey="Cash"     stackId="a" fill="var(--text-muted)" />
@@ -5655,7 +5655,7 @@ function WaterfallPlanView({ p, result }) {
                 <td data-cg="tax" style={{ textAlign: "right", color: "var(--chart-1)" }}>
                   {fmtDollar(r.fedTax)}
                   {(r.ltcgTax > 0 || r.niit > 0) && (
-                    <span style={{ color: "#fca5a5", fontSize: "var(--fs-small)", marginLeft: 2 }}
+                    <span style={{ color: "var(--negative)", fontSize: "var(--fs-small)", marginLeft: 2 }}
                           aria-label="Includes capital-gains tax and/or net investment income tax">*</span>
                   )}
                   <div style={{ marginTop: 1 }}>
@@ -5671,10 +5671,10 @@ function WaterfallPlanView({ p, result }) {
                     </button>
                   </div>
                 </td>
-                <td data-cg="tax" style={{ textAlign: "right", color: r.stateTax > 0 ? "var(--chart-3)" : "var(--text-faint)" }}>
+                <td data-cg="tax" style={{ textAlign: "right", color: r.stateTax > 0 ? "var(--accent-gold)" : "var(--text-faint)" }}>
                   {r.stateTax > 0 ? fmtDollar(r.stateTax) : "—"}
                 </td>
-                <td data-cg="tax" style={{ textAlign: "right", color: r.irmaa > 0 ? "var(--chart-3)" : "var(--text-faint)" }}>
+                <td data-cg="tax" style={{ textAlign: "right", color: r.irmaa > 0 ? "var(--accent-gold)" : "var(--text-faint)" }}>
                   {r.irmaa > 0 ? fmtDollar(r.irmaa) : "—"}
                 </td>
                 <td data-cg="tax" style={{ textAlign: "right" }}>{(r.effectiveRate * 100).toFixed(1)}%</td>
@@ -5860,7 +5860,7 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
                   const monthly = (v) => fmtDollar(Math.round((v || 0) / 12));
                   const ev = row.gkEvent;
                   return (
-                    <div style={{ background: "#0f1729", border: "1px solid var(--tint-white-14)", borderRadius: 8, padding: "9px 12px", fontSize: "var(--fs-small)", lineHeight: 1.6 }}>
+                    <div style={{ background: "var(--card-bg-raised)", border: "1px solid var(--tint-white-14)", borderRadius: 8, padding: "9px 12px", fontSize: "var(--fs-small)", lineHeight: 1.6 }}>
                       <div style={{ fontWeight: 700, color: "var(--text-primary)", marginBottom: 4 }}>Age {label}</div>
                       <div style={{ color: "var(--text-secondary)" }}>Prior spend <strong style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(row["Prior spend (real)"])}</strong> <span style={{ color: "var(--text-faint)" }}>({monthly(row["Prior spend (real)"])}/mo)</span></div>
                       <div style={{ color: "var(--text-secondary)" }}>After guardrail <strong style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(row["Actual spend (real)"])}</strong> <span style={{ color: "var(--text-faint)" }}>({monthly(row["Actual spend (real)"])}/mo)</span></div>
@@ -6037,7 +6037,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
             border: "1px solid rgba(251,191,36,0.22)", borderRadius: 6, padding: "8px 10px",
             marginBottom: 10, lineHeight: 1.5,
           }}>
-            <strong style={{ color: "#fbbf24" }}>Simplified schedule.</strong> This "{strategyLabel}" view uses
+            <strong style={{ color: "var(--accent-gold)" }}>Simplified schedule.</strong> This "{strategyLabel}" view uses
             one blended growth rate for your whole portfolio, not the real per-account draws the
             Sourcing section above uses — and it never models a Roth conversion (Roth Conv. always
             reads $0 here). Its Fed/State Tax figures ARE borrowed from the Sourcing section's real
@@ -6050,8 +6050,8 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
         <ResponsiveContainer width="100%" height={340}>
           <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-            <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-            <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+            <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+            <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
             <Tooltip content={<Tip />} />
             <Line type="monotone" dataKey="Portfolio End" stroke="var(--accent-teal)" strokeWidth={2.5} dot={false} name="Portfolio Balance" />
           </ComposedChart>
@@ -6067,8 +6067,8 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={2}>
             <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
-            <XAxis dataKey="age" stroke="#1e3a5f" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
-            <YAxis stroke="#1e3a5f" tick={{ fill: "var(--text-muted)", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
+            <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
+            <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-muted)", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
             <Tooltip content={<Tip />} />
             <Bar dataKey="Spending" fill="var(--accent-gold)" name="Spending" />
             <Bar dataKey="Total Withdrawal" fill="var(--chart-1)" name="Total Withdrawal (inc. tax)" />
@@ -6127,7 +6127,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
                       )}
                     </td>
                     <td style={{ color: "var(--chart-1)" }}>{fmtDollar(s.fedTax)}</td>
-                    <td style={{ color: "var(--chart-3)" }}>{fmtDollar(s.stateTax)}</td>
+                    <td style={{ color: "var(--accent-gold)" }}>{fmtDollar(s.stateTax)}</td>
                     <td style={{ color: "var(--accent-purple)" }}>{fmtDollar(s.irmaa)}</td>
                     <td style={{ color: "#8fcfa8",fontSize: "var(--fs-h2)", fontWeight: 'bold' }}>{fmtDollar(s.totalWithdrawal)}</td>
                     <td style={{ color: "var(--accent-teal)", fontWeight: 700 }}>
@@ -6141,7 +6141,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
                         return (
                           <InfoModal
                             title="Why Portfolio End differs this year"
-                            accent="#fbbf24"
+                            accent="var(--accent-gold)"
                             trigger={
                               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontWeight: 400, whiteSpace: "nowrap" }}>
                                 {delta >= 0 ? "+" : "−"}{fmtDollar(Math.abs(delta))} vs Sourcing
@@ -6214,7 +6214,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
             <div
               onMouseEnter={openTip}
               onMouseLeave={closeTipSoon}
-              style={{ position: "absolute", top: "100%", right: 0, background: "rgba(15,23,42,0.98)", border: `1px solid ${withAlpha(color, "66")}`, borderRadius: 6, padding: 10, fontSize: "var(--fs-small)", color: "var(--text-secondary)", zIndex: 20, width: 240, lineHeight: 1.5, boxShadow: "0 6px 16px var(--tint-black-50)", cursor: "default" }}
+              style={{ position: "absolute", top: "100%", right: 0, background: "var(--card-bg-raised)", border: `1px solid ${withAlpha(color, "66")}`, borderRadius: 6, padding: 10, fontSize: "var(--fs-small)", color: "var(--text-secondary)", zIndex: 20, width: 240, lineHeight: 1.5, boxShadow: "0 6px 16px var(--tint-black-50)", cursor: "default" }}
             >
               {role && (
                 <>
@@ -6776,7 +6776,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                 <XAxis dataKey="date" tick={CHECKIN_TICK} />
                 <YAxis domain={[0, 100]} tick={CHECKIN_TICK} tickFormatter={(v) => `${v}%`} width={42} />
                 <Tooltip
-                  contentStyle={{ background: "#0f1729", border: "1px solid var(--tint-white-15)", borderRadius: 8, fontSize: "var(--fs-label)" }}
+                  contentStyle={{ background: "var(--card-bg-raised)", border: "1px solid var(--tint-white-15)", borderRadius: 8, fontSize: "var(--fs-label)" }}
                   formatter={(value, name) => [`${value}%`, name]}
                 />
                 <Line type="monotone" dataKey="successPct" name="Success rate" stroke="var(--accent-teal)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
@@ -6788,7 +6788,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                 <XAxis dataKey="date" tick={CHECKIN_TICK} />
                 <YAxis tick={CHECKIN_TICK} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
                 <Tooltip
-                  contentStyle={{ background: "#0f1729", border: "1px solid var(--tint-white-15)", borderRadius: 8, fontSize: "var(--fs-label)" }}
+                  contentStyle={{ background: "var(--card-bg-raised)", border: "1px solid var(--tint-white-15)", borderRadius: 8, fontSize: "var(--fs-label)" }}
                   formatter={(value, name) => [fmtDollar(value), name]}
                 />
                 <Line type="monotone" dataKey="port" name="Portfolio" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} connectNulls />
@@ -7971,7 +7971,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         if (!ex.drivers.length) return null;
         const tone = {
           risk:  { fg: "var(--chart-1)", tag: "Biggest risk" },
-          watch: { fg: "#fdba74", tag: "Worth knowing" },
+          watch: { fg: "var(--accent-gold)", tag: "Worth knowing" },
           good:  { fg: "var(--positive)", tag: "Working for you" },
         };
         return (
@@ -8225,8 +8225,8 @@ function MortgageTab({ values, onChange }) {
         <ResponsiveContainer width="100%" height={200}>
           <LineChart data={chartData} margin={{ top:8, right:8, left:0, bottom:0 }}>
             <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)"/>
-            <XAxis dataKey="yr" stroke="#1e3a5f" tick={{ fill:"var(--text-faint)", fontSize: "var(--fs-small)" }}/>
-            <YAxis stroke="#1e3a5f" tick={{ fill:"var(--text-faint)", fontSize: "var(--fs-small)" }}
+            <XAxis dataKey="yr" stroke="var(--card-border)" tick={{ fill:"var(--text-faint)", fontSize: "var(--fs-small)" }}/>
+            <YAxis stroke="var(--card-border)" tick={{ fill:"var(--text-faint)", fontSize: "var(--fs-small)" }}
               tickFormatter={v=>fmtDollar(v)} width={MONEY_AXIS_WIDTH}/>
             <Tooltip content={<Tip/>}/>
             <Line type="monotone" dataKey="With extra" stroke="var(--positive)" strokeWidth={2.5} dot={false}/>
@@ -8492,7 +8492,7 @@ export function NetWorthTab({ p, mc, inf, real }) {
             <div className="met" title={hint}>
               <div className="ml">{label}</div>
               {/*#C0743*/}
-              <div className="mv" style={{ color: "#4ade80", fontSize: "var(--fs-h2)" }}>{fmtDollar(monthly)}</div>
+              <div className="mv" style={{ color: "var(--positive)", fontSize: "var(--fs-h2)" }}>{fmtDollar(monthly)}</div>
               <div className="ms">{note}</div>
             </div>
           );
@@ -8543,11 +8543,11 @@ export function NetWorthTab({ p, mc, inf, real }) {
             <CartesianGrid strokeDasharray="2 4" stroke="var(--row-highlight)" />
             <XAxis
               dataKey="age"
-              stroke="#1e3a5f"
+              stroke="var(--card-border)"
               tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
             />
             <YAxis
-              stroke="#1e3a5f"
+              stroke="var(--card-border)"
               tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }}
               tickFormatter={(v) => fmtDollar(v)}
               width={MONEY_AXIS_WIDTH}
@@ -8593,7 +8593,7 @@ export function NetWorthTab({ p, mc, inf, real }) {
           <div style={{
             marginTop: 8, padding: "10px 12px", borderRadius: 8,
             background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-            fontSize: "var(--fs-small)", color: "#fdba74", lineHeight: 1.55,
+            fontSize: "var(--fs-small)", color: "var(--accent-gold)", lineHeight: 1.55,
           }}>
             <strong>The line stops at age {lastDataAge}.</strong> The last Monte Carlo run covers
             ages {p.retireAge}–{lastDataAge}, not through {planAge}, so ages {lastDataAge + 1}–{planAge} are
@@ -8884,7 +8884,7 @@ function CardDetailPanel({ card, onClose }) {
 
   return (
     <div style={{
-      background:   "rgba(15,23,42,0.98)",
+      background:   "var(--card-bg-raised)",
       border:       `1px solid ${withAlpha(C.border, "40")}`,
       borderTop:    `3px solid ${C.border}`,
       borderRadius: 10,
@@ -9235,7 +9235,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
               <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-gold)", marginBottom: 2 }}>
                 AiRA Credits
               </div>
-              <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#fde68a", lineHeight: 1.15 }}>
+              <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--accent-gold)", lineHeight: 1.15 }}>
                 Coming Soon
               </div>
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginTop: 2 }}>
@@ -9338,9 +9338,9 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
 
         const FILTER_OPTS = [
           { key: "all",    label: `All`,       count: counts.all,    color: "var(--text-muted)",  active: "var(--text-primary)" },
-          { key: "red",    label: `Critical`,  count: counts.red,    color: "var(--chart-1)",  active: "#fca5a5" },
-          { key: "yellow", label: `Important`, count: counts.yellow, color: "var(--accent-gold)",  active: "#fde68a" },
-          { key: "green",  label: `On Track`,  count: counts.green,  color: "var(--positive)",  active: "#6ee7b7" },
+          { key: "red",    label: `Critical`,  count: counts.red,    color: "var(--chart-1)",  active: "var(--negative)" },
+          { key: "yellow", label: `Important`, count: counts.yellow, color: "var(--accent-gold)",  active: "var(--accent-gold)" },
+          { key: "green",  label: `On Track`,  count: counts.green,  color: "var(--positive)",  active: "var(--positive)" },
         ];
 
         return (
@@ -9831,8 +9831,8 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
             onChange={(e) => setStep(Number(e.target.value))}
             style={{
               width: "100%",
-              background: "#0d1b2a",
-              border: "1px solid #1e3a5f",
+              background: "var(--bg-base)",
+              border: "1px solid var(--card-border)",
               color: "var(--text-primary)",
               borderRadius: 8,
               padding: "8px 12px",
@@ -10241,7 +10241,7 @@ function AboutYouPanel({ values, onChange }) {
             value={values.name || ""}
             placeholder="Full Name"
             onChange={(e) => onChange("name", e.target.value)}
-            style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
           />
         </ARow>
         <ARow
@@ -10263,7 +10263,7 @@ function AboutYouPanel({ values, onChange }) {
           <select
             value={values.filingStatus || "mfj"}
             onChange={(e) => onChange("filingStatus", e.target.value)}
-            style={{ background: "#0a1628", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
+            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
             <option value="mfj">Married Filing Jointly (MFJ)</option>
             <option value="single">Single (unmarried)</option>
@@ -10295,7 +10295,7 @@ function AboutYouPanel({ values, onChange }) {
           <select
             value={values.sex || "blended"}
             onChange={(e) => onChange("sex", e.target.value)}
-            style={{ background: "#0a1628", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
+            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
             <option value="blended">Blended (avg)</option>
             <option value="male">Male</option>
@@ -10341,7 +10341,7 @@ function AStateSelect({ value, onSet }) {
     <select
       value={value || "NJ"}
       onChange={(e) => onSet(e.target.value)}
-      style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)" }}
+      style={{ background:"var(--bg-base)", border:"1px solid var(--card-border)", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)" }}
     >
       {Object.entries(STATE_BRACKETS).map(([state, entry]) => {
         const br = entry?.mfj ?? entry?.single;
@@ -10359,7 +10359,7 @@ function ADateInput({ value, onSet, max }) {
       value={value}
       onSet={onSet}
       max={max}
-      style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)" }}
+      style={{ background:"var(--bg-base)", border:"1px solid var(--card-border)", color:"var(--text-primary)", borderRadius:6, padding:"4px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)" }}
     />
   );
 }
@@ -10383,7 +10383,7 @@ function MonthYearSelect({ value, onSet }) {
   for (let y = Math.min(first, year); y <= Math.max(last, year); y++) years.push(y);
   const emit = (yy, mm) => onSet(`${yy}-${String(mm).padStart(2, "0")}`);
   const sel = {
-    background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)",
+    background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)",
     borderRadius: 4, padding: "4px 6px", fontSize: "var(--fs-small)",
     fontFamily: "var(--font-mono)", cursor: "pointer",
   };
@@ -10501,7 +10501,7 @@ function AssumptionsPanel({ values, onChange }) {
           <select
             value={values.housingType || "own"}
             onChange={(e) => onChange("housingType", e.target.value)}
-            style={{ background: "#0a1628", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
+            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
             <option value="own">Own (mortgage)</option>
             <option value="rent">Rent</option>
@@ -10529,7 +10529,7 @@ function AssumptionsPanel({ values, onChange }) {
                   updated[idx] = { ...c, label: e.target.value };
                   onChange("carveouts", updated);
                 }}
-                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+                style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
               />
               <input
                 type="number"
@@ -10542,7 +10542,7 @@ function AssumptionsPanel({ values, onChange }) {
                   updated[idx] = { ...c, annual: Number(e.target.value) };
                   onChange("carveouts", updated);
                 }}
-                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
+                style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
               <input
@@ -10557,7 +10557,7 @@ function AssumptionsPanel({ values, onChange }) {
                   updated[idx] = { ...c, endYear: Number(e.target.value) };
                   onChange("carveouts", updated);
                 }}
-                style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
+                style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
               <button
@@ -10595,7 +10595,7 @@ function AssumptionsPanel({ values, onChange }) {
               onChange={(e) => onChange("fafsaEndYear", e.target.value ? parseInt(e.target.value) : null)}
               placeholder="e.g. 2031"
               min={2026} max={2060}
-              style={{ width: 100, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+              style={{ width: 100, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
                 onFocus={selectAllOnFocus}
               />
           </ARow>
@@ -10606,7 +10606,7 @@ function AssumptionsPanel({ values, onChange }) {
               onChange={(e) => onChange("cssEndYear", e.target.value ? parseInt(e.target.value) : null)}
               placeholder="e.g. 2033"
               min={2026} max={2060}
-              style={{ width: 100, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+              style={{ width: 100, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
                 onFocus={selectAllOnFocus}
               />
           </ARow>
@@ -10616,7 +10616,7 @@ function AssumptionsPanel({ values, onChange }) {
           <select
             value={values.taxFunding || "from_taxable"}
             onChange={(e) => onChange("taxFunding", e.target.value)}
-            style={{ background: "#0a1628", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
+            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
             <option value="from_taxable">From taxable / HSA / cash bucket (recommended)</option>
             <option value="from_conv">From the conversion (withhold)</option>
@@ -10627,7 +10627,7 @@ function AssumptionsPanel({ values, onChange }) {
           <div style={{
             marginTop: 8, padding: "10px 12px", borderRadius: 8,
             background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-            fontSize: "var(--fs-small)", color: "#fdba74", lineHeight: 1.55,
+            fontSize: "var(--fs-small)", color: "var(--accent-gold)", lineHeight: 1.55,
           }}>
             <strong>Legacy setting — now identical to 'From taxable'.</strong> This option used to
             pay conversion tax from an unlimited outside pot the simulation never tracked, which
@@ -10725,7 +10725,7 @@ function AssumptionsPanel({ values, onChange }) {
             value={values.geminiApiKey || ''}
             onChange={(e) => onChange('geminiApiKey', e.target.value)}
             placeholder="AIza..."
-            style={{ width: "260px", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+            style={{ width: "260px", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
           />
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ fontSize: "var(--fs-small)", color: "var(--chart-2)", marginLeft: 8 }}>Get free key →</a>
         </ARow>
@@ -10734,7 +10734,7 @@ function AssumptionsPanel({ values, onChange }) {
           <select
             value={values.geminiModel || DEFAULT_GEMINI_MODEL}
             onChange={(e) => onChange('geminiModel', e.target.value)}
-            style={{ width: "260px", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
+            style={{ width: "260px", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
             {modelOptions.map(m => (
               <option key={m.id} value={m.id}>{m.label}</option>
@@ -10854,7 +10854,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                 onChange={(e) => setSpouse({ retireAge: e.target.value === "" ? null : parseInt(e.target.value, 10) })}
                 placeholder="same as you"
                 min={AGE_LIMITS.retire.min} max={AGE_LIMITS.retire.max}
-                style={{ width: 120, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
+                style={{ width: 120, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
             </WFieldRow>
@@ -10872,7 +10872,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               <div style={{
                 marginTop: 4, padding: "10px 12px", borderRadius: 8,
                 background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-                fontSize: "var(--fs-small)", color: "#fdba74", lineHeight: 1.55,
+                fontSize: "var(--fs-small)", color: "var(--accent-gold)", lineHeight: 1.55,
               }}>
                 <strong>Not yet modelled past your retirement.</strong> Your spouse keeps working until
                 you are {Math.round(spouseStopOnPrimaryClock)}, but AiRA currently stops all
@@ -11029,8 +11029,8 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                       onClick={() => setSpouse({ firstToDie: val })}
                       style={{
                         background: (sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.18)" : "transparent",
-                        border: `1px solid ${(sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.55)" : "#1e3a5f"}`,
-                        color: (sp.firstToDie || "spouse") === val ? "#fdba74" : "var(--text-secondary)",
+                        border: `1px solid ${(sp.firstToDie || "spouse") === val ? "rgba(251,146,60,0.55)" : "var(--card-border)"}`,
+                        color: (sp.firstToDie || "spouse") === val ? "var(--accent-gold)" : "var(--text-secondary)",
                         borderRadius: 6, padding: "5px 12px", fontSize: "var(--fs-label)", cursor: "pointer", fontWeight: 700,
                       }}
                     >{lbl}</button>
@@ -11098,7 +11098,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
 
                     <div style={{
                       margin: "-8px 0 16px", padding: "10px 12px", borderRadius: 8, fontSize: "var(--fs-small)", lineHeight: 1.6,
-                      background: "rgba(251,146,60,0.09)", border: "1px solid rgba(251,146,60,0.3)", color: "#fdba74",
+                      background: "rgba(251,146,60,0.09)", border: "1px solid rgba(251,146,60,0.3)", color: "var(--accent-gold)",
                     }}>
                       <strong>
                         {firstDeathHeadline(primarySurvives, deathAtYourAge, survAgeAtDeath)}
@@ -11188,7 +11188,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
           <ANumInput value={values.abReliability || 80} onSet={(v) => onChange("abReliability", v)} min={0} max={100} step={5} suffix="%" />
         </WFieldRow>
          <WFieldRow label="Rental Income Ends (year)" helper="Year when rental income is expected to end.">
-          <input type="number" value={values.abEndYear || ''} min={2026} max={2100} step={1} onChange={(e) => onChange("abEndYear", Number(e.target.value))} style={{ background:"#0d1b2a", border:"1px solid #1e3a5f", color:"var(--text-primary)",
+          <input type="number" value={values.abEndYear || ''} min={2026} max={2100} step={1} onChange={(e) => onChange("abEndYear", Number(e.target.value))} style={{ background:"var(--bg-base)", border:"1px solid var(--card-border)", color:"var(--text-primary)",
             borderRadius:6, padding:"6px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)",
             width:80, textAlign:"right" }}
                 onFocus={selectAllOnFocus}
@@ -11364,7 +11364,7 @@ function PensionEntry({ type, onTypeChange, onRemove, children }) {
 
 /*#C0879*/
 function LumpPensionFields({ ev, upd, placeholder = "Cash balance pension", taxHint = "(uncheck for a direct rollover)" }) {
-  const cell = { background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", width: "100%" };
+  const cell = { background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", width: "100%" };
   const lbl  = { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 3, display: "block" };
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr 1.1fr", gap: 8 }}>
@@ -11476,7 +11476,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Start yr</div>
             <input type="number" value={inc.startYear || ""} min={2025} max={2100}
               onChange={(e) => upd({ startYear: e.target.value ? Number(e.target.value) : null })}
-              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
+              style={{ width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
           </div>
@@ -11485,14 +11485,14 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <input type="number" value={inc.endYear || ""} min={2025} max={2100}
               onChange={(e) => upd({ endYear: e.target.value ? Number(e.target.value) : null })}
               placeholder="∞"
-              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
+              style={{ width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
           </div>
           <div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 3 }}>Grows by</div>
             {/*#C0881*/}
-            <div style={{ display: "flex", border: "1px solid #1e3a5f", borderRadius: 5, overflow: "hidden", marginBottom: 4 }}>
+            <div style={{ display: "flex", border: "1px solid var(--card-border)", borderRadius: 5, overflow: "hidden", marginBottom: 4 }}>
               {[["pct", "% /yr"], ["fixed", "$ /yr"]].map(([m, lbl]) => {
                 const on = (inc.growthMode || "pct") === m;
                 return (
@@ -11518,7 +11518,7 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <input type="number" value={inc.growthCapYears || ""} min={1} max={50}
               onChange={(e) => upd({ growthCapYears: e.target.value ? Number(e.target.value) : null })}
               placeholder="∞"
-              style={{ width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
+              style={{ width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               />
           </div>
@@ -11634,7 +11634,7 @@ function ExpenseImport({ values, onChange }) {
       </div>
 
       {error && (
-        <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "#fca5a5", background: "var(--tint-red-08)", border: "1px solid var(--tint-red-30)", borderRadius: 6, padding: "6px 10px" }}>
+        <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--negative)", background: "var(--tint-red-08)", border: "1px solid var(--tint-red-30)", borderRadius: 6, padding: "6px 10px" }}>
           {error}
         </div>
       )}
@@ -11765,7 +11765,7 @@ function ExpensesPanel({ values, onChange }) {
           //#C0891
           const upd = (patch) => onChange("cashFlowEvents",
             (values.cashFlowEvents || []).map(x => x.id === ev.id ? { ...x, ...patch } : x));
-          const cell = { background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" };
+          const cell = { background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" };
           const num = { ...cell, textAlign: "right" };
           return (
             <div key={ev.id} style={{ marginBottom: 8 }}>
@@ -11811,7 +11811,7 @@ function ExpensesPanel({ values, onChange }) {
             ...(values.cashFlowEvents || []),
             { id: Date.now().toString(), label: "", amount: 0, year: new Date().getFullYear() + 5, recurEveryYears: 0, recurUntilYear: null, deferrable: false, direction: "out" },
           ])}
-          style={{ fontSize: "var(--fs-small)", background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-25)", color: "var(--chart-3)", borderRadius: 6, padding: "5px 12px", cursor: "pointer", marginTop: 4 }}
+          style={{ fontSize: "var(--fs-small)", background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-25)", color: "var(--accent-gold)", borderRadius: 6, padding: "5px 12px", cursor: "pointer", marginTop: 4 }}
         >+ Add planned expense</button>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginTop: 8, lineHeight: 1.5 }}>
           Leave <strong style={{ color: "var(--text-muted)" }}>Every</strong> blank for a one-time cost. Set it to 7 for a car
@@ -11860,8 +11860,8 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={{
             width: "100%",
-            background: "#0d1b2a",
-            border: "1px solid #1e3a5f",
+            background: "var(--bg-base)",
+            border: "1px solid var(--card-border)",
             color: "var(--text-primary)",
             borderRadius: 6,
             padding: "8px 10px",
@@ -13444,8 +13444,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     top: "100%",
                     right: 0,
                     marginTop: 6,
-                    background: "#0f2138",
-                    border: "1px solid #1e3a5f",
+                    background: "var(--card-bg-raised)",
+                    border: "1px solid var(--card-border)",
                     borderRadius: 10,
                     padding: 14,
                     width: 300,
@@ -13490,8 +13490,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     rows={3}
                     style={{
                       width: "100%",
-                      background: "#0a1628",
-                      border: "1px solid #1e3a5f",
+                      background: "var(--bg-base)",
+                      border: "1px solid var(--card-border)",
                       color: "var(--text-primary)",
                       borderRadius: 6,
                       padding: "8px 10px",
@@ -13502,7 +13502,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                       boxSizing: "border-box",
                     }}
                     onFocus={(e) => (e.target.style.borderColor = "var(--accent-purple)")}
-                    onBlur={(e) => (e.target.style.borderColor = "#1e3a5f")}
+                    onBlur={(e) => (e.target.style.borderColor = "var(--card-border)")}
                   />
                   {/*#C1024*/}
                   <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
@@ -13517,12 +13517,12 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         onChange={e => set(e.target.value)}
                         placeholder={placeholder}
                         style={{
-                          flex: 1, background: "#0a1628", border: "1px solid #1e3a5f",
+                          flex: 1, background: "var(--bg-base)", border: "1px solid var(--card-border)",
                           color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px",
                           fontSize: "var(--fs-small)", fontFamily: "'DM Sans',sans-serif", outline: "none",
                         }}
                         onFocus={e => e.target.style.borderColor = "var(--accent-purple)"}
-                        onBlur={e => e.target.style.borderColor = "#1e3a5f"}
+                        onBlur={e => e.target.style.borderColor = "var(--card-border)"}
                       />
                     ))}
                   </div>
@@ -13789,7 +13789,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     />
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                    <span style={{ color: "var(--chart-3)" }}>Phase 2 ({assumptions.postRetireEq ?? 70}/{100 - (assumptions.postRetireEq ?? 70)}):</span> {expectedReturn(assumptions.postRetireEq ?? 70).toFixed(2)}% μ
+                    <span style={{ color: "var(--accent-gold)" }}>Phase 2 ({assumptions.postRetireEq ?? 70}/{100 - (assumptions.postRetireEq ?? 70)}):</span> {expectedReturn(assumptions.postRetireEq ?? 70).toFixed(2)}% μ
                     <Hint
                       text={`Post‑retirement expected return. "μ" (mu) is the mean annual return of a ${assumptions.postRetireEq ?? 70}% stocks / ${100 - (assumptions.postRetireEq ?? 70)}% bonds mix. The lower equity weight vs. Phase 1 means less volatility and a slightly lower average return once you're drawing down.`}
                     />
@@ -14411,7 +14411,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
-              <h2 style={{ margin: 0, fontSize: "var(--fs-h1)", fontWeight: 700, color: "#1e3a5f" }}>Terms of Service</h2>
+              <h2 style={{ margin: 0, fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--card-border)" }}>Terms of Service</h2>
               <button
                 onClick={() => setShowTerms(false)}
                 style={{
@@ -14424,7 +14424,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             <p style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 0 }}>Last updated: February 22, 2026</p>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>1. Agreement to Terms</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>1. Agreement to Terms</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 By accessing and using the AiRA Financial Freedom application, you accept and agree to be bound by the terms and
                 provision of this agreement. If you do not agree to abide by the above, please do not use this service.
@@ -14432,7 +14432,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>2. Disclaimer of Warranties</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>2. Disclaimer of Warranties</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 The AiRA Financial Freedom application is provided on an "AS IS" and "AS AVAILABLE" basis. AiRA Financial Freedom nor its Developers, make any
                 representations or warranties of any kind, express or implied, as to the operation of the application or the
@@ -14443,7 +14443,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>3. Limitation of Liability</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>3. Limitation of Liability</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 In no event shall the AiRA  Financial Freedom application, its directors, employees, agents, or suppliers be liable for any damages
                 (including, without limitation, lost profits, savings, or data; business interruption; or any other special,
@@ -14465,7 +14465,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>5. Accuracy of Information</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>5. Accuracy of Information</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 While we strive to ensure the accuracy of calculations, the AiRA Financial Freedom application makes no guarantee regarding the accuracy
                 or completeness of the results. Market conditions, interest rates, inflation, and other factors may vary from
@@ -14475,7 +14475,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>6. User Responsibilities</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>6. User Responsibilities</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 You are responsible for ensuring that all information you input into the calculator is accurate and current.
                 You are also responsible for protecting the confidentiality of your personal financial information.
@@ -14483,7 +14483,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>7. Modifications to Terms</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>7. Modifications to Terms</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 The AiRA Financial Freedom application reserves the right to modify these terms and conditions at any time. Your continued use of the
                 application following the posting of revised terms means that you accept and agree to the changes.
@@ -14491,7 +14491,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>8. Governing Law</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>8. Governing Law</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 These terms and conditions are governed by and construed in accordance with the laws of the United States, and
                 you irrevocably submit to the exclusive jurisdiction of the courts in that location.
@@ -14499,7 +14499,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>9. Indemnification</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>9. Indemnification</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 You agree to indemnify and hold harmless the AiRA Financial Freedom application and its Developers from any and all claims, damages, losses, or expenses
                 arising out of your use of the application or violation of these Terms of Service.
@@ -14510,7 +14510,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               <button
                 onClick={() => setShowTerms(false)}
                 style={{
-                  background: "#1e3a5f", color: "#fff", border: "none",
+                  background: "var(--card-border)", color: "#fff", border: "none",
                   borderRadius: 6, padding: "8px 28px", fontSize: "var(--fs-body)",
                   fontWeight: 700, cursor: "pointer",
                 }}

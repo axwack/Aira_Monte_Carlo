@@ -12,7 +12,7 @@ import CollegeReport from "./CollegeReport";
 const money = (n) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString()}`;
 const num = { fontFamily: "var(--font-mono)", textAlign: "right" };
 const inputStyle = {
-  width: "100%", background: "#0d1b2a", border: "1px solid #1e3a5f", color: "var(--text-primary)",
+  width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)",
   borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-label)", ...num,
 };
 const NumIn = ({ value, onChange, step = 1000, label }) => (

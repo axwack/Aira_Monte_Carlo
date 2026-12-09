@@ -132,12 +132,12 @@ export default function CheckpointsPanel({
             <div style={{ marginBottom: 16 }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <input type="date" aria-label="Checkpoint date" value={date} onChange={(e) => { setDate(e.target.value); setError(""); }}
-                  style={{ background: "#0d1b2a", border: "1px solid #1e3a5f", color: "#e2e8f0", borderRadius: 6, padding: "6px 8px" }} />
+                  style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px" }} />
                 <input type="number" aria-label="Portfolio value" placeholder="Portfolio value ($)" value={value}
                   onChange={(e) => { setValue(e.target.value); setError(""); }}
-                  style={{ width: 140, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "#e2e8f0", borderRadius: 6, padding: "6px 8px" }} />
+                  style={{ width: 140, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px" }} />
                 <input type="text" aria-label="Note" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)}
-                  style={{ width: 240, background: "#0d1b2a", border: "1px solid #1e3a5f", color: "#e2e8f0", borderRadius: 6, padding: "6px 8px" }} />
+                  style={{ width: 240, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px" }} />
                 <button type="button" onClick={save}
                   style={{ background: "var(--positive)", border: "none", borderRadius: 6, padding: "6px 16px", color: "white", cursor: "pointer" }}>
                   {editingId ? "Update checkpoint" : "Save checkpoint"}
@@ -151,7 +151,7 @@ export default function CheckpointsPanel({
               </div>
               {/* Says WHY nothing happened. The old handler returned silently. */}
               {error && (
-                <div role="alert" style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "#fca5a5" }}>{error}</div>
+                <div role="alert" style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--negative)" }}>{error}</div>
               )}
             </div>
           )}
@@ -262,7 +262,7 @@ export default function CheckpointsPanel({
                               <div style={{ display: "flex", gap: 16, marginTop: 10, flexWrap: "wrap" }}>
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
                                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Snapshot value</div>
-                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#e2e8f0", fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</div>
+                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</div>
                                 </div>
                                 {p50AtAge > 0 && (
                                   <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
@@ -280,7 +280,7 @@ export default function CheckpointsPanel({
                                 </div>
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
                                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Current portfolio</div>
-                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "#e2e8f0", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</div>
+                                  <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</div>
                                 </div>
                               </div>
                             </td>
