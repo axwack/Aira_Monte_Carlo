@@ -2,6 +2,12 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## 1.3.3 — Dark and Light theme button
+
+- NEW: Dark | Light button in the top bar. Dark stays the default and the choice is remembered.
+- FIXED: Bucket titles, chart legends and the 75th percentile figure are easier to read.
+- FIXED: On phones the top bar wraps instead of cutting buttons off.
+
 ## 1.3.2 — Three Scenarios, College Pass, readable light theme
 
 - NEW: Stress test shows Conservative, Base and Aggressive side by side, filled by Quick check.

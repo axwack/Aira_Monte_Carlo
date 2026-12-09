@@ -143,10 +143,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.2";
+const APP_VERSION = "1.3.3";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Three Scenarios, College Pass and readable light theme`;
-export const BUILD_TIME = "2026-12-09T01:38:08Z";
+export const BUILD_TAG = `v${APP_VERSION} - Dark and Light theme button`;
+export const BUILD_TIME = "2026-12-09T01:48:56Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
@@ -3134,6 +3134,58 @@ function CollapsibleAboutCard({ entry, defaultOpen = false, open: controlled, on
         <div className="help-body" style={{ padding:"0 15px 13px" }}
           dangerouslySetInnerHTML={{ __html: entry.body }} />
       )}
+    </div>
+  );
+}
+
+/* Theme selector: the dark default, or the brand v2 palette. The choice is
+   stored in localStorage.aira_theme, which the inline bootstrap in
+   public/index.html reads before first paint, so a reload does not flash dark
+   first. Two explicit options rather than an on/off switch, because a switch
+   cannot say which palette is the one currently on. */
+function ThemeSwitch() {
+  const [theme, setTheme] = useState(() => {
+    if (typeof document === "undefined") return "dark";
+    return document.documentElement.getAttribute("data-theme") === "brand" ? "brand" : "dark";
+  });
+
+  const choose = (next) => {
+    setTheme(next);
+    try {
+      if (next === "brand") {
+        document.documentElement.setAttribute("data-theme", "brand");
+        window.localStorage.setItem("aira_theme", "brand");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        window.localStorage.setItem("aira_theme", "dark");
+      }
+    } catch (e) {
+      /* storage blocked: the palette still switches for this session */
+    }
+  };
+
+  return (
+    <div role="group" aria-label="Colour theme" style={{ display: "inline-flex", border: "1px solid var(--card-border)", borderRadius: 7, overflow: "hidden" }}>
+      {[{ id: "dark", label: "Dark", title: "Dark palette" }, { id: "brand", label: "Light", title: "Light palette" }].map((opt) => (
+        <button
+          key={opt.id}
+          onClick={() => choose(opt.id)}
+          aria-pressed={theme === opt.id}
+          title={opt.title}
+          style={{
+            padding: "5px 10px",
+            border: "none",
+            cursor: "pointer",
+            fontFamily: "var(--font-sans)",
+            fontSize: "var(--fs-small)",
+            fontWeight: theme === opt.id ? 700 : 400,
+            background: theme === opt.id ? "var(--accent)" : "transparent",
+            color: theme === opt.id ? "var(--bg-base)" : "var(--text-secondary)",
+          }}
+        >
+          {opt.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -6218,13 +6270,13 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
             >
               {role && (
                 <>
-                  <div style={{ color, fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Role</div>
+                  <div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Role</div>
                   <div style={{ marginBottom: holdings ? 8 : 0 }}>{role}</div>
                 </>
               )}
               {holdings && (
                 <>
-                  <div style={{ color, fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Recommended holdings</div>
+                  <div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Recommended holdings</div>
                   <div>{holdings}</div>
                 </>
               )}
@@ -6234,7 +6286,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
       )}
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
         <div>
-          <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color }}>{label}</div>
+          <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)" }}>{label}</div>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{horizon}</div>
         </div>
         <div style={{ textAlign: "right", paddingRight: role || holdings ? 16 : 0 }}>
@@ -6545,7 +6597,7 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
                 style={{
                   background: active ? "var(--tint-sky-500-18)" : "var(--row-highlight)",
                   border: `1px solid ${active ? "#0ea5e9" : "var(--tint-white-10)"}`,
-                  color: active ? "#0ea5e9" : "var(--text-secondary)",
+                  color: active ? "var(--accent)" : "var(--text-secondary)",
                   borderRadius: 4, padding: "2px 8px", fontSize: "var(--fs-small)", cursor: "pointer", fontWeight: active ? 600 : 400,
                 }}
               >{opt.label}</button>
@@ -7958,7 +8010,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 18px", padding: "0 2px", fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>
           <span>Balance at age {params.endAge} · {dollarBasis}</span>
           {[["10th", "p10", "10th"], ["25th", "p25", "25th"], ["Median", "p50", "Median"], ["75th", "p75", "75th"], ["90th", "p90", "90th"]].map(([l, k, c]) => (
-            <span key={k}>{l} <strong style={{ color: FAN_COLORS[c], fontFamily: "var(--font-mono)" }}>{fmtDollar(termAt(k))}</strong></span>
+            <span key={k}>{l} <strong style={{ color: c === "75th" ? "var(--positive)" : FAN_COLORS[c], /* chart-5 is a fill, too pale as text */ fontFamily: "var(--font-mono)" }}>{fmtDollar(termAt(k))}</strong></span>
           ))}
         </div>
       )}
@@ -13239,7 +13291,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               A DIY retirement forecaster · v{APP_VERSION}
             </div>
           </div>
-          <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
             <button
               className="mbtn"
               disabled={!mc}
@@ -13560,6 +13612,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 </div>
               )}
             </div>
+            <ThemeSwitch />
             <a
               href={aboutLink("Buy me a coffee")}
               target="_blank"
