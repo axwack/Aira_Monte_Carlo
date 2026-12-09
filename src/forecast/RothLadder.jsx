@@ -1148,7 +1148,7 @@ const modeDescs = {
                   width={MONEY_AXIS_WIDTH}
                 />
                 <Tooltip content={<Tip />} />
-                <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} />
+                <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} formatter={(v) => <span style={{ color: "var(--text-secondary)" }}>{v}</span>} />
                 <Bar dataKey="10%" stackId="br" fill="#1d4ed8" name="10%" />
                 <Bar dataKey="12%" stackId="br" fill="#0ea5e9" name="12%" />
                 <Bar dataKey="22%" stackId="br" fill="var(--accent-teal)" name="22%" />
@@ -1677,7 +1677,7 @@ const modeDescs = {
                   <XAxis dataKey="age" stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} />
                   <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-faint)", fontSize: "var(--fs-small)" }} tickFormatter={v => (v * 100).toFixed(0) + "%"} width={36} />
                   <Tooltip content={<RateTip />} />
-                  <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} />
+                  <Legend wrapperStyle={{ fontSize: "var(--fs-small)" }} formatter={(v) => <span style={{ color: "var(--text-secondary)" }}>{v}</span>} />
                   <Line type="monotone" dataKey="OPT Rate" stroke="var(--positive)" strokeWidth={2} dot={false} />
                   <Line type="monotone" dataKey="CUR Rate" stroke="var(--chart-1)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} />
                 </LineChart>
