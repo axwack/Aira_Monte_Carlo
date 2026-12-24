@@ -10,6 +10,8 @@
  * looks harmless in review and moves every user's success rate.
  */
 
+import fs from "fs";
+import path from "path";
 import { runMC } from "./App";
 // Sampling moved to src/engine/mcSampling.js on 2026-12-01; the path grid is still App's.
 import { resolveSampleRange, SAMPLE_START_YEAR, SAMPLE_END_YEAR } from "./engine/mcSampling";
@@ -111,4 +113,18 @@ test("path count is honoured by runMC and reported back as N", () => {
 test("path-count bounds are coherent with the default", () => {
   expect(MC_PATH_MIN).toBeLessThan(MC_PATHS);
   expect(MC_PATH_MAX).toBeGreaterThan(MC_PATHS);
+});
+
+// Inflation could not be edited: the window wrote assumptions.inf while the engine read a second
+// useState. Paths and range were missing from `params`, so those edits were dropped as well.
+test("every key Advanced Settings writes reaches params, with no second copy of inflation", () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
+  const app = read("App.jsx"), panel = read("planInputs/MCAdvancedSettings.jsx");
+  const start = app.indexOf("  const params = useMemo(");
+  const params = app.slice(start, app.indexOf("\n    }),\n", start));
+  const keys = [...new Set([...panel.matchAll(/\bset\("(\w+)"/g)].map((m) => m[1]))];
+  expect(keys).toEqual(expect.arrayContaining(["inf", "ssCola", "mcPaths", "mcRangeStart", "mcRangeEnd"]));
+  expect(keys.filter((k) => !new RegExp(`^\\s+${k}[:,]`, "m").test(params))).toEqual([]);
+  expect(app).not.toMatch(/setInf\b/);
+  expect(app).toContain("const inf = assumptions.inf ?? BLANK_PROFILE.inf;");
 });
