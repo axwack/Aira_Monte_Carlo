@@ -30,8 +30,9 @@ describe("zero inputs are not replaced by defaults", () => {
 
   test("abGrowth: 0 keeps rental income flat (less than 3%/yr growth)", () => {
     // Rental income only flows in retirement, so compare end-of-plan wealth, not medR (at retirement).
-    const flat = run({ propIncome: 30_000, abGrowth: 0 });
-    const grown = run({ propIncome: 30_000, abGrowth: 3 });
+    // Fixed real spending: under guardrails, more income also triggers spending raises.
+    const flat = run({ propIncome: 30_000, abGrowth: 0, withdrawalStrategy: "bengen" });
+    const grown = run({ propIncome: 30_000, abGrowth: 3, withdrawalStrategy: "bengen" });
     expect(flat.term.p50).toBeLessThan(grown.term.p50);
   });
 

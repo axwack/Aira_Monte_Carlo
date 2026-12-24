@@ -102,14 +102,14 @@ describe("spouse benefit timing", () => {
   });
 
   test("the primary's benefit alone runs from the primary's claim age", () => {
-    expect(at(67)).toBe(24_000);
+    expect(at(67)).toBe(Math.round(24_000 * 1.024 ** 2));   // today's dollars, two years of COLA
   });
 
   test("the spouse's benefit adds at the spouse's own claim age", () => {
     const before = at(68);   // spouse is 66
     const after = at(69);    // spouse is 67
-    expect(after - before).toBeGreaterThanOrEqual(18_000);
-    expect(after - before).toBeLessThan(19_000);
+    expect(after - before).toBeGreaterThanOrEqual(18_000 * 1.024 ** 4);
+    expect(after - before).toBeLessThan(18_000 * 1.024 ** 4 + 1_000);
   });
 });
 

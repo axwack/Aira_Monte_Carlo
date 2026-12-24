@@ -69,6 +69,24 @@ export async function onRequestPost({ request, env }) {
     if (!env.JWT_SECRET)        return json({ error: "JWT_SECRET not configured" }, 500);
     if (!env.DB)                return fail("no_db_binding", 500, { error: "D1 database not bound" });
 
+    // ── Stripe payment confirmation (defense in depth) ──────────────────
+    // Runs BEFORE the nonce is consumed: a Stripe hiccup must leave the one-time
+    // nonce usable, or a paying customer's retry is refused.
+    let session;
+    try {
+      session = await stripeGet(env.STRIPE_SECRET_KEY, `/checkout/sessions/${sessionId}`);
+    } catch (e) {
+      console.error("[verify-session] Stripe lookup failed:", e.message);
+      return fail("stripe_lookup_failed", 502, { error: "Stripe verification failed" }, { sessionId, err: e.message });
+    }
+
+    if (session.payment_status !== "paid") {
+      return fail("payment_not_paid", 402, { error: "Payment not completed" }, { sessionId });
+    }
+
+    if (!session.customer) {
+      return fail("no_stripe_customer", 400, { error: "No Stripe customer on session" }, { sessionId });
+    }
     // ── Atomic nonce consume ────────────────────────────────────────────
     // Single-statement UPDATE that:
     //   - Matches (nonce, session_id) pair issued by /api/checkout
@@ -113,28 +131,8 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Verification unavailable. Please contact support with your session id." }, 503);
     }
 
-    // ── Stripe payment confirmation (defense in depth) ──────────────────
-    // Even after the nonce check, we re-verify the session shows "paid"
-    // so a compromised checkout endpoint cannot mint nonces for unpaid
-    // sessions.
-    let session;
-    try {
-      session = await stripeGet(env.STRIPE_SECRET_KEY, `/checkout/sessions/${sessionId}`);
-    } catch (e) {
-      console.error("[verify-session] Stripe lookup failed:", e.message);
-      return fail("stripe_lookup_failed", 400, { error: "Stripe verification failed" }, { sessionId, err: e.message });
-    }
-
-    if (session.payment_status !== "paid") {
-      return fail("payment_not_paid", 402, { error: "Payment not completed" }, { sessionId });
-    }
-
-    if (!session.customer) {
-      return fail("no_stripe_customer", 400, { error: "No Stripe customer on session" }, { sessionId });
-    }
-    // Repeat buyers resolve to their first customers row (see _shared/customers.js).
-    const customerId = await canonicalCustomerId(
-      env.DB, session.customer, session.customer_details?.email ?? session.customer_email ?? null);
+    // A signed-in repeat buyer resolves to their existing row (see _shared/customers.js).
+    const customerId = await canonicalCustomerId(env.DB, session.customer, session.metadata?.accountId);
 
     // Look up current balance (webhook may have already credited by now)
     let credits = 0;

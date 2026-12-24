@@ -1,44 +1,52 @@
 /**
- * _shared/customers.js — one customers row per email.
+ * _shared/customers.js — which customers row a Stripe customer id belongs to.
  *
  * Checkout uses customer_creation:"always", so Stripe mints a NEW cus_… id on
- * every purchase. The `customers` table is keyed by that id, so a repeat buyer
- * would get a second row (and a second, separate balance). Instead the first
- * row for an email is canonical and later Stripe ids are recorded as aliases
+ * every purchase. A repeat buyer who is signed in (their browser sent a valid JWT
+ * to /api/checkout) keeps one row: the new id is recorded as an alias of it
  * (customer_aliases, migration 010). Every path that turns a Stripe customer id
  * into a row must go through here.
+ *
+ * Never match on email: Stripe does not verify the address typed at checkout, so
+ * that would hand a stranger the account of whoever owns it.
  */
 
 /**
  * @param db        D1 binding
  * @param stripeId  the cus_… id Stripe sent
- * @param email     buyer email if known (checkout sessions have it; charges don't)
- * @returns the stripe_customer_id of the canonical row (stripeId itself if none exists yet)
+ * @param ownerId   the signed-in account from the session's metadata.accountId, which
+ *                  only /api/checkout sets, after verifying the buyer's JWT
+ * @returns the stripe_customer_id of the row to use (stripeId itself if no alias)
  */
-export async function canonicalCustomerId(db, stripeId, email = null) {
+export async function canonicalCustomerId(db, stripeId, ownerId = null) {
   if (!stripeId) return stripeId;
 
   const alias = await db.prepare(
     "SELECT customer_id FROM customer_aliases WHERE alias_id = ?"
   ).bind(stripeId).first();
   if (alias?.customer_id) return alias.customer_id;
+  if (!ownerId || ownerId === stripeId) return stripeId;
 
-  const own = await db.prepare(
+  const owner = await db.prepare(
     "SELECT stripe_customer_id FROM customers WHERE stripe_customer_id = ?"
-  ).bind(stripeId).first();
-  if (own) return stripeId;
-
-  const norm = typeof email === "string" ? email.trim().toLowerCase() : "";
-  if (!norm) return stripeId;
-
-  // Oldest row wins so the answer never changes once a second row exists.
-  const match = await db.prepare(
-    "SELECT stripe_customer_id FROM customers WHERE lower(email) = ? ORDER BY created_at ASC, stripe_customer_id ASC LIMIT 1"
-  ).bind(norm).first();
-  if (!match) return stripeId;
+  ).bind(ownerId).first();
+  if (!owner) return stripeId;
 
   await db.prepare(
     "INSERT OR IGNORE INTO customer_aliases (alias_id, customer_id) VALUES (?, ?)"
-  ).bind(stripeId, match.stripe_customer_id).run();
-  return match.stripe_customer_id;
+  ).bind(stripeId, ownerId).run();
+  return ownerId;
+}
+
+/**
+ * The email to store on `customerId`'s row, or null when another row already has it
+ * (emails are unique, migration 011). Null keeps the purchase working; support finds
+ * that row by its Stripe customer id.
+ */
+export async function emailIfFree(db, customerId, email) {
+  if (!email) return null;
+  const taken = await db.prepare(
+    "SELECT stripe_customer_id FROM customers WHERE lower(email) = lower(?) AND stripe_customer_id <> ?"
+  ).bind(email, customerId).first();
+  return taken ? null : email;
 }

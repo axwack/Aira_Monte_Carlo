@@ -279,7 +279,7 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
 
 <p class='help-p'><strong>Where to switch:</strong> the "Show in today's dollars" toggle above the charts. AiRA uses these plain terms instead of "real"/"nominal" — every chart and table states which one it's showing so you never have to guess.</p>
 
-<div class='help-note'><span class='help-note-icon' aria-hidden='true'>!</span><div><strong>One limit:</strong> the charts begin at your retirement year, so "today's dollars" means retirement-year purchasing power — inflation between now and the day you retire is not stripped out. If you're already retired, the two are the same.</div></div>`,
+<div class='help-note'><span class='help-note-icon' aria-hidden='true'>!</span><div><strong>One limit:</strong> the charts begin at your retirement year, so "today's dollars" means retirement-year purchasing power — inflation between now and the day you retire is not stripped out of the balances. Your spending, guardrails, rent and Social Security are entered in today's dollars, and AiRA raises them to the retirement year for you. If you're already retired, the two are the same.</div></div>`,
     source: "",
     verified: "",
   },

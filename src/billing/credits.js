@@ -243,7 +243,7 @@ export async function purchaseCreditPack(packId) {
   // Real billing: call our Worker which creates a Stripe Checkout session
   const res = await fetch("/api/checkout", {
     method:  "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: checkoutHeaders(),
     body:    JSON.stringify({ packId }),
   });
   if (!res.ok) {
@@ -296,11 +296,17 @@ export async function purchaseCollegePass() {
   return checkoutProduct("college");
 }
 
+// The token proves a repeat buyer's account, so the purchase lands on it.
+function checkoutHeaders() {
+  const jwt = getStoredJWT();
+  return { "Content-Type": "application/json", ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}) };
+}
+
 // Redirects to Stripe Checkout for a one-off product (report, college).
 async function checkoutProduct(packId) {
   const res = await fetch("/api/checkout", {
     method:  "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: checkoutHeaders(),
     body:    JSON.stringify({ packId }),
   });
   if (!res.ok) {
@@ -513,11 +519,18 @@ export function useReportUnlocked(bump = 0) {
  * single-use and expires 30 minutes after checkout.
  */
 export async function verifyStripeSession(sessionId, nonce) {
-  const res = await fetch("/api/verify-session", {
-    method:  "POST",
-    headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify({ sessionId, nonce }),
-  });
+  // A 5xx (Stripe or the database briefly down) leaves the one-time nonce unused, so
+  // try again: the buyer has already paid and the URL params are gone by now.
+  let res;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 1500));
+    res = await fetch("/api/verify-session", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({ sessionId, nonce }),
+    });
+    if (!(res.status >= 500)) break;
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || "Session verification failed");

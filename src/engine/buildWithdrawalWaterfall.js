@@ -27,6 +27,7 @@ import {
   irmaaCost,
   taxableSocialSecurity,
   computeHouseholdSS,
+  TAX_BASE_YEAR,
   getStateBrackets,
   getRmdStartAge,
   FED_BRACKETS_2026_MFJ,
@@ -789,7 +790,10 @@ export function buildWithdrawalWaterfall(params = {}) {
     // every year in this loop is at/after the switch and uses postGr, exactly
     // as before. Setting the field later than retirement (e.g. "90/10 until
     // 67, retire at 62") is what makes the preGr branch reachable here.
-    let sp = baseSp, lastRet = postGr;
+    // baseSp is entered in today's dollars; retirement starts in retirement-year dollars.
+    const iF0  = Math.pow(1 + infR, retireYear - BASE_YEAR);
+    const spAtRetire = baseSp * iF0;
+    let sp = spAtRetire, lastRet = postGr;
     const totalPort0 = pretax + roth + taxable + cash;
     // Baseline initWR = net portfolio need at retirement / portfolio — the
     // same quantity (income-offset gross spend, plus housing/carveouts) the
@@ -798,10 +802,6 @@ export function buildWithdrawalWaterfall(params = {}) {
     // (Step 1) — otherwise the baseline and the tracked ratio would drift
     // apart even within this one engine.
     const ss0  = computeHouseholdSS(params, retireAge);
-    // Cumulative CPI factor at the retirement year — still used by the rent
-    // and carveout baselines below (those do inflate at CPI). It's no longer
-    // applied to rental income though; see ab0 below.
-    const iF0  = Math.pow(1 + infR, retireYear - BASE_YEAR);
     // Same basis as the yearly `annuity` term: ab + propIncome summed, grown
     // at abGrowth. At the retirement year the growth factor is exactly 1.0
     // (age === retireAge), so no factor is applied here. propIncome is no
@@ -818,7 +818,7 @@ export function buildWithdrawalWaterfall(params = {}) {
     const carveout0 = carveouts.reduce((sum, c) => {
       return sum + (retireYear <= (c.endYear || 9999) ? Math.round((c.annual || 0) * iF0) : 0);
     }, 0);
-    const initNeed0 = Math.max(0, baseSp - ss0 - ab0 - otherInc0) + housing0 + carveout0;
+    const initNeed0 = Math.max(0, spAtRetire - ss0 - ab0 - otherInc0) + housing0 + carveout0;
     const initWR = totalPort0 > 0 ? initNeed0 / totalPort0 : 0.04;
     let cTax = 0;
 
@@ -830,6 +830,7 @@ export function buildWithdrawalWaterfall(params = {}) {
     for (let age = retireAge; age <= planEnd; age++) {
       const yr  = retireYear + (age - retireAge);
       const iF  = Math.pow(1 + infR, yr - BASE_YEAR);
+      const taxF = Math.pow(1 + infR, Math.max(0, yr - TAX_BASE_YEAR));
       const adjFloor   = Math.round(gkFloor   * iF);
       const adjCeiling = Math.round(gkCeiling * iF);
       // Per-year growth rate — mirrors runMC's portReturn glidepath switch
@@ -987,7 +988,7 @@ export function buildWithdrawalWaterfall(params = {}) {
           // Reference re-based on this year's income — a scheduled pension
           // raise shouldn't read as portfolio outperformance. See gkReferenceWR.
           const refWR = gkReferenceWR({
-            plannedSpend: baseSp,
+            plannedSpend: spAtRetire,
             cumInfl: Math.pow(1 + infR, age - retireAge),
             incomeOffset: fixedIncome + otherIncTotal,
             fixedCosts: housingCost + carveoutCost + ev.committed,
@@ -1159,14 +1160,14 @@ export function buildWithdrawalWaterfall(params = {}) {
           const bracketSet = !!(withdrawalBracketTarget && withdrawalBracketTarget !== "off");
           const irmaaOn    = !!irmaaGuard && age >= 63;
           if (isSmart && (bracketSet || irmaaOn)) {
-            const sd      = stdDed(perPersonAgeAt(age), mfjAt(age), iF, spAgeAt(age));
+            const sd      = stdDed(perPersonAgeAt(age), mfjAt(age), taxF, spAgeAt(age));
             // 85% SS inclusion here is a deliberate worst-case estimate: the pretax draw
             // being sized below itself raises provisional income, so assuming max inclusion
             // keeps the bracket cap conservative (never overshoots the target ceiling).
             const ordFloor = Math.round(ss * 0.85) + rmd + annuity + otherIncTaxable;
             // Infinity when only the IRMAA guard is active: the min() below
             // then makes the IRMAA tier the sole binding ceiling.
-            let ceiling = bracketSet ? bracketCeiling(withdrawalBracketTarget, mfjAt(age), iF) : Infinity;
+            let ceiling = bracketSet ? bracketCeiling(withdrawalBracketTarget, mfjAt(age), taxF) : Infinity;
             const irmaaTier1 = mfjAt(age) ? IRMAA_TIER1_2026_MFJ : IRMAA_TIER1_2026_SINGLE;
             // The OBBBA senior bonus shelters ordinary income exactly as the
             // standard deduction does, so it belongs in this room calc too.
@@ -1180,7 +1181,7 @@ export function buildWithdrawalWaterfall(params = {}) {
             // can bind, so we use it as the proxy.
             const ceilingForBonus = Number.isFinite(ceiling)
               ? ceiling
-              : Math.max(0, Math.round(irmaaTier1 * iF) - sd);
+              : Math.max(0, Math.round(irmaaTier1 * taxF) - sd);
             // NOT Math.max(0, ordFloor - sd)/Math.max(0, ordFloor - ded) — a
             // deduction unused by other-ordinary-income (the "Golden Window":
             // early retirement, no SS/RMD/rental yet, ordFloor can be $0)
@@ -1207,7 +1208,7 @@ export function buildWithdrawalWaterfall(params = {}) {
               // this does not reduce true MAGI. It has to be the same `ded`
               // used for taxSoFar above for that cancellation to hold — don't
               // "fix" one without the other.
-              const irmaaCap = Math.round(irmaaTier1 * iF) - ded;
+              const irmaaCap = Math.round(irmaaTier1 * taxF) - ded;
               if (irmaaCap < ceiling) {
                 ceiling = irmaaCap;
                 pretaxCapReason = "irmaa_ceil";
@@ -1317,7 +1318,7 @@ export function buildWithdrawalWaterfall(params = {}) {
         // pass's draws) — an improvement over the old same-year charge, which
         // was itself part of the step function the fixed point had to
         // converge through.
-        taxNoConv = yearTax(age, yr, fromPretax, ss, annuity, rmd, iF, otherIncTaxable, gPass + taxableQualYield, magiLookback);
+        taxNoConv = yearTax(age, yr, fromPretax, ss, annuity, rmd, taxF, otherIncTaxable, gPass + taxableQualYield, magiLookback);
         // IRC §72(t) 10% additional tax. Inside the fixed point because it's
         // a real cash cost that the draws themselves have to fund: a bigger
         // pretax draw owes a bigger penalty, which widens the need, which
@@ -1378,8 +1379,8 @@ export function buildWithdrawalWaterfall(params = {}) {
           convAmt = Math.min(Math.max(0, override), pretaxAfterDraw);
           convCapReason = "manual";
         } else if (rothConversionTarget && rothConversionTarget !== "off" && pretaxAfterDraw > 1000) {
-          const sdConv = stdDed(perPersonAgeAt(age), mfjAt(age), iF, spAgeAt(age));
-          let ceilingConv = bracketCeiling(rothConversionTarget, mfjAt(age), iF);
+          const sdConv = stdDed(perPersonAgeAt(age), mfjAt(age), taxF, spAgeAt(age));
+          let ceilingConv = bracketCeiling(rothConversionTarget, mfjAt(age), taxF);
           convCapReason = "bracket";
           // OBBBA senior bonus, estimated at the high end of plausible MAGI
           // (pre-conversion MAGI + the room before the bonus) so the phase-out is
@@ -1425,7 +1426,7 @@ export function buildWithdrawalWaterfall(params = {}) {
             // added Sep 2026). Omitting the latter let a conversion sized here
             // push true MAGI past the IRMAA tier even with the guard on, once
             // taxableYieldPct > 0 — dormant at that field's default of 0.
-            irmaaCapMagi = Math.round(irmaaTier1 * iF);
+            irmaaCapMagi = Math.round(irmaaTier1 * taxF);
             const irmaaCapConv = irmaaCapMagi - realizedGain - taxableQualYield - dedConv;
             if (irmaaCapConv < ceilingConv) {
               ceilingConv = irmaaCapConv;
@@ -1450,7 +1451,7 @@ export function buildWithdrawalWaterfall(params = {}) {
           // room. Monotone: a larger conversion never lowers MAGI, so bisect.
           if (irmaaCapMagi != null && convAmt > 0) {
             const magiAtConv = (c) => yearTax(
-              age, yr, fromPretax + c, ss, annuity, rmd, iF, otherIncTaxable,
+              age, yr, fromPretax + c, ss, annuity, rmd, taxF, otherIncTaxable,
               realizedGain + taxableQualYield, magiLookback,
             ).magi;
             // The cap bound and the reason this search terminates live in
@@ -1472,7 +1473,7 @@ export function buildWithdrawalWaterfall(params = {}) {
       // lookback (convTax below already uses totalTax = fed+state only,
       // excluding irmaa, so this was already a pure conversion cost and needed
       // no change here).
-      let tax     = convAmt > 0 ? yearTax(age, yr, fromPretax + convAmt, ss, annuity, rmd, iF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback) : taxNoConv;
+      let tax     = convAmt > 0 ? yearTax(age, yr, fromPretax + convAmt, ss, annuity, rmd, taxF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback) : taxNoConv;
       let convTax = convAmt > 0 ? Math.max(0, tax.totalTax - taxNoConv.totalTax) : 0;
 
       // Affordability: pretax has to cover both the conversion and its incremental tax.
@@ -1523,7 +1524,7 @@ export function buildWithdrawalWaterfall(params = {}) {
           const shortfall = needFromPretax - (pretax - fromPretax);
           if (shortfall <= 0) break;
           convAmt = Math.max(0, convAmt - shortfall);
-          tax     = convAmt > 0 ? yearTax(age, yr, fromPretax + convAmt, ss, annuity, rmd, iF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback) : taxNoConv;
+          tax     = convAmt > 0 ? yearTax(age, yr, fromPretax + convAmt, ss, annuity, rmd, taxF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback) : taxNoConv;
           convTax = convAmt > 0 ? Math.max(0, tax.totalTax - taxNoConv.totalTax) : 0;
         }
         // If affordability shrank the fill, that's the binding constraint now —

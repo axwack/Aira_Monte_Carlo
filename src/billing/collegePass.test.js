@@ -70,7 +70,7 @@ describe("webhook", () => {
     const refund = { id: "evt_r1", type: "charge.refunded", data: { object: { customer: "cus_1", payment_intent: "pi_1", amount_refunded: 2900 }, previous_attributes: { amount_refunded: 0 } } };
     const res = await webhook({ request: signed(refund), env: { STRIPE_WEBHOOK_SECRET: WH, STRIPE_SECRET_KEY: "sk", DB: db } });
     expect(res.status).toBe(200);
-    expect(db.log.some((s) => s.sql.includes("'college_revoke'"))).toBe(true);
+    expect(db.log.some((s) => s.args.includes("college_revoke"))).toBe(true);
     expect(db.log.some((s) => s.sql.includes("UPDATE customers") && s.sql.includes("credits - ?"))).toBe(false);
   });
 });

@@ -92,7 +92,7 @@ describe("steady rate vs year-one rate", () => {
   test("the draw rate breakdown lists every term that makes up the draw", () => {
     const t = text({ ...base, propIncome: 20_000, housingType: "rent", annualRent: 19_000, carveouts: [{ annual: 5_000 }],
       otherIncomes: [{ id: "o", annual: 12_000, amount: 12_000 }], ...reno });
-    expect(t).toMatch(/Spending \$239,000 .*Rental Income − \$20,000 .*Housing \+ \$19,000 Carve-Outs \+ \$5,000 Yearly Portfolio Draw/);
+    expect(t).toMatch(/Spending \$239,000 .*Rental Income − \$19,036 .*Housing \+ \$19,000 Carve-Outs \+ \$5,000 Yearly Portfolio Draw/);
     expect(t).toMatch(/One-off expenses of \$350,000 raise it to/);
   });
 

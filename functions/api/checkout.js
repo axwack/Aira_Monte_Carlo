@@ -4,7 +4,7 @@
  * Returns: { url } — Stripe Checkout redirect URL
  *
  * Audit fix H3: generates a one-time nonce, includes it in the
- * success_url, and stores (nonce, session_id, 30-min expiry) in D1.
+ * success_url, and stores (nonce, session_id, 60-min expiry) in D1.
  * The companion /api/verify-session endpoint requires the matching
  * nonce — so a leaked session_id alone cannot be used to mint a JWT.
  *
@@ -12,7 +12,8 @@
  * Required bindings: DB (Cloudflare D1)
  */
 
-import { json, handleOptions, stripePost } from "../_shared/jwt.js";
+import { json, handleOptions, stripePost, verifyJWT } from "../_shared/jwt.js";
+import { canonicalCustomerId } from "../_shared/customers.js";
 
 const PACK_PRICE_ENV = {
   starter: "STRIPE_PRICE_STARTER",
@@ -28,10 +29,10 @@ const PACK_PRICE_ENV = {
   college: "STRIPE_PRICE_COLLEGE",
 };
 
-// 30 minutes of wall-clock time to land on /api/verify-session before the
-// nonce expires. Picked to cover slow card auth + 3DS + user pause-then-resume,
-// while still being short enough that a leaked URL goes stale quickly.
-const NONCE_TTL_SECONDS = 30 * 60;
+// The Stripe page closes before the nonce does, so nobody can pay on a page whose
+// return link is already dead. Stripe's minimum page lifetime is 30 minutes.
+const PAGE_TTL_SECONDS  = 35 * 60;
+const NONCE_TTL_SECONDS = 60 * 60;
 
 export function onRequestOptions() {
   return handleOptions();
@@ -51,6 +52,16 @@ export async function onRequestPost({ request, env }) {
   if (!env.STRIPE_SECRET_KEY) return json({ error: "Stripe not configured" }, 500);
   if (!env.DB)                return json({ error: "D1 not bound" }, 500);
 
+  // A buyer already signed in keeps their account. Proven by their JWT, never by the
+  // email they type. A missing or expired token just means a new account.
+  let accountId = null;
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.startsWith("Bearer ") && env.JWT_SECRET) {
+    try {
+      accountId = await canonicalCustomerId(env.DB, (await verifyJWT(auth.slice(7), env.JWT_SECRET)).customerId);
+    } catch { /* new account */ }
+  }
+
   const origin = new URL(request.url).origin;
   const nonce  = crypto.randomUUID();   // WebCrypto, available in Workers
 
@@ -65,7 +76,9 @@ export async function onRequestPost({ request, env }) {
       // Stripe substitutes the session id; our nonce passes through unchanged.
       success_url:              `${origin}/?session_id={CHECKOUT_SESSION_ID}&nonce=${nonce}`,
       cancel_url:               `${origin}/`,
+      expires_at:               String(Math.floor(Date.now() / 1000) + PAGE_TTL_SECONDS),
       "metadata[packId]":       packId,
+      ...(accountId ? { "metadata[accountId]": accountId } : {}),
       ...(email ? { customer_email: email } : {}),
     });
 
@@ -77,11 +90,9 @@ export async function onRequestPost({ request, env }) {
         VALUES (?, ?, unixepoch() + ?)
       `).bind(nonce, session.id, NONCE_TTL_SECONDS).run();
     } catch (e) {
-      // If the pending_checkouts table doesn't exist yet (pre-migration),
-      // log and continue — verify-session will fall back to allowing the
-      // session_id-only path (legacy behavior). Once migration is applied
-      // this branch never runs and the H3 protection is fully active.
-      console.warn("[checkout] pending_checkouts insert failed (run schema.sql migration):", e.message);
+      // Without this row verify-session refuses the buyer, so don't let them pay.
+      console.error("[checkout] pending_checkouts insert failed:", e.message);
+      return json({ error: "Checkout is unavailable right now. You have not been charged." }, 503);
     }
 
     return json({ url: session.url });

@@ -14,7 +14,7 @@ import { expandAccountBuckets } from "../engine/buckets.js";
 import { formulaFor } from "../provenance.js";
 import { useCollegeAccess } from "../billing/featureAccess.js";
 import {
-  fmtDollar, getStandardDeduction, getIrmaaCeiling, PillTab, INFO_ACCENT, collegeDeps, CURRENT_YEAR,
+  fmtDollar, getStandardDeduction, getIrmaaCeiling, PillTab, INFO_ACCENT, collegeDeps, CURRENT_YEAR, TAX_BASE_YEAR,
   FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, calcYearTax, getStateBrackets,
   InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH,
 } from "../App";
@@ -678,7 +678,7 @@ const modeDescs = {
       {view === "thisyear" && (() => {
         const isMFJ   = (params?.filingStatus || "mfj") !== "single";
         const infRate = (params?.inf ?? 2.5) / 100;
-        const f       = Math.pow(1 + infRate, cyYear - CURRENT_YEAR);
+        const f       = Math.pow(1 + infRate, Math.max(0, cyYear - TAX_BASE_YEAR));
         const fedBase = isMFJ ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE;
         const fB      = idxB(fedBase, f);
         const b12t    = fB.find(b => b.rate === 0.12)?.hi ?? 0;

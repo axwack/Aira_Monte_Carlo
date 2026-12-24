@@ -25,15 +25,18 @@ export function computeInitialWR(p) {
       : annualAdds * yrsToRetire);
   //#C0045
   const baseSpend = p.sp || 0;
-  const ssAtRetire = computeHouseholdSS(p, retireAge);
-  const rentalAtRetire = (p.ab > 0 ? p.ab : 0) + (p.propIncome || 0);
+  // This helper works in today's dollars. Income and the mortgage are what the engines
+  // pay in the retirement year, so bring them back to today.
+  const toToday = Math.pow(1 + inflRate, yrsToRetire);
+  const ssAtRetire = computeHouseholdSS(p, retireAge) / toToday;
+  const rentalAtRetire = ((p.ab > 0 ? p.ab : 0) + (p.propIncome || 0)) / toToday;
   const retireCalYear = CURRENT_YEAR + (retireAge - currentAge);
-  const { total: otherIncAtRetire } = computeOtherIncome(p.otherIncomes, retireCalYear);
+  const otherIncAtRetire = computeOtherIncome(p.otherIncomes, retireCalYear).total / toToday;
   const housingType = p.housingType || "own";
   let housingAtRetire = 0;
   if (housingType === "own" && p.mortBalance > 0) {
     const ms = mortgageSchedule(p.mortBalance, p.mortRate ?? 6.5, p.mortStart || "2020-01", p.mortTerm || 30, p.mortExtra || 0);
-    housingAtRetire = mortgageAnnualPayments(ms).get(retireCalYear) || 0;
+    housingAtRetire = (mortgageAnnualPayments(ms).get(retireCalYear) || 0) / toToday;
   } else if (housingType === "rent") {
     housingAtRetire = p.annualRent || 0;
   }
@@ -42,7 +45,7 @@ export function computeInitialWR(p) {
   }, 0);
   //#C0046
   const oneOffAtRetire = computeCashFlowEvents(p.cashFlowEvents, retireCalYear, inflRate * 100, CURRENT_YEAR).total
-    / Math.pow(1 + inflRate, Math.max(0, retireCalYear - CURRENT_YEAR));
+    / toToday;
   const steadyDraw = Math.max(0, baseSpend - ssAtRetire - rentalAtRetire - otherIncAtRetire) + housingAtRetire + carveoutAtRetire;
   const initDrawEst = steadyDraw + oneOffAtRetire;
   const pctOf = (draw) => projectedPort > 0 ? (draw / projectedPort) * 100 : 0;

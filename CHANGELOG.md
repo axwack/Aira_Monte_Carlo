@@ -2,6 +2,18 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## 1.3.4 — Today's Dollars, Billing Fixes
+
+- CHANGED: Spending, guardrails, rent, carve-outs and Social Security are treated as today's dollars and raised to the year they are paid. Success rates for people still working are lower, and more realistic.
+- FIXED: Tax brackets stay indexed from 2026 when the calendar moves to 2027.
+- FIXED: The average number of guardrail cuts was shown at twice its real value.
+- FIXED: Refunding the printable report closes it and no longer removes credits. A chargeback closes it too.
+- FIXED: Typing another person's email at checkout no longer opens their account. Repeat buyers keep one account when signed in.
+- FIXED: A payment is no longer lost if the server stops midway or Stripe is briefly down, and the payment page closes before its return link expires.
+- FIXED: Admin grants work for real customers by email, in any letter case.
+- FIXED: Advanced Settings edits (inflation, paths, year range, floor and ceiling) reach the forecast.
+- NEW: Links to the latest CPI release and COLA history. Simpler draw rate card.
+
 ## 1.3.3 — Dark and Light theme button
 
 - NEW: Dark | Light button in the top bar. Dark stays the default and the choice is remembered.
