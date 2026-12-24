@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { savingsDrawdownOf, computeInitialWR } from "./App";
+import { renderToStaticMarkup } from "react-dom/server";
+import { savingsDrawdownOf, computeInitialWR, DrawRateSummary } from "./App";
 import { buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall.js";
 
 // Reported case: the income chart's savings bar fell to ~$0 at RMD age while
@@ -82,7 +83,22 @@ describe("steady rate vs year-one rate", () => {
     const SRC = fs.readFileSync(path.join(__dirname, "App.jsx"), "utf8");
     expect(SRC).toContain("const swr = computeInitialWR(params).steadyWRpct");
     expect(SRC).toContain("const inSafeBand = steadyWRpct >= 5.0 && steadyWRpct <= 5.5;");
-    // The panel's formula lists every term that makes up the draw.
-    expect(SRC).toMatch(/other income \{fmtDollar\(otherIncAtRetire\)\}.*housing \{fmtDollar\(housingAtRetire\)\}.*carveouts \{fmtDollar\(carveoutAtRetire\)\} = portfolio draw \{fmtDollar\(steadyDraw\)\}/);
+  });
+
+  const text = (p) => renderToStaticMarkup(
+    <DrawRateSummary wr={computeInitialWR(p)} port={p.port} retireAge={p.retireAge} />
+  ).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+  test("the draw rate breakdown lists every term that makes up the draw", () => {
+    const t = text({ ...base, propIncome: 20_000, housingType: "rent", annualRent: 19_000, carveouts: [{ annual: 5_000 }],
+      otherIncomes: [{ id: "o", annual: 12_000, amount: 12_000 }], ...reno });
+    expect(t).toMatch(/Spending \$239,000 .*Rental Income − \$20,000 .*Housing \+ \$19,000 Carve-Outs \+ \$5,000 Yearly Portfolio Draw/);
+    expect(t).toMatch(/One-off expenses of \$350,000 raise it to/);
+  });
+
+  test("zero lines are left out, and income above spending is explained", () => {
+    const plain = text(base);
+    expect(plain).not.toMatch(/Rental Income|Housing|Carve-Outs|One-off|count as \$0/);
+    expect(text({ ...base, propIncome: 300_000 })).toMatch(/Income covers all spending.*Yearly Portfolio Draw \$0/);
   });
 });

@@ -11874,6 +11874,70 @@ function ExpensesPanel({ values, onChange }) {
   );
 }
 
+export function DrawRateSummary({ wr, port, retireAge }) {
+  //#C0897
+  const { steadyWRpct, initWRpct, projectedPort, steadyDraw, oneOffAtRetire, baseSpend, ssAtRetire, rentalAtRetire,
+    otherIncAtRetire, housingAtRetire, carveoutAtRetire, annualAdds, accumRate, nominalRate, inflRate, yrsToRetire } = wr;
+  const inSafeBand = steadyWRpct >= 5.0 && steadyWRpct <= 5.5;
+  const wrColor = inSafeBand ? "var(--positive)" : (steadyWRpct > 5.5 ? "var(--chart-1)" : "var(--accent-gold)");
+  const verdict = inSafeBand ? "Within the 5–5.5% safe band."
+    : steadyWRpct > 5.5 ? "Above the 5–5.5% safe band. Consider lower spending or a later retirement."
+    : "Below the 5–5.5% safe band. You have room to spend more or retire earlier.";
+  const incomeCoversSpending = ssAtRetire + rentalAtRetire + otherIncAtRetire > baseSpend;
+  const pct = (r) => `${(r * 100).toFixed(1)}%`;
+  const row = (label, value, total) => (
+    <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "4px 0",
+      ...(total ? { borderTop: "1px solid var(--divider)", marginTop: 4, paddingTop: 8, fontWeight: 700, color: "var(--text-primary)" } : null) }}>
+      <span>{label}</span>
+      <span style={{ fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>{value}</span>
+    </div>
+  );
+  // Zero lines are left out: they change nothing and were most of the clutter.
+  const signed = (label, sign, amount) => amount > 0 && row(label, `${sign} ${fmtDollar(amount)}`);
+  const note = { color: "var(--text-muted)", padding: "4px 0" };
+
+  return (
+    <div style={{ marginBottom: 20, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+      <div style={{ fontSize: "var(--fs-label)" }}>Initial Portfolio Draw Rate</div>
+      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "2px 14px" }}>
+        <span style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: wrColor, fontFamily: "var(--font-mono)" }}>{steadyWRpct.toFixed(1)}%</span>
+        <span style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)" }}>{verdict}</span>
+      </div>
+      <div style={{ color: "var(--text-muted)" }}>
+        {fmtDollar(steadyDraw)} a year from a projected {fmtDollar(projectedPort)} at age {retireAge}, in today's dollars.
+      </div>
+      {oneOffAtRetire > 0 && (
+        <div style={{ color: "var(--text-muted)" }}>
+          One-off expenses of {fmtDollar(oneOffAtRetire)} raise it to {initWRpct.toFixed(1)}% in the first year only.
+        </div>
+      )}
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ cursor: "pointer", padding: "6px 0", color: "var(--accent-teal)" }}>How This Is Calculated</summary>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: "16px 40px", paddingTop: 6 }}>
+          <div>
+            {row("Spending", fmtDollar(baseSpend))}
+            {signed("Social Security", "−", ssAtRetire)}
+            {signed("Rental Income", "−", rentalAtRetire)}
+            {signed("Other Income", "−", otherIncAtRetire)}
+            {incomeCoversSpending && <div style={note}>Income covers all spending, so the lines above count as $0.</div>}
+            {signed("Housing", "+", housingAtRetire)}
+            {signed("Carve-Outs", "+", carveoutAtRetire)}
+            {row("Yearly Portfolio Draw", fmtDollar(steadyDraw), true)}
+          </div>
+          <div>
+            {row("Portfolio Today", fmtDollar(port))}
+            {signed("Yearly Contributions", "+", yrsToRetire > 0 ? annualAdds : 0)}
+            {row("Years Of Growth", yrsToRetire)}
+            {row("Real Return", pct(accumRate))}
+            <div style={note}>{pct(nominalRate)} nominal − {pct(inflRate)} inflation</div>
+            {row(`Portfolio At Age ${retireAge}`, fmtDollar(projectedPort), true)}
+          </div>
+        </div>
+      </details>
+    </div>
+  );
+}
+
 function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
   const usSp = values.sp || 0;
   const outOfCountrySp = values.spOutOfCountry != null ? values.spOutOfCountry : (values.spSpendOutofState || 0);
@@ -11891,13 +11955,6 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
 
   //#C0896
   const wr = computeInitialWR({ ...values, sp: combinedSp });
-  //#C0897
-  const { steadyWRpct, initWRpct, projectedPort, steadyDraw, initDrawEst, oneOffAtRetire, ssAtRetire, rentalAtRetire,
-    otherIncAtRetire, housingAtRetire, carveoutAtRetire, annualAdds, accumRate, nominalRate, inflRate, yrsToRetire } = wr;
-  const retireAge = values.retireAge || 65;
-  const inSafeBand = steadyWRpct >= 5.0 && steadyWRpct <= 5.5;
-  const wrColor = inSafeBand ? "var(--positive)" : (steadyWRpct > 5.5 ? "var(--chart-1)" : "var(--accent-gold)");
-
   const activeScenario = twoHousehold
     ? "Claiming non-residency — no state income tax"
     : `Resident of ${values.stateOfResidence || "your state"} — state tax applies`;
@@ -12010,28 +12067,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
         {strategy === "gk" && (
           <>
             <div style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)", marginBottom: 12 }}>Guyton‑Klinger Guardrails</div>
-            <div style={{
-              marginBottom: 14,
-              padding: "10px 12px",
-              background: inSafeBand ? "var(--tint-green-07)" : "var(--tint-amber-08)",
-              border: `1px solid ${withAlpha(wrColor, "40")}`,
-              borderRadius: 8,
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)" }}>Initial portfolio draw rate</div>
-                <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: wrColor, fontFamily: "var(--font-mono)" }}>{steadyWRpct.toFixed(1)}%</div>
-                <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginLeft: "auto", fontStyle: "italic" }}>
-                  {inSafeBand ? "in 5–5.5% safe band" : steadyWRpct > 5.5 ? "above safe band — consider lower spend or later retirement" : "below safe band — room to spend more or retire earlier"}
-                </div>
-              </div>
-              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontFamily: "var(--font-mono)", lineHeight: 1.5 }}>
-                spend {fmtDollar(wr.baseSpend)} − SS {fmtDollar(ssAtRetire)} − rental {fmtDollar(rentalAtRetire)} − other income {fmtDollar(otherIncAtRetire)} (floored at $0) + housing {fmtDollar(housingAtRetire)} + carveouts {fmtDollar(carveoutAtRetire)} = portfolio draw {fmtDollar(steadyDraw)}<br/>
-                projected portfolio at age {retireAge} (today's dollars): {fmtDollar(projectedPort)}<br/>
-                = current {fmtDollar(values.port || 0)} grown {yrsToRetire}yr @ {(accumRate * 100).toFixed(1)}% real ({(nominalRate * 100).toFixed(1)}% nominal − {(inflRate * 100).toFixed(1)}% infl) + {fmtDollar(annualAdds)}/yr contrib<br/>
-                ⇒ {fmtDollar(steadyDraw)} ÷ {fmtDollar(projectedPort)} = <strong style={{ color: wrColor }}>{steadyWRpct.toFixed(1)}%</strong>
-                {oneOffAtRetire > 0 && <><br/>year one also pays one-off expenses of {fmtDollar(oneOffAtRetire)}: {fmtDollar(initDrawEst)} ÷ {fmtDollar(projectedPort)} = {initWRpct.toFixed(1)}% that year only</>}
-              </div>
-            </div>
+            <DrawRateSummary wr={wr} port={values.port || 0} retireAge={values.retireAge || 65} />
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 16 }}>
               {guardFromImport
                 ? <>Floor = <strong style={{ color: "var(--text-secondary)" }}>Must Spend</strong> · Ceiling = <strong style={{ color: "var(--text-secondary)" }}>Like to Spend</strong> (from your imported budget — the slider %s below are ignored)</>
@@ -12857,7 +12893,6 @@ export default function AiRAForecaster() {
   //#C0953
   const [port, setPort] = useState(BLANK_PROFILE.port);
   const [contrib, setContrib] = useState(BLANK_PROFILE.contrib);
-  const [inf, setInf] = useState(BLANK_PROFILE.inf);
   const [retAge, setRetAge] = useState(BLANK_PROFILE.retireAge);
   const [endAge, setEndAge] = useState(BLANK_PROFILE.endAge);
   const [sp, setSp] = useState(BLANK_PROFILE.sp);
@@ -12887,6 +12922,9 @@ export default function AiRAForecaster() {
     return { ...BLANK_PROFILE };
   });
 
+  // Read from assumptions, never a second useState: Advanced Settings writes here, and a copy went stale.
+  const inf = assumptions.inf ?? BLANK_PROFILE.inf;
+
   const dismissWelcome = () => {
     setShowWelcome(false);
   };
@@ -12905,7 +12943,6 @@ export default function AiRAForecaster() {
     if (saved.endAge !== undefined) setEndAge(saved.endAge);
     if (saved.port !== undefined) setPort(saved.port);
     if (saved.contrib !== undefined) setContrib(saved.contrib);
-    if (saved.inf !== undefined) setInf(saved.inf);
     if (saved.sp !== undefined) setSp(saved.sp);
     if (saved.ssb !== undefined) setSsb(saved.ssb);
     if (saved.ab !== undefined) setAb(saved.ab);
@@ -13013,6 +13050,12 @@ export default function AiRAForecaster() {
       abGrowth: assumptions.abGrowth,
       ssCola: assumptions.ssCola,
       inf,
+      // Every key Advanced Settings edits must be here, or the edit reverts and never reaches runMC.
+      mcPaths: assumptions.mcPaths,
+      mcRangeStart: assumptions.mcRangeStart,
+      mcRangeEnd: assumptions.mcRangeEnd,
+      gkFloorPct: assumptions.gkFloorPct ?? GK_FLOOR_DEFAULT_PCT,
+      gkCeilingPct: assumptions.gkCeilingPct ?? GK_CEILING_DEFAULT_PCT,
       smile,
       tax,
       real,
@@ -13368,7 +13411,6 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   if (data.endAge !== undefined) setEndAge(data.endAge);
                   if (data.port !== undefined) setPort(data.port);
                   if (data.contrib !== undefined) setContrib(data.contrib);
-                  if (data.inf !== undefined) setInf(data.inf);
                   if (data.sp !== undefined) setSp(data.sp);
                   if (data.ssAge !== undefined) updateAssumption("ssAge", data.ssAge);
                   if (data.ssb !== undefined) setSsb(data.ssb);
@@ -13860,7 +13902,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               {/*#C1030*/}
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "7px 10px", fontSize: "var(--fs-label)", marginBottom: 12 }}>
                 <span style={{ color: "var(--text-muted)" }}>Inflation (CPI)</span>
-                <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{Number(assumptions.inf ?? inf ?? 2.5).toFixed(1)}%/yr</span>
+                <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{Number(inf).toFixed(1)}%/yr</span>
                 <span style={{ color: "var(--text-muted)" }}>Equity glide</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
                   {assumptions.preRetireEq ?? 91}% → {assumptions.postRetireEq ?? 70}%

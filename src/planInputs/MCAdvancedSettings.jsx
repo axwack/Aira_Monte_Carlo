@@ -51,6 +51,7 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
   const row = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 10, flexWrap: "wrap" };
   const lbl = { fontSize: "var(--fs-label)", color: "var(--text-secondary)", fontWeight: 700 };
   const help = { fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.55, marginTop: -4, marginBottom: 10 };
+  const link = { color: "var(--accent-teal)", textDecoration: "underline" };
   const kv = { display: "flex", justifyContent: "space-between", fontSize: "var(--fs-small)", marginBottom: 4 };
   const isDefaultRange = startYr === SAMPLE_START_YEAR && endYr === SAMPLE_END_YEAR;
   const isDefaultPaths = pathCount === MC_PATHS;
@@ -132,7 +133,10 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
           <ANumInput value={p.inf ?? 2.5} onSet={(v) => set("inf", v)} min={0} max={15} step={0.1} suffix="%" />
         </div>
         <div style={help}>
-          Indexes spending, deflates every Real-$ figure, and drives the Social Security COLA.
+          Grows spending, tax brackets and dated expenses in the Withdrawal Plan, and converts results to
+          today's dollars. Monte Carlo spending follows the inflation of the historical years each path draws.
+          Social Security uses its own rate, below.{" "}
+          <a href="https://www.bls.gov/news.release/cpi.nr0.htm" target="_blank" rel="noopener noreferrer" style={link}>Latest CPI release (BLS)</a>
         </div>
         <div style={row}>
           <span style={lbl}>Cash return</span>
@@ -146,7 +150,8 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
           <ANumInput value={p.ssCola ?? 2.4} onSet={(v) => set("ssCola", v)} min={0} max={6} step={0.1} suffix="%" />
         </div>
         <div style={help}>
-          Annual Social Security cost-of-living adjustment. Applies from your claim age, not from retirement.
+          Annual Social Security cost-of-living adjustment. Applies from your claim age, not from retirement.{" "}
+          <a href="https://www.ssa.gov/OACT/COLA/colaseries.html" target="_blank" rel="noopener noreferrer" style={link}>COLA history by year (SSA)</a>
         </div>
         <div style={{ borderTop: "1px solid var(--tint-white-08)", paddingTop: 10, marginTop: 4 }}>
           <div style={{ ...row, marginBottom: 6 }}>
