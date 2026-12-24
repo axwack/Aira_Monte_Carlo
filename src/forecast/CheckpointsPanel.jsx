@@ -15,7 +15,7 @@ import { selectPortfolioAtAge } from "../engine/mcSelectors.js";
  *  1. The three emoji-only row buttons () now carry text labels and
  *     `aria-label`s. Emoji alone is not an accessible name, and "" told a
  *     screen-reader user nothing about rolling every balance forward.
- *  2. "Set baseline" asks first, and says what it will do. It rewrites every
+ *  2. "Set Plan Balances To This" (was "Set baseline") asks first, and says what it will do. It rewrites every
  *     account balance, so a one-click action next to Edit/Delete was a trap.
  *  3. Save explains itself. It used to `return` silently on an empty date or
  *     value, which reads as a broken button.
@@ -48,6 +48,17 @@ export function checkpointError({ date, value } = {}) {
   return "";
 }
 
+const isoToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+const STALE_DAYS = 90;
+const needsCheckpoint = (latest) =>
+  !latest || (Date.now() - new Date(`${latest.date}T00:00:00`).getTime()) / 86400000 > STALE_DAYS;
+
+const shortDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
 export default function CheckpointsPanel({
   checkpoints = [],
   mc = null,
@@ -58,10 +69,12 @@ export default function CheckpointsPanel({
   onUpdate,
   onDelete,
   onSetBaseline,
-  defaultOpen = false,
+  defaultOpen,
   maxRows = 6,
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const latest = checkpoints.reduce((a, c) => (c.date && (!a || c.date > a.date) ? c : a), null);
+  // Decided once, on mount, so the card never snaps shut while someone is using it.
+  const [open, setOpen] = useState(() => defaultOpen ?? needsCheckpoint(latest));
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [date, setDate] = useState("");
@@ -100,14 +113,14 @@ export default function CheckpointsPanel({
     cancelEdit();
   };
 
-  const rows = [...checkpoints].reverse();
+  const rows = [...checkpoints].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const shown = rows.slice(0, maxRows);
   const hiddenCount = rows.length - shown.length;
 
   return (
     <div className="chart-card" style={{ marginBottom: 12 }}>
       <SectionHeader label="Portfolio Checkpoints: Actual Vs. Forecast" open={open} onToggle={() => setOpen((o) => !o)}
-        hint={checkpoints.length ? `${checkpoints.length} saved` : "None saved yet"} />
+        hint={latest ? `${checkpoints.length} Saved · Last: ${shortDate(latest.date)}, ${fmtDollar(latest.value)}` : "None Saved Yet · Record Your Real Balance"} />
 
       {open && (
         <>
@@ -120,7 +133,7 @@ export default function CheckpointsPanel({
               type="button"
               onClick={() => {
                 if (showForm) cancelEdit();
-                else { setEditingId(null); setDate(""); setValue(""); setNote(""); setError(""); setShowForm(true); }
+                else { setEditingId(null); setDate(isoToday()); setValue(""); setNote(""); setError(""); setShowForm(true); }
               }}
               style={{ background: "rgba(13,148,136,0.2)", border: "1px solid #0d9488", borderRadius: 6, padding: "4px 12px", color: "var(--accent-teal)", cursor: "pointer" }}
             >
@@ -241,7 +254,7 @@ export default function CheckpointsPanel({
                                 <button type="button" style={{ ...rowBtn, color: "var(--accent-teal)" }}
                                   aria-label={`Set the plan baseline from the ${cp.date} checkpoint, resetting every account balance to ${fmtDollar(cp.value)}`}
                                   onClick={() => setConfirmingBaselineId(cp.id)}>
-                                  <span aria-hidden="true"></span> Set baseline
+                                  <span aria-hidden="true"></span> Set Plan Balances To This
                                 </button>
                               </span>
                             )}

@@ -140,15 +140,15 @@ export const METRIC_CARDS = [
     formula: "Balance at the end of the last year in the schedule" },
 
   // ── Progress / check-ins ─────────────────────────────────────────────────
-  { id: "prog-latest", label: "Latest success rate", kind: "point-in-time", at: "latest check-in date",
+  { id: "prog-latest", label: "Latest success rate", kind: "point-in-time", at: "latest snapshot date",
     source: "latest.successRate (stored check-in)",
-    formula: "The success rate saved at your most recent check-in — a stored value, not recomputed now" },
-  { id: "prog-since-first", label: "Since first check-in", kind: "computed",
+    formula: "The success rate saved at your most recent plan snapshot — a stored value, not recomputed now" },
+  { id: "prog-since-first", label: "Since First Snapshot", kind: "computed",
     source: "ratePP (latest − first)",
-    formula: "Latest success rate − the rate at your first check-in, in percentage points" },
+    formula: "Latest success rate − the rate at your first snapshot, in percentage points" },
   { id: "prog-port-change", label: "Portfolio change", kind: "computed",
     source: "portDelta (latest − first)",
-    formula: "Portfolio at the latest check-in − portfolio at the first" },
+    formula: "Portfolio at the latest snapshot − portfolio at the first" },
 
   // ── Stress test ──────────────────────────────────────────────────────────
   { id: "stress-success", label: "Stress success", kind: "computed",

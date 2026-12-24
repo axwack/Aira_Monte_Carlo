@@ -85,6 +85,7 @@ import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yea
 import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
+import { resolveImportedCheckpoints } from "./importCheckpoints";
 import SectionHeader, { SECTION_TITLE_STYLE } from "./SectionHeader";
 import { parseNumericEntry } from "./parseNumericEntry";
 import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
@@ -144,10 +145,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.4";
+const APP_VERSION = "1.3.5";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Today's dollars and billing fixes`;
-export const BUILD_TIME = "2026-12-24T21:09:36Z";
+export const BUILD_TAG = `v${APP_VERSION} - Checkpoints first, safer import`;
+export const BUILD_TIME = "2026-12-24T23:31:49Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
@@ -4700,10 +4701,10 @@ function YearEndModal({ room, days, year, onClose, onSaveCheckIn, canCheckIn }) 
         <YearEndBody room={room} days={days} year={year} />
 
         <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-primary)", margin: "14px 0 6px" }}>
-          2 &middot; Record a check-in
+          2 &middot; Save a plan snapshot
         </div>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 8 }}>
-          A year-end snapshot of your real balances and success rate. Check-ins anchor the
+          A year-end snapshot of your real balances and success rate. Snapshots anchor the
           projection to what actually happened, so next year&rsquo;s plan starts from fact
           rather than from last year&rsquo;s forecast.
         </div>
@@ -4714,7 +4715,7 @@ function YearEndModal({ room, days, year, onClose, onSaveCheckIn, canCheckIn }) 
             onClick={() => { onSaveCheckIn?.(); setSaved(true); }}
             style={{ fontSize: "var(--fs-label)", padding: "5px 12px", opacity: (!canCheckIn || saved) ? 0.5 : 1 }}
           >
-            {saved ? "Check-in saved" : "Save check-in"}
+            {saved ? "Snapshot Saved" : "Save Snapshot"}
           </button>
           <button className="mbtn" onClick={onClose} style={{ fontSize: "var(--fs-label)", padding: "5px 12px" }}>
             Close
@@ -4722,9 +4723,32 @@ function YearEndModal({ room, days, year, onClose, onSaveCheckIn, canCheckIn }) 
         </div>
         {!canCheckIn && (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6, fontStyle: "italic" }}>
-            Run the Monte Carlo first — a checkpoint stores the success rate alongside the balances.
+            Run the Monte Carlo first — a snapshot stores the success rate alongside the balances.
           </div>
         )}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/* Both the file and the app held checkpoints. They are already combined; this offers the file's list instead. */
+function CheckpointImportModal({ choice, onKeep, onUseFile }) {
+  const n = (k) => `${k} checkpoint${k === 1 ? "" : "s"}`;
+  return ReactDOM.createPortal(
+    <div style={{ position: "fixed", inset: 0, background: "rgba(2,6,23,0.72)", zIndex: 10001, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="cp-import-title"
+        style={{ background: "var(--card-bg-raised)", border: "1px solid var(--card-border)", borderRadius: 12, padding: "18px 20px", maxWidth: 480, width: "100%" }}>
+        <div id="cp-import-title" style={{ ...SECTION_TITLE_STYLE, marginBottom: 8 }}>Keep Your Saved Checkpoints?</div>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 14 }}>
+          This file has {n(choice.fileOnly.length)}. Combined with the ones already saved here, you have {n(choice.checkpoints.length)}.
+          {choice.replaced > 0 && ` ${n(choice.replaced)} saved here changed to match the file.`}
+          {" "}If this file is someone else&rsquo;s plan, use only the file&rsquo;s.
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" autoFocus className="mbtn" onClick={onKeep}>Combine</button>
+          <button type="button" className="mbtn" onClick={onUseFile}>Replace With The File&rsquo;s</button>
+        </div>
       </div>
     </div>,
     document.body
@@ -6712,11 +6736,11 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
         <div style={{ fontSize: "var(--fs-display)", marginBottom: 12 }}></div>
         <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>Start your journey</div>
         <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: 460, margin: "0 auto 14px" }}>
-          Save your first check-in to start tracking how your plan changes over time.
-          The <strong style={{ color: "var(--accent-teal)" }}>Check-in</strong> button in the top toolbar snapshots
+          Save your first plan snapshot to start tracking how your plan changes over time.
+          The <strong style={{ color: "var(--accent-teal)" }}>Save Snapshot</strong> button in the top toolbar records
           today's plan — success rate, portfolio, and spending — as a point on your timeline.
           They travel with your profile export, but importing one never overwrites your plan
-          inputs — a check-in is a running journal entry, shown here as a trend once you've
+          inputs — a plan snapshot is a running journal entry, shown here as a trend once you've
           saved a few.
         </div>
         <label style={{ fontSize: "var(--fs-small)", color: "var(--accent)", cursor: "pointer" }}>
@@ -6758,7 +6782,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
           <div className="ms">{fmtDate(latest.ts)}</div>
         </div>
         <div className="met">
-          <div className="ml">Since first check-in</div>
+          <div className="ml">Since First Snapshot</div>
           <div className="mv" style={{ color: ratePP == null ? "var(--text-secondary)" : ratePP >= 0 ? "var(--positive)" : "var(--negative)" }}>
             {ratePP == null ? "—" : `${ratePP >= 0 ? "+" : ""}${ratePP.toFixed(1)}%`}
           </div>
@@ -6769,7 +6793,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
           <div className="mv" style={{ color: portDelta == null ? "var(--text-secondary)" : portDelta >= 0 ? "var(--positive)" : "var(--negative)" }}>
             {portDelta == null ? "—" : `${portDelta >= 0 ? "+" : "−"}${fmtDollar(Math.abs(portDelta))}`}
           </div>
-          <div className="ms">{sorted.length} check-in{sorted.length === 1 ? "" : "s"}</div>
+          <div className="ms">{sorted.length} snapshot{sorted.length === 1 ? "" : "s"}</div>
         </div>
       </div>
 
@@ -6784,7 +6808,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
         }}>
           {shapeStable
             ? "Your plan shape has been stable — no axis has moved by more than 5 points."
-            : `Biggest shift since your first check-in: ${maxShift.label} ${maxShift.d > 0 ? "+" : ""}${maxShift.d.toFixed(0)} points.`}
+            : `Biggest shift since your first snapshot: ${maxShift.label} ${maxShift.d > 0 ? "+" : ""}${maxShift.d.toFixed(0)} points.`}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
           <div style={{ flex: "1 1 300px", minWidth: 260 }}>
@@ -6794,7 +6818,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                 <PolarAngleAxis dataKey="axis" tick={{ fill: "var(--text-primary)", fontSize: "var(--fs-small)" }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={{ fill: "var(--text-secondary)", fontSize: "var(--fs-small)" }} tickCount={5} angle={90} />
                 {hasTwo && (
-                  <Radar name={`First check-in (${fmtDate(first.ts)})`} dataKey="first"
+                  <Radar name={`First snapshot (${fmtDate(first.ts)})`} dataKey="first"
                     stroke="var(--text-secondary)" fill="var(--text-secondary)" fillOpacity={0.12} strokeWidth={1.5} />
                 )}
                 <Radar name={`Today (${fmtDate(latest.ts)})`} dataKey="today"
@@ -6861,7 +6885,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
         </div>
       ) : (
         <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", background: "var(--tint-sky-06)", border: "1px solid rgba(90,209,240,0.15)", borderRadius: 8, padding: "10px 14px", marginBottom: 12 }}>
-          Save another check-in later to see your trend here — one point doesn't make a line yet.
+          Save another snapshot later to see your trend here — one point doesn't make a line yet.
         </div>
       )}
 
@@ -6872,7 +6896,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
       borderRadius: 12, padding: 16,
     }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-          <div className="ct" style={{ marginBottom: 0 }}>Check-in history</div>
+          <div className="ct" style={{ marginBottom: 0 }}>Plan Snapshots</div>
           <div style={{ fontSize: "var(--fs-small)", display: "flex", gap: 12, alignItems: "center" }}>
             {/*#C0650*/}
             <span style={{ color: "var(--text-muted)" }}>
@@ -6894,7 +6918,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                 </span>
                 <input
                   defaultValue={c.name || ""}
-                  placeholder="Name this check-in…"
+                  placeholder="Name this snapshot…"
                   onBlur={(e) => { const v = e.target.value.trim(); if (v !== (c.name || "")) onRename(c.id, v); }}
                   onKeyDown={(e) => { if (e.key === "Enter") e.target.blur(); }}
                   style={{
@@ -6902,7 +6926,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                     color: "var(--text-primary)", fontSize: "var(--fs-body)", fontWeight: 700, fontFamily: "inherit",
                   }}
                 />
-                <button onClick={() => onDelete(c.id)} title="Delete this check-in"
+                <button onClick={() => onDelete(c.id)} title="Delete this snapshot"
                   style={{ background: "none", border: "none", color: "var(--text-secondary)", cursor: "pointer", fontSize: "var(--fs-body)", lineHeight: 1 }}>
                   ×
                 </button>
@@ -8023,6 +8047,19 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
       )}
 
 
+      {/*#C0719*/}
+      <CheckpointsPanel
+        checkpoints={checkpoints}
+        mc={mc}
+        retireAge={effRetireAge}
+        dob={dob}
+        currentPort={params?.port || 0}
+        fmtDollar={fmtDollar}
+        onUpdate={onUpdateCheckpoints}
+        onDelete={onDeleteCheckpoint}
+        onSetBaseline={onSetBaselineFromCheckpoint}
+      />
+
       {/*#C0712*/}
       {mc && (() => {
         //#C0713
@@ -8158,19 +8195,6 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
           </>
         )}
       </div>
-
-      {/*#C0719*/}
-      <CheckpointsPanel
-        checkpoints={checkpoints}
-        mc={mc}
-        retireAge={effRetireAge}
-        dob={dob}
-        currentPort={params?.port || 0}
-        fmtDollar={fmtDollar}
-        onUpdate={onUpdateCheckpoints}
-        onDelete={onDeleteCheckpoint}
-        onSetBaseline={onSetBaselineFromCheckpoint}
-      />
 
       {/*#C0720*/}
       {/*#C0721*/}
@@ -10547,6 +10571,85 @@ function AssumptionsPanel({ values, onChange }) {
         )}
       </ACard>
 
+      {/*#C0841*/}
+      <ACard title="Withdrawal Order" accent="var(--accent-teal)">
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", lineHeight: 1.5 }}>
+          The <strong style={{ color: "var(--accent)" }}>account draw order</strong> (which bucket drains first —
+          tax-reactive, custom, or pre-tax first) and the sourcing guardrails — pre-tax bracket ceiling,
+          IRMAA guard, Roth reserve, and SS-torpedo warnings — are set on{" "}
+          <strong style={{ color: "var(--accent-teal)" }}>Scenarios → Withdrawal Plan</strong>, right above the
+          waterfall they shape. The distribution strategy stays here in Profile.
+        </div>
+      </ACard>
+
+      {/*#C0839*/}
+      <ACard title="Roth Conversion Strategy" accent="var(--accent-purple)">
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>
+          After each year's spending withdrawal, AiRA converts additional pretax → Roth to fill up to your target bracket. Tax on conversion is funded from the pretax bucket.
+        </div>
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", lineHeight: 1.5, marginBottom: 12 }}>
+          The bracket-fill target is set on <strong style={{ color: "var(--accent-purple)" }}>Scenarios → Conversion Plan</strong>,
+          right above the ladder it shapes — it's saved here in your profile so the Withdrawal Plan
+          and Monte Carlo runs use the same setting.
+        </div>
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", marginBottom: 6, marginTop: 4 }}>
+          FAFSA / CSS College-Aid Protection — enter a year to cap Roth conversions during your child's college aid window. Leave blank to disable.
+        </div>
+        <div style={{ display: "flex", gap: 16, marginLeft: 4 }}>
+          <ARow label="FAFSA cap through year" desc="Cap conversions at 12% bracket through this year (FAFSA uses 2-yr prior income). Leave blank to skip.">
+            <input
+              type="number"
+              value={values.fafsaEndYear || ""}
+              onChange={(e) => onChange("fafsaEndYear", e.target.value ? parseInt(e.target.value) : null)}
+              placeholder="e.g. 2031"
+              min={2026} max={2060}
+              style={{ width: 100, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+                onFocus={selectAllOnFocus}
+              />
+          </ARow>
+          <ARow label="CSS Profile cap through year" desc="Cap conversions at 22% bracket through this year (CSS Profile period). Leave blank to skip.">
+            <input
+              type="number"
+              value={values.cssEndYear || ""}
+              onChange={(e) => onChange("cssEndYear", e.target.value ? parseInt(e.target.value) : null)}
+              placeholder="e.g. 2033"
+              min={2026} max={2060}
+              style={{ width: 100, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
+                onFocus={selectAllOnFocus}
+              />
+          </ARow>
+        </div>
+        {/*#C0840*/}
+        <ARow label="Tax funding source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable / HSA / cash buckets — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
+          <select
+            value={values.taxFunding || "from_taxable"}
+            onChange={(e) => onChange("taxFunding", e.target.value)}
+            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
+          >
+            <option value="from_taxable">From taxable / HSA / cash bucket (recommended)</option>
+            <option value="from_conv">From the conversion (withhold)</option>
+            <option value="outside_cash">Outside cash (legacy — same as From taxable)</option>
+          </select>
+        </ARow>
+        {(values.taxFunding === "outside_cash") && (
+          <div style={{
+            marginTop: 8, padding: "10px 12px", borderRadius: 8,
+            background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
+            fontSize: "var(--fs-small)", color: "var(--accent-gold)", lineHeight: 1.55,
+          }}>
+            <strong>Legacy setting — now identical to 'From taxable'.</strong> This option used to
+            pay conversion tax from an unlimited outside pot the simulation never tracked, which
+            overstated the benefit. AiRA no longer models money you have not entered.
+            <div style={{ marginTop: 6, color: "#fcd9b6" }}>
+              Conversion tax is now drawn from your real balances — taxable first, then cash, then
+              pre-tax only if those run out — so the plan can genuinely run short paying it. Switch to
+              <strong> From taxable</strong> when convenient; the numbers will not change.
+            </div>
+          </div>
+        )}
+
+      </ACard>
+
       {/*#C0836*/}
       <ACard title="Housing & Fixed Obligations" accent="var(--accent-gold)" collapsible defaultOpen={false}>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>
@@ -10630,85 +10733,6 @@ function AssumptionsPanel({ values, onChange }) {
             onClick={() => onChange("carveouts", [...(values.carveouts || []), { id: Date.now().toString(), label: "", annual: 0, endYear: new Date().getFullYear() + 5 }])}
             style={{ fontSize: "var(--fs-small)", background: "var(--tint-sky-500-10)", border: "1px solid var(--tint-sky-500-25)", color: "var(--accent)", borderRadius: 6, padding: "5px 12px", cursor: "pointer" }}
           >+ Add obligation</button>
-        </div>
-      </ACard>
-
-      {/*#C0839*/}
-      <ACard title="Roth Conversion Strategy" accent="var(--accent-purple)">
-        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>
-          After each year's spending withdrawal, AiRA converts additional pretax → Roth to fill up to your target bracket. Tax on conversion is funded from the pretax bucket.
-        </div>
-        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", lineHeight: 1.5, marginBottom: 12 }}>
-          The bracket-fill target is set on <strong style={{ color: "var(--accent-purple)" }}>Scenarios → Conversion Plan</strong>,
-          right above the ladder it shapes — it's saved here in your profile so the Withdrawal Plan
-          and Monte Carlo runs use the same setting.
-        </div>
-        <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", marginBottom: 6, marginTop: 4 }}>
-          FAFSA / CSS College-Aid Protection — enter a year to cap Roth conversions during your child's college aid window. Leave blank to disable.
-        </div>
-        <div style={{ display: "flex", gap: 16, marginLeft: 4 }}>
-          <ARow label="FAFSA cap through year" desc="Cap conversions at 12% bracket through this year (FAFSA uses 2-yr prior income). Leave blank to skip.">
-            <input
-              type="number"
-              value={values.fafsaEndYear || ""}
-              onChange={(e) => onChange("fafsaEndYear", e.target.value ? parseInt(e.target.value) : null)}
-              placeholder="e.g. 2031"
-              min={2026} max={2060}
-              style={{ width: 100, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
-                onFocus={selectAllOnFocus}
-              />
-          </ARow>
-          <ARow label="CSS Profile cap through year" desc="Cap conversions at 22% bracket through this year (CSS Profile period). Leave blank to skip.">
-            <input
-              type="number"
-              value={values.cssEndYear || ""}
-              onChange={(e) => onChange("cssEndYear", e.target.value ? parseInt(e.target.value) : null)}
-              placeholder="e.g. 2033"
-              min={2026} max={2060}
-              style={{ width: 100, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
-                onFocus={selectAllOnFocus}
-              />
-          </ARow>
-        </div>
-        {/*#C0840*/}
-        <ARow label="Tax funding source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable / HSA / cash buckets — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
-          <select
-            value={values.taxFunding || "from_taxable"}
-            onChange={(e) => onChange("taxFunding", e.target.value)}
-            style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
-          >
-            <option value="from_taxable">From taxable / HSA / cash bucket (recommended)</option>
-            <option value="from_conv">From the conversion (withhold)</option>
-            <option value="outside_cash">Outside cash (legacy — same as From taxable)</option>
-          </select>
-        </ARow>
-        {(values.taxFunding === "outside_cash") && (
-          <div style={{
-            marginTop: 8, padding: "10px 12px", borderRadius: 8,
-            background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-35)",
-            fontSize: "var(--fs-small)", color: "var(--accent-gold)", lineHeight: 1.55,
-          }}>
-            <strong>Legacy setting — now identical to 'From taxable'.</strong> This option used to
-            pay conversion tax from an unlimited outside pot the simulation never tracked, which
-            overstated the benefit. AiRA no longer models money you have not entered.
-            <div style={{ marginTop: 6, color: "#fcd9b6" }}>
-              Conversion tax is now drawn from your real balances — taxable first, then cash, then
-              pre-tax only if those run out — so the plan can genuinely run short paying it. Switch to
-              <strong> From taxable</strong> when convenient; the numbers will not change.
-            </div>
-          </div>
-        )}
-
-      </ACard>
-
-      {/*#C0841*/}
-      <ACard title="Withdrawal Order" accent="var(--accent-teal)">
-        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", lineHeight: 1.5 }}>
-          The <strong style={{ color: "var(--accent)" }}>account draw order</strong> (which bucket drains first —
-          tax-reactive, custom, or pre-tax first) and the sourcing guardrails — pre-tax bracket ceiling,
-          IRMAA guard, Roth reserve, and SS-torpedo warnings — are set on{" "}
-          <strong style={{ color: "var(--accent-teal)" }}>Scenarios → Withdrawal Plan</strong>, right above the
-          waterfall they shape. The distribution strategy stays here in Profile.
         </div>
       </ACard>
 
@@ -11230,31 +11254,6 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
         })()}
       </ACard>
 
-      {/*#C0872*/}
-      <ACard title="Rental Income" accent="#295ff1" collapsible defaultOpen={false}>
-        <WFieldRow
-          label="Rental Net Income (annual)"
-          helper={(values.properties || []).some((pr) => Number(pr.income) > 0)
-            ? "Ignored — a property below has its own income set, which takes precedence."
-            : "Net rental / Airbnb income. Drives the “Rental/Passive” bar in the Income & Expenses chart."}
-        >
-          <ANumInput value={values.ab || 0} onSet={(v) => onChange("ab", v)} min={0} max={MAX_MONEY_INPUT} step={1000} suffix="/yr" />
-        </WFieldRow>
-        <WFieldRow label="Rental Growth Rate" helper="Annual growth rate for rental income (default 3%).">
-          <ANumInput value={values.abGrowth ?? 3} onSet={(v) => onChange("abGrowth", v)} min={0} max={10} step={0.5} suffix="%" />
-        </WFieldRow>
-        <WFieldRow label="Rental Reliability" helper="Probability rental income is received each year (default 80%).">
-          <ANumInput value={values.abReliability || 80} onSet={(v) => onChange("abReliability", v)} min={0} max={100} step={5} suffix="%" />
-        </WFieldRow>
-         <WFieldRow label="Rental Income Ends (year)" helper="Year when rental income is expected to end.">
-          <input type="number" value={values.abEndYear || ''} min={2026} max={2100} step={1} onChange={(e) => onChange("abEndYear", Number(e.target.value))} style={{ background:"var(--bg-base)", border:"1px solid var(--card-border)", color:"var(--text-primary)",
-            borderRadius:6, padding:"6px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)",
-            width:80, textAlign:"right" }}
-                onFocus={selectAllOnFocus}
-              /> year
-        </WFieldRow>
-      </ACard>
-
       {/*#C0873*/}
       <ACard title="Pensions">
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.55 }}>
@@ -11301,6 +11300,31 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
           }])}
           style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
         >+ Add pension</button>
+      </ACard>
+
+      {/*#C0872*/}
+      <ACard title="Rental Income" accent="#295ff1" collapsible defaultOpen={false}>
+        <WFieldRow
+          label="Rental Net Income (annual)"
+          helper={(values.properties || []).some((pr) => Number(pr.income) > 0)
+            ? "Ignored — a property below has its own income set, which takes precedence."
+            : "Net rental / Airbnb income. Drives the “Rental/Passive” bar in the Income & Expenses chart."}
+        >
+          <ANumInput value={values.ab || 0} onSet={(v) => onChange("ab", v)} min={0} max={MAX_MONEY_INPUT} step={1000} suffix="/yr" />
+        </WFieldRow>
+        <WFieldRow label="Rental Growth Rate" helper="Annual growth rate for rental income (default 3%).">
+          <ANumInput value={values.abGrowth ?? 3} onSet={(v) => onChange("abGrowth", v)} min={0} max={10} step={0.5} suffix="%" />
+        </WFieldRow>
+        <WFieldRow label="Rental Reliability" helper="Probability rental income is received each year (default 80%).">
+          <ANumInput value={values.abReliability || 80} onSet={(v) => onChange("abReliability", v)} min={0} max={100} step={5} suffix="%" />
+        </WFieldRow>
+         <WFieldRow label="Rental Income Ends (year)" helper="Year when rental income is expected to end.">
+          <input type="number" value={values.abEndYear || ''} min={2026} max={2100} step={1} onChange={(e) => onChange("abEndYear", Number(e.target.value))} style={{ background:"var(--bg-base)", border:"1px solid var(--card-border)", color:"var(--text-primary)",
+            borderRadius:6, padding:"6px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)",
+            width:80, textAlign:"right" }}
+                onFocus={selectAllOnFocus}
+              /> year
+        </WFieldRow>
       </ACard>
 
       {/*#C0875*/}
@@ -12284,10 +12308,10 @@ const LANDING_FEATURES = [
     d: "Each card re-runs your plan with one thing going wrong, so you see how much a bad stretch really costs.",
     points: ["A market crash right at retirement", "A long-term care event", "Living to 100", "Replay real past crashes against your plan"],
     img: "/landing/stress.png", alt: "Three stress cards: market crashes early, long-term care event and live to 100, each showing the change in success rate.", cap: "The Stress Test tab, using example numbers." },
-  { kicker: "Checkpoints", t: "Save A Check-In And Watch Your Plan Over Time",
-    d: "Plans drift. Save a check-in whenever something changes, and AiRA shows whether your plan is holding or slipping.",
-    points: ["Change in success rate since your first check-in", "A plan-shape chart across five measures", "Everything stays on your device"],
-    img: "/landing/checkpoints.png", alt: "The Progress tab showing latest success rate, change since first check-in and a plan shape chart.", cap: "The Progress tab, using example numbers." },
+  { kicker: "Plan Snapshots", t: "Save A Snapshot And Watch Your Plan Over Time",
+    d: "Plans drift. Save a plan snapshot whenever something changes, and AiRA shows whether your plan is holding or slipping.",
+    points: ["Change in success rate since your first snapshot", "A plan-shape chart across five measures", "Everything stays on your device"],
+    img: "/landing/checkpoints.png", alt: "The Progress tab showing latest success rate, change since first snapshot and a plan shape chart.", cap: "The Progress tab, using example numbers." },
   { kicker: "AI Analysis", t: "Turn Your Results Into Next Steps",
     d: "An optional AI analysis reads your plan and writes a ranked list of actions to consider.",
     points: ["Optional: the calculator works fully without it", "Uses AiRA credits, or your own free Gemini key", "It suggests. You decide."],
@@ -12798,6 +12822,7 @@ export default function AiRAForecaster() {
   //#C0942
   const [checkIns, setCheckIns] = useState(loadCheckIns);
   const [checkInFlash, setCheckInFlash] = useState(false);
+  const [checkpointChoice, setCheckpointChoice] = useState(null);
 
   const handleSaveCheckIn = () => {
     if (!mc) return;
@@ -13354,12 +13379,12 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               className="mbtn"
               title={mc
                 ? "Snapshot today's plan (success rate, portfolio, spending) to your Progress journal and open it (Analysis → Progress)"
-                : "Run Monte Carlo first — a check-in snapshots your current success rate"}
+                : "Run Monte Carlo first — a plan snapshot records your current success rate"}
               onClick={() => { handleSaveCheckIn(); navigateToTab("scenarios", "progress"); }}
               disabled={!mc}
               style={!mc ? { opacity: 0.45, cursor: "default" } : checkInFlash ? { color: "var(--accent-teal)" } : undefined}
             >
-              {checkInFlash ? "Saved!" : "Check-in"}
+              {checkInFlash ? "Saved!" : "Save Snapshot"}
             </button>
             <button
               className="mbtn"
@@ -13488,6 +13513,9 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     data.otherIncomes = [];
                   }
 
+                  const importedCps = resolveImportedCheckpoints(assumptions.checkpoints, data.checkpoints);
+                  if (importedCps.fileOnly) setCheckpointChoice(importedCps);
+
                   const hasPropIncome = (data.properties || []).some(pr => Number(pr.income) > 0);
                   //#C1020
                   const rawRct = data.rothConversionTarget || "off";
@@ -13506,7 +13534,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     earlyRetireTarget: data.earlyRetireTarget ?? 3_500_000,
                     accounts: data.accounts,
                     properties: data.properties,
-                    checkpoints: data.checkpoints,
+                    checkpoints: importedCps.checkpoints,
                     carveouts: data.carveouts,
                     otherIncomes: data.otherIncomes,
                     ab: hasPropIncome ? 0 : (data.ab || 0),
@@ -13833,6 +13861,13 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 canCheckIn={!!mc}
                 onSaveCheckIn={handleSaveCheckIn}
                 onClose={() => { ackYearEnd(yearEndInfo.year); setShowYearEndModal(false); }}
+              />
+            )}
+            {checkpointChoice && (
+              <CheckpointImportModal
+                choice={checkpointChoice}
+                onKeep={() => setCheckpointChoice(null)}
+                onUseFile={() => { updateAssumption("checkpoints", checkpointChoice.fileOnly); setCheckpointChoice(null); }}
               />
             )}
             <div style={{ textAlign: "center", padding: "2px 0" }}>
