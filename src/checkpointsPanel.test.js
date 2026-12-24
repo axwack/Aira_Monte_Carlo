@@ -43,14 +43,14 @@ describe("checkpointError", () => {
 test("names the dollar basis count, and admits what it is not showing", () => {
   const many = Array.from({ length: 9 }, (_, i) => cp({ id: `c${i}`, date: `2020-01-0${(i % 9) + 1}` }));
   const { text, unmount } = mount({ checkpoints: many });
-  expect(text()).toContain("9 saved");
+  expect(text()).toContain("9 Saved · Last: Jan 9, 2020, $1,000,000");
   expect(text()).toContain("Showing the 6 most recent of 9 checkpoints.");
   unmount();
 });
 
 test("the empty state says none are saved", () => {
   const { text, unmount } = mount({ checkpoints: [] });
-  expect(text()).toContain("None saved yet");
+  expect(text()).toContain("None Saved Yet · Record Your Real Balance");
   unmount();
 });
 
@@ -58,7 +58,7 @@ test("row actions carry text and an accessible name, not emoji alone", () => {
   const { text, byLabel, unmount } = mount({ checkpoints: [cp()] });
   expect(text()).toMatch(/Edit/);
   expect(text()).toMatch(/Delete/);
-  expect(text()).toMatch(/Set baseline/);
+  expect(text()).toMatch(/Set Plan Balances To This/);
   expect(byLabel(/Edit the 2020-01-01 checkpoint/)).toBeTruthy();
   expect(byLabel(/Delete the 2020-01-01 checkpoint/)).toBeTruthy();
   expect(byLabel(/resetting every account balance to/)).toBeTruthy();
@@ -69,13 +69,16 @@ test("save explains why it did nothing on an empty field", () => {
   const onUpdate = jest.fn();
   const { el, buttons, text, unmount } = mount({ checkpoints: [], onUpdate });
   act(() => buttons().find((b) => /Add checkpoint/.test(b.textContent)).click());
+  // The date starts as today, so clear it to reach the date message.
+  const dateInput = el.querySelector('input[aria-label="Checkpoint date"]');
+  expect(dateInput.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  act(() => { set.call(dateInput, ""); dateInput.dispatchEvent(new Event("input", { bubbles: true })); });
   act(() => buttons().find((b) => /Save checkpoint/.test(b.textContent)).click());
   expect(onUpdate).not.toHaveBeenCalled();
   expect(text()).toMatch(/Add the date this balance was true/);
 
   // Fill the date, leave the value: the message must change to the new field.
-  const dateInput = el.querySelector('input[aria-label="Checkpoint date"]');
-  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
   act(() => { set.call(dateInput, "2020-01-01"); dateInput.dispatchEvent(new Event("input", { bubbles: true })); });
   act(() => buttons().find((b) => /Save checkpoint/.test(b.textContent)).click());
   expect(onUpdate).not.toHaveBeenCalled();
@@ -119,4 +122,17 @@ test("compares the actual value against the median for that age", () => {
   expect(text()).toMatch(/Ahead/);
   expect(text()).toContain("$900,000"); // the p50 it was compared against
   unmount();
+});
+
+test("opens by itself when empty or over 90 days old, and stays closed when recent", () => {
+  const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  const isOpen = (checkpoints) => {
+    const { el, unmount } = mount({ checkpoints, defaultOpen: undefined });
+    const open = el.querySelector("button[aria-expanded]").getAttribute("aria-expanded");
+    unmount();
+    return open;
+  };
+  expect(isOpen([])).toBe("true");
+  expect(isOpen([cp({ date: daysAgo(120) })])).toBe("true");
+  expect(isOpen([cp({ date: daysAgo(120) }), cp({ id: "c2", date: daysAgo(10) })])).toBe("false");
 });

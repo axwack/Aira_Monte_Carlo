@@ -14,7 +14,7 @@ const TAB_OF = {
   "Reading the Charts": "Charts and Results", "Risk & Returns": "Charts and Results",
   "AI Action Plan": "AI Help",
 };
-const CHIPS = ["Roth", "IRMAA", "Buckets", "Social Security", "Check-In"];
+const CHIPS = ["Roth", "IRMAA", "Buckets", "Social Security", "Plan Snapshot"];
 
 const noStyle = (html) => html.replace(/<style[\s\S]*?<\/style>/gi, " ");
 const plain = (html) => noStyle(html).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();

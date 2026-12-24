@@ -268,7 +268,7 @@ describe('Progress check-ins — storage + rendering', () => {
     expect(div.textContent).toContain('Latest success rate');
     expect(div.textContent).toContain('91.0%');
     expect(div.textContent).toContain('+6.0%');
-    expect(div.textContent).toContain('Check-in history');
+    expect(div.textContent).toContain('Plan Snapshots');
   });
 
   /* ONE export. Check-ins ride in the profile export (see the Profile

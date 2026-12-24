@@ -2,6 +2,13 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## 1.3.5 — Checkpoints First
+
+- FIXED: Importing a file no longer erases saved checkpoints. If the file and the app both have some, you choose Combine or Replace.
+- CHANGED: Portfolio Checkpoints is the first section under the forecast chart. Its header shows the latest entry, and it opens by itself when empty or over 90 days old. New checkpoints start with today's date.
+- CHANGED: Check-ins are now called Plan Snapshots. "Set baseline" is now "Set Plan Balances To This".
+- CHANGED: Withdrawal Order follows Tax Settings in Assumptions, and Pensions follows Social Security in Income.
+
 ## 1.3.4 — Today's Dollars, Billing Fixes
 
 - CHANGED: Spending, guardrails, rent, carve-outs and Social Security are treated as today's dollars and raised to the year they are paid. Success rates for people still working are lower, and more realistic.
