@@ -29,6 +29,10 @@ function getStateBrackets(state, isMFJ) {
   return isMFJ ? entry.mfj : entry.single;
 }
 
+// The year every *_2026 table below is denominated in. Index tax figures forward from
+// here, never from the current year: on 1 January the calendar moves and the tables don't.
+const TAX_BASE_YEAR = 2026;
+
 // 2026 MFJ federal brackets (inflation-adjusted from 2025)
 const FED_BRACKETS_2026_MFJ = [
   { lo: 0,       hi: 24800,  rate: 0.10 },
@@ -361,11 +365,22 @@ function survivorHouseholdSS(p, age, ctx) {
   };
 }
 
+/**
+ * Every benefit the user enters is in TODAY'S dollars (as SSA statements quote it), so
+ * the household total is worked out in today's dollars and then raised by COLA from
+ * today to the year in question. Without currentAge there is no "today" on the age
+ * clock, so each benefit grows from its own claim age instead.
+ */
 function computeHouseholdSS(p, age) {
   const cola = 1 + (p.ssCola ?? 2.4) / 100;
+  if (!(p.currentAge > 0)) return Math.round(householdSSWithCola(p, age, cola));
+  return Math.round(householdSSWithCola(p, age, 1) * Math.pow(cola, Math.max(0, age - p.currentAge)));
+}
+
+function householdSSWithCola(p, age, cola) {
   const ssAge = p.ssAge || 67;
   const own = age >= ssAge ? (p.ssb || 0) * Math.pow(cola, age - ssAge) : 0;
-  if (!p.spouse?.enabled) return Math.round(own);
+  if (!p.spouse?.enabled) return own;
 
   // `age` is the primary's age — it's the only clock the engines walk. Every
   // spouse milestone has to be expressed on that clock, shifted by the age
@@ -412,9 +427,9 @@ function computeHouseholdSS(p, age) {
   // first" plan — it silently kept paying both benefits for `offset` more
   // years.
   if (deathAge != null && age >= firstDeathOnPrimaryClock(p)) {
-    return Math.round(survivorHouseholdSS(p, age, {
+    return survivorHouseholdSS(p, age, {
       offset, cola, ssAge, spouseClaimOnPrimaryClock, deathAge,
-    }).paid);
+    }).paid;
   }
   const spouseOwn = age >= spouseClaimOnPrimaryClock
     ? (p.spouse.ssb || 0) * Math.pow(cola, age - spouseClaimOnPrimaryClock)
@@ -436,7 +451,7 @@ function computeHouseholdSS(p, age) {
     topUp = raw * Math.pow(cola, age - bothFiledAge);
   }
 
-  return Math.round(own + spouseOwn + topUp);
+  return own + spouseOwn + topUp;
 }
 
 const ROTH_BASE_YEAR = new Date().getFullYear();
@@ -457,7 +472,7 @@ function getRmdStartAge({ dob, birthYear, currentAge } = {}) {
 }
 
 export {
-  progTax, idxB, irmaaCost, taxableSocialSecurity, computeHouseholdSS, survivorHouseholdSS, getStateBrackets, getRmdStartAge,
+  TAX_BASE_YEAR, progTax, idxB, irmaaCost, taxableSocialSecurity, computeHouseholdSS, survivorHouseholdSS, getStateBrackets, getRmdStartAge,
   FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE,
   LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,

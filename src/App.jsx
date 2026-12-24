@@ -65,6 +65,7 @@ import { ABOUT_ME, ABOUT_THANKS, ABOUT_PRODUCT, ABOUT_FEATURES } from "./about.j
 import {
   taxableSocialSecurity,
   computeHouseholdSS,
+  TAX_BASE_YEAR,
   LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,
   getSeniorBonusDeduction, OBBBA_SENIOR_LAST_YEAR,
@@ -143,10 +144,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.3";
+const APP_VERSION = "1.3.4";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Dark and Light theme button`;
-export const BUILD_TIME = "2026-12-09T01:48:56Z";
+export const BUILD_TAG = `v${APP_VERSION} - Today's dollars and billing fixes`;
+export const BUILD_TIME = "2026-12-24T21:09:36Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
@@ -692,7 +693,7 @@ function calcYearTax(
   //#C0131
   const taxableSS = taxableSocialSecurity(ssIncome, otherIncome + ltcgAmount, isMFJ);
   const totalIncome = taxableSS + otherIncome; //#C0132
-  const inflationFactor = Math.pow(1 + inflationRate, Math.max(0, yr - CURRENT_YEAR));
+  const inflationFactor = Math.pow(1 + inflationRate, Math.max(0, yr - TAX_BASE_YEAR));
 
   //#C0133
   const magi = totalIncome + ltcgAmount;
@@ -839,8 +840,12 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
   const results = [];
   //#C0166
   const gkStats = { paths: 0, pathsWithCut: 0, pathsWithRaise: 0, cuts: 0, raises: 0, longevityHolds: 0, constrained: 0, pathsWithConstrained: 0, ceilingBinds: 0, floorBinds: 0, spendMinReal: Infinity, spendMaxReal: 0, cutCounts: [] };
-  const gkFloor = p.gkFloor || GK_FLOOR_FALLBACK;
-  const gkCeiling = p.gkCeiling || GK_CEILING_FALLBACK;
+  // Spending, guardrails, rent and carve-outs are entered in today's dollars; retirement
+  // starts accYrs later, so raise them to retirement-year dollars once, here.
+  const toRetire = Math.pow(1 + (p.inf ?? 2.5) / 100, accYrs);
+  const spAtRetire = p.sp * toRetire;
+  const gkFloor = (p.gkFloor || GK_FLOOR_FALLBACK) * toRetire;
+  const gkCeiling = (p.gkCeiling || GK_CEILING_FALLBACK) * toRetire;
   //#C0167
   const withdrawalStrategy = resolveStrategy(p.withdrawalStrategy);
 
@@ -947,7 +952,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
     let pathRaise = false;
     //#C0189
     let pathConstrained = 0;
-    let sp = p.sp;
+    let sp = spAtRetire;
     let lastReturn = 0;
     let inflPrev = 0;   //#C0190
 
@@ -992,12 +997,12 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       if (housingType === "own") {
         housingCost = mortByYear.get(calYear) || 0;
       } else if (housingType === "rent") {
-        housingCost = Math.round((p.annualRent || 0) * cumInfl);
+        housingCost = Math.round((p.annualRent || 0) * toRetire * cumInfl);
       }
 
       //#C0199
       const carveoutCost = (p.carveouts || []).reduce((sum, c) => {
-        return sum + (calYear <= (c.endYear || 9999) ? Math.round((c.annual || 0) * cumInfl) : 0);
+        return sum + (calYear <= (c.endYear || 9999) ? Math.round((c.annual || 0) * toRetire * cumInfl) : 0);
       }, 0);
 
       const { total: otherIncTotal, totalTaxable: otherIncTaxable } = computeOtherIncome(p.otherIncomes, calYear);
@@ -1022,7 +1027,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         taxableYieldSplit(taxable, p.taxableYieldPct, p.taxableYieldOrdinaryPct);
 
       //#C0204
-      const hcShock = healthcareShockDraw(age, rand, p, cumInfl);
+      const hcShock = healthcareShockDraw(age, rand, p, toRetire * cumInfl);
 
       const gkIncomeOffset = ss + rentalForGK + otherIncTotal;
       //#C0205
@@ -1037,7 +1042,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       } else {
         if (withdrawalStrategy === "gk") {
           //#C0209
-          const refWR = gkReferenceWR({ plannedSpend: p.sp, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
+          const refWR = gkReferenceWR({ plannedSpend: spAtRetire, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
           //#C0210
           gkYearSink = {};
           sp = guytonKlingerWithdrawal(totalPort, refWR, sp, lastReturn, inflPrev, adjFloor, adjCeiling, endAge - age, gkIncomeOffset, gkFixedCosts, gkYearSink);
@@ -1068,7 +1073,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         }
         else if (withdrawalStrategy === "ninety_five_rule") {
           if (y === 1) {
-            sp = p.sp;
+            sp = spAtRetire;
           } else {
             const inflated = sp * (1 + inflPrev);
             const floor95 = sp * 0.95;
@@ -1084,7 +1089,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
           //#C0216
           const yrsRemaining = endAge - age;
           if (yrsRemaining > 15) {
-            const refWR2 = gkReferenceWR({ plannedSpend: p.sp, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
+            const refWR2 = gkReferenceWR({ plannedSpend: spAtRetire, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
             sp = guytonKlingerWithdrawal(totalPort, refWR2, sp, lastReturn, inflPrev, adjFloor, adjCeiling, yrsRemaining, gkIncomeOffset, gkFixedCosts);
           } else {
             sp = sp * (1 + inflPrev);
@@ -1137,7 +1142,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       const bracketSetMC = !!(p.withdrawalBracketTarget && p.withdrawalBracketTarget !== "off");
       const irmaaOnMC    = !!p.irmaaGuard && age >= 63;
       if (bracketSetMC || irmaaOnMC) {
-        const inflFactorMC = Math.pow(1 + taxInfl, Math.max(0, yr - CURRENT_YEAR));
+        const inflFactorMC = Math.pow(1 + taxInfl, Math.max(0, yr - TAX_BASE_YEAR));
         const sdMC = getStandardDeduction(age, filingStatus, inflFactorMC, spouseAgeAt(p, age));
         //#C0230
         const ordinaryFloorMC = Math.round(ss * 0.85) + rmd + (effectiveAb + otherIncTaxable) + ordinaryYieldMC;
@@ -1269,7 +1274,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
 
       //#C0251
       if (p.rothConversionTarget && p.rothConversionTarget !== "off" && pretax > 1000) {
-        const inflFactor = Math.pow(1 + taxInfl, Math.max(0, yr - CURRENT_YEAR));
+        const inflFactor = Math.pow(1 + taxInfl, Math.max(0, yr - TAX_BASE_YEAR));
         //#C0252
         const irmaaRoomMC = irmaaTargetRoom(filingStatus, inflFactor, taxResult.magi || 0);
         const room = p.rothConversionTarget === "irmaa"
@@ -1355,7 +1360,6 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
     while (path.length <= retYrs) path.push(0);
     //#C0261
     gkStats.paths++;
-    gkStats.cuts += pathCuts;
     //#C0262
     gkStats.cutCounts.push(pathCuts);
     if (pathCuts > 0) gkStats.pathsWithCut++;
@@ -1473,7 +1477,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
       totalWithdrawal: r.totalWithdrawal,
       portfolioEnd: r.totalPort,
     }));
-    const initWR = portAtRetire > 0 ? Math.max(0, p.sp - (schedule[0]?.ss || 0) - (schedule[0]?.Rental || 0) - (schedule[0]?.OtherIncome || 0)) / portAtRetire : 0.04;
+    const initWR = portAtRetire > 0 ? Math.max(0, p.sp * Math.pow(1 + (p.inf ?? 2.5) / 100, Math.max(0, effectiveRetireAge(p.retireAge, p.currentAge) - p.currentAge)) - (schedule[0]?.ss || 0) - (schedule[0]?.Rental || 0) - (schedule[0]?.OtherIncome || 0)) / portAtRetire : 0.04;
     return { schedule, portAtRetire: Math.round(portAtRetire), initWR };
   }
 
@@ -1511,8 +1515,11 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
     const ms = mortgageSchedule(p.mortBalance, p.mortRate ?? 6.5, p.mortStart || "2020-01", p.mortTerm || 30, p.mortExtra || 0);
     mortByYear = mortgageAnnualPayments(ms);
   }
-  const gkFloor = p.gkFloor || GK_FLOOR_FALLBACK;
-  const gkCeiling = p.gkCeiling || GK_CEILING_FALLBACK;
+  // Today's dollars to retirement-year dollars, as in runMC.
+  const toRetire = Math.pow(1 + inf / 100, accYrs);
+  const spAtRetire = p.sp * toRetire;
+  const gkFloor = (p.gkFloor || GK_FLOOR_FALLBACK) * toRetire;
+  const gkCeiling = (p.gkCeiling || GK_CEILING_FALLBACK) * toRetire;
   //#C0289
   const ss0 = computeHouseholdSS(p, retAgeDet);
   const ab0 = (p.ab > 0 ? p.ab : 0) + (p.propIncome || 0);
@@ -1523,12 +1530,12 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
   if (housingType0 === "own") {
     housing0 = mortByYear.get(calYear0) || 0;
   } else if (housingType0 === "rent") {
-    housing0 = Math.round(p.annualRent || 0);
+    housing0 = Math.round((p.annualRent || 0) * toRetire);
   }
   const carveout0 = (p.carveouts || []).reduce((sum, c) => {
-    return sum + (calYear0 <= (c.endYear || 9999) ? Math.round(c.annual || 0) : 0);
+    return sum + (calYear0 <= (c.endYear || 9999) ? Math.round((c.annual || 0) * toRetire) : 0);
   }, 0);
-  const initNeed0 = Math.max(0, p.sp - ss0 - ab0 - otherInc0) + housing0 + carveout0;
+  const initNeed0 = Math.max(0, spAtRetire - ss0 - ab0 - otherInc0) + housing0 + carveout0;
   const initWR = portAtRetire > 0 ? initNeed0 / portAtRetire : 0.04;
   //#C0290
   const smartTaxByAge = new Map();
@@ -1553,7 +1560,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
   //#C0294
   const runPass = (taxByAge) => {
   let port = portAtRetire;
-  let sp = p.sp;
+  let sp = spAtRetire;
   let lastReturn = 0;
   const schedule = [];
   //#C0295
@@ -1580,10 +1587,10 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
     if ((p.housingType || "own") === "own") {
       housingCost = mortByYear.get(yr) || 0;
     } else if (p.housingType === "rent") {
-      housingCost = Math.round((p.annualRent || 0) * cumInfl);
+      housingCost = Math.round((p.annualRent || 0) * toRetire * cumInfl);
     }
     const carveoutCost = (p.carveouts || []).reduce((sum, c) => {
-      return sum + (yr <= (c.endYear || 9999) ? Math.round((c.annual || 0) * cumInfl) : 0);
+      return sum + (yr <= (c.endYear || 9999) ? Math.round((c.annual || 0) * toRetire * cumInfl) : 0);
     }, 0);
 
     //#C0298
@@ -1593,7 +1600,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
     if (evDet.inflow > 0) port += evDet.inflow;
 
     //#C0300
-    const hcRiskDet = expectedHealthcareShock(age, p, cumInfl);
+    const hcRiskDet = expectedHealthcareShock(age, p, toRetire * cumInfl);
 
     const gkIncomeOffset = ss + ab + otherIncTotal;
     const gkFixedCosts = housingCost + carveoutCost + evDet.committed;
@@ -1611,7 +1618,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
       //#C0305
     } else {
       if (withdrawalStrategy === "gk") {
-        const refWRd = gkReferenceWR({ plannedSpend: p.sp, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
+        const refWRd = gkReferenceWR({ plannedSpend: spAtRetire, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
         //#C0306
         gkEvent = {};
         sp = guytonKlingerWithdrawal(port, refWRd, sp, lastReturn, inflY, adjFloor, adjCeiling, p.endAge - age, gkIncomeOffset, gkFixedCosts, gkEvent);
@@ -1631,7 +1638,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
         sp = Math.max(adjFloor, Math.min(adjCeiling, newSp));
       }
       else if (withdrawalStrategy === "ninety_five_rule") {
-        if (y === 1) sp = p.sp;
+        if (y === 1) sp = spAtRetire;
         else {
           const inflated = sp * (1 + inflY);
           const floor95 = sp * 0.95;
@@ -1647,7 +1654,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
         //#C0311
         const yrsRemaining = p.endAge - age;
         if (yrsRemaining > 15) {
-          const refWRd2 = gkReferenceWR({ plannedSpend: p.sp, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
+          const refWRd2 = gkReferenceWR({ plannedSpend: spAtRetire, cumInfl, incomeOffset: gkIncomeOffset, fixedCosts: gkFixedCosts, portAtRetire });
           sp = guytonKlingerWithdrawal(port, refWRd2, sp, lastReturn, inflY, adjFloor, adjCeiling, yrsRemaining, gkIncomeOffset, gkFixedCosts);
         } else {
           sp = sp * (1 + inflY);
@@ -4573,7 +4580,7 @@ function collegeDeps(params) {
       return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), ss: pin.ss || 0, gains: 0, conversion: 0 } : null;
     },
     bracketTopFor: (yr, rate) => {
-      const fB = idxB(mfj ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE, Math.pow(1 + (params?.inf ?? 2.5) / 100, yr - CURRENT_YEAR));
+      const fB = idxB(mfj ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE, Math.pow(1 + (params?.inf ?? 2.5) / 100, Math.max(0, yr - TAX_BASE_YEAR)));
       return fB.find((b) => b.rate === rate)?.hi ?? 0;
     },
     taxFor: (yr, inc, conv) => {
@@ -10962,7 +10969,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
 
       {/*#C0859*/}
       <ACard title="Social Security" accent="#7c3aed">
-        <WFieldRow label="Social Security Benefit" helper="Monthly benefit at your SS start age. (Per Month)">
+        <WFieldRow label="Social Security Benefit" helper="Monthly benefit at your SS start age, in today's dollars, as your SSA statement shows it. AiRA adds the yearly COLA. (Per Month)">
           <ANumInput value={Math.round((values.ssb || 0) / 12)} onSet={(v) => onChange("ssb", Math.round(v * 12))} min={0} max={10_000} step={50} suffix="/mo" />
         </WFieldRow>
         <WFieldRow label="SS Start Age" helper="Age you plan to claim Social Security.">
@@ -11034,7 +11041,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                   </>
                 )}
               </div>
-              <WFieldRow label="Spouse's benefit" helper="What SSA estimates your spouse will receive at the age they plan to claim. (Per Month)">
+              <WFieldRow label="Spouse's benefit" helper="What SSA estimates your spouse will receive at the age they plan to claim, in today's dollars. (Per Month)">
                 <ANumInput value={Math.round((sp.ssb || 0) / 12)} onSet={(v) => setSpouse({ ssb: Math.round(v * 12) })} min={0} max={10_000} step={50} suffix="/mo" />
               </WFieldRow>
               <WFieldRow label="Spouse's SS start age" helper="Their own age when they claim — can differ from yours, since each of you claims independently.">
@@ -14648,4 +14655,4 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
 }
 
 export { RothLadder, runMC, runStress, mortgageSchedule, calcYearTax, getRmdStartAge, guytonKlingerWithdrawal, progTax, irmaaCost, simulateDeterministicWithStrategy, waterfallForActiveStrategy, getStandardDeduction, getIrmaaCeiling, getBracketCeiling, loadCheckIns, saveCheckIns, ProgressTab, planShapeScores, mergeCheckIns, ageFromDob, AGE_LIMITS, InfoIcon, InfoDot, mcMedianAtAge, selectPortfolioAtAge, deflate, ANumInput, parseNumericEntry, TaxDetailsModal, resolveSampleRange, MCAdvancedSettings, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, DeterministicWithdrawalView, SimMethodModal, MCBandTable, bandLabel, MCOverviewCards, VerdictHeader, NetWorthTip, PillTab, SequenceBuilder, FailedPathPanel };
-export { fmtDollar, collegeDeps, CURRENT_YEAR, FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, getStateBrackets, InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH };
+export { fmtDollar, collegeDeps, CURRENT_YEAR, TAX_BASE_YEAR, FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, getStateBrackets, InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH };

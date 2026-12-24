@@ -525,7 +525,16 @@ export function onRequestOptions() {
   return handleOptions();
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  const work = analyze(ctx);
+  // Keep running if the visitor closes the tab, so reserved credits are settled.
+  // shortcut: Cloudflare allows 30s after a disconnect; a slower Gemini call can still
+  // lose its reservation. Upgrade to a ledger row per reservation if that shows up.
+  ctx.waitUntil?.(work.catch(() => {}));
+  return work;
+}
+
+async function analyze({ request, env }) {
   let body;
   try { body = await request.json(); }
   catch { return json({ error: "Invalid JSON" }, 400); }

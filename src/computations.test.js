@@ -1551,14 +1551,14 @@ describe("Social Security COLA anchoring — regression for A2 (simulateDetermin
     expect(scheduleByAge(66).ss).toBe(0);
   });
 
-  test("first claim year (age 67 = ssAge): ss = ssb exactly — NOT compounded by y=7 years of COLA", () => {
-    // Buggy formula would give round(24_000 × 1.024^7) ≈ 28,337 — 18%+ too high.
-    expect(scheduleByAge(67).ss).toBe(24_000);
+  test("first claim year (age 67 = ssAge): ssb is today's dollars, so it carries 7 years of COLA from age 60", () => {
+    // Owner ruling 2026-12-24: benefits are entered in today's dollars. Anchoring at the
+    // claim age (the old rule) paid the nominal 24,000 seven years later.
+    expect(scheduleByAge(67).ss).toBe(Math.round(24_000 * Math.pow(1.024, 7)));
   });
 
-  test("second claim year (age 68): ss = ssb × (1 + cola) — one year of COLA, not y=8 years", () => {
-    // Buggy formula would give round(24_000 × 1.024^8) ≈ 29,017.
-    expect(scheduleByAge(68).ss).toBe(Math.round(24_000 * 1.024));
+  test("second claim year (age 68): one more year of COLA", () => {
+    expect(scheduleByAge(68).ss).toBe(Math.round(24_000 * Math.pow(1.024, 8)));
   });
 });
 

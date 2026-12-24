@@ -119,7 +119,7 @@ describe("merged customers", () => {
 });
 
 describe("/api/webhook", () => {
-  test("2. a 5xx clears the dedup row so Stripe's retry is processed", async () => {
+  test("2. a 5xx leaves no dedup row, so Stripe's retry is processed", async () => {
     const WH = "whsec_test";
     const raw = JSON.stringify({ id: "evt_1", type: "checkout.session.completed", data: { object: { id: "cs_1" } } });
     const t = Math.floor(Date.now() / 1000);
@@ -131,11 +131,11 @@ describe("/api/webhook", () => {
       env: { STRIPE_WEBHOOK_SECRET: WH, STRIPE_SECRET_KEY: "sk", DB: db },
     });
     expect(res.status).toBe(500);
-    expect(db.log.some((s) => s.startsWith("DELETE FROM webhook_events"))).toBe(true);
+    expect(db.log.some((s) => s.startsWith("INSERT INTO webhook_events"))).toBe(false);
     delete global.fetch;
   });
 
-  test("5. a handler that throws still clears the dedup row", async () => {
+  test("5. a handler that throws leaves no dedup row", async () => {
     const WH = "whsec_test";
     const raw = JSON.stringify({ id: "evt_2", type: "charge.refunded", data: { object: { customer: "cus_1", amount_refunded: 500 } } });
     const t = Math.floor(Date.now() / 1000);
@@ -149,7 +149,7 @@ describe("/api/webhook", () => {
       env: { STRIPE_WEBHOOK_SECRET: WH, STRIPE_SECRET_KEY: "sk", DB: db },
     });
     expect(res.status).toBe(500);
-    expect(db.log.some((s) => s.startsWith("DELETE FROM webhook_events"))).toBe(true);
+    expect(db.log.some((s) => s.startsWith("INSERT INTO webhook_events"))).toBe(false);
   });
 });
 

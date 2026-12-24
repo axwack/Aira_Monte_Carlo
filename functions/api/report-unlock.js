@@ -77,9 +77,20 @@ async function currentUnlockWindow(db, customerId) {
   //
   // Also deliberately independent of the credit balance: a report buyer may hold
   // zero credits and must still be able to open what they bought.
+  //
+  // Two things do end it: a chargeback on the account, or a refund (webhook.js writes
+  // a zero-amount 'refund' row; credit refunds are never zero).
+  const cust = await db.prepare("SELECT status FROM customers WHERE stripe_customer_id = ?").bind(customerId).first();
+  if (cust?.status === "disputed") return { unlocked: false, unlockedUntil: null };
+
   const bought = await db.prepare(`
-    SELECT id FROM credit_transactions
-    WHERE customer_id = ? AND type = 'report_purchase' LIMIT 1
+    SELECT id FROM credit_transactions AS buy
+    WHERE customer_id = ? AND type = 'report_purchase'
+      AND NOT EXISTS (
+        SELECT 1 FROM credit_transactions
+        WHERE customer_id = buy.customer_id AND type = 'refund' AND amount = 0 AND id > buy.id
+      )
+    LIMIT 1
   `).bind(customerId).first();
   if (bought?.id) return { unlocked: true, unlockedUntil: null, permanent: true };
 

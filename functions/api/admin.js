@@ -55,7 +55,7 @@ async function resolveCustomerId(db, email) {
   if (!email) return null;
   try {
     const row = await db.prepare(
-      "SELECT stripe_customer_id FROM customers WHERE email = ? ORDER BY updated_at DESC"
+      "SELECT stripe_customer_id FROM customers WHERE lower(email) = lower(?) ORDER BY updated_at DESC"
     ).bind(email).first();
     if (row?.stripe_customer_id) return row.stripe_customer_id;
   } catch { /* fall through to the synthetic id */ }
@@ -187,7 +187,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       if (!email && !explicitId) return json({ ok: false, error: "Provide email or customerId" }, 400);
       if (!env.DB)               return json({ ok: false, error: "D1 not bound" }, 500);
 
-      const customerId = explicitId || fakeCustomerId(email);
+      const customerId = explicitId || await resolveCustomerId(env.DB, email);
       const sessionId  = fakeSessionId();
 
       try {
@@ -235,7 +235,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       if (!email && !explicitId) return json({ ok: false, error: "Provide email or customerId" }, 400);
       if (!env.DB)               return json({ ok: false, error: "D1 not bound" }, 500);
 
-      const customerId = explicitId || fakeCustomerId(email);
+      const customerId = explicitId || await resolveCustomerId(env.DB, email);
       try {
         const existing = await env.DB.prepare(
           "SELECT id FROM credit_transactions WHERE customer_id = ? AND type = 'report_purchase' LIMIT 1"
@@ -365,7 +365,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       if (!customerId) {
         try {
           const found = await env.DB.prepare(
-            "SELECT stripe_customer_id FROM customers WHERE email = ? ORDER BY updated_at DESC"
+            "SELECT stripe_customer_id FROM customers WHERE lower(email) = lower(?) ORDER BY updated_at DESC"
           ).bind(email).all();
           const ids = (found.results || []).map(r => r.stripe_customer_id);
           if (ids.length === 0) {

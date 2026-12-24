@@ -163,8 +163,7 @@ test("displays the engine's own fedTax figure, not a re-derivation", () => {
   const text = renderToText(<TaxDetailsModal r={r} p={P} open onClose={() => {}} />);
   // fmtDollar formats with grouping; compare on digits only.
   const digits = String(Math.round(r.fedTax));
-  const grouped = Number(digits).toLocaleString("en-US");
-  expect(text.replace(/[^0-9,]/g, "")).toContain(grouped.replace(/,/g, ""));
+  expect(text.replace(/[^0-9]/g, "")).toContain(digits);
 });
 
 test("closed modal renders nothing", () => {

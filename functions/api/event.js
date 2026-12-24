@@ -13,7 +13,7 @@ import { handleOptions } from "../_shared/jwt.js";
 
 // Keep in sync with src/analytics.js. Anything else is dropped, so the table
 // cannot be filled with arbitrary names.
-const EVENTS = new Set(["mc_run", "ai_click", "checkout_start", "report_checkout_start", "report_unlock"]);
+const EVENTS = new Set(["mc_run", "ai_click", "checkout_start", "report_checkout_start", "college_checkout_start", "report_unlock"]);
 
 export function onRequestOptions() {
   return handleOptions();

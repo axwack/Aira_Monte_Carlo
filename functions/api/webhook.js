@@ -3,7 +3,7 @@
  * Stripe webhook handler — listens for:
  *   checkout.session.completed  — credit customer on purchase
  *   charge.refunded             — deduct credits proportional to refund (H2);
- *                                 a College Pass refund revokes the pass instead
+ *                                 a report or College Pass refund revokes it instead
  *   charge.dispute.created      — lock customer account on chargeback (H2)
  *
  * Security model:
@@ -15,7 +15,7 @@
  */
 
 import { json, handleOptions, stripeGet, verifyStripeWebhook } from "../_shared/jwt.js";
-import { canonicalCustomerId } from "../_shared/customers.js";
+import { canonicalCustomerId, emailIfFree } from "../_shared/customers.js";
 import { refundCreditsDelta } from "../_shared/billing-math.js";
 
 const PACK_CREDITS = {
@@ -28,6 +28,14 @@ const PACK_CREDITS = {
 const PRODUCT_TYPE = {
   report:  "report_purchase",
   college: "college_purchase",
+};
+
+// packId → ledger row type that ends the product after a refund. The report uses a
+// zero-amount 'refund' row (credit refunds are never zero), so the type CHECK on the
+// live table needs no rebuild. report-unlock.js reads it.
+const PRODUCT_REVOKE_TYPE = {
+  report:  "refund",
+  college: "college_revoke",
 };
 
 export function onRequestOptions() {
@@ -60,40 +68,28 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  // Per-event idempotency (Stripe retries event.id on transient failure).
-  // INSERT OR IGNORE is atomic in D1 — meta.changes === 0 means already processed.
-  if (event.id) {
-    try {
-      const dedup = await env.DB.prepare(
-        "INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, unixepoch())"
-      ).bind(event.id, event.type || "unknown").run();
-      if (dedup.meta?.changes === 0) {
-        console.log("[webhook] Duplicate event.id, ignored:", event.id);
-        return json({ received: true, note: "duplicate event" });
-      }
-    } catch (e) {
-      // If the dedup table doesn't exist yet (pre-migration), log and continue.
-      console.warn("[webhook] event dedup table missing or query failed:", e.message);
-    }
-  }
-
-  // A throw (e.g. a D1 error in canonicalCustomerId) must become a 500 so the
-  // dedup row below is cleared; otherwise Stripe's retry is ignored as a duplicate.
-  let res;
+  // Per-event idempotency. The row is written by each handler in the SAME batch as
+  // its work (see markSeen), so a worker that dies midway leaves no row behind and
+  // Stripe's retry does the work.
   try {
-    res = await dispatch(event, env);
+    const seen = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(event.id).first();
+    if (seen) {
+      console.log("[webhook] Duplicate event.id, ignored:", event.id);
+      return json({ received: true, note: "duplicate event" });
+    }
+    return await dispatch(event, env);
   } catch (e) {
     console.error("[webhook] handler threw:", e.message);
-    res = json({ error: "Internal error" }, 500);
+    return json({ error: "Internal error" }, 500);   // Stripe retries
   }
+}
 
-  // A 5xx makes Stripe retry this event.id. Forget it, or the retry would hit the
-  // dedup row above and be ignored, leaving a paid purchase never credited.
-  if (res.status >= 500 && event.id) {
-    await env.DB.prepare("DELETE FROM webhook_events WHERE event_id = ?").bind(event.id).run()
-      .catch(e => console.warn("[webhook] could not clear dedup row:", e.message));
-  }
-  return res;
+// Plain INSERT on purpose: if two deliveries race, the second one's whole batch
+// fails on the primary key and rolls back, so nothing is granted twice.
+function markSeen(env, event) {
+  return env.DB.prepare(
+    "INSERT INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, unixepoch())"
+  ).bind(event.id, event.type);
 }
 
 function dispatch(event, env) {
@@ -130,9 +126,9 @@ async function handleCheckoutCompleted(event, env) {
     return json({ received: true, note: "payment_status not paid" });
   }
 
-  const email      = session.customer_details?.email ?? session.customer_email ?? null;
-  // Fold a repeat buyer's new Stripe id into their existing row (one row per email).
-  const customerId = await canonicalCustomerId(env.DB, session.customer, email);
+  // A signed-in repeat buyer's new Stripe id is folded into their existing row.
+  const customerId = await canonicalCustomerId(env.DB, session.customer, session.metadata?.accountId);
+  const email      = await emailIfFree(env.DB, customerId, session.customer_details?.email ?? session.customer_email ?? null);
   const packId     = session.metadata?.packId;
   const credits    = PACK_CREDITS[packId] ?? 0;
 
@@ -159,6 +155,7 @@ async function handleCheckoutCompleted(event, env) {
       if (existing) return json({ received: true, note: `${packId} already granted` });
 
       await env.DB.batch([
+        markSeen(env, event),
         // The customer row must exist for the unlock lookup to find anything, but
         // this grants NO credits — amount 0 keeps the ledger honest about what was
         // actually bought, and report-unlock.js keys off the row's type, not a balance.
@@ -202,6 +199,7 @@ async function handleCheckoutCompleted(event, env) {
 
   try {
     await env.DB.batch([
+        markSeen(env, event),
       env.DB.prepare(`
         INSERT INTO customers (stripe_customer_id, email, credits)
         VALUES (?, ?, ?)
@@ -242,9 +240,9 @@ async function handleChargeRefunded(event, env) {
     return json({ received: true, note: "duplicate refund event" });
   }
 
-  // A refunded College Pass ends the pass; it never touches the credit balance.
-  // Any refund amount revokes (it is a single $29 item). Looked up per refund,
-  // because the charge does not carry the checkout's packId.
+  // A refunded product (report, College Pass) ends that product; it never touches
+  // the credit balance. Any refund amount revokes (each is a single item). Looked up
+  // per refund, because the charge does not carry the checkout's packId.
   if (charge?.payment_intent) {
     let sessions;
     try {
@@ -253,20 +251,25 @@ async function handleChargeRefunded(event, env) {
       console.error("[webhook] charge.refunded: session lookup failed:", e.message);
       return json({ error: "Stripe lookup failed" }, 500);   // Stripe retries
     }
-    if (sessions?.data?.[0]?.metadata?.packId === "college") {
-      if (await alreadyProcessed(env, event.id, "college_revoke")) {
-        return json({ received: true, note: "duplicate college refund event" });
+    const packId = sessions?.data?.[0]?.metadata?.packId;
+    const revokeType = PRODUCT_REVOKE_TYPE[packId];
+    if (revokeType) {
+      if (await alreadyProcessed(env, event.id, revokeType)) {
+        return json({ received: true, note: `duplicate ${packId} refund event` });
       }
       try {
-        await env.DB.prepare(`
-          INSERT INTO credit_transactions (customer_id, type, amount, stripe_session_id)
-          VALUES (?, 'college_revoke', 0, ?)
-        `).bind(customerId, event.id ?? null).run();
+        await env.DB.batch([
+          markSeen(env, event),
+          env.DB.prepare(`
+            INSERT INTO credit_transactions (customer_id, type, amount, stripe_session_id)
+            VALUES (?, ?, 0, ?)
+          `).bind(customerId, revokeType, event.id),
+        ]);
       } catch (e) {
-        console.error("[webhook] college revoke failed:", e.message);
+        console.error(`[webhook] ${packId} revoke failed:`, e.message);
         return json({ error: "Database error" }, 500);
       }
-      console.log(`[webhook] College Pass refunded, revoked for ${customerId}`);
+      console.log(`[webhook] ${packId} refunded, revoked for ${customerId}`);
       return json({ received: true });
     }
   }
@@ -286,6 +289,7 @@ async function handleChargeRefunded(event, env) {
 
   try {
     await env.DB.batch([
+        markSeen(env, event),
       env.DB.prepare(`
         UPDATE customers
         SET credits = MAX(0, credits - ?), updated_at = unixepoch()
@@ -353,6 +357,7 @@ async function handleDisputeCreated(event, env) {
 
   try {
     await env.DB.batch([
+        markSeen(env, event),
       env.DB.prepare(`
         UPDATE customers
         SET status = 'disputed', updated_at = unixepoch()
@@ -410,6 +415,7 @@ async function handleDisputeClosed(event, env) {
 
   try {
     await env.DB.batch([
+        markSeen(env, event),
       // Only lift the lock if it's still 'disputed' — never resurrect an account
       // suspended for some other reason.
       env.DB.prepare(`
