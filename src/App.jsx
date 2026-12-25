@@ -121,6 +121,8 @@ import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessMo
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
 import { useCollegeAccess } from "./billing/featureAccess.js";
 import PrintReport from "./report/PrintReport.jsx";
+import CompareCard from "./compare/CompareCard.jsx";
+import CompareSection from "./compare/CompareSection.jsx";
 import { AGE_LIMITS } from './data/ageLimits.js';
 import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,ReferenceDot,Legend,RadarChart,PolarGrid,PolarAngleAxis,PolarRadiusAxis,Radar,PieChart,Pie,Cell,} from "recharts";
 import { jointRmdDivisor } from './data/jointRmdTable.js';
@@ -422,6 +424,7 @@ export const BLANK_PROFILE = {
   hcMin: 70_000,
   hcMax: 130_000,
   checkpoints: [],          //#C0106
+  peers: null,   // "How Do You Compare?": household, vehicles, business, otherDebt. Never read by the forecast.
   earlyRetireTarget: 2_000_000,
   withdrawalStrategy: "gk",
   withdrawalBracketTarget: "22",  //#C0107
@@ -12655,10 +12658,11 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
             <div className="lp-feature-text">
               <div className="lp-eyebrow">The Report · $9</div>
               <h3 className="lp-h3 lp-h3-big">A Plan You Can Print And Keep</h3>
-              <p className="lp-p">The same engine you already ran, written out in full: every assumption, the stress test, each year&rsquo;s withdrawals and the Roth schedule. Buy once and keep it, or spend 250 credits for 24 hours.</p>
+              <p className="lp-p">The same engine you already ran, written out in full: every assumption, the stress test, each year&rsquo;s withdrawals and the Roth schedule. It also shows how your savings compare with households your age. Buy it once and keep it.</p>
               <ul className="lp-bullets">
                 <li>Monte Carlo results across 3,000 paths</li>
                 <li>Stress test, year-by-year withdrawals and lifetime tax</li>
+                <li>How Do You Compare? Your net worth, retirement accounts and stock share beside couples or singles your age</li>
                 <li>Every assumption printed, so a reviewer can check it</li>
               </ul>
             </div>
@@ -12907,8 +12911,6 @@ export default function AiRAForecaster() {
   const [feedbackEmail, setFeedbackEmail] = useState("");
   const [showTerms, setShowTerms] = useState(false);
   const [showReport, setShowReport] = useState(false);
-  //#C0943
-  const reportUnlocked = useReportUnlocked(showReport ? 1 : 0);
   //#C0944
   const reportCapable = useReportCapability();
   //#C0945
@@ -12917,6 +12919,9 @@ export default function AiRAForecaster() {
   //#C0946
   const [stripeToast, setStripeToast] = useState(null);
   const stripeReturn  = useStripeReturn();
+  //#C0943
+  const reportUnlocked = useReportUnlocked((showReport ? 1 : 0) + (stripeReturn?.reportUnlocked ? 2 : 0));
+  const reportLocked = ownerVerified ? false : (!reportCapable || (BILLING_ENABLED && !reportUnlocked));
   const restoreReturn = useRestoreReturn();
   //#C0947
   const [recoveryLink, setRecoveryLink] = useState(null);
@@ -14439,6 +14444,9 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   />
                 )}
                 {activeTab === "networth" && <NetWorthTab p={params} mc={mc} inf={inf} real={real} />}
+                {activeTab === "networth" && (
+                  <CompareCard plan={assumptions} onChange={(v) => updateAssumption("peers", v)} locked={reportLocked} canOpen={!!mc} onOpenReport={() => setShowReport(true)} />
+                )}
                 {activeTab === "actionplan" && (
                   <ActionPlanTab
                     params={params}
@@ -14692,10 +14700,13 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
           rmdAge={rmdAge}
           onClose={() => setShowReport(false)}
           //#C1060
-          collegeSection={collegeOnRoot && params?.college?.children?.length
-            ? <CollegeAnalysisBody {...buildCollegeAnalysis({ saved: params.college, ...collegeDeps(params) })} firstYear={CURRENT_YEAR} currentAge={params.currentAge} />
-            : null}
-         locked={ownerVerified ? false : (!reportCapable || (BILLING_ENABLED && !reportUnlocked))}
+          collegeSection={reportLocked ? null : <>
+            <CompareSection plan={assumptions} age={params.currentAge} rate={mc.rate} />
+            {collegeOnRoot && params?.college?.children?.length
+              ? <CollegeAnalysisBody {...buildCollegeAnalysis({ saved: params.college, ...collegeDeps(params) })} firstYear={CURRENT_YEAR} currentAge={params.currentAge} />
+              : null}
+          </>}
+          locked={reportLocked}
         />
       )}
       {/*#C1061*/}
