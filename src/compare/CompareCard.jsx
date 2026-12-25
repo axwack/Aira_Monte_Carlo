@@ -28,7 +28,7 @@ export default function CompareCard({ plan, onChange, locked, canOpen, onOpenRep
             See how your net worth, retirement accounts and share in stocks compare with couples or singles your age,
             using the Federal Reserve&rsquo;s 2025 household survey. It is a page in the printable report.
           </p>
-          <p style={{ ...text, borderLeft: "3px solid var(--accent-gold)", paddingLeft: 12 }}>
+          <p style={text}>
             <strong>Made-up example, not your result:</strong> &ldquo;Your plan lasts in 86 of 100 simulated markets.
             Your net worth is ahead of roughly 60 to 70 of 100 couples ages 55 to 64.&rdquo;
           </p>
