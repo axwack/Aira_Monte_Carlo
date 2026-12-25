@@ -43,7 +43,9 @@ const GEMINI_BASE        = "https://generativelanguage.googleapis.com/v1beta/mod
 // Credits are metered from each response's real usageMetadata, so a model swap
 // changes quality/latency but never silently mis-bills.
 const MODEL_FAST         = "gemini-flash-lite-latest";
-const MODEL_STANDARD     = "gemini-flash-latest";
+// Same lite model since 2026-12-24: a credit sells for $1 per million tokens, and full
+// Flash goes to $1.50 in / $7.50 out on 2027-01-01, so every call would lose money.
+const MODEL_STANDARD     = MODEL_FAST;
 const RAW_TOKENS_PER_CREDIT = 1_000;  // must match src/billing/credits.js
 // Refuse calls if balance is below this. Set above the expected max single-call
 // cost so a parallel-request overdraft can't open more than one call's worth of
