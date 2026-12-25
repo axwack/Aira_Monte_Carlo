@@ -12925,18 +12925,20 @@ export default function AiRAForecaster() {
   const pendingRunRef = useRef(false);
 
   //#C0953
-  const [port, setPort] = useState(BLANK_PROFILE.port);
-  const [contrib, setContrib] = useState(BLANK_PROFILE.contrib);
-  const [retAge, setRetAge] = useState(BLANK_PROFILE.retireAge);
-  const [endAge, setEndAge] = useState(BLANK_PROFILE.endAge);
-  const [sp, setSp] = useState(BLANK_PROFILE.sp);
-  const [ssb, setSsb] = useState(BLANK_PROFILE.ssb);
-  const [ab, setAb] = useState(BLANK_PROFILE.ab);
-  const [smile, setSmile] = useState(BLANK_PROFILE.smile);
-  const [tax, setTax] = useState(BLANK_PROFILE.tax);
-  const [useAb, setUseAb] = useState(BLANK_PROFILE.useAb);
-  const [real, setReal] = useState(BLANK_PROFILE.real);
-  const [withdrawalStrategy, setWithdrawalStrategy] = useState(BLANK_PROFILE.withdrawalStrategy || "gk");
+  // Read before the first render: loading these in an effect let the first run use the defaults.
+  const [start] = useState(() => ({ ...BLANK_PROFILE, ...loadProfileFromLocal() }));
+  const [port, setPort] = useState(start.port);
+  const [contrib, setContrib] = useState(start.contrib);
+  const [retAge, setRetAge] = useState(start.retireAge);
+  const [endAge, setEndAge] = useState(start.endAge);
+  const [sp, setSp] = useState(start.sp);
+  const [ssb, setSsb] = useState(start.ssb);
+  const [ab, setAb] = useState(start.ab);
+  const [smile, setSmile] = useState(start.smile);
+  const [tax, setTax] = useState(start.tax);
+  const [useAb, setUseAb] = useState(start.useAb);
+  const [real, setReal] = useState(start.real);
+  const [withdrawalStrategy, setWithdrawalStrategy] = useState(start.withdrawalStrategy || "gk");
 
   //#C0954
   const [assumptions, setAssumptions] = useState(() => {
@@ -12967,25 +12969,6 @@ export default function AiRAForecaster() {
     (key, val) => setAssumptions((prev) => ({ ...prev, [key]: val, ...(key === "dob" ? { dobIsEstimate: false } : {}) })),
     []
   );
-
-  //#C0956
-  useEffect(() => {
-    const saved = loadProfileFromLocal();
-    if (!saved) return;
-
-    if (saved.retireAge !== undefined) setRetAge(saved.retireAge);
-    if (saved.endAge !== undefined) setEndAge(saved.endAge);
-    if (saved.port !== undefined) setPort(saved.port);
-    if (saved.contrib !== undefined) setContrib(saved.contrib);
-    if (saved.sp !== undefined) setSp(saved.sp);
-    if (saved.ssb !== undefined) setSsb(saved.ssb);
-    if (saved.ab !== undefined) setAb(saved.ab);
-    if (saved.useAb !== undefined) setUseAb(saved.useAb);
-    if (saved.smile !== undefined) setSmile(saved.smile);
-    if (saved.tax !== undefined) setTax(saved.tax);
-    if (saved.real !== undefined) setReal(saved.real);
-    if (saved.withdrawalStrategy !== undefined) setWithdrawalStrategy(saved.withdrawalStrategy);
-  }, []);
 
   //#C0957
   const currentAge = useMemo(
