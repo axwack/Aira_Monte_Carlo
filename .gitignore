@@ -114,6 +114,9 @@ graphify-out/
 !scripts/pull-college-costs.mjs
 !scripts/college-costs.test.mjs
 !scripts/verification-counts.test.mjs
+# Builds public/compare.html from src/compare/peerData.json; the comparePage
+# test checks the page against the file, so the generator is part of the build.
+!scripts/build-compare-page.mjs
 
 # ── Fork/install scope ───────────────────────────────────────────────────────
 # The repo ships only what is needed to clone, `npm install`, run, test and

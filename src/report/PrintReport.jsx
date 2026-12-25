@@ -16,13 +16,8 @@ import { buildWithdrawalWaterfall } from "../engine/buildWithdrawalWaterfall.js"
 import { selectPortfolioAtAge } from "../engine/mcSelectors.js";
 import { expectedReturn } from "../engine/expectedReturn.js";
 import {
-  REPORT_COST_CREDITS,
-  unlockReport,
   purchaseReport,
   REPORT_PRICE_USD,
-  isAuthenticated,
-  useCreditBalance,
-  CreditPackModal,
 } from "../billing/credits.js";
 
 /* ── Local formatting helpers — full comma dollars, never k/M abbreviations ── */
@@ -438,6 +433,7 @@ function LockedSectionsTeaser() {
     ["Year-by-Year Withdrawals",   "Which account funds each year, and the tax on it"],
     ["Roth Conversion Schedule",   "Conversion amounts by year and the bracket they fill"],
     ["Lifetime Tax Summary",       "Total tax paid, and the saving vs. no withdrawal plan"],
+    ["How Do You Compare?",        "Your net worth, retirement accounts and stock share beside couples or singles your age"],
   ];
 
   return (
@@ -462,36 +458,13 @@ function LockedSectionsTeaser() {
   );
 }
 
-function UnlockPanel({ onUnlocked }) {
-  const balance = useCreditBalance();
-  const authed = isAuthenticated();
+function UnlockPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [insufficient, setInsufficient] = useState(false);
-  const [showBuyModal, setShowBuyModal] = useState(false);
 
-  const handleUnlock = async () => {
-    setBusy(true);
-    setError(null);
-    setInsufficient(false);
-    try {
-      await unlockReport();
-      onUnlocked();
-    } catch (e) {
-      if (e.creditsRemaining != null || /insufficient/i.test(e.message || "")) {
-        setInsufficient(true);
-      } else {
-        setError(e.message || "Unlock failed — please try again.");
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // Buying the report outright. Led with, because it is what the visitor came
-  // for: the credits route makes someone who only wants a document first
-  // understand a token currency, buy a pack, and spend a slice of it — and this
-  // report burns no tokens at all.
+  // The report is a one-time $9 purchase; credits never open it (owner ruling,
+  // 2026-12-25). The old credit-spend route was removed with its button and
+  // modal, so the only way in is the checkout.
   const handleBuyReport = async () => {
     setBusy(true);
     setError(null);
@@ -507,48 +480,14 @@ function UnlockPanel({ onUnlocked }) {
     <div className="pr-unlock-overlay">
       <div className="pr-unlock-card">
         <h3>Printable Report — ${REPORT_PRICE_USD.toFixed(2)}</h3>
-        <p>The full CFP/CPA-ready report. Buy once, keep it — no expiry, no credits needed.</p>
+        <p>The full CFP/CPA-ready report. Buy once, keep it — no expiry.</p>
 
         <button type="button" className="pr-btn-unlock" disabled={busy} onClick={handleBuyReport}>
           {busy ? "Opening checkout…" : `Buy the report — $${REPORT_PRICE_USD.toFixed(2)}`}
         </button>
 
-        {/* The credit route stays for people who already hold a balance — removing
-            it would strand them mid-balance — but it is the secondary offer now. */}
-        <div className="pr-unlock-alt">
-          {!authed
-            ? "Already have AiRA credits?"
-            : `Or use ${REPORT_COST_CREDITS.toLocaleString()} of your ${balance.toLocaleString()} credits (24-hour access).`}
-        </div>
-
-        {!authed ? (
-          <>
-            <button type="button" className="pr-btn-unlock-secondary" onClick={() => setShowBuyModal(true)}>
-              Buy credits instead
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" className="pr-btn-unlock-secondary" disabled={busy} onClick={handleUnlock}>
-              {busy ? "Unlocking…" : `Use ${REPORT_COST_CREDITS.toLocaleString()} credits`}
-            </button>
-            {insufficient && (
-              <>
-                <div className="pr-unlock-error">Not enough credits for this unlock.</div>
-                <button
-                  type="button"
-                  className="pr-btn-unlock-secondary"
-                  onClick={() => setShowBuyModal(true)}
-                >
-                  Buy More Credits
-                </button>
-              </>
-            )}
-            {error && <div className="pr-unlock-error">{error}</div>}
-          </>
-        )}
+        {error && <div className="pr-unlock-error">{error}</div>}
       </div>
-      {showBuyModal && <CreditPackModal onClose={() => setShowBuyModal(false)} />}
     </div>
   );
 }
@@ -716,15 +655,13 @@ const PRINT_CSS = `
  *
  * `locked` (soft client-side gate — see UnlockPanel comment above): when
  * true, the report content renders blurred/non-interactive and an unlock
- * panel takes the place of the Print button. Once the user successfully
- * calls unlockReport(), internal state flips the view to unlocked in place
- * without needing to close/reopen the overlay.
+ * panel takes the place of the Print button. The only way to unlock is the
+ * one-time checkout, which reloads the page; there is no in-place unlock.
  */
 export default function PrintReport({ params = {}, mc, stress, rmdAge, onClose, locked = false, collegeSection = null }) {
   const waterfall = useMemo(() => buildWithdrawalWaterfall(params), [params]);
   const rows = waterfall?.smart?.rows ?? [];
-  const [justUnlocked, setJustUnlocked] = useState(false);
-  const isLocked = locked && !justUnlocked;
+  const isLocked = locked;
 
   const handlePrint = () => {
     if (typeof window !== "undefined" && window.print) window.print();
@@ -772,7 +709,7 @@ export default function PrintReport({ params = {}, mc, stress, rmdAge, onClose, 
 
           <DisclaimerSection />
         </div>
-        {isLocked && <UnlockPanel onUnlocked={() => setJustUnlocked(true)} />}
+        {isLocked && <UnlockPanel />}
       </div>
     </div>
   );
