@@ -2,6 +2,12 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## 1.3.6 — Checkpoints Work Before Retirement
+
+- FIXED: Portfolio Checkpoints now shows Expected and vs Forecast before you retire. Each checkpoint, and today's balance, is compared with where the previous checkpoint should have grown to.
+- FIXED: The percentage beside a checkpoint on the forecast chart used today's balance as the yardstick. It now uses the same comparison as the table.
+- REMOVED: "Set Plan Balances To This" on checkpoints. It changed every account by the same percentage, which overwrote real balances.
+
 ## 1.3.5 — Checkpoints First
 
 - FIXED: Importing a file no longer erases saved checkpoints. If the file and the app both have some, you choose Combine or Replace.
