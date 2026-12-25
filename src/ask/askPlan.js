@@ -46,7 +46,7 @@ export const TOOLS = [
     parameters: { type: "object", properties: { topic: { type: "string", enum: ["roth_conversion", "investment_pick", "inflation", "other"], description: "investment_pick is whether to buy, sell or hold a particular investment. Use other when none of the rest fits." } }, required: ["topic"] } },
 ];
 
-export const CAN_DO = "I can test retirement age, spending, Social Security age, savings, stock share, a one-time cost in retirement, a market crash, long-term care or living to 100. I can also find your highest spending or earliest retirement age.";
+export const CAN_DO = "I can test retirement age, spending, Social Security age, savings, stock share, a one-time cost, a market crash, long-term care or living to 100. I can also find your highest spending or earliest retirement age.";
 export const CANNOT = `AiRA can't calculate that here yet, so I won't guess. ${CAN_DO}`;
 const DECLINED = {
   roth_conversion: "The Tax Room works that out. It uses your income so far this year and the limits you set, which this chat doesn't have.",
@@ -100,7 +100,7 @@ export function checkRequest(name, args, p) {
     if (a.socialSecurityAge < p.currentAge) return `You are ${p.currentAge}, so I can't test claiming at ${a.socialSecurityAge}.`;
   }
   if ((a.oneTimeCost != null) !== (a.oneTimeCostAge != null)) return a.oneTimeCost != null ? `At what age would you pay the ${usd(a.oneTimeCost)}?` : "How much would the one-time cost be?";
-  if (a.oneTimeCostAge != null && (a.oneTimeCostAge < Math.max(retireAge, p.currentAge) || a.oneTimeCostAge >= endAge)) return "I can only test a one-time cost that falls during retirement, because AiRA doesn't count one-time costs before then.";
+  if (a.oneTimeCostAge != null && (a.oneTimeCostAge < p.currentAge || a.oneTimeCostAge >= endAge)) return `I can test a one-time cost from your age now, ${p.currentAge}, up to ${endAge - 1}.`;
   if (name === "change_plan" && !Object.keys(a).length) return `What would you like to change? ${CAN_DO}`;
   if (name === "stress_test" && !a.event) return "Which event: a market crash, long-term care, or living to 100?";
   if (name === "stress_test" && a.event === "live_to_100" && p.endAge >= 100) return "Your plan already runs to 100 or later.";
@@ -136,6 +136,7 @@ export function applyChanges(p, a, year) {
     q.cashFlowEvents = [...(p.cashFlowEvents || []), { id: "_ask", label: "One-time cost", year: year + (a.oneTimeCostAge - p.currentAge), amount: a.oneTimeCost, direction: "out" }];
     ran.push(`Pay a one-time cost of ${usd(a.oneTimeCost)} at ${a.oneTimeCostAge}`);
     assumed.push("The cost is in today's dollars and rises with inflation until you pay it.");
+    if (a.oneTimeCostAge < q.retireAge) assumed.push("It comes out of your savings, not your pay. Any tax or early-withdrawal penalty on that money isn't counted.");
   }
   return { plan: q, ran, assumed };
 }
