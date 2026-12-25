@@ -289,7 +289,7 @@ Claiming a survivor benefit before <em>survivor</em> full retirement age (66–6
     icon:  "",
     title: "Reassess & Trigger Lines",
     keywords: ["reassess line","trigger line","portfolio thresholds","chart lines","guardrail","milestones"],
-    body:  "<p class='help-lede'>Two milestone lines on the MC fan chart.</p><p class='help-p'>Reassess (amber) is your minimum viable number — when the median path crosses it, the plan works mathematically. Trigger (purple) is your early-exit permission slip — a pre-set number where you retire immediately regardless of your original timeline.</p><div class='help-note'><span class='help-note-icon' aria-hidden='true'>!</span><div>Set Trigger higher than Reassess. Toggle them off to declutter the chart.</div></div>",
+    body:  "<p class='help-lede'>Two milestone lines on the forecast chart. Turn on <strong>Milestones</strong> to see them.</p><p class='help-p'>Milestones also zooms the chart in, from your first checkpoint (or today) to five years after you retire. Turn it off to see your whole retirement.</p><p class='help-p'>Reassess (amber) is your minimum viable number — when the median path crosses it, the plan works mathematically. Trigger (purple) is your early-exit permission slip — a pre-set number where you retire immediately regardless of your original timeline.</p><div class='help-note'><span class='help-note-icon' aria-hidden='true'>!</span><div>Set Trigger higher than Reassess.</div></div>",
     source: "",
     verified: "",
   },
