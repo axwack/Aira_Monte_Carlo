@@ -1,4 +1,4 @@
 User-agent: *
-Allow: /
+Disallow: /api/
 
 Sitemap: https://aira.tiredtoretire.com/sitemap.xml

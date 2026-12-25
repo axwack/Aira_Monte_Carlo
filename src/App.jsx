@@ -12686,6 +12686,9 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
           <p className="lp-p" style={{ marginTop: 16 }}>
             <a href="/pricing" style={{ color: "var(--accent)", fontWeight: 700 }}>What each paid part does, in one page</a>
           </p>
+          <p className="lp-p" style={{ marginTop: 8 }}>
+            <a href="/compare" style={{ color: "var(--accent)", fontWeight: 700 }}>Free: typical net worth by age, for couples and singles</a>
+          </p>
         </section>
 
         <section id="lp-how" className="lp-section">
