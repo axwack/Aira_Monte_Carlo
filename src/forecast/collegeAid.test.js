@@ -98,6 +98,26 @@ test("buildCollegeAnalysis: saved inputs first, then a Tax Room year, then zeros
   expect(a.rows[0].best).not.toBeNull();
 });
 
+test("income source order: typed, then found income over saved zeros, then none with no suggestion", () => {
+  const zeros = { wages: 0, other: 0, gains: 0, conversion: 5_000 };
+  const saved = {
+    children: [{ name: "A", start: 2027, years: 4, coa: 40_000 }],
+    income: { 2026: zeros, 2027: { wages: 50_000 }, 2028: { ...zeros, typed: true } },
+  };
+  const pinIncome = (y) => (y >= 2026 ? { source: "Tax Room", wages: 70_000, other: 20_000, ss: 0 } : null);
+  const a = buildCollegeAnalysis({ saved, firstYear: 2026, pinIncome, taxFor, bracketTopFor: () => 200_000, mfj: true });
+  const row = (y) => a.rows.find((r) => r.taxYear === y);
+  expect(a.incomeSource(2026)).toBe("Tax Room");
+  expect(a.incomeFor(2026)).toMatchObject({ wages: 70_000, other: 20_000, conversion: 5_000 });
+  expect(row(2026).agi).toBe(95_000);
+  expect(a.incomeFor(2027)).toMatchObject({ wages: 50_000, other: 0 });
+  expect(a.incomeSource(2028)).toBe("Typed Here");          // a zero entered on purpose is kept
+  expect(a.incomeFor(2028).wages).toBe(0);
+  expect(row(2028).best).not.toBeNull();
+  expect(a.incomeSource(2025)).toBeNull();
+  expect(row(2025)).toMatchObject({ best: null, noIncome: true });
+});
+
 // Expected values worked from the 2027-28 SAI guide, Formula A: family of 4, MFJ, $40,000 wages.
 const hh4 = { mfj: true, familySize: 4, earned: 40_000, income: 117_000, fedTaxPaid: 6_000 };
 
