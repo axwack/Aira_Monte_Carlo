@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { buildCollegeAnalysis, fafsaIncomeYears, EMPTY_INCOME as EMPTY, nextChildName } from "./collegeAid.js";
+import { buildCollegeAnalysis, fafsaIncomeYears, hasIncome, nextChildName } from "./collegeAid.js";
 import HelpPage from "../HelpPage";
 import { ABOUT_FEATURES } from "../about";
 import CollegeReport from "./CollegeReport";
@@ -55,11 +55,13 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
     if (!mounted.current) { mounted.current = true; return; }
     onSave?.({ children, household: hh, assetsOverride, income, laterPct, bracket });
   }, [children, hh, assetsOverride, income, laterPct, bracket]);
-  const { rows, household, incomeFor } = buildCollegeAnalysis({
+  const { rows, household, incomeFor, incomeSource } = buildCollegeAnalysis({
     saved: { children, household: hh, assetsOverride, income, laterPct, bracket },
     firstYear, profileAssets, pinIncome, taxFor, bracketTopFor, mfj,
   });
-  const setInc = (y, k, v) => setIncome((m) => ({ ...m, [y]: { ...incomeFor(y), [k]: v } }));
+  // Editing income takes the year over from Tax Room or plan wages; a conversion or tax figure does not.
+  const setInc = (y, k, v) => setIncome((m) => ({ ...m, [y]: ["conversion", "adjust", "fedTax"].includes(k)
+    ? { ...m[y], [k]: v } : { ...incomeFor(y), [k]: v, typed: true } }));
   const setChild = (i, k, v) => setChildren((cs) => cs.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
   const setStudent = (i, k, v) => setChild(i, "student", { ...(children[i].student || {}), [k]: v });
   const extra = [["selfEmp", "Self-Employment"], ["ss", "Social Security"], ["adjust", "SAI Adjustments"], ["fedTax", "Fed Tax Paid"]];
@@ -71,13 +73,15 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const past = (r) => r.taxYear < firstYear;
   const useSuggestions = () => setIncome((m) => ({
     ...m,
-    ...Object.fromEntries(rows.filter((r) => !past(r)).map((r) => [r.taxYear, { ...incomeFor(r.taxYear), conversion: r.best?.conv || 0 }])),
+    ...Object.fromEntries(rows.filter((r) => !past(r) && !r.noIncome).map((r) => [r.taxYear, { ...income[r.taxYear], conversion: r.best?.conv || 0 }])),
   }));
   const thisYear = rows.find((r) => r.taxYear === firstYear);
   const totBest = rows.filter((r) => !past(r)).reduce((t, r) => ({ conv: t.conv + (r.best?.conv || 0), saving: t.saving + (r.best?.saving || 0) }), { conv: 0, saving: 0 });
   const lastYear = years[years.length - 1];
   const tot = rows.reduce((t, r) => ({ conv: t.conv + r.conv, tax: t.tax + r.convTax, aid: t.aid + r.aidLost }), { conv: 0, tax: 0, aid: 0 });
-  const copyDown = () => setIncome((m) => Object.fromEntries(years.map((y) => [y, { ...incomeFor(years[0]), conversion: (m[y] || EMPTY).conversion }])));
+  const copyDown = () => setIncome((m) => Object.fromEntries(years.map((y) => [y, { ...incomeFor(years[0]), conversion: m[y]?.conversion || 0, typed: true }])));
+  const noIncomeYears = rows.filter((r) => r.noIncome).map((r) => r.taxYear);
+  const zeroYears = rows.filter((r) => !r.noIncome && !hasIncome(incomeFor(r.taxYear))).map((r) => r.taxYear);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -103,7 +107,12 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
       {bracketTopFor && (
         <div className="chart-card" style={{ borderColor: "var(--accent-teal)" }}>
           <div className="ct">Your {firstYear} Roth Conversion</div>
-          {thisYear ? (() => {
+          {thisYear?.noIncome ? (
+            <div role="alert" style={{ color: "var(--text-primary)", lineHeight: 1.55 }}>
+              <strong>Add your {firstYear} income to see a suggestion.</strong> Type it in the table below, enter it in Tax Room,
+              or set Current Wages in Plan inputs. With $0 income the suggested conversion would be too high.
+            </div>
+          ) : thisYear ? (() => {
             const b = thisYear.best || { conv: 0, saving: 0 };
             const o = thisYear;
             return (
@@ -228,10 +237,16 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             Income from {lastYear + 1} on no longer counts for FAFSA.
           </div>
         )}
+        {(noIncomeYears.length > 0 || zeroYears.length > 0) && (
+          <div role="alert" style={{ background: "var(--bg-warning)", border: "1px solid rgba(244,211,94,0.25)", borderRadius: 8, padding: "8px 12px", marginBottom: 8, color: "var(--text-primary)" }}>
+            {noIncomeYears.length > 0 && <div>No income found for {noIncomeYears.join(", ")}, so there is no suggestion and the SAI shown assumes $0.</div>}
+            {zeroYears.length > 0 && <div>Income is set to $0 for {zeroYears.join(", ")}. If that is wrong, the suggested conversion is too high.</div>}
+          </div>
+        )}
         <table className="roth-tbl">
           <thead>
             <tr>
-              <th>Tax Year</th><th>Counts For</th><th>Wages</th><th>Other Income</th><th>Capital Gains</th>{showExtra && extra.map(([k, l]) => <th key={k}>{l}</th>)}<th>Suggested</th><th>Roth Conversion</th>
+              <th>Tax Year</th><th>Counts For</th><th>Income From</th><th>Wages</th><th>Other Income</th><th>Capital Gains</th>{showExtra && extra.map(([k, l]) => <th key={k}>{l}</th>)}<th>Suggested</th><th>Roth Conversion</th>
               <th>AGI</th><th>SAI</th><th>Pell</th><th>Aid Lost</th><th>Tax On Conversion</th><th>Cost Per $1</th>
             </tr>
           </thead>
@@ -243,6 +258,13 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                   <td>{r.taxYear}</td>
                   <td style={{ fontSize: "var(--fs-small)", minWidth: 120, textAlign: "left" }}>
                     {r.students.map((s) => <div key={s.name + s.aidYear} style={{ whiteSpace: "nowrap" }}>{s.name} {s.aidYear}</div>)}
+                  </td>
+                  <td style={{ fontSize: "var(--fs-small)", textAlign: "left" }}>
+                    {incomeSource(r.taxYear) || "None"}
+                    {income[r.taxYear]?.typed && (
+                      <button type="button" className="sb-edit" aria-label={`Reset ${r.taxYear} income`}
+                        onClick={() => setIncome((m) => ({ ...m, [r.taxYear]: { conversion: m[r.taxYear]?.conversion || 0 } }))}>Reset</button>
+                    )}
                   </td>
                   {["wages", "other", "gains"].map((k) => (
                     <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k]} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
@@ -266,13 +288,14 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             })}
           </tbody>
         </table>
-        <button type="button" className="sb-edit" style={{ marginTop: 6 }} onClick={copyDown}>
+        <button type="button" className="sb-edit" style={{ marginTop: 6 }} disabled={!hasIncome(incomeFor(years[0]))} onClick={copyDown}>
           Copy {years[0]} Income To Every Year
         </button>
         {bracketTopFor && (
           <div style={{ marginTop: 8, color: "var(--text-secondary)" }}>
             {totBest.conv > 0
               ? <>Suggested: convert {money(totBest.conv)} over these years, about {money(totBest.saving)} less than converting it later at {laterPct}%.</>
+              : rows.every((r) => past(r) || r.noIncome) ? <>Suggested: add income to see a suggestion.</>
               : <>Suggested: no conversion in these years. Each dollar would cost more in tax and lost aid than {laterPct}% later.</>}
           </div>
         )}

@@ -4595,8 +4595,12 @@ function collegeDeps(params) {
     firstYear: CURRENT_YEAR,
     profileAssets: (params?.accounts || []).filter((a) => a.category === "cash" || a.category === "taxable").reduce((t, a) => t + (a.balance || 0), 0),
     pinIncome: (yr) => {
-      const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr && o.w2 !== undefined);
-      return pin ? { wages: pin.w2 || 0, other: (pin.rental || 0) + (pin.other || 0), ss: pin.ss || 0, gains: 0, conversion: 0 } : null;
+      const pin = (params?.conversionOverrides || []).find((o) => Number(o.year) === yr);
+      const room = [params?.taxRoom?.byYear?.[yr], pin].find((t) => t && (t.w2 || t.ss || t.rental || t.other));
+      if (room) return { source: "Tax Room", wages: room.w2 || 0, other: (room.rental || 0) + (room.other || 0), ss: room.ss || 0 };
+      const retireYear = CURRENT_YEAR + (params?.retireAge || 0) - (params?.currentAge || 0);
+      return params?.currentWages > 0 && yr >= CURRENT_YEAR && yr < retireYear
+        ? { source: "Plan Wages", wages: params.currentWages } : null;
     },
     bracketTopFor: (yr, rate) => {
       const fB = idxB(mfj ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE, Math.pow(1 + (params?.inf ?? 2.5) / 100, Math.max(0, yr - TAX_BASE_YEAR)));
@@ -10371,6 +10375,9 @@ function AboutYouPanel({ values, onChange }) {
         <ARow label="Employer Start Date (Countdown to D-Day)" desc="Used for D-Day (Day of Retirement) progress bar (when you started your last job) and counting days until D-Day">
           <ADateInput value={values.employerStartDate} onSet={(v) => onChange("employerStartDate", v)} />
         </ARow>
+        <ARow label="Current Wages (Per Year)" desc="Household gross wages, W-2 Box 1. Only the College tab uses this, for each year until you retire that has no income in Tax Room. It does not change your forecast.">
+          <ANumInput value={values.currentWages ?? values.employment?.w2Salary ?? 0} onSet={(v) => onChange("currentWages", v)} min={0} max={MAX_MONEY_INPUT} step={1000} suffix="/yr" />
+        </ARow>
         <ARow label="Federal Filing Status" desc="Your marital status for federal taxes only — unrelated to the Solo Mode state-tax toggle. MFJ (married): $32,200 std deduction, wider brackets. Single (unmarried): $16,100 deduction, narrower brackets.">
           <select
             value={values.filingStatus || "mfj"}
@@ -13143,6 +13150,7 @@ export default function AiRAForecaster() {
       conversionOverrides: assumptions.conversionOverrides || [],
       college: assumptions.college || null,   //#C0970
       taxRoom: assumptions.taxRoom || null,   //#C0971
+      currentWages: assumptions.currentWages ?? assumptions.employment?.w2Salary ?? 0,   // College tab only
       preRetireEq: assumptions.preRetireEq,
       preRetireReturn: assumptions.preRetireReturn ?? null,
       postRetireEq: assumptions.postRetireEq,
@@ -13240,7 +13248,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   //#C0986
   const paramsSig = useMemo(() => {
     //#C0987
-    try { const { college: _c, taxRoom: _t, ...rest } = params; return JSON.stringify(rest); } catch { return String(Date.now()); }
+    try { const { college: _c, taxRoom: _t, currentWages: _w, ...rest } = params; return JSON.stringify(rest); } catch { return String(Date.now()); }
   }, [params]);
   sigRef.current = paramsSig;
 

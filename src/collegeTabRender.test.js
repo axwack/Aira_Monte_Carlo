@@ -56,6 +56,7 @@ test("for the owner it lists the FAFSA tax years and prices a conversion", () =>
   const y = new Date().getFullYear() + 1;            // the first child's first fall defaults to next year
   expect(m.container.textContent).toContain(`Income from ${y + 2} on no longer counts for FAFSA.`);
   act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 2}"]`), 90_000); });
+  act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 1}"]`), 30_000); });   // no income, no suggestion
   act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y - 2}"]`), 30_000); });
   expect(m.container.textContent).toMatch(/Converting \$30,000 in these years costs \$[\d,]+ in tax and \$[\d,]+ in aid/);
   expect(m.container.textContent).toMatch(/Worth converting if your tax rate\s+later is above \d+\.\d%/);
@@ -148,4 +149,38 @@ test("Children: a first visit shows only an Add link; every child has Delete, in
   expect(m.container.textContent).toContain("No children entered yet.");
   m.done();
   window.history.pushState({}, "", "/");
+});
+
+test("College income: Tax Room first, then plan wages until retirement; no $0 suggestion; Reset undoes typing", () => {
+  mockOwner = true;
+  const y = new Date().getFullYear();
+  const zeros = { wages: 0, other: 0, gains: 0, conversion: 0 };
+  const college = {
+    children: [{ name: "Chris", start: y + 1, years: 4, coa: 40_000 }], household: { familySize: 4, businessNetWorth: 0 },
+    income: Object.fromEntries([y - 1, y, y + 1, y + 2].map((k) => [k, zeros])),
+  };
+  const taxRoom = { byYear: { [y]: { w2: 70_000, ss: 0, rental: 8_000, other: 12_000 }, [y + 1]: { w2: 0, ss: 0, rental: 0, other: 0 } } };
+  const open = (extra) => { const m = mount({ ...P, retireAge: 52, college, ...extra }); act(() => { tabNamed(m.container, "College Paid").click(); }); return m; };
+  const val = (m, k, yr) => m.container.querySelector(`input[aria-label="${k} ${yr}"]`).value;
+
+  const m = open({ taxRoom, currentWages: 85_000 });
+  expect([val(m, "wages", y), val(m, "other", y)]).toEqual(["70000", "20000"]);
+  expect(val(m, "wages", y + 1)).toBe("85000");             // Tax Room zeros fall through to plan wages
+  expect(val(m, "wages", y + 2)).toBe("0");                 // retired by then
+  expect(val(m, "wages", y - 1)).toBe("0");                 // today's wages are not assumed for a past year
+  expect(m.container.textContent).toContain(`No income found for ${y - 1}, ${y + 2}`);
+  expect(m.container.textContent).toContain("Plan Wages");
+  act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y}"]`), 5_000); });
+  expect(m.container.querySelector(`button[aria-label="Reset ${y} income"]`)).toBeNull();   // still follows Tax Room
+  act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y + 1}"]`), 0); });
+  expect(val(m, "wages", y + 1)).toBe("0");
+  expect(m.container.textContent).toContain(`Income is set to $0 for ${y + 1}`);
+  act(() => { m.container.querySelector(`button[aria-label="Reset ${y + 1} income"]`).click(); });
+  expect(val(m, "wages", y + 1)).toBe("85000");
+  m.done();
+
+  const none = open({});
+  expect(none.container.textContent).toContain(`Add your ${y} income to see a suggestion.`);
+  expect(none.container.textContent).not.toMatch(/Suggested: convert/);
+  none.done();
 });

@@ -67,7 +67,8 @@ export function CollegeAnalysisBody({ rows, children, household, laterPct, brack
         {thisYear ? (
           <>
             <div className="cp-answer">
-              {best.conv > 0
+              {thisYear.noIncome ? `No answer yet: add your ${firstYear} income in the College tab.`
+                : best.conv > 0
                 ? `Convert ${money(best.conv)} in ${firstYear}. It pays off if your tax rate later is above ${pct(bestBreakEven)}.`
                 : `No conversion in ${firstYear} saves money at a ${laterPct}% later tax rate.`}
             </div>

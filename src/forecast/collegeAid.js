@@ -150,6 +150,10 @@ export function lognormalConversionRange({ conv, cost, laterRate, years, mean = 
 
 export const EMPTY_INCOME = { wages: 0, other: 0, gains: 0, conversion: 0, selfEmp: 0, ss: 0, adjust: 0, fedTax: 0 };
 
+const INCOME_KEYS = ["wages", "other", "gains", "selfEmp", "ss"];
+/** True if the row holds any income (a conversion or a tax figure alone is not income). */
+export const hasIncome = (inc) => INCOME_KEYS.some((k) => inc?.[k]);
+
 /**
  * The College analysis from saved inputs: the one builder both the College tab
  * and the main report use, so the two never show different numbers.
@@ -162,11 +166,19 @@ export function buildCollegeAnalysis({ saved = {}, firstYear, profileAssets = 0,
   const laterPct = saved.laterPct ?? 22;
   const bracket = saved.bracket ?? 0.22;
   const income = saved.income || {};
-  // Typed in the College tab first, then a year saved in Tax Room, then zeros.
-  const incomeFor = (y) => income[y] || pinIncome(y) || EMPTY_INCOME;
-  const rows = collegeAidRows({
+  // Typed in the College tab first, then Tax Room or the plan's wages (pinIncome), then zeros.
+  // Saved zeros only count when `typed` marks them as entered on purpose.
+  const isTyped = (y) => Boolean(income[y]?.typed) || hasIncome(income[y]);
+  const incomeFor = (y) => {
+    const { source, ...found } = (!isTyped(y) && pinIncome(y)) || {};
+    return { ...EMPTY_INCOME, ...income[y], ...found, conversion: income[y]?.conversion || 0 };
+  };
+  const incomeSource = (y) => (isTyped(y) ? "Typed Here" : pinIncome(y)?.source || null);
+  const allRows = collegeAidRows({
     children, incomeFor, taxFor, household: { ...household, mfj },
     suggest: bracketTopFor ? { laterRate: laterPct / 100, bracketTopFor: (y) => bracketTopFor(y, bracket) } : undefined,
   });
-  return { rows, children, household, laterPct, bracket, incomeFor };
+  // No income known: a suggestion would assume $0 and overstate the conversion, so give none.
+  const rows = allRows.map((r) => (incomeSource(r.taxYear) ? r : { ...r, best: null, noIncome: true }));
+  return { rows, children, household, laterPct, bracket, incomeFor, incomeSource };
 }
