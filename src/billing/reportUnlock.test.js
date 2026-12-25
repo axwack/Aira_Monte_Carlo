@@ -2,9 +2,7 @@
  * reportUnlock.test.js — client-side report paywall gate
  * (REPORT_COST_CREDITS, unlockReport(), isReportUnlocked())
  *
- * Follows the source-text-check convention established in banner.test.js
- * (reads App.jsx as raw text) to guard the "keep in sync" comment between
- * src/billing/credits.js and functions/api/report-unlock.js.
+ * The report is a one-time purchase; credits never open it (owner ruling, 2026-12-25).
  */
 const fs = require("fs");
 const path = require("path");
@@ -15,7 +13,6 @@ import {
   isReportUnlocked,
 } from "./credits.js";
 
-const CLIENT_SRC = fs.readFileSync(path.join(__dirname, "credits.js"), "utf8");
 const SERVER_SRC = fs.readFileSync(
   path.join(__dirname, "../../functions/api/report-unlock.js"),
   "utf8"
@@ -29,18 +26,10 @@ describe("REPORT_COST_CREDITS", () => {
     expect(REPORT_COST_CREDITS).toBeGreaterThan(0);
     expect(Number.isInteger(REPORT_COST_CREDITS)).toBe(true);
   });
+});
 
-  test("client and server defaults are kept in sync (guards the 'keep in sync' comment)", () => {
-    const clientMatch = CLIENT_SRC.match(/export const REPORT_COST_CREDITS = ([\d_]+);/);
-    const serverMatch = SERVER_SRC.match(/const DEFAULT_REPORT_COST_CREDITS = ([\d_]+);/);
-    expect(clientMatch).not.toBeNull();
-    expect(serverMatch).not.toBeNull();
-
-    const clientValue = Number(clientMatch[1].replace(/_/g, ""));
-    const serverValue = Number(serverMatch[1].replace(/_/g, ""));
-    expect(clientValue).toBe(serverValue);
-    expect(clientValue).toBe(REPORT_COST_CREDITS);
-  });
+test("the server has no way to open the report with credits", () => {
+  expect(SERVER_SRC).not.toMatch(/onRequestPost|UPDATE customers|INSERT INTO/);
 });
 
 describe("isReportUnlocked()", () => {

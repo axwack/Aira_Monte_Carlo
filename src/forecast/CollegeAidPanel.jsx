@@ -21,7 +21,7 @@ const NumIn = ({ value, onChange, step = 1000, label }) => (
 );
 
 /** Small "Paid" pill for paid features: a label, not a lock. */
-export function PaidBadge({ onClick }) {
+export function PaidBadge({ onClick, title = "Part of the College Pass" }) {
   const style = {
     display: "inline-block", marginLeft: 6, padding: "1px 7px", borderRadius: 999,
     border: "1px solid var(--accent-gold)", color: "var(--accent-gold)", background: "transparent",
@@ -29,8 +29,8 @@ export function PaidBadge({ onClick }) {
     fontFamily: "var(--font-sans)", cursor: onClick ? "pointer" : "inherit",
   };
   return onClick
-    ? <button type="button" style={style} onClick={onClick} title="Part of the College Pass. See pricing.">Paid</button>
-    : <span style={style} title="Part of the College Pass">Paid</span>;
+    ? <button type="button" style={style} onClick={onClick} title={`${title}. See pricing.`}>Paid</button>
+    : <span style={style} title={title}>Paid</span>;
 }
 
 export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets = 0, saved, onSave, pinIncome = () => null, bracketTopFor, currentAge, passUntil = null, lifetimeStart = null }) {
