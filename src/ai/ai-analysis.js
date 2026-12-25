@@ -13,6 +13,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { plainText, helpContext, HELP_CHAT_RULES } from "../helpChat.js";
+import { ASK_MODEL, choosePayload, explainPayload, readChoice } from "../ask/askPlan.js";
 import { initialWRpct } from "../engine/initialWR.js";
 import { hasEnoughCredits, deductCredits, MIN_CREDITS_TO_RUN, getStoredJWT, fetchCreditBalance, syncCreditBalance } from "../billing/credits.js";
 /**
@@ -641,6 +642,16 @@ export async function askHelp(question, history, entries, geminiApiKey, geminiMo
   }, resolveModel({ geminiModel }), "helpchat");
   return getText(res);
 }
+
+// ─── Ask Your Plan (preview: own key only, no credits) ───────────────────────
+
+/** { name, args }: which of AiRA's runs answers the question. */
+export const chooseRun = async ({ geminiApiKey }, question, plan, turns) =>
+  readChoice(await callGemini(geminiApiKey.trim(), choosePayload(question, plan, turns), ASK_MODEL, "ask_choose"));
+
+/** AI wording of a finished result. The caller must pass it through checkExplanation. */
+export const explainRun = async ({ geminiApiKey }, question, result) =>
+  getText(await callGemini(geminiApiKey.trim(), explainPayload(question, result), ASK_MODEL, "ask_explain"));
 
 // ─── 6. AI-Enhanced Action Plan ───────────────────────────────────────────────
 

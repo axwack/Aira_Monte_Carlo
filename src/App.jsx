@@ -100,6 +100,7 @@ import CheckpointsPanel from "./forecast/CheckpointsPanel";
 import { expectedFromCheckpoint, milestoneWindow, previousCheckpoint } from "./forecast/checkpointForecast.js";
 import HelpPage from "./HelpPage";
 import ScenarioTrio from "./forecast/ScenarioTrio";
+import AskPlan from "./ask/AskPlan";
 import { runScenarios } from "./engine/scenarioRuns";
 import Outcome from "./Outcome";
 import { INCOME_LABELS } from "./engine/incomeLabels";
@@ -6964,6 +6965,16 @@ const STRESS_DEATH_SOONER_YEARS = 10;
 const LTC_ANNUAL_COST = 110000;                 //#C0654
 const LTC_YEARS = 3;
 
+// Ask Your Plan is a preview: it shows under `npm start`, never in a deployed build.
+const ASK_PREVIEW = process.env.NODE_ENV !== "production";
+export const ASK_ENV = {
+  simulate: (p, paths, seed, shocks) => runMC(p, p.endAge || 90, paths, seed, true, shocks),
+  lifetimeTax: (p) => waterfallForActiveStrategy(p).summary?.lifetimeTaxSmart || 0,
+  ltc: { cost: LTC_ANNUAL_COST, years: LTC_YEARS },
+  crash: -0.40,
+  year: CURRENT_YEAR,
+};
+
 //#C0655
 function stressRateColor(rate) {
   if (rate == null) return "var(--text-muted)";
@@ -7598,6 +7609,7 @@ function ScenariosTab({
     ["roth",        "Roth conversions"],
     ["withdrawals", "Withdrawal plan"],
     ["stress",      "Stress test"],
+    ...(ASK_PREVIEW ? [["ask", "Ask your plan"]] : []),
     ["buckets",     "Buckets"],
     ["income",      "Income"],
     ["realestate",  "Real estate"],
@@ -7716,6 +7728,7 @@ function ScenariosTab({
       )}
 
       {scenarioSubTab === "roth" && <RothLadder params={baseParams} onSaveConversionOverride={onSaveConversionOverride} onRemoveConversionOverride={onRemoveConversionOverride} onAssumptionChange={onAssumptionChange} />}
+      {ASK_PREVIEW && scenarioSubTab === "ask" && <AskPlan params={baseParams} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions?.geminiApiKey }} />}
       {scenarioSubTab === "buckets"    && <BucketsTab params={baseParams} onAssumptionChange={onAssumptionChange} />}
       {scenarioSubTab === "income"     && (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

@@ -1,0 +1,107 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import fs from "fs";
+import path from "path";
+import { ASK_ENV } from "./App";
+import AskPlan, { FREE_ANSWERS } from "./ask/AskPlan.jsx";
+import { CANNOT, TOOLS, applyChanges, checkExplanation, checkRequest, choosePrompt, claimFactor, runRequest, withinNoise } from "./ask/askPlan.js";
+import { QUESTIONS, TEST_PLAN, samePick } from "./ask/questions.js";
+
+const env = { ...ASK_ENV, simulate: (p, n, seed, s) => ASK_ENV.simulate(p, process.env.WRITE_ASK_ANSWERS ? n : 60, seed, s) };
+const RUNS = ["change_plan", "highest_spending", "earliest_retirement", "stress_test", "current_plan"];
+
+test("all 25 questions: every run completes, says something whole, and passes its own figure check", async () => {
+  expect(QUESTIONS).toHaveLength(25);
+  const out = [];
+  for (const [i, { q, after, want }] of QUESTIONS.entries()) {
+    expect([q, TOOLS.some((t) => t.name === want.name)]).toEqual([q, true]);
+    if (!RUNS.includes(want.name)) { out.push({ n: i + 1, q, after, want }); continue; }
+    expect([q, checkRequest(want.name, want.args, TEST_PLAN)]).toEqual([q, null]);
+    const r = await runRequest(want.name, want.args, TEST_PLAN, env);
+    expect([q, /undefined|NaN|Infinity|null/.test(r.facts)]).toEqual([q, false]);
+    expect([q, checkExplanation(r.say, r.facts)]).toEqual([q, r.say]);
+    out.push({ n: i + 1, q, want, result: r });
+  }
+  // WRITE_ASK_ANSWERS=1 saves full-strength answers for review and for scripts/ask-eval.mjs.
+  if (process.env.WRITE_ASK_ANSWERS) fs.writeFileSync(path.join(__dirname, "ask/answers.json"), `${JSON.stringify(out, null, 1)}\n`);
+}, 180_000);
+
+describe("requests from the AI are never trusted", () => {
+  const no = (name, args, plan = {}) => checkRequest(name, args, { ...TEST_PLAN, ...plan });
+  test.each([
+    ["unknown run", "delete_plan", {}], ["unknown field", "change_plan", { port: 1 }], ["text for a number", "change_plan", { retireAge: "60" }],
+    ["out of range", "change_plan", { inflationPercent: 90 }], ["age in the past", "change_plan", { retireAge: 50 }], ["nothing to change", "change_plan", {}],
+    ["cost before retirement", "change_plan", { oneTimeCost: 5000, oneTimeCostAge: 60 }], ["cost with no age", "change_plan", { oneTimeCost: 5000 }],
+    ["both kinds of spending", "change_plan", { yearlySpending: 50_000, spendingChangePercent: 5 }], ["unknown event", "stress_test", { event: "war" }],
+  ])("%s", (_, name, args) => expect(no(name, args)).toBeTruthy());
+  test("an imported budget ignores spending changes, so AiRA says so", () => {
+    expect(no("change_plan", { yearlySpending: 50_000 }, { spSchedule: [{ year: 2030, amount: 1 }] })).toMatch(/imported year-by-year budget/);
+  });
+  test("retired, or already claiming", () => {
+    expect(no("earliest_retirement", {}, { currentAge: 66 })).toMatch(/already retired/);
+    expect(no("change_plan", { socialSecurityAge: 70 }, { currentAge: 68, retireAge: 65 })).toMatch(/already receive/);
+  });
+});
+
+test("changes reach the simulator in the right direction and leave the plan alone", async () => {
+  const before = JSON.stringify(TEST_PLAN);
+  const rate = async (args) => { const { plan } = applyChanges(TEST_PLAN, args, ASK_ENV.year); return ASK_ENV.simulate(plan, 400, 43).rate; };
+  const base = await rate({});
+  expect(await rate({ spendingChangePercent: 25 })).toBeLessThan(base);
+  expect(await rate({ retireAge: 58 })).toBeLessThan(base);
+  expect(await rate({ oneTimeCost: 300_000, oneTimeCostAge: 65 })).toBeLessThan(base);
+  expect(await rate({ extraSavingsPerYear: 60_000 })).toBeGreaterThan(base);
+  expect(JSON.stringify(TEST_PLAN)).toBe(before);
+  expect(claimFactor(70, 1969)).toBeCloseTo(1.24, 6);
+  expect(claimFactor(62, 1969)).toBeCloseTo(0.7, 6);
+});
+
+test("a change smaller than the simulation's own noise is never called a rise or a fall", async () => {
+  expect([withinNoise(0.99, 0.992), withinNoise(0.85, 0.86), withinNoise(0.85, 0.8), withinNoise(0.99, 0.97)]).toEqual([true, true, false, false]);
+  let n = 0;
+  const near = { ...env, simulate: () => ({ rate: n++ ? 0.992 : 0.99, term: { p50: 1 } }) };
+  const { say } = await runRequest("change_plan", { planToAge: 95 }, TEST_PLAN, near);
+  expect(say).toMatch(/about the same/);
+  expect(say).not.toMatch(/rises|falls/);
+});
+
+test("explanations with a new figure or an instruction are dropped", () => {
+  const facts = "Success Rate: 88.0% today, 79.4% with the change\nRetire at 60 instead of 62\nTypical Ending Balance: $512,300 today";
+  expect(checkExplanation("Retiring at 60 lowers success from 88.0% to 79.4%.", facts)).toBeTruthy();
+  for (const bad of ["It falls to 75%.", "You would have $900,000.", "You should wait until 62.", "It is guaranteed.", "At 58 it fails.", "Your risk doubles.", ""]) expect([bad, checkExplanation(bad, facts)]).toEqual([bad, null]);
+});
+
+test("the AI is told no name, birth date, account or address", () => {
+  const p = { ...TEST_PLAN, dob: "1969-03-04", name: "Zed Person", properties: [{ address: "9 Elm" }] };
+  const { user } = choosePrompt("Can I retire?", p, []);
+  expect(user).not.toMatch(/1969|Zed|Elm|700|pretax/);
+});
+
+test("scoring needs the exact run", () => {
+  const want = { name: "change_plan", args: { retireAge: 60 } };
+  expect(samePick(want, { name: "change_plan", args: { retireAge: 60 } })).toBe(true);
+  expect(samePick(want, { name: "change_plan", args: { retireAge: 60, inflationPercent: 3 } })).toBe(false);
+  expect(samePick(want, { name: "current_plan", args: {} })).toBe(false);
+});
+
+test("the screen: a starter runs without a key, counts once, can be returned, and stops at the limit", async () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  localStorage.clear();
+  const quick = { ...env, simulate: () => ({ rate: 0.9, term: { p50: 500_000 } }), lifetimeTax: () => 1000 };
+  const host = document.createElement("div"), root = createRoot(host);
+  const press = async (label) => act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent === label).click(); await new Promise((r) => setTimeout(r, 150)); });
+  await act(async () => root.render(<AskPlan params={TEST_PLAN} env={quick} aiKey={{}} />));
+  await press("What if the market crashes right when I retire?");
+  expect(host.textContent).toContain("Stocks fall 40%");
+  expect(host.textContent).toContain(`${FREE_ANSWERS - 1} Of ${FREE_ANSWERS} Free Answers Left`);
+  await press("This Looks Wrong");
+  expect(host.textContent).toContain(`${FREE_ANSWERS} Of ${FREE_ANSWERS} Free Answers Left`);
+  await act(async () => root.unmount());
+  localStorage.setItem("aira_ask_preview_v1", JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: FREE_ANSWERS }));
+  const root2 = createRoot(host);
+  await act(async () => root2.render(<AskPlan params={TEST_PLAN} env={quick} aiKey={{}} />));
+  expect(host.textContent).toContain("Ask Your Plan Pass");
+  expect(host.querySelector("input")).toBeNull();
+  await act(async () => root2.unmount());
+  expect(CANNOT).toMatch(/won't guess/);
+});
