@@ -31,7 +31,7 @@ describe("requests from the AI are never trusted", () => {
   test.each([
     ["unknown run", "delete_plan", {}], ["unknown field", "change_plan", { port: 1 }], ["text for a number", "change_plan", { retireAge: "60" }],
     ["out of range", "change_plan", { stockPercent: 190 }], ["inflation, which the simulator draws from history", "change_plan", { inflationPercent: 4 }], ["age in the past", "change_plan", { retireAge: 50 }], ["nothing to change", "change_plan", {}],
-    ["cost before retirement", "change_plan", { oneTimeCost: 5000, oneTimeCostAge: 60 }], ["cost with no age", "change_plan", { oneTimeCost: 5000 }],
+    ["cost in the past", "change_plan", { oneTimeCost: 5000, oneTimeCostAge: TEST_PLAN.currentAge - 1 }], ["cost after the plan ends", "change_plan", { oneTimeCost: 5000, oneTimeCostAge: TEST_PLAN.endAge }], ["cost with no age", "change_plan", { oneTimeCost: 5000 }],
     ["both kinds of spending", "change_plan", { yearlySpending: 50_000, spendingChangePercent: 5 }], ["unknown event", "stress_test", { event: "war" }],
   ])("%s", (_, name, args) => expect(no(name, args)).toBeTruthy());
   test("an imported budget ignores spending changes, so AiRA says so", () => {
@@ -50,6 +50,7 @@ test("changes reach the simulator in the right direction and leave the plan alon
   expect(await rate({ spendingChangePercent: 25 })).toBeLessThan(base);
   expect(await rate({ retireAge: 58 })).toBeLessThan(base);
   expect(await rate({ oneTimeCost: 300_000, oneTimeCostAge: 65 })).toBeLessThan(base);
+  expect(await rate({ oneTimeCost: 300_000, oneTimeCostAge: TEST_PLAN.currentAge + 1 })).toBeLessThan(base);
   expect(await rate({ extraSavingsPerYear: 60_000 })).toBeGreaterThan(base);
   expect(JSON.stringify(TEST_PLAN)).toBe(before);
   const claim = (age, extra) => applyChanges({ ...TEST_PLAN, ...extra }, { socialSecurityAge: age }, ASK_ENV.year);
