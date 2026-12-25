@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { NavContext } from "../NavContext";
+import { outcomeFor } from "../Outcome";
 import { SectionDisclaimer } from "../report/SectionDisclaimer.jsx";
 import { chooseRun, explainRun } from "../ai/ai-analysis.js";
 import { CANNOT, declined, checkExplanation, checkRequest, runRequest } from "./askPlan.js";
@@ -14,19 +15,53 @@ const readUsed = () => { try { const c = JSON.parse(localStorage.getItem(COUNT_K
 const STARTERS = [
   { q: "What is the earliest I could retire?", name: "earliest_retirement", args: {} },
   { q: "How much could I spend each year?", name: "highest_spending", args: {} },
+  { q: "What could break my plan?", name: "biggest_risk", args: {} },
   { q: "What if the market crashes right when I retire?", name: "stress_test", args: { event: "crash" } },
+  { q: "What are you assuming about me?", name: "list_assumptions", args: {} },
 ];
 
-const body = { fontSize: "var(--fs-body)", color: "var(--text-secondary)", lineHeight: 1.65 };
-const small = { fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.55 };
-const link = { background: "none", border: 0, padding: "6px 0", font: "inherit", fontSize: "var(--fs-small)", color: "var(--accent)", textDecoration: "underline", cursor: "pointer" };
-const pill = { padding: "8px 14px", minHeight: 40, borderRadius: 20, border: "1px solid var(--tint-white-12)", background: "var(--row-highlight)", color: "var(--text-primary)", fontSize: "var(--fs-body)", fontFamily: "inherit", cursor: "pointer", textAlign: "left" };
+// Theme tokens only, so the brand kit (light) and the dark theme both apply without a second set of rules.
+const CSS = `
+  .ask { margin-bottom:20px; background:var(--card-bg); border-color:var(--card-border); box-shadow:var(--card-shadow); padding:22px 24px; color:var(--text-secondary); font-size:var(--fs-body); line-height:1.6; }
+  .ask h3, .ask h4, .ask p { margin:0; }
+  .ask h3 { font-size:calc(var(--fs-h1) * 1.2); font-weight:600; line-height:1.25; letter-spacing:-0.01em; color:var(--text-primary); }
+  .ask h4 { font-size:var(--fs-h1); font-weight:700; line-height:1.3; color:var(--text-primary); }
+  .ask-head { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:baseline; justify-content:space-between; }
+  .ask-note { font-size:var(--fs-label); color:var(--text-muted); line-height:1.55; }
+  .ask-turn { padding:22px 0; border-top:1px solid var(--divider); }
+  .ask-turn:first-child { margin-top:20px; }
+  .ask-answer { font-size:var(--fs-h2); line-height:1.5; color:var(--text-secondary); margin:8px 0 0 !important; white-space:pre-wrap; text-wrap:pretty; }
+  .ask-table { border-collapse:collapse; table-layout:fixed; width:100%; margin:18px 0 14px; font-size:var(--fs-body); }
+  .ask-table th, .ask-table td { width:30%; padding:11px 0 11px 16px; border-bottom:1px solid var(--divider); text-align:right; vertical-align:baseline; font-weight:400; }
+  .ask-table th:first-child { width:40%; padding-left:0; text-align:left; }
+  .ask-table thead th { font-size:var(--fs-label); font-weight:600; color:var(--text-muted); border-bottom-color:var(--card-border); }
+  .ask-table tbody th { color:var(--text-secondary); }
+  .ask-table td { color:var(--text-primary); font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  .ask-table td.ask-word { font-family:var(--font-sans); font-weight:600; }
+  .ask-words th, .ask-words td, .ask-words td.ask-word { width:60%; text-align:left; font-family:var(--font-sans); }
+  .ask-table td.ask-blank { font-weight:600; color:var(--limit-text, var(--accent-gold)); }
+  .ask-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap:28px; border-top:1px solid var(--divider); }
+  .ask-q { width:100%; height:100%; min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; background:none; border:0; border-bottom:1px solid var(--divider); color:var(--text-primary); font:inherit; text-align:left; cursor:pointer; transition:color 150ms ease-out; }
+  .ask-q svg { flex:none; color:var(--accent); }
+  .ask-q:hover:not(:disabled) { color:var(--accent); }
+  .ask-q:disabled { opacity:0.5; cursor:not-allowed; }
+  .ask-form { display:flex; gap:10px; margin-top:20px; }
+  .ask-form input { flex:1; min-width:0; box-sizing:border-box; min-height:46px; padding:10px 14px; background:var(--bg-base); border:1px solid var(--card-border); border-radius:var(--radius-btn); color:var(--text-primary); caret-color:var(--accent); font-size:var(--fs-h2); font-family:inherit; }
+  .ask-form input::placeholder { color:var(--text-muted); opacity:1; }
+  .ask .mbtn.on { min-height:46px; padding:0 22px; font-size:var(--fs-body); font-weight:600; }
+  .ask-link { background:none; border:0; padding:8px 0; font:inherit; font-size:var(--fs-label); color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer; text-align:left; }
+  .ask button:focus-visible, .ask input:focus-visible, .ask summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .ask summary { cursor:pointer; }
+  @media (max-width:560px) { .ask { padding:18px 16px; } .ask-table th, .ask-table td { padding-left:10px; } }
+  @media (prefers-reduced-motion:reduce) { .ask-q { transition:none; } }
+`;
 
 // Kept outside the component so switching sub-tabs does not lose the conversation. Never saved to disk.
 let kept = [];
 
 /** Ask Your Plan. AI picks the run, AiRA calculates, AI explains. The plan itself never changes. */
-export default function AskPlan({ params, env, aiKey }) {
+/** `typed` turns on the typed box, the AI, the free-answer count and the pass. Without it, only the starters show and nothing leaves the browser. */
+export default function AskPlan({ params, env, aiKey, typed = false }) {
   const nav = useContext(NavContext);
   const [turns, setTurns] = useState(kept);
   const [q, setQ] = useState("");
@@ -35,13 +70,13 @@ export default function AskPlan({ params, env, aiKey }) {
   const [told, setTold] = useState(false);
   const end = useRef(null);
   const alive = useRef(true);
-  const hasKey = !!aiKey?.geminiApiKey?.trim();
-  const left = Math.max(0, FREE_ANSWERS - used);
+  const hasKey = typed && !!aiKey?.geminiApiKey?.trim();
+  const left = typed ? Math.max(0, FREE_ANSWERS - used) : FREE_ANSWERS;
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { kept = turns; if (turns.length) end.current?.scrollIntoView?.({ block: "nearest" }); }, [turns]);
 
-  const count = (n) => { const next = Math.max(0, readUsed() + n); localStorage.setItem(COUNT_KEY, JSON.stringify({ month: month(), used: next })); setUsed(next); };
-  const add = (turn) => { kept = [...kept, { id: `${Date.now()}-${kept.length}`, ...turn }]; if (alive.current) setTurns(kept); };
+  const count = (n) => { if (!typed) return; const next = Math.max(0, readUsed() + n); localStorage.setItem(COUNT_KEY, JSON.stringify({ month: month(), used: next })); setUsed(next); };
+  const add = (turn) => { kept = [...(typed ? kept : kept.filter((t) => t.question !== turn.question)), { id: `${Date.now()}-${kept.length}`, plan: params, ...turn }]; if (alive.current) setTurns(kept); };
 
   const ask = async (question, preset) => {
     if (!question || busy || left === 0) return;
@@ -61,12 +96,12 @@ export default function AskPlan({ params, env, aiKey }) {
       if (!again) { setBusy("Running your plan…"); await new Promise((r) => setTimeout(r, 30)); }
       const result = again || await runRequest(pick.name, pick.args, params, env);
       let words = null;
-      if (hasKey) {
+      if (hasKey && !result.local) {
         setBusy("Writing the answer…");
         words = checkExplanation(await explainRun(aiKey, question, result).catch(() => ""), result.facts);
       }
       add({ question, answer: words || result.say, byAi: !!words, result, repeat: !!again });
-      if (!again) count(1);
+      if (!again && result.counted) count(1);
     } catch (e) {
       console.error("[ask]", e);
       add({ question, answer: `That didn't work, and it wasn't counted. ${e.message || ""}` });
@@ -76,87 +111,116 @@ export default function AskPlan({ params, env, aiKey }) {
   const wrong = (turn) => {
     kept = kept.map((t) => (t.id === turn.id ? { ...t, reported: true } : t));
     setTurns(kept);
-    count(-1);
+    if (turn.result.counted) count(-1);
   };
 
   return (
-    <div className="chart-card">
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", alignItems: "baseline", justifyContent: "space-between" }}>
-        <h3 style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>Ask Your Plan</h3>
-        <span style={small}>{left} Of {FREE_ANSWERS} Free Answers Left This Month</span>
+    <section className="chart-card ask" aria-labelledby="ask-title">
+      <style>{CSS}</style>
+      <div className="ask-head">
+        <h3 id="ask-title">Ask Your Plan</h3>
+        {typed && <span className="ask-note">{left} Of {FREE_ANSWERS} Free Answers Left This Month</span>}
       </div>
-      <p style={{ ...body, margin: "6px 0 14px" }}>Ask a what-if question. AiRA runs your plan to answer it. Nothing in your plan changes.</p>
+      <p style={{ marginTop: 6 }}>{typed ? "Ask a what-if question." : "Pick a question."} AiRA runs your plan to answer it. Nothing in your plan changes.</p>
 
-      <div role="log" aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        {turns.map((t) => <Turn key={t.id} turn={t} onWrong={() => wrong(t)} nav={nav} />)}
-        {busy && <div role="status" style={small}>{busy}</div>}
+      <div role="log" aria-live="polite">
+        {turns.map((t) => <Turn key={t.id} turn={t} stale={t.plan !== params} onWrong={typed ? () => wrong(t) : null} nav={nav} />)}
+        {busy && <p role="status" className="ask-note" style={{ padding: "14px 0" }}>{busy}</p>}
         <div ref={end} />
       </div>
 
       {left > 0 ? (
         <>
           {(turns.length === 0 || !hasKey) && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: turns.length ? "18px 0 0" : "0 0 14px" }}>
-              {STARTERS.map((s) => <button key={s.q} type="button" style={pill} disabled={!!busy} onClick={() => ask(s.q, s)}>{s.q}</button>)}
-            </div>
+            <ul className="ask-list" aria-label="Questions to try" style={{ marginTop: turns.length ? 0 : 20 }}>
+              {STARTERS.map((s) => (
+                <li key={s.q}>
+                  <button type="button" className="ask-q" disabled={!!busy} onClick={() => ask(s.q, s)}>
+                    {s.q}
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
-          <form onSubmit={(e) => { e.preventDefault(); ask(q.trim()); }} style={{ display: "flex", gap: 8, marginTop: turns.length ? 18 : 0 }}>
-            <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?"
-              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", padding: "10px 14px", minHeight: 44, background: "var(--row-highlight)", border: "1px solid var(--tint-white-12)", borderRadius: 9, color: "var(--text-primary)", fontSize: "var(--fs-body)", fontFamily: "inherit" }} />
-            <button type="submit" className="mbtn" disabled={!!busy || !q.trim()} style={{ minHeight: 44, padding: "0 18px" }}>Ask</button>
-          </form>
-          {!hasKey && nav && <button type="button" style={link} onClick={() => nav("assumptions", null, 6)}>Add A Gemini Key (Settings, AI Assistant) To Type Your Own Questions</button>}
+          {typed && <form className="ask-form" onSubmit={(e) => { e.preventDefault(); ask(q.trim()); }}>
+            <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?" />
+            <button type="submit" className="mbtn on" disabled={!!busy || !q.trim()}>Ask</button>
+          </form>}
+          {typed && !hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>Add A Gemini Key (Settings, AI Assistant) To Type Your Own Questions</button>}
         </>
       ) : (
-        <section aria-label="Ask Your Plan Pass" style={{ marginTop: 18, padding: 16, borderRadius: 10, border: "1px solid var(--accent)" }}>
-          <strong style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)" }}>You've Used Your {FREE_ANSWERS} Free Answers This Month</strong>
-          <p style={{ ...body, margin: "6px 0 12px" }}>The Ask Your Plan Pass will be {PASS.price} once for 12 months and {PASS.answers} answers. It won't renew on its own.</p>
-          {told ? <span role="status" style={body}>Thanks. In this preview, nothing was sent.</span>
-            : <button type="button" className="mbtn" style={{ minHeight: 44, padding: "0 18px" }} onClick={() => setTold(true)}>Tell Me When It's Available</button>}
-          <div><button type="button" style={link} onClick={() => { localStorage.removeItem(COUNT_KEY); setUsed(0); setTold(false); }}>Preview Only: Reset My Count</button></div>
+        <section className="ask-turn" aria-label="Ask Your Plan Pass">
+          <h4>You've Used Your {FREE_ANSWERS} Free Answers This Month</h4>
+          <p style={{ margin: "6px 0 14px" }}>The Ask Your Plan Pass will be {PASS.price} once for 12 months and {PASS.answers} answers. It won't renew on its own.</p>
+          {told ? <span role="status">Thanks. In this preview, nothing was sent.</span>
+            : <button type="button" className="mbtn on" onClick={() => setTold(true)}>Tell Me When It's Available</button>}
+          <div><button type="button" className="ask-link" onClick={() => { localStorage.removeItem(COUNT_KEY); setUsed(0); setTold(false); }}>Preview Only: Reset My Count</button></div>
         </section>
       )}
 
-      <details style={{ ...small, margin: "14px 0" }}>
-        <summary style={{ cursor: "pointer" }}>What Is Sent To Google Gemini</summary>
-        <p style={{ margin: "6px 0 0" }}>Your question and up to three recent ones with their runs, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age and stock share. Then the result AiRA calculated, so it can be explained. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
-      </details>
-      <SectionDisclaimer summary="Answers describe your own figures. They are not recommendations.">
-        AiRA calculates every number. AI chooses which calculation to run and writes the explanation, and it can misread a question, so check what was run. Discuss any decision with a licensed financial, tax or legal professional.
-      </SectionDisclaimer>
-    </div>
+      {typed && <details className="ask-note" style={{ marginTop: 18 }}>
+        <summary>What Is Sent To Google Gemini</summary>
+        <p style={{ marginTop: 6 }}>Your question and up to three recent ones with their runs, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age and stock share. Then the result AiRA calculated, so it can be explained. The list of what AiRA is using about you stays in your browser. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
+      </details>}
+      <div style={{ marginTop: 18 }}><SectionDisclaimer summary="Answers describe your own figures. They are not recommendations.">
+        AiRA calculates every number.{typed && " AI chooses which calculation to run and writes the explanation, and it can misread a question, so check what was run."} Discuss any decision with a licensed financial, tax or legal professional.
+      </SectionDisclaimer></div>
+    </section>
   );
 }
 
-function Turn({ turn, onWrong, nav }) {
-  const { result } = turn;
+const outcomeCell = (rate) => {
+  const o = outcomeFor(rate);
+  return o && <span style={{ color: o.color }} data-outcome={o.key}><span aria-hidden="true">{o.shape}</span> {o.word}</span>;
+};
+
+/** One header row and one value per cell: [label, today, with the change], [label, success rate, outcome], or [label, value]. */
+function tableOf({ rows, rates, local }) {
+  if (local) return [["What AiRA Uses", "Value"], rows];
+  if (rates?.length === rows.length && rows.length > 1) return [["Test", "Success Rate", "Outcome"], rows.map(([l, v], i) => [l, v, outcomeCell(rates[i][0])])];
+  const compares = rows.some((r) => r[2]);
+  const cells = rows.flatMap(([l, a, b], i) => [
+    compares ? [l, a, b] : [l, a],
+    ...(rates?.[i] ? [["Outcome", ...rates[i].slice(0, compares ? 2 : 1).map(outcomeCell)]] : []),
+  ]);
+  return [compares ? ["Measure", "Today", "With The Change"] : ["Measure", "Today"], cells];
+}
+
+function Turn({ turn, stale, onWrong, nav }) {
+  const result = turn.repeat ? null : turn.result;
+  const [head, rows] = result ? tableOf(result) : [];
   return (
-    <article>
-      <p style={{ ...body, color: "var(--text-primary)", fontWeight: 700, margin: "0 0 6px" }}>{turn.question}</p>
-      <p style={{ ...body, margin: "0 0 10px", whiteSpace: "pre-wrap" }}>{turn.answer}</p>
-      {turn.taxRoom && nav && <button type="button" style={link} onClick={() => nav("scenarios", "roth")}>Open Roth Conversions, Then Choose Tax Room</button>}
-      {result && !turn.repeat && (
-        <div style={{ border: "1px solid var(--divider)", borderRadius: 10, padding: "12px 14px" }}>
-          <div style={small}>What AiRA Ran: {result.title}</div>
-          <ul style={{ ...body, margin: "4px 0 10px", paddingLeft: 18 }}>{result.ran.map((r) => <li key={r}>{r}</li>)}</ul>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 28px" }}>
-            {result.rows.map(([label, before, after]) => (
-              <div key={label}>
-                <div style={small}>{label}</div>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body)", color: "var(--text-primary)" }}>
-                  {before}{after && <> <span aria-hidden="true">→</span><span className="sr-only"> changes to </span> {after}</>}
-                </div>
-              </div>
-            ))}
+    <article className="ask-turn">
+      <h4>{turn.question}</h4>
+      {stale && <p role="status" className="ask-note" style={{ marginTop: 6 }}>Your plan inputs have changed since this answer. Ask again to update it.</p>}
+      <p className="ask-answer">{turn.answer}</p>
+      {turn.taxRoom && nav && <button type="button" className="ask-link" onClick={() => nav("scenarios", "roth")}>Open Roth Conversions, Then Choose Tax Room</button>}
+      {result && (
+        <>
+          <table className={`ask-table${result.local ? " ask-words" : ""}`}>
+            <caption className="sr-only">{result.title}</caption>
+            <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+            <tbody>
+              {rows.map(([label, ...values]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {values.map((v, j) => {
+                    const blank = result.local && v === null;
+                    return <td key={j} className={blank ? "ask-word ask-blank" : typeof v === "string" ? undefined : "ask-word"}>{blank ? "Not Entered" : v}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!result.local && <p className="ask-note"><strong>What AiRA Ran:</strong> {result.ran.join(". ")}.</p>}
+          {result.assumed.length > 0 && <p className="ask-note"><strong>Assumed:</strong> {result.assumed.join(" ")}</p>}
+          <div className="ask-note" style={{ display: "flex", flexWrap: "wrap", gap: "0 16px", alignItems: "center", marginTop: 4 }}>
+            {onWrong && <span>{turn.byAi ? "Explained by AI. Numbers by AiRA." : "Written by AiRA. No AI wording."}</span>}
+            {result.local && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions")}>Open Plan Inputs</button>}
+            {onWrong && (turn.reported ? <span role="status">{result.counted ? "Answer returned. Thank you." : "Thank you."}</span> : <button type="button" className="ask-link" onClick={onWrong}>This Looks Wrong</button>)}
           </div>
-          {result.assumed.map((x) => <div key={x} style={{ ...small, marginTop: 8 }}>Assumed: {x}</div>)}
-        </div>
-      )}
-      {result && !turn.repeat && (
-        <div style={{ ...small, display: "flex", flexWrap: "wrap", gap: "0 14px", alignItems: "center" }}>
-          <span>{turn.byAi ? "Explained by AI. Numbers by AiRA." : "Written by AiRA. No AI wording."}</span>
-          {turn.reported ? <span role="status">Answer returned. Thank you.</span> : <button type="button" style={link} onClick={onWrong}>This Looks Wrong</button>}
-        </div>
+        </>
       )}
     </article>
   );

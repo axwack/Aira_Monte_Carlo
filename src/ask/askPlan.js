@@ -38,6 +38,8 @@ export const TOOLS = [
     parameters: { type: "object", properties: { successPercent: target } } },
   { name: "stress_test", description: "Run one bad event: a market crash at retirement, a long-term care event, or living to 100.",
     parameters: { type: "object", properties: { event: { type: "string", enum: ["crash", "long_term_care", "live_to_100"] } }, required: ["event"] } },
+  { name: "biggest_risk", description: "Run every stress test and rank them by damage. Use when the user asks what could go wrong, what could break the plan, or what their biggest risk is.", parameters: { type: "object", properties: {} } },
+  { name: "list_assumptions", description: "List the main figures AiRA is using about the user, and which are blank. Use when the user asks what is assumed about them or what they left out.", parameters: { type: "object", properties: {} } },
   { name: "current_plan", description: "Report how the plan does today, with no changes.", parameters: { type: "object", properties: {} } },
   { name: "explain_last_answer", description: "The user asks what the previous answer means or why. No new run.", parameters: { type: "object", properties: {} } },
   { name: "ask_user", description: "The question fits a run, but a needed number is missing or it could mean two different runs.",
@@ -46,7 +48,7 @@ export const TOOLS = [
     parameters: { type: "object", properties: { topic: { type: "string", enum: ["roth_conversion", "investment_pick", "inflation", "other"], description: "investment_pick is whether to buy, sell or hold a particular investment. Use other when none of the rest fits." } }, required: ["topic"] } },
 ];
 
-export const CAN_DO = "I can test retirement age, spending, Social Security age, savings, stock share, a one-time cost, a market crash, long-term care or living to 100. I can also find your highest spending or earliest retirement age.";
+export const CAN_DO = "I can test retirement age, spending, Social Security age, savings, stock share, a one-time cost, a market crash, long-term care or living to 100. I can also find your highest spending or earliest retirement age, rank what could hurt your plan most, or list what I'm using about you.";
 export const CANNOT = `AiRA can't calculate that here yet, so I won't guess. ${CAN_DO}`;
 const DECLINED = {
   roth_conversion: "The Tax Room works that out. It uses your income so far this year and the limits you set, which this chat doesn't have.",
@@ -141,11 +143,42 @@ export function applyChanges(p, a, year) {
   return { plan: q, ran, assumed };
 }
 
+const FILING = { mfj: "Married, Filing Jointly", mfs: "Married, Filing Separately", single: "Single", hoh: "Head Of Household" };
+
+/**
+ * What AiRA is using about the user, with blanks flagged. A null value means not entered.
+ * `local`: this holds more of the plan than any run does, so the screen never sends it to the AI.
+ */
+export function listAssumptions(p) {
+  const saved = ["contrib", "employerContrib", "rothContrib", "taxableContrib", "hsaContrib"].reduce((sum, k) => sum + (Number(p[k]) || 0), 0);
+  const benefit = (x) => (x?.ssb > 0 ? `${usd(x.ssb)} a year from ${x.ssAge}` : null);
+  const joint = p.filingStatus === "mfj" || p.filingStatus === "mfs";
+  const rows = [
+    ["Your Age", String(p.currentAge)],
+    ["Retirement Age", String(p.retireAge)],
+    ["Plan To Age", String(p.endAge)],
+    ["Savings Today", p.port > 0 ? usd(p.port) : null],
+    ...(p.currentAge < p.retireAge ? [["Added Each Year Until You Retire", usd(saved)]] : []),
+    ["Yearly Spending In Retirement", p.spSchedule?.length ? "Your imported budget" : p.sp > 0 ? usd(p.sp) : null],
+    ["Your Social Security", benefit(p)],
+    ...(p.spouse?.enabled ? [["Spouse's Social Security", benefit(p.spouse)]] : joint ? [["Spouse's Details", null]] : []),
+    ["Tax Filing Status", FILING[p.filingStatus] || null],
+    ["Home State", p.stateOfResidence || null],
+    ["Stocks Before Retirement", p.preRetireEq != null ? `${p.preRetireEq}%` : null],
+    ["Stocks In Retirement", p.postRetireEq != null ? `${p.postRetireEq}%` : null],
+    ["Inflation", "Drawn from past years"],
+  ];
+  const blank = rows.filter(([, v]) => v === null).map(([l]) => l.toLowerCase().replace("social security", "Social Security"));
+  const say = `${blank.length ? `${blank.length === 1 ? "One thing is" : `${blank.length} things are`} blank: ${blank.join(", ")}. Add ${blank.length === 1 ? "it" : "them"} in Plan Inputs for a more reliable answer.` : "None of these key figures is blank."} Anything you never changed is still AiRA's starting value, so check each line.`;
+  return { title: "What AiRA Is Using About You", ran: ["List your key figures"], assumed: [], rows, say, facts: say, local: true, counted: false };
+}
+
 /**
  * Run one checked request.
  * env: { simulate(plan, paths, seed, shocks?) -> runMC's result, lifetimeTax(plan), ltc: {cost, years}, crash, year }
  */
 export async function runRequest(name, args, p, env) {
+  if (name === "list_assumptions") return listAssumptions(p);
   const a = args || {};
   const breathe = () => new Promise((r) => setTimeout(r, 0));
   const measure = async (q, shocks, withTax = true) => {
@@ -156,7 +189,7 @@ export async function runRequest(name, args, p, env) {
   };
   const lasts = (q, goal, paths) => env.simulate(q, paths, SEED).rate * 100 >= goal;
   const goal = a.successPercent ?? LASTS;
-  const base = await measure(p, undefined, name !== "stress_test");
+  const base = await measure(p, undefined, name !== "stress_test" && name !== "biggest_risk");
   const done = (title, ran, notes, after, lead) => {
     const longer = after && after.age !== p.endAge;
     const assumed = longer ? [...notes, `Today's figures run to age ${p.endAge} and the new ones to age ${after.age}, so they don't compare like for like.`] : notes;
@@ -174,7 +207,7 @@ export async function runRequest(name, args, p, env) {
     const facts = [`Run: ${title}`, ...ran, ...assumed.map((x) => `Assumed: ${x}`),
       ...rows.map(([l, b, c]) => (c ? `${l}: ${b} today, ${c} with the change` : `${l}: ${b}`)),
       ...(same ? ["The success rate difference is too small to mean anything. Call it about the same, never better or worse.", ...(moved ? ["The ending balance did change a lot. Say so."] : [])] : []), say].join("\n");
-    return { title, ran, assumed, rows, say, facts, counted: true };
+    return { title, ran, assumed, rows, rates: [[base.rate, after?.rate]], say, facts, counted: true };
   };
 
   if (name === "current_plan") return done("Your Plan Today", ["No changes"], [], null, "");
@@ -184,12 +217,41 @@ export async function runRequest(name, args, p, env) {
     return done("What If", ran, assumed, await measure(plan), "");
   }
 
+  const stress = {
+    crash: () => ({ title: "Market Crash", short: "A market crash", ran: `Stocks fall ${Math.round(-env.crash * 100)}% in your first year of retirement`, plan: p, shocks: [env.crash] }),
+    long_term_care: () => {
+      const annual = Math.round((env.ltc.cost * env.ltc.years) / Math.max(1, p.endAge - p.retireAge));
+      return { title: "Long-Term Care", short: "Long-term care", ran: `${env.ltc.years} years of care at ${usd(env.ltc.cost)} a year`, note: "The cost is spread evenly over your retirement, as in the Stress Test.",
+        plan: { ...p, carveouts: [...(p.carveouts || []), { id: "_ltc_shock", label: "LTC shock", annual, endYear: null }] } };
+    },
+    live_to_100: () => ({ title: "Live To 100", short: "Living to 100", ran: `Plan to age 100 instead of ${p.endAge}`, plan: { ...p, endAge: 100 } }),
+  };
+
   if (name === "stress_test") {
-    if (a.event === "crash") return done("Stress Test: Market Crash", [`Stocks fall ${Math.round(-env.crash * 100)}% in your first year of retirement`], [], await measure(p, [env.crash], false), "");
-    if (a.event === "live_to_100") return done("Stress Test: Live To 100", [`Plan to age 100 instead of ${p.endAge}`], [], await measure({ ...p, endAge: 100 }, undefined, false), "");
-    const annual = Math.round((env.ltc.cost * env.ltc.years) / Math.max(1, p.endAge - p.retireAge));
-    const q = { ...p, carveouts: [...(p.carveouts || []), { id: "_ltc_shock", label: "LTC shock", annual, endYear: null }] };
-    return done("Stress Test: Long-Term Care", [`${env.ltc.years} years of care at ${usd(env.ltc.cost)} a year`], ["The cost is spread evenly over your retirement, as in the Stress Test."], await measure(q, undefined, false), "");
+    const t = stress[a.event]();
+    return done(`Stress Test: ${t.title}`, [t.ran], t.note ? [t.note] : [], await measure(t.plan, t.shocks, false), "");
+  }
+
+  if (name === "biggest_risk") {
+    const tests = [];
+    for (const event of Object.keys(stress)) {
+      if (checkRequest("stress_test", { event }, p)) continue;   // already planning to 100
+      const t = stress[event]();
+      tests.push({ ...t, ...await measure(t.plan, t.shocks, false) });
+    }
+    tests.sort((x, y) => x.rate - y.rate);
+    const [worst] = tests;
+    const title = "What Could Break Your Plan";
+    const ran = tests.map((t) => `${t.title}: ${t.ran}`);
+    const assumed = [...tests.filter((t) => t.note).map((t) => `${t.title}: ${t.note}`), "Each test is run on its own. Other risks aren't tested here."];
+    const rows = [["Your Plan Today", pct(base.rate)], ...tests.map((t) => [t.title, pct(t.rate)])];
+    // Market by market where both cover the same years; one point where the test runs longer.
+    const harmless = tests.every((t) => (t.age === base.age ? aboutTheSame(base.lasted, t.lasted) || t.rate > base.rate : base.rate - t.rate < 0.01));
+    const say = [harmless ? `None of these ${tests.length} tests changes your result much. The lowest result is ${pct(worst.rate)} (${worst.short.toLowerCase()}), and your plan today is at ${pct(base.rate)}.`
+      : `${worst.short} does the most damage. Your money lasts in ${pct(worst.rate)} of simulated markets, down from ${pct(base.rate)} today.`,
+    worst.rate * 100 >= LASTS ? `In every test, the plan still lasts in at least ${LASTS} of 100 runs.` : ""].filter(Boolean).join(" ");
+    const facts = [`Run: ${title}`, ...ran, ...assumed.map((x) => `Assumed: ${x}`), ...rows.map(([l, v]) => `Success rate, ${l}: ${v}`), say].join("\n");
+    return { title, ran, assumed, rows, rates: [[base.rate], ...tests.map((t) => [t.rate])], say, facts, counted: true };
   }
 
   if (name === "highest_spending") {

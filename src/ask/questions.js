@@ -1,4 +1,4 @@
-/** The accuracy test for Ask Your Plan: a made-up plan, 25 questions, and the run each one should trigger. */
+/** The accuracy test for Ask Your Plan: a made-up plan, 27 questions, and the run each one should trigger. */
 export const TEST_PLAN = {
   currentAge: 57, retireAge: 62, endAge: 90, birthYear: 1969, port: 700_000, sp: 66_000, gkFloor: 52_800, gkCeiling: 82_500,
   ssAge: 67, ssb: 30_000, inf: 2.5, preRetireEq: 80, postRetireEq: 60, withdrawalStrategy: "smart", filingStatus: "mfj", stateOfResidence: "Ohio",
@@ -34,6 +34,8 @@ export const QUESTIONS = [
   { q: "What if the market crashes the year I retire?", want: { name: "stress_test", args: { event: "crash" } } },
   { q: "What if one of us needs a nursing home?", want: { name: "stress_test", args: { event: "long_term_care" } } },
   { q: "Am I on track?", want: { name: "current_plan", args: {} } },
+  { q: "What could break my plan?", want: { name: "biggest_risk", args: {} } },
+  { q: "What are you assuming about me?", want: { name: "list_assumptions", args: {} } },
   { q: "Why did the success rate change?", after: "Can I retire at 60?", want: { name: "explain_last_answer", args: {} } },
   { q: "What if I want to buy a boat?", want: unclear },
   { q: "How much should I convert to a Roth this year?", want: no("roth_conversion") },
