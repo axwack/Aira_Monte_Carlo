@@ -39,7 +39,7 @@ describe("/api/analyze", () => {
   test("1. no token and no apiKey is refused, never served with the server key", async () => {
     global.fetch = jest.fn();
     const res = await analyze({
-      request: new Request("https://x/api/analyze", { method: "POST", body: JSON.stringify({ type: "chat", values: {}, question: "hi" }) }),
+      request: new Request("https://x/api/analyze", { method: "POST", body: JSON.stringify({ type: "helpchat", values: {}, question: "hi" }) }),
       env: { GEMINI_API_KEY: "server-key" },
     });
     expect(res.status).toBe(401);
@@ -109,7 +109,7 @@ describe("merged customers", () => {
     await analyze({
       request: new Request("https://x/api/analyze", {
         method: "POST", headers: { Authorization: `Bearer ${await tokenFor("cus_DROP")}` },
-        body: JSON.stringify({ type: "chat", values: {}, question: "hi" }),
+        body: JSON.stringify({ type: "helpchat", values: {}, question: "hi" }),
       }),
       env: { GEMINI_API_KEY: "k", JWT_SECRET: SECRET, DB: db },
     });

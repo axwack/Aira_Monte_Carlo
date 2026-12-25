@@ -2,6 +2,16 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## 1.4.0 — Your Plan In Plain English
+
+- NEW: Plain English tab. Confirm your inputs, then see where you stand, what moves your plan and your biggest risk. AiRA calculates all of it. No AI, and free.
+- NEW: Free table of 2026 and 2027 IRS, Social Security and Medicare limits on the Action Plan tab, each with its official source.
+- CHANGED: AI can no longer add cards to the Action Plan. It writes notes on AiRA's cards, and a note with a figure AiRA can't match to your plan is hidden.
+- CHANGED: Credits are returned when no AI note can be shown.
+- FIXED: Live Updates searched for 2026 only and showed sources typed by the AI. It now covers this year and next, and shows only cards with a link Google returned.
+- CHANGED: Credit-based AI runs on one fixed Gemini version, so answers don't change without notice.
+- REMOVED: Unused AI chat, health score, Roth and withdrawal-strategy code.
+
 ## 1.3.7 — Milestones Zooms To Retirement
 
 - CHANGED: Milestones on the forecast chart now zooms in, from your first checkpoint (or today) to five years after you retire. It starts off, so the chart opens on your whole retirement.

@@ -100,6 +100,8 @@ import CheckpointsPanel from "./forecast/CheckpointsPanel";
 import { expectedFromCheckpoint, milestoneWindow, previousCheckpoint } from "./forecast/checkpointForecast.js";
 import HelpPage from "./HelpPage";
 import ScenarioTrio from "./forecast/ScenarioTrio";
+import PlanReview from "./forecast/PlanReview";
+import LimitsTable from "./forecast/LimitsTable";
 import { runScenarios } from "./engine/scenarioRuns";
 import Outcome from "./Outcome";
 import { INCOME_LABELS } from "./engine/incomeLabels";
@@ -114,7 +116,7 @@ import { taxableYieldSplit } from "./engine/taxableYield.js";
 //#C0001
 import { formulaFor } from "./provenance.js";
 import { track } from "./analytics.js";
-import { solveRetirementDate, GEMINI_MODELS, DEFAULT_GEMINI_MODEL, AiUsageBadge, BILLING_ENABLED /*#C0002*/ } from "./ai/ai-analysis.js";
+import { solveRetirementDate, GEMINI_MODELS, DEFAULT_GEMINI_MODEL, AiUsageBadge, AiOutputNotice, BILLING_ENABLED /*#C0002*/ } from "./ai/ai-analysis.js";
 import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessModal, useStripeReturn, useRestoreReturn, useCreditBalance, useReportUnlocked, useReportCapability , getStoredJWT, MIN_CREDITS_TO_RUN, LOW_BALANCE_WARN_AT, getStoredRecoveryLink } from "./billing/credits.js";
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
 import { useCollegeAccess } from "./billing/featureAccess.js";
@@ -146,10 +148,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.7";
+const APP_VERSION = "1.4.0";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Milestones zooms to retirement`;
-export const BUILD_TIME = "2026-12-25T01:02:53Z";
+export const BUILD_TAG = `v${APP_VERSION} - Your plan in plain English`;
+export const BUILD_TIME = "2026-12-25T01:46:11Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
@@ -2995,7 +2997,7 @@ const CSS = `
     .metrics { grid-template-columns:1fr 1fr; }
     .sl-row { grid-template-columns:1fr 88px; }
     .tabs { gap:2px; }
-    .tab { min-width:56px; padding:6px 4px; font-size:var(--fs-small); }
+    .tab { flex:1 1 auto; min-width:56px; padding:6px 4px; font-size:var(--fs-small); }
     .wizard-grid { grid-template-columns:1fr !important; }
     .wizard-sidebar { display:none !important; }
     .wizard-panel { border-radius:0 !important; }
@@ -3010,7 +3012,7 @@ const CSS = `
   @media (max-width: 480px) {
     .metrics { grid-template-columns:1fr; }
     .tabs { gap:1px; }
-    .tab { min-width:44px; font-size:var(--fs-small); padding:5px 3px; }
+    .tab { flex:1 1 auto; min-width:44px; font-size:var(--fs-small); padding:5px 3px; }
     .hdr { justify-content:center; }
   }
 `;
@@ -9033,6 +9035,11 @@ function CardDetailPanel({ card, onClose }) {
         }}>
           <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--chart-4)", marginBottom: 4 }}>AI Insight</div>
           <div style={{ fontSize: "var(--fs-label)", color: "var(--accent-purple)", lineHeight: 1.55 }}>{card.aiNote}</div>
+          <AiOutputNotice />
+        </div>
+      ) : card.aiHidden ? (
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 14 }}>
+          The AI wrote a note, but it used a figure AiRA could not match to your plan, so it is not shown.
         </div>
       ) : card.aiChecked ? (
         <div style={{
@@ -9041,13 +9048,21 @@ function CardDetailPanel({ card, onClose }) {
           display: "flex", alignItems: "center", gap: 6,
         }}>
           <Dot tone="ok" />
-          <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>AI reviewed — this card is already comprehensive, nothing to add.</span>
+          <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>AI reviewed this card and had nothing to add.</span>
         </div>
       ) : null}
 
       {/*#C0759*/}
       {card.source && (
         <div style={{ fontSize: "var(--fs-small)", color: "var(--chart-5)", marginBottom: 12 }}>Source: {card.source}</div>
+      )}
+      {card.links?.length > 0 && (
+        <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 12 }}>
+          Source, found {card.checkedOn}:{" "}
+          {card.links.map((l, i) => (
+            <span key={l.url}>{i > 0 && ", "}<a href={l.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>{l.title || "Open page"}</a></span>
+          ))}
+        </div>
       )}
 
       {/*#C0760*/}
@@ -9056,6 +9071,20 @@ function CardDetailPanel({ card, onClose }) {
       </div>
     </div>
   );
+}
+
+// Your Plan in Plain English: the simulator and the tax plan, passed in so the page never imports App.jsx.
+const simulateForReview = (p, paths, seed) => runMC(p, p.endAge || 90, paths, seed, true);
+const lifetimeTaxOf = (p) => waterfallForActiveStrategy(p).summary?.lifetimeTaxSmart || 0;
+
+/** Results the AI may quote. It gets these figures and no others. */
+function aiPlanResults(params) {
+  const { smart, summary } = waterfallForActiveStrategy(params);
+  return {
+    lifetimeTax: Math.round(summary?.lifetimeTaxSmart || 0),
+    firstWithdrawal: Math.round(smart?.rows?.[0]?.totalWithdrawal || 0),
+    conversions: Math.round((smart?.rows || []).reduce((t, r) => t + (r.conversionAmount || 0), 0)),
+  };
 }
 
 //#C0761
@@ -9077,6 +9106,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
   const [liveCards, setLiveCards]       = useState(null);
   const [loadingLive, setLoadingLive]   = useState(false);
   const [liveError, setLiveError]       = useState(null);
+  const [liveSearchHtml, setLiveSearchHtml] = useState("");
   const [selectedCard, setSelectedCard] = useState(null);
   const [filterPriority, setFilter]     = useState("all");
   const creditBalance                    = useCreditBalance();
@@ -9084,9 +9114,6 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
   const runAI = async (baseCards) => {
     track("ai_click");
     const { runAIActionPlan, profileIsComplete } = await import("./ai/ai-analysis.js");
-    console.log("[AI] runAI called. profileIsComplete:", profileIsComplete(params, mc));
-    console.log("[AI] geminiApiKey present:", !!assumptions?.geminiApiKey, "model:", assumptions?.geminiModel || "default");
-    console.log("[AI] baseCards count:", baseCards?.length, "ids:", baseCards?.map(c => c.id));
     if (!profileIsComplete(params, mc)) {
       console.warn("[AI] Profile incomplete — runAI exiting silently. Need: port>50K, sp>0, mcResults.rate>0, ≥1 funded account.");
       return;
@@ -9102,11 +9129,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
     setLoadingAI(true);
     setAiError(null);
     try {
-      console.log("[AI] Calling runAIActionPlan…");
-      const merged = await runAIActionPlan({ ...params, geminiApiKey: assumptions?.geminiApiKey, geminiModel: assumptions?.geminiModel }, mc, baseCards);
-      console.log("[AI] Merged result:", merged);
-      console.log("[AI] Cards with aiNote:", merged?.filter(c => c.aiNote).length, "/ total:", merged?.length);
-      console.log("[AI] AI-generated new cards:", merged?.filter(c => c.aiGenerated).length);
+      const merged = await runAIActionPlan({ ...params, results: aiPlanResults(params), geminiApiKey: assumptions?.geminiApiKey, geminiModel: assumptions?.geminiModel }, mc, baseCards);
       setCards(merged);
     } catch (e) {
       console.error("[AI] action plan error:", e);
@@ -9127,10 +9150,10 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
     setLiveError(null);
     try {
       const found = await generateTimeSensitiveCards(
-        { ...params, geminiApiKey: assumptions?.geminiApiKey, geminiModel: assumptions?.geminiModel },
-        mc
+        { ...params, geminiApiKey: assumptions?.geminiApiKey, geminiModel: assumptions?.geminiModel }
       );
-      setLiveCards(found);
+      setLiveCards(found.cards);
+      setLiveSearchHtml(found.searchHtml);
     } catch (e) {
       setLiveError(e.message);
     } finally {
@@ -9451,7 +9474,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
               <button
                 onClick={runLiveSearch}
                 disabled={!canLive}
-                title={canLive ? "Search the web for current IRS limits, SS COLA, Medicare premiums, and more" : "Add a Gemini API key to enable live search"}
+                title={canLive ? "Search the web for recent changes: new laws, state taxes, inflation and interest rates" : "Add a Gemini API key to enable live search"}
                 style={{
                   background:   !canLive ? "var(--card-bg)" : loadingLive ? "var(--row-highlight)" : "var(--accent)",
                   border:       "none", color: !canLive || loadingLive ? "var(--text-faint)" : "var(--bg-base)",
@@ -9469,12 +9492,12 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
 
             {!liveError && liveCards && liveCards.length === 0 && (
               <div style={{ fontSize: "var(--fs-small)", color: "var(--positive)", marginBottom: 8 }}>
-                Live search complete — no new time-sensitive updates found. Your plan figures look current.
+                Search complete. Nothing came back with a source AiRA could link to, so there is nothing to show. No credits were used.
               </div>
             )}
             {!liveError && liveCards && liveCards.length > 0 && (
               <div style={{ fontSize: "var(--fs-small)", color: "var(--chart-5)", marginBottom: 8 }}>
-                Found {liveCards.length} live update{liveCards.length > 1 ? "s" : ""} — see below.
+                Found {liveCards.length} update{liveCards.length > 1 ? "s" : ""}, each with a link to its source. Open the link to confirm the figure.
               </div>
             )}
 
@@ -9513,8 +9536,12 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
                         onClick={() => setSelectedCard(prev => prev?.id === card.id ? null : card)}
                       />
                     ))}
+                    {/* Google requires its search suggestions beside grounded results; the sandbox keeps its markup out of the app. */}
+                    {liveSearchHtml && <iframe title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={`<base target="_blank">${liveSearchHtml}`} style={{ width: "100%", height: 60, border: 0 }} />}
                   </>
                 )}
+
+                <div style={{ marginTop: 16 }}><LimitsTable /></div>
 
                 {/*#C0782*/}
                 <div style={{ marginTop: 16 }}>
@@ -9678,6 +9705,7 @@ export const PROFILE_STEP_MONEY_IN = 2;
 export const PROFILE_STEP_SPENDING = 3;
 export const PROFILE_STEP_REAL_ESTATE = 4;
 export const PROFILE_STEP_SETTINGS = 6;
+const REVIEW_STEPS = { you: 0, savings: PROFILE_STEP_SAVINGS, income: PROFILE_STEP_MONEY_IN, spending: PROFILE_STEP_SPENDING, settings: PROFILE_STEP_SETTINGS };
 
 export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, jumpTo }) {
   const [step, setStep] = useState(jumpTo?.step ?? 0);
@@ -12315,8 +12343,8 @@ const LANDING_FEATURES = [
     points: ["Change in success rate since your first snapshot", "A plan-shape chart across five measures", "Everything stays on your device"],
     img: "/landing/checkpoints.png", alt: "The Progress tab showing latest success rate, change since first snapshot and a plan shape chart.", cap: "The Progress tab, using example numbers." },
   { kicker: "AI Analysis", t: "Turn Your Results Into Next Steps",
-    d: "An optional AI analysis reads your plan and writes a ranked list of actions to consider.",
-    points: ["Optional: the calculator works fully without it", "Uses AiRA credits, or your own free Gemini key", "It suggests. You decide."],
+    d: "AiRA ranks the items to consider. An optional AI analysis explains why each one matters for your plan.",
+    points: ["AiRA calculates the list. AI only adds notes", "A note with a figure AiRA can't match is hidden", "Uses AiRA credits, or your own free Gemini key"],
     img: "/landing/ai.png", alt: "The Action Plan tab after AI analysis: a retirement date solver table and a ranked list of nine items marked critical, important or on track.", cap: "The Action Plan tab after an AI analysis, using example numbers." },
 ];
 
@@ -13283,6 +13311,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
     ["networth", "Net Worth"],
     ["montecarlo", "Forecast"],
     ["scenarios", "Analysis"],
+    ["review", "Plain English"],
     ["actionplan", "Action Plan"],
     ["assumptions", "Plan inputs"],
   ];
@@ -14402,6 +14431,19 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   />
                 )}
                 {activeTab === "networth" && <NetWorthTab p={params} mc={mc} inf={inf} real={real} />}
+                {activeTab === "review" && (
+                  <PlanReview
+                    params={params}
+                    mc={mc}
+                    stale={stale || running}
+                    onRun={runSimulation}
+                    simulate={simulateForReview}
+                    lifetimeTax={lifetimeTaxOf}
+                    steps={REVIEW_STEPS}
+                    ownerPreview={ownerVerified}
+                    aiKey={{ geminiApiKey: assumptions.geminiApiKey, geminiModel: assumptions.geminiModel }}
+                  />
+                )}
                 {activeTab === "actionplan" && (
                   <ActionPlanTab
                     params={params}

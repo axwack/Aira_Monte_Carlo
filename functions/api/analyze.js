@@ -1,6 +1,6 @@
 /**
  * POST /api/analyze
- * Body: { type, values, mcResults?, question?, history?, cards? }
+ * Body: { type, values, mcResults?, question?, history?, cards?, findings? }
  * Header (billing mode): Authorization: Bearer <jwt>
  *
  * Dual-mode:
@@ -12,38 +12,18 @@
 
 import { json, handleOptions, verifyJWT } from "../_shared/jwt.js";
 import { canonicalCustomerId } from "../_shared/customers.js";
-/**
- * Shared persona for every Gemini call.
- *
- * This previously opened "You are Aira, a fiduciary retirement planning AI."
- * Fiduciary is a legal term of art naming a duty of loyalty and care that this
- * product does not assume and is not licensed to assume — asserting it in the
- * system prompt of a PAID feature undercuts every disclaimer elsewhere in the
- * app, and invites the model to phrase output as advice rather than analysis.
- *
- * Duplicated verbatim in src/ai/ai-analysis.js because the browser bundle and the
- * Cloudflare Function cannot share a module. aiPersona.test.js asserts the two
- * copies stay byte-identical and that neither reintroduces the word.
- */
+// Prompts and answer checks live in one file the browser also uses. Pages bundles it from src/.
+import { planFacts, notesRequest, mergeNotes, livePrompt, parseLiveCards, wordingPrompt } from "../../src/ai/aiRequests.js";
+import { HELP_CHAT_RULES } from "../../src/helpChat.js";
 
-const AIRA_PERSONA = "You are Aira, a retirement planning assistant. You explain a plan the user has already modelled themselves. This is educational information about their own figures — NOT personalised financial, investment, tax, or legal advice, and never a recommendation to buy, sell, or hold any security. Present findings as observations and trade-offs to raise with a licensed professional, not as instructions to act on. Be honest about uncertainty and about what the model cannot see.";
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
-
-const GEMINI_BASE        = "https://generativelanguage.googleapis.com/v1beta/models";
-// ROLLING ALIASES, deliberately not pinned versions.
-//
-// This is the path PAYING customers take, and it is the one with no user-facing
-// escape hatch: the BYOK client can fall through to another model and tell the
-// user to pick a different one in Profile, but a proxy call has no dropdown to
-// point at. A pinned id here fails everyone at once, silently, on Google's
-// schedule — which is exactly what happened to "gemini-2.5-flash" ("no longer
-// available to new users"). Google repoints the "-latest" aliases at the current
-// model, so a retirement becomes an upgrade rather than an outage.
-//
-// Credits are metered from each response's real usageMetadata, so a model swap
-// changes quality/latency but never silently mis-bills.
-const MODEL_FAST         = "gemini-flash-lite-latest";
-const MODEL_STANDARD     = "gemini-flash-latest";
+// Pinned, so answers cannot change under us and the price stays under the owner's
+// $1 per million input tokens (gemini-flash-latest goes to $1.50 on 2027-01-01).
+// Google retires ids without warning, so a 404 falls back to the rolling alias:
+// a retirement becomes an upgrade, not an outage. Retest before changing the pin.
+const MODEL          = "gemini-3.5-flash-lite";
+const MODEL_FALLBACK = "gemini-flash-lite-latest";
 const RAW_TOKENS_PER_CREDIT = 1_000;  // must match src/billing/credits.js
 // Refuse calls if balance is below this. Set above the expected max single-call
 // cost so a parallel-request overdraft can't open more than one call's worth of
@@ -69,6 +49,7 @@ async function callGemini(apiKey, model, payload, usageBucket) {
       const { thinkingConfig, ...generationConfig } = payload.generationConfig;
       return callGemini(apiKey, model, { ...payload, generationConfig }, usageBucket);
     }
+    if (res.status === 404 && model !== MODEL_FALLBACK) return callGemini(apiKey, MODEL_FALLBACK, payload, usageBucket);
     const err = await res.text();
     throw new Error(`Gemini ${res.status}: ${err}`);
   }
@@ -95,231 +76,26 @@ function getText(res) {
   return res.candidates?.[0]?.content?.parts?.[0]?.text || "";
 }
 
-// ─── Context builders ─────────────────────────────────────────────────────────
-
-// The browser computes the header's rate and sends it. Never derive it from sp / port.
-const fmtWR = (values, digits = 1) => Number.isFinite(values.wrPct) ? values.wrPct.toFixed(digits) : "N/A";
-
-function ctxActionPlan(values, mcResults, cards) {
-  const swr = fmtWR(values);
-  const accts = (values.accounts || []).filter(a => a.balance > 0);
-  const preTax = accts.filter(a => a.category === "pretax").reduce((s, a) => s + a.balance, 0);
-  const roth   = accts.filter(a => a.category === "roth").reduce((s, a) => s + a.balance, 0);
-  const preTaxPct = values.port > 0 ? ((preTax / values.port) * 100).toFixed(0) : "0";
-  const rothPct   = values.port > 0 ? ((roth   / values.port) * 100).toFixed(0) : "0";
-  return [
-    `SWR: ${swr}% | MC Success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}%`,
-    `Portfolio: $${(values.port || 0).toLocaleString()} | Pre-tax: ${preTaxPct}% | Roth: ${rothPct}%`,
-    `Age: ${values.currentAge} → Retire: ${values.retireAge} | State: ${values.stateOfResidence || "unknown"}`,
-    `Triggered rules: [${(cards || []).map(c => c.id).join(", ")}]`,
-  ].join("\n");
-}
-
-function ctxHealth(values, mcResults) {
-  const swr = fmtWR(values);
-  return [
-    `MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}% | SWR: ${swr}%`,
-    `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,
-    `State: ${values.stateOfResidence || "unknown"} | Age: ${values.currentAge} | Retire: ${values.retireAge}`,
-  ].join("\n");
-}
-
-function ctxNarrative(values, mcResults) {
-  const swr = fmtWR(values, 2);
-  const accts = (values.accounts || []).filter(a => a.balance > 0)
-    .map(a => `${a.name} (${a.category}): $${a.balance.toLocaleString()}`).join(", ");
-  return [
-    `Age: ${values.currentAge} | Retire: ${values.retireAge} | End: ${values.endAge}`,
-    `Portfolio: $${(values.port || 0).toLocaleString()} | SWR: ${swr}%`,
-    `Spending: $${(values.sp || 0).toLocaleString()}/yr | SS: $${(values.ssb || 0).toLocaleString()}/yr at ${values.ssAge}`,
-    `State: ${values.stateOfResidence || "unknown"} | Filing: ${values.filingStatus || "mfj"}`,
-    accts ? `Accounts: ${accts}` : null,
-    mcResults ? `MC success: ${(mcResults.rate * 100).toFixed(1)}% over ${mcResults.N} paths` : null,
-    mcResults ? `Terminal p10/p50/p90: $${Math.round(mcResults.term.p10).toLocaleString()} / $${Math.round(mcResults.term.p50).toLocaleString()} / $${Math.round(mcResults.term.p90).toLocaleString()}` : null,
-  ].filter(Boolean).join("\n");
-}
-
-function ctxRoth(values) {
-  const accts = (values.accounts || []).filter(a => a.balance > 0);
-  const preTax = accts.filter(a => a.category === "pretax").reduce((s, a) => s + a.balance, 0);
-  const roth   = accts.filter(a => a.category === "roth").reduce((s, a) => s + a.balance, 0);
-  const preTaxPct = values.port > 0 ? ((preTax / values.port) * 100).toFixed(0) : "0";
-  const rothPct   = values.port > 0 ? ((roth   / values.port) * 100).toFixed(0) : "0";
-  return [
-    `Age: ${values.currentAge} | Retire: ${values.retireAge} | State: ${values.stateOfResidence || "unknown"}`,
-    `Pre-tax: ${preTaxPct}% ($${preTax.toLocaleString()}) | Roth: ${rothPct}% ($${roth.toLocaleString()})`,
-    `Filing: ${values.filingStatus || "mfj"} | FAFSA ends: ${values.fafsaEndYear || "N/A"}`,
-  ].join("\n");
-}
-
-function ctxWithdrawal(values, mcResults) {
-  const swr = fmtWR(values);
-  return [
-    `SWR: ${swr}% | MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}%`,
-    `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,
-    `Current strategy: ${values.withdrawalStrategy || "gk"}`,
-  ].join("\n");
-}
-
 // ─── Handlers ───────────────────────────────────────────────────────────────
 
 async function handleActionPlan(apiKey, values, mcResults, cards, usageBucket) {
-  const ctx      = ctxActionPlan(values, mcResults, cards);
-  const cardList = cards.map(c => `[${c.id}] ${c.priority.toUpperCase()} | ${c.category}: ${c.action}`).join("\n");
-
-  const res = await geminiFnCall(apiKey, MODEL_FAST, 1024,
-    `${AIRA_PERSONA} Be specific, concise, and quantitative.`,
-    `Profile:\n${ctx}\n\nExisting cards:\n${cardList}\n\nFor each card, add a specific 1-2 sentence aiNote with numbers from the profile. Then add up to 2 net-new cards the rules engine missed (e.g. IRMAA cliff, SS bridge gap, specific bracket math). Skip new cards if none apply.`,
-    {
-      name: "annotate_cards",
-      description: "Annotate existing action cards and add new ones",
-      parameters: {
-        type: "object",
-        properties: {
-          annotated: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                id:     { type: "string" },
-                aiNote: { type: "string", description: "1–2 sentence specific insight for this card" },
-              },
-              required: ["id", "aiNote"],
-            },
-          },
-          new_cards: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                priority: { type: "string", enum: ["red", "yellow", "green"] },
-                category: { type: "string" },
-                action:   { type: "string" },
-                reason:   { type: "string" },
-                deadline: { type: "string" },
-                aiNote:   { type: "string" },
-              },
-              required: ["priority", "category", "action", "reason", "deadline", "aiNote"],
-            },
-          },
-        },
-        required: ["annotated", "new_cards"],
-      },
-    },
-    usageBucket
-  );
-
-  const toolInput = getFnArgs(res);
-  const noteMap   = Object.fromEntries((toolInput.annotated || []).map(a => [a.id, a.aiNote]));
-  const newCards  = (toolInput.new_cards || []).slice(0, 2);
-
-  const merged = [
-    ...cards.map(c => ({ ...c, aiChecked: true, aiNote: noteMap[c.id] || null })),
-    ...newCards.map(c => ({ ...c, id: `ai-${c.category.toLowerCase().replace(/\s+/g, "-")}`, aiGenerated: true, aiChecked: true })),
-  ];
-  merged.sort((a, b) => ({ red: 0, yellow: 1, green: 2 }[a.priority] - { red: 0, yellow: 1, green: 2 }[b.priority]));
-  return { cards: merged };
+  const facts = planFacts(values, mcResults);
+  const req = notesRequest(facts, cards);
+  const res = await geminiFnCall(apiKey, MODEL, 2048, req.system, req.user, req.declaration, usageBucket);
+  return { cards: mergeNotes(cards, getFnArgs(res), facts) };
 }
 
-async function handleHealth(apiKey, values, mcResults, usageBucket) {
-  const res = await geminiFnCall(apiKey, MODEL_STANDARD, 512,
-    "You are Aira. Score this retirement plan 0–100 and list 2–4 specific risk flags.",
-    ctxHealth(values, mcResults),
-    {
-      name: "health_score",
-      description: "Score a retirement plan",
-      parameters: {
-        type: "object",
-        properties: {
-          score:   { type: "number" },
-          grade:   { type: "string", enum: ["A", "B", "C", "D", "F"] },
-          summary: { type: "string" },
-          flags:   { type: "array", items: { type: "string" } },
-        },
-        required: ["score", "grade", "summary", "flags"],
-      },
-    },
-    usageBucket
-  );
-  return getFnArgs(res);
-}
-
-async function handleNarrative(apiKey, values, mcResults, usageBucket) {
-  const res = await callGemini(apiKey, MODEL_STANDARD, {
-    systemInstruction: { parts: [{ text: "You are Aira. Write a 3–5 paragraph retirement narrative in plain English with markdown headers: Overview | Strengths | Risks | Recommended Actions. No legal advice." }] },
-    contents: [{ role: "user", parts: [{ text: ctxNarrative(values, mcResults) }] }],
-    generationConfig: { maxOutputTokens: 1024 },
+// "Your Plan in Plain English" wording. The caller sends sentences with blanks
+// where the figures go; the browser fills them and rejects anything off the rules.
+async function handlePlanWording(apiKey, findings, usageBucket) {
+  const list = (Array.isArray(findings) ? findings : []).slice(0, 10).map((f) => String(f).slice(0, 500));
+  if (!list.length) throw new Error("Missing findings");
+  const res = await callGemini(apiKey, MODEL, {
+    contents: [{ role: "user", parts: [{ text: wordingPrompt(list) }] }],
+    generationConfig: { maxOutputTokens: 800 },
   }, usageBucket);
   return { text: getText(res) };
 }
-
-async function handleRoth(apiKey, values, usageBucket) {
-  const res = await geminiFnCall(apiKey, MODEL_STANDARD, 512,
-    "You are Aira. Evaluate Roth conversion strategy. Consider IRMAA tiers, SECURE 2.0 RMD ages, bracket management. No tax advice.",
-    ctxRoth(values),
-    {
-      name: "roth_strategy",
-      description: "Evaluate Roth conversion strategy",
-      parameters: {
-        type: "object",
-        properties: {
-          assessment:            { type: "string" },
-          conversionAdvice:      { type: "string" },
-          suggestedAnnualAmount: { type: "number" },
-        },
-        required: ["assessment", "conversionAdvice", "suggestedAnnualAmount"],
-      },
-    },
-    usageBucket
-  );
-  return getFnArgs(res);
-}
-
-async function handleWithdrawal(apiKey, values, mcResults, usageBucket) {
-  const strategies = ["gk","fixed","vanguard","risk","kitces","vpw","cape","endowment","one_n","ninety_five_rule"];
-  const res = await geminiFnCall(apiKey, MODEL_FAST, 256,
-    `You are Aira. Pick the best withdrawal strategy. Available: ${strategies.join(", ")}.`,
-    ctxWithdrawal(values, mcResults),
-    {
-      name: "withdrawal_rec",
-      description: "Recommend a withdrawal strategy",
-      parameters: {
-        type: "object",
-        properties: {
-          recommended:              { type: "string", enum: strategies },
-          reason:                   { type: "string" },
-          projectedRateImprovement: { type: "string" },
-        },
-        required: ["recommended", "reason", "projectedRateImprovement"],
-      },
-    },
-    usageBucket
-  );
-  return getFnArgs(res);
-}
-
-async function handleChat(apiKey, values, mcResults, question, history, usageBucket) {
-  const contents = [
-    ...(history || []).map(m => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
-    })),
-    { role: "user", parts: [{ text: question }] },
-  ];
-  const res = await callGemini(apiKey, MODEL_STANDARD, {
-    systemInstruction: { parts: [{ text: `${AIRA_PERSONA} Answer questions about this plan. Be concise and honest about uncertainty. No legal advice.\n\nPLAN:\n${ctxNarrative(values, mcResults)}` }] },
-    contents,
-    generationConfig: { maxOutputTokens: 768 },
-  }, usageBucket);
-  return { text: getText(res) };
-}
-
-// KEEP IN SYNC with HELP_CHAT_RULES in src/helpChat.js (CRA cannot import from /functions).
-const HELP_CHAT_RULES =
-  "You are Aira, the in-app help assistant for a retirement forecaster. Answer ONLY from the HELP ENTRIES below. " +
-  "If they do not answer the question, say you could not find it in Help and suggest the Feedback button. " +
-  "Do not ask for or use the user's personal numbers. This is not personalised financial, tax or legal advice. " +
-  "Be concise (under 120 words) and use plain English. Name the entry you used by its title.";
 
 // Help chat: grounded on at most 3 help entries the client picked. Every input is
 // clamped here because the entries come from the caller, and the caller's credits
@@ -337,7 +113,7 @@ async function handleHelpChat(apiKey, question, history, helpEntries, usageBucke
     })),
     { role: "user", parts: [{ text: q }] },
   ];
-  const res = await callGemini(apiKey, MODEL_STANDARD, {
+  const res = await callGemini(apiKey, MODEL, {
     systemInstruction: { parts: [{ text: `${HELP_CHAT_RULES}\n\nHELP ENTRIES:\n${entries || "(none)"}` }] },
     contents,
     generationConfig: { maxOutputTokens: 400 },
@@ -345,79 +121,15 @@ async function handleHelpChat(apiKey, question, history, helpEntries, usageBucke
   return { text: getText(res) };
 }
 
-async function handleTimeSensitive(apiKey, values, mcResults, usageBucket) {
-  const age       = values.currentAge || 56;
-  const retireAge = values.retireAge  || 65;
-  const state     = values.stateOfResidence;
-  const hasSS     = (values.ssb || 0) > 0 || age > 50;
-  const hasPreTax = (values.accounts || []).some(a => a.category === "pretax" && (a.balance || 0) > 0);
-
-  const topics = [
-    "IRS 401k IRA HSA contribution limits catch-up amounts 2026",
-    "IRS federal income tax brackets standard deduction 2026",
-    "long-term capital gains tax rates income thresholds 2026",
-    "SECURE 2.0 Act provisions effective 2025 2026 key retirement changes",
-    "current US CPI inflation rate Federal Reserve interest rate 2026",
-    "10-year Treasury yield I-Bond composite rate 2026",
-    "safe withdrawal rate 4 percent rule research update 2025 2026",
-    ...(hasSS ? [
-      "Social Security COLA 2026 benefit increase announcement",
-      "Social Security trust fund solvency depletion projection 2026",
-    ] : []),
-    ...((age >= 58 || retireAge <= 67) ? [
-      "Medicare Part B premium 2026 IRMAA income surcharge thresholds",
-    ] : []),
-    ...(hasPreTax && (age >= 68 || retireAge >= 70) ? [
-      "required minimum distribution RMD age 73 rules 2026 SECURE 2.0",
-    ] : []),
-    "Roth IRA conversion strategy 2026 tax bracket optimization",
-    ...(state ? [
-      `${state} state income tax retirement income IRA 401k pension Social Security exemption 2026`,
-      `${state} property tax exemption senior retiree 2026`,
-    ] : []),
-  ];
-
-  const profileCtx = [
-    `Age: ${age} | Retire: ${retireAge} | State: ${state || "unknown"}`,
-    `Portfolio: $${(values.port || 0).toLocaleString()} | Spending: $${(values.sp || 0).toLocaleString()}/yr`,
-    `Filing: ${values.filingStatus || "mfj"} | SS: $${(values.ssb || 0).toLocaleString()}/yr at ${values.ssAge}`,
-    `MC success: ${mcResults ? (mcResults.rate * 100).toFixed(1) : "N/A"}%`,
-  ].join("\n");
-
-  const prompt = `${AIRA_PERSONA}\n\nUSER PROFILE:\n${profileCtx}\n\nUse Google Search to find CURRENT information on these topics. Only create a card when you find specific current numbers actionable for this user.\n\nSEARCH TOPICS:\n${topics.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\nReturn ONLY a valid JSON array between <cards> and </cards> tags:\n[{ "priority": "red|yellow|green", "category": "string", "action": "string", "reason": "string", "deadline": "string", "aiNote": "current number/threshold found", "source": "website name" }]\n\nRules: real current numbers only, max 12 cards, skip topics with only general knowledge.\n\n<cards>\n</cards>`;
-
-  const res = await callGemini(apiKey, MODEL_STANDARD, {
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+async function handleTimeSensitive(apiKey, values, usageBucket) {
+  const res = await callGemini(apiKey, MODEL, {
+    contents: [{ role: "user", parts: [{ text: livePrompt(values) }] }],
     tools:    [{ google_search: {} }],
-    generationConfig: {
-      maxOutputTokens: 4096,
-      thinkingConfig:  { thinkingBudget: 0 },
-    },
+    generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingBudget: 0 } },
   }, usageBucket);
-
-  const text = res.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-  console.log("[timesensitive] raw text length:", text.length, "| finish:", res.candidates?.[0]?.finishReason);
-
-  // Primary: look for <cards>...</cards> wrapper
-  const tagged = text.match(/<cards>([\s\S]*?)<\/cards>/);
-  // Fallback: look for a bare JSON array if the model skipped the wrapper
-  const raw = tagged?.[1]?.trim() ?? text.match(/\[\s*\{[\s\S]*?\}\s*\]/)?.[0];
-
-  if (!raw) {
-    console.warn("[timesensitive] no card JSON found in response");
-    return { cards: [] };
-  }
-  try {
-    const parsed = JSON.parse(raw);
-    const cards  = (Array.isArray(parsed) ? parsed : []).map((c, i) => ({
-      ...c, id: `live-${i}`, isLiveData: true, aiGenerated: true,
-    }));
-    console.log("[timesensitive] parsed", cards.length, "cards");
-    return { cards };
-  } catch (e) {
-    console.warn("[timesensitive] JSON parse failed:", e.message, "| raw snippet:", raw.slice(0, 200));
-    return { cards: [] };
-  }
+  const live = parseLiveCards(res.candidates?.[0]);
+  console.log("[timesensitive] cards with a source:", live.cards.length, "| finish:", res.candidates?.[0]?.finishReason);
+  return live;
 }
 
 // ─── D1 credit deduction ──────────────────────────────────────────────────────
@@ -482,14 +194,11 @@ async function deductD1Credits(db, customerId, rawTokens) {
 function isEmptyResult(type, result) {
   if (!result) return true;
   switch (type) {
-    case "health":        return !result.score && !result.grade;
-    case "narrative":     return !result.text;
-    case "roth":          return !result.assessment;
-    case "withdrawal":    return !result.recommended;
-    case "chat":          return !result.text;
     case "helpchat":      return !result.text;
     case "timesensitive": return !result.cards || result.cards.length === 0;
-    // actionplan always echoes the original cards back — conservatively don't refund
+    case "planwording":   return !result.text;
+    // No note passed the figure check: the user paid for nothing they can read.
+    case "actionplan":    return !(result.cards || []).some((c) => c.aiNote);
     default:              return false;
   }
 }
@@ -612,13 +321,9 @@ async function analyze({ request, env }) {
   try {
     switch (type) {
       case "actionplan":    result = await handleActionPlan(apiKey, values, mcResults, cards || [], usageBucket); break;
-      case "health":        result = await handleHealth(apiKey, values, mcResults, usageBucket);                  break;
-      case "narrative":     result = await handleNarrative(apiKey, values, mcResults, usageBucket);               break;
-      case "roth":          result = await handleRoth(apiKey, values, usageBucket);                               break;
-      case "withdrawal":    result = await handleWithdrawal(apiKey, values, mcResults, usageBucket);              break;
-      case "chat":          result = await handleChat(apiKey, values, mcResults, question, history, usageBucket); break;
       case "helpchat":      result = await handleHelpChat(apiKey, question, history, body.helpEntries, usageBucket); break;
-      case "timesensitive": result = await handleTimeSensitive(apiKey, values, mcResults, usageBucket);           break;
+      case "timesensitive": result = await handleTimeSensitive(apiKey, values, usageBucket); break;
+      case "planwording":   result = await handlePlanWording(apiKey, body.findings, usageBucket); break;
       default:              await releaseReservation(); return json({ error: `Unknown type: ${type}` }, 400);
     }
   } catch (err) {

@@ -655,40 +655,34 @@ Act on this. The directive shows step-by-step which account to sell from, how mu
 
   // ── AI Action Plan ────────────────────────────────────────
   {
+    id:    "plan-in-plain-english",
+    group: "AI Action Plan",
+    icon:  "",
+    title: "Your Plan In Plain English",
+    keywords: ["plain english","summary","what moves my plan","am i ok","biggest risk","retire later","spend more","what if"],
+    body:  `<p class='help-lede'>The <strong>Plain English</strong> tab explains your plan in sentences. It is free, runs in your browser and uses no AI.</p><ul><li><strong>What AiRA Assumed:</strong> check your inputs first. Items worth a second look are at the top.</li><li><strong>Where You Stand:</strong> what your success rate means, and about how much you could spend each year.</li><li><strong>What Moves Your Plan:</strong> AiRA re-runs your plan with one change at a time, such as retiring a year later, and shows before and after. Hide any change that isn't an option for you.</li><li><strong>Your Biggest Risk:</strong> the one of five risks that hurts your plan most.</li></ul><p class='help-p'>Each change is tested on its own, so effects do not add up. When your success rate barely moves, sizes are based on the typical ending balance instead.</p>`,
+    source: "src/forecast/planReview.js",
+    verified: "2026-12-24",
+  },
+  {
     id:    "ai-analysis",
     group: "AI Action Plan",
     icon:  "",
-    title: "AI Analysis — What The Badges Mean",
-    keywords: ["ai analysis","badges","action plan","ai","confidence","review"],
-    body:  `<p class='help-lede'>After you click <strong>Run AI</strong> on the Action Plan tab, AiRA sends your profile and Monte Carlo results to Gemini and asks it to review every card on your plan.</p><p class='help-p'>Two indicators appear on each card once that review is complete:<br/><br/>
-<strong style="color:#818cf8;">AI insight</strong> — Gemini found something specific and quantitative to add for this card. The insight appears directly on the card face and in full detail when you open the card. Examples: the exact dollar amount you'd save by claiming SS at 70 vs 62 given your balance, the specific IRMAA threshold your projected MAGI is approaching, or the Roth conversion amount that fills your 12% bracket this year.<br/><br/>
-<strong style="color:#64748b;">AI reviewed</strong> — Gemini reviewed this card and agreed it is already comprehensive — there was nothing specific to add beyond what the rules engine already flagged. This confirms the card was not skipped.<br/><br/>
-Cards with no badge have not yet been reviewed by AI. Run AI again at any time to refresh — insights update based on your current profile and latest Monte Carlo run.<br/><br/>
-<strong style="color:#e2e8f0;">Note:</strong> AI analysis uses AiRA credits (powered by Google Gemini). Each run costs approximately 5 credits. Credits are deducted only after a successful response.</p>`,
-    source: "",
-    verified: "",
+    title: "AI Analysis: What The Badges Mean",
+    keywords: ["ai analysis","badges","action plan","ai","confidence","review","privacy"],
+    body:  `<p class='help-lede'>AiRA's own rules write every card on your Action Plan. <strong>Run AI Analysis</strong> asks Google Gemini to add a short note on why each card matters for your plan. It cannot add, remove or reorder cards.</p><ul><li><strong>AI insight:</strong> the AI added a note. Open the card to read it.</li><li><strong>AI reviewed:</strong> there is no note, either because the AI had nothing to add or because AiRA hid it.</li></ul><p class='help-p'><strong>Checking figures:</strong> AiRA compares every figure in a note with your plan and the card. If one doesn't match, the note is hidden. A note can still give a wrong reason, so check anything you plan to act on.</p><p class='help-p'><strong>What is sent:</strong> your ages, state, filing status, spending, account balances by type, Social Security, rental income, mortgage balance, success rate, lifetime tax, first-year withdrawal and planned Roth conversions, plus the text of your cards. Your name, birth date, account names and addresses are not sent.</p><p class='help-p'><strong>Cost:</strong> AI analysis uses AiRA credits, or your own Gemini key. You are not charged if no note can be shown.</p>`,
+    source: "src/ai/aiRequests.js",
+    verified: "2026-12-24",
   },
   {
     id:    "live-search",
     group: "AI Action Plan",
     icon:  "",
-    title: "Live Search — Real-Time Market & Tax Data",
-    keywords: ["live search","real-time","market data","tax data","search","current rates"],
-    body:  `<p class='help-lede'>The <strong style="color:#22d3ee;">Live Updates</strong> button on the Action Plan tab triggers a separate AI call that uses <strong>Google Search grounding</strong> — Gemini searches the web in real time before generating cards.</p><p class='help-p'>This is different from the standard AI analysis, which works entirely from your profile data.<br/><br/>
-<strong style="color:#e2e8f0;">What it searches for:</strong><br/>
-• Current IRS contribution limits (401k, IRA, HSA) and catch-up amounts<br/>
-• Federal tax bracket and standard deduction updates for the current year<br/>
-• Long-term capital gains thresholds and NIIT changes<br/>
-• Social Security COLA announcements and trust fund solvency news<br/>
-• Medicare Part B premiums and IRMAA surcharge thresholds<br/>
-• Safe withdrawal rate research updates<br/>
-• Current 10-year Treasury yield and I-Bond rates<br/>
-• State-specific retirement income tax rules (based on your domicile)<br/>
-• SECURE 2.0 provisions taking effect this year<br/><br/>
-<strong style="color:#e2e8f0;">How to read Live cards:</strong> Each card carries a <strong style="color:#22d3ee;">LIVE</strong> badge and a source field showing which website or publication the data came from. Only cards with specific current numbers are created — if a search returns only general knowledge, no card is generated for that topic.<br/><br/>
-<strong style="color:#e2e8f0;">When to use it:</strong> Run Live Updates at the start of each year (after IRS announcements in November/December) or any time you suspect a tax law or benefit change may affect your plan. The standard AI analysis does not search the web — these two features complement each other.</p>`,
-    source: "",
-    verified: "",
+    title: "Live Updates And Yearly Limits",
+    keywords: ["live updates","limits","401k limit","ira limit","standard deduction","medicare premium","cola","current rates"],
+    body:  `<p class='help-lede'>For this year's and next year's IRS, Social Security and Medicare limits, open the free limits table on the Action Plan tab. Every row is checked by hand and links to its official source.</p><p class='help-p'><strong>Live Updates</strong> is a separate AI search for things the table doesn't cover: new retirement laws, Social Security reform, inflation and interest rates, Treasury and I bond yields, care costs, and your state's taxes. It sends your age, retirement age, state and filing status to Google Gemini.</p><p class='help-p'>AiRA shows a card only when Google returned a page to link to. The AI can still misread a page, so open the link and confirm the figure. Live Updates uses AiRA credits or your own Gemini key, and you are not charged when nothing can be shown.</p>`,
+    source: "src/yearlyLimits.js, src/ai/aiRequests.js",
+    verified: "2026-12-24",
   },
   {
     id:    "stress-test",
