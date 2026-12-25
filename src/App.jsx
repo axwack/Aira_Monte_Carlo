@@ -97,7 +97,7 @@ import { BucketLegend, BucketResetButton } from "./BucketLegend";
 import BudgetEditor, { budgetLinesToCsv, lineError } from "./planInputs/BudgetEditor";
 import { NavContext, GoStep } from "./NavContext";
 import CheckpointsPanel from "./forecast/CheckpointsPanel";
-import { expectedFromCheckpoint, previousCheckpoint } from "./forecast/checkpointForecast.js";
+import { expectedFromCheckpoint, milestoneWindow, previousCheckpoint } from "./forecast/checkpointForecast.js";
 import HelpPage from "./HelpPage";
 import ScenarioTrio from "./forecast/ScenarioTrio";
 import { runScenarios } from "./engine/scenarioRuns";
@@ -146,10 +146,10 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.6";
+const APP_VERSION = "1.3.7";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Checkpoints compare before retirement`;
-export const BUILD_TIME = "2026-12-24T23:31:49Z";
+export const BUILD_TAG = `v${APP_VERSION} - Milestones zooms to retirement`;
+export const BUILD_TIME = "2026-12-25T01:02:53Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
   // eslint-disable-next-line no-console
@@ -4023,7 +4023,7 @@ export function survivalToAge(fromAge, toAge, sex = "blended") {
 }
 
 function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpoints, earlyRetireTarget, dob, portfolioGoal, currentAge, currentPort, contrib, hhProfile, preRetireEq, hoveredAge, table }) {
-  const [showTargets, setShowTargets] = useState(true);
+  const [showTargets, setShowTargets] = useState(false);
   const [view, setView] = useState("chart");
 
   const rawData = useMemo(() => deflate(pcts, inf, useReal), [pcts, inf, useReal]);
@@ -4052,8 +4052,9 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
     if (!showTargets || accumData.length === 0) return rawData;
     const preRetire = accumData.slice(0, -1).map(d => ({ age: d.age, accum: d.accum }));
     const atRetire = rawData[0] ? { ...rawData[0], accum: accumData[accumData.length - 1].accum } : null;
-    return [...preRetire, ...(atRetire ? [atRetire] : []), ...rawData.slice(atRetire ? 1 : 0)];
-  }, [accumData, rawData, showTargets]);
+    const rows = [...preRetire, ...(atRetire ? [atRetire] : []), ...rawData.slice(atRetire ? 1 : 0)];
+    return milestoneWindow(rows, { checkpointAges: (checkpoints || []).map(c => ageFromDob(dob, c.date)), retireAge });
+  }, [accumData, rawData, showTargets, checkpoints, dob, retireAge]);
 
   //#C0452
   const calcPercentile = (value, row) => {
@@ -4242,7 +4243,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
               const showLabel = !labeledAges.has(age);
               if (showLabel) labeledAges.add(age);
               const labelText = showLabel
-                ? ([cp.note, pctLabel].filter(Boolean).join(" · ") || "●")
+                ? ([parseCalendarDate(cp.date).toLocaleDateString("en-US", { month: "short", year: "numeric" }), pctLabel].filter(Boolean).join(" · ") || "●")
                 : "";
 
               return (
@@ -4251,7 +4252,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
                   key={cp.id}
                   x={age} y={cp.value} r={5}
                   fill={color} stroke="#fff" strokeWidth={1.5}
-                  label={showLabel ? { value: labelText, fill: color, fontSize: "var(--fs-small)", position: "top" } : undefined}
+                  label={showLabel ? { value: labelText, fill: color, fontSize: "var(--fs-small)", position: "bottom" } : undefined}
                 />
               );
             });

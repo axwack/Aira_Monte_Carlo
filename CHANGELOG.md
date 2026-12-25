@@ -2,6 +2,11 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## 1.3.7 — Milestones Zooms To Retirement
+
+- CHANGED: Milestones on the forecast chart now zooms in, from your first checkpoint (or today) to five years after you retire. It starts off, so the chart opens on your whole retirement.
+- FIXED: Checkpoints on the chart show their month, not the full note, which covered other labels.
+
 ## 1.3.6 — Checkpoints Work Before Retirement
 
 - FIXED: Portfolio Checkpoints now shows Expected and vs Forecast before you retire. Each checkpoint, and today's balance, is compared with where the previous checkpoint should have grown to.

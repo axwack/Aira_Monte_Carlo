@@ -1,4 +1,4 @@
-import { expectedFromCheckpoint, previousCheckpoint } from "./forecast/checkpointForecast";
+import { expectedFromCheckpoint, milestoneWindow, previousCheckpoint } from "./forecast/checkpointForecast";
 
 const params = { dob: "1970-01-01", currentAge: 50, retireAge: 60, preRetireEq: 90, postRetireEq: 60, preRetireReturn: 10 };
 const from = { date: "2020-01-01", value: 1000000 };
@@ -28,4 +28,12 @@ test("the previous checkpoint is the nearest earlier date, whatever the order", 
   const a = { date: "2026-01-01" }, b = { date: "2026-04-01" }, c = { date: "2026-07-01" };
   expect(previousCheckpoint([c, a, b], "2026-07-01")).toBe(b);
   expect(previousCheckpoint([c, a, b], "2026-01-01")).toBeNull();
+});
+
+test("the Milestones view runs from the earliest checkpoint to five years after retirement", () => {
+  const rows = Array.from({ length: 31 }, (_, i) => ({ age: 56 + i }));
+  const ages = (checkpointAges) => milestoneWindow(rows, { checkpointAges, retireAge: 60 }).map((r) => r.age);
+  expect(ages([])).toEqual([56, 57, 58, 59, 60, 61, 62, 63, 64, 65]);
+  expect(ages([54, 56, null])[0]).toBe(54);
+  expect(milestoneWindow([], { checkpointAges: [54], retireAge: 60 })).toEqual([]);
 });

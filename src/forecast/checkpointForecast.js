@@ -33,3 +33,14 @@ export function previousCheckpoint(checkpoints, date) {
   return (checkpoints || []).reduce(
     (best, c) => (c.date && c.date < date && (!best || c.date > best.date) ? c : best), null);
 }
+
+const YEARS_AFTER_RETIREMENT = 5;
+
+/** Chart rows for the Milestones view: from the earliest checkpoint (or today) to a few years after retirement. */
+export function milestoneWindow(rows, { checkpointAges = [], retireAge }) {
+  if (!rows.length) return rows;
+  const start = rows[0].age;
+  const first = Math.min(start, ...checkpointAges.filter(Number.isFinite));
+  const earlier = Array.from({ length: start - first }, (_, i) => ({ age: first + i }));
+  return [...earlier, ...rows].filter((r) => r.age <= retireAge + YEARS_AFTER_RETIREMENT);
+}
