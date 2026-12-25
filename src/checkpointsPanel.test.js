@@ -4,7 +4,7 @@
  * Beyond "it renders", this pins the four things that changed in the move,
  * because each one was a defect rather than a preference:
  *   1. the row actions are named in text, not by emoji alone;
- *   2. "set baseline" confirms first and says what it will do;
+ *   2. no row action can rewrite account balances;
  *   3. Save says WHY it did nothing;
  *   4. the panel admits when it is showing only some of the checkpoints.
  */
@@ -58,10 +58,10 @@ test("row actions carry text and an accessible name, not emoji alone", () => {
   const { text, byLabel, unmount } = mount({ checkpoints: [cp()] });
   expect(text()).toMatch(/Edit/);
   expect(text()).toMatch(/Delete/);
-  expect(text()).toMatch(/Set Plan Balances To This/);
+  // A checkpoint is one total: it must never rewrite the account balances.
+  expect(text()).not.toMatch(/Set Plan Balances|Set baseline/);
   expect(byLabel(/Edit the 2020-01-01 checkpoint/)).toBeTruthy();
   expect(byLabel(/Delete the 2020-01-01 checkpoint/)).toBeTruthy();
-  expect(byLabel(/resetting every account balance to/)).toBeTruthy();
   unmount();
 });
 
@@ -83,29 +83,6 @@ test("save explains why it did nothing on an empty field", () => {
   act(() => buttons().find((b) => /Save checkpoint/.test(b.textContent)).click());
   expect(onUpdate).not.toHaveBeenCalled();
   expect(text()).toMatch(/Add the portfolio value/);
-  unmount();
-});
-
-test("set baseline confirms first, names the consequence, then fires", () => {
-  const onSetBaseline = jest.fn();
-  const { byLabel, text, unmount } = mount({ checkpoints: [cp()], onSetBaseline });
-
-  act(() => byLabel(/resetting every account balance/).click());
-  expect(onSetBaseline).not.toHaveBeenCalled();
-  expect(text()).toMatch(/Reset all balances to \$1,000,000\?/);
-
-  act(() => byLabel(/Confirm: reset all balances/).click());
-  expect(onSetBaseline).toHaveBeenCalledWith(1000000);
-  unmount();
-});
-
-test("cancelling the baseline confirm leaves the balances alone", () => {
-  const onSetBaseline = jest.fn();
-  const { byLabel, buttons, unmount } = mount({ checkpoints: [cp()], onSetBaseline });
-  act(() => byLabel(/resetting every account balance/).click());
-  act(() => buttons().find((b) => b.textContent === "Cancel").click());
-  expect(onSetBaseline).not.toHaveBeenCalled();
-  expect(byLabel(/resetting every account balance/)).toBeTruthy();
   unmount();
 });
 
@@ -135,4 +112,18 @@ test("opens by itself when empty or over 90 days old, and stays closed when rece
   expect(isOpen([])).toBe("true");
   expect(isOpen([cp({ date: daysAgo(120) })])).toBe("true");
   expect(isOpen([cp({ date: daysAgo(120) }), cp({ id: "c2", date: daysAgo(10) })])).toBe("false");
+});
+
+test("before retirement: first is the starting point, later ones and today get a real comparison", () => {
+  const params = { dob: DOB, currentAge: 50, retireAge: 99, preRetireEq: 90, postRetireEq: 60, preRetireReturn: 0 };
+  const checkpoints = [cp(), cp({ id: "c2", date: "2020-06-01", value: 1100000 })];
+  const { el, unmount } = mount({ checkpoints, params, retireAge: 99, currentPort: 990000 });
+  const cells = Array.from(el.querySelectorAll("tbody tr")).map((r) => Array.from(r.children).map((c) => c.textContent));
+  expect(cells[0].slice(0, 4)).toEqual(["Today", "$990,000", "$1,100,000", "$-110,000(-10.0%)"]);
+  expect(cells[0][5]).toBe("Behind");
+  expect(cells[1].slice(2, 4)).toEqual(["$1,000,000", "+$100,000(+10.0%)"]);
+  expect(cells[1][5]).toBe("Ahead");
+  expect(cells[2].slice(2, 4)).toEqual(["—", "—"]);
+  expect(cells[2][5]).toBe("Starting Point");
+  unmount();
 });

@@ -2,6 +2,7 @@ import SectionHeader from "../SectionHeader";
 import React, { useState } from "react";
 import { ageFromDob, parseCalendarDate } from "../engine/ages.js";
 import { selectPortfolioAtAge } from "../engine/mcSelectors.js";
+import { expectedFromCheckpoint, previousCheckpoint } from "./checkpointForecast.js";
 
 /**
  * "Portfolio checkpoints (actual vs. forecast)" — lifted out of `MCTab`.
@@ -15,8 +16,8 @@ import { selectPortfolioAtAge } from "../engine/mcSelectors.js";
  *  1. The three emoji-only row buttons () now carry text labels and
  *     `aria-label`s. Emoji alone is not an accessible name, and "" told a
  *     screen-reader user nothing about rolling every balance forward.
- *  2. "Set Plan Balances To This" (was "Set baseline") asks first, and says what it will do. It rewrites every
- *     account balance, so a one-click action next to Edit/Delete was a trap.
+ *  2. "Set baseline" is gone. A checkpoint is only a total, so it could only
+ *     rescale every account by one percentage, which overwrote real balances.
  *  3. Save explains itself. It used to `return` silently on an empty date or
  *     value, which reads as a broken button.
  *  4. When the table shows only the most recent rows, it says how many exist.
@@ -65,10 +66,10 @@ export default function CheckpointsPanel({
   retireAge,
   dob,
   currentPort = 0,
+  params = null,
   fmtDollar = defaultFmtDollar,
   onUpdate,
   onDelete,
-  onSetBaseline,
   defaultOpen,
   maxRows = 6,
 }) {
@@ -82,7 +83,6 @@ export default function CheckpointsPanel({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [expandedId, setExpandedId] = useState(null);
-  const [confirmingBaselineId, setConfirmingBaselineId] = useState(null);
 
   const cancelEdit = () => {
     setEditingId(null);
@@ -117,6 +117,15 @@ export default function CheckpointsPanel({
   const shown = rows.slice(0, maxRows);
   const hiddenCount = rows.length - shown.length;
 
+  // Before retirement, today's balance is measured against the latest checkpoint.
+  const today = isoToday();
+  const ageToday = ageFromDob(dob, today);
+  const todayExpected = currentPort > 0 && ageToday !== null && ageToday < retireAge
+    ? expectedFromCheckpoint(previousCheckpoint(checkpoints, today), today, params) : null;
+  const todayDelta = todayExpected ? currentPort - todayExpected : null;
+  const statusOf = (d) => (d > 0 ? "Ahead" : d < 0 ? "Behind" : "On Track");
+  const colorOf = (d) => (d > 0 ? "var(--positive)" : d < 0 ? "var(--negative)" : "var(--text-secondary)");
+
   return (
     <div className="chart-card" style={{ marginBottom: 12 }}>
       <SectionHeader label="Portfolio Checkpoints: Actual Vs. Forecast" open={open} onToggle={() => setOpen((o) => !o)}
@@ -125,7 +134,7 @@ export default function CheckpointsPanel({
       {open && (
         <>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 8 }}>
-            Add real portfolio values at specific dates to compare against the simulation's projected median path. This helps you see if you're ahead or behind your retirement goals.
+            Record your real balance and see if you are ahead or behind. Before you retire, Expected is your previous checkpoint grown at your plan's expected return, plus contributions. After you retire, it is the simulated median.
           </div>
 
           <div style={{ marginBottom: 12 }}>
@@ -174,32 +183,48 @@ export default function CheckpointsPanel({
               <table className="nw-table" style={{ fontSize: "var(--fs-body)" }}>
                 <thead>
                   <tr>
-                    <th>Date</th><th>Actual</th><th>MC Median</th><th>vs Forecast</th>
+                    <th>Date</th><th>Actual</th><th>Expected</th><th>vs Forecast</th>
                     <th>Growth Since</th><th>Status</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
+                  {todayDelta !== null && (
+                    <tr>
+                      <td>Today</td>
+                      <td style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</td>
+                      <td style={{ color: "var(--text-muted)" }}>{fmtDollar(todayExpected)}</td>
+                      <td style={{ color: colorOf(todayDelta), fontFamily: "var(--font-mono)" }}>
+                        {(todayDelta >= 0 ? "+" : "") + fmtDollar(todayDelta)}
+                        <span style={{ fontSize: "var(--fs-small)", marginLeft: 4 }}>({todayDelta >= 0 ? "+" : ""}{(todayDelta / todayExpected * 100).toFixed(1)}%)</span>
+                      </td>
+                      <td>—</td>
+                      <td style={{ color: colorOf(todayDelta) }}>{statusOf(todayDelta)}</td>
+                      <td></td>
+                    </tr>
+                  )}
                   {shown.map((cp) => {
                     const age = ageFromDob(dob, cp.date);
                     // real: false on purpose — cp.value is an actual balance on a
                     // real date, so it is inherently nominal. Deflating only the
                     // forecast side would compare it to a basis it was never in.
-                    const p50AtAge = age !== null
-                      ? (selectPortfolioAtAge(mc, age, { retireAge, real: false }) ?? 0)
-                      : 0;
-                    const delta = p50AtAge > 0 ? cp.value - p50AtAge : null;
-                    const status = p50AtAge > 0 ? (delta > 0 ? "Ahead" : delta < 0 ? "Behind" : "On track") : "Pre-retirement";
-                    const deltaColor = delta > 0 ? "#34d399" : delta < 0 ? "#f87171" : "var(--text-secondary)";
+                    const preRetire = age !== null && age < retireAge;
+                    const previous = preRetire ? previousCheckpoint(checkpoints, cp.date) : null;
+                    const expected = (preRetire
+                      ? expectedFromCheckpoint(previous, cp.date, params)
+                      : age !== null ? selectPortfolioAtAge(mc, age, { retireAge, real: false }) : null) ?? 0;
+                    const delta = expected > 0 ? cp.value - expected : null;
+                    const startingPoint = preRetire && !previous;
+                    const status = delta !== null ? statusOf(delta) : startingPoint ? "Starting Point" : "No Forecast Yet";
+                    const deltaColor = colorOf(delta);
                     const growthAbs = currentPort - cp.value;
                     const growthPct = cp.value > 0 ? growthAbs / cp.value : 0;
                     const growthColor = growthAbs >= 0 ? "#34d399" : "#f87171";
                     const isExpanded = expandedId === cp.id;
-                    const confirming = confirmingBaselineId === cp.id;
 
                     const narrativeAge = age !== null ? `age ${age}` : "that date";
                     const vsText = delta !== null
-                      ? `${Math.abs(delta / cp.value * 100).toFixed(1)}% ${delta >= 0 ? "ahead of" : "behind"} the median forecast (${fmtDollar(p50AtAge)})`
-                      : "before the retirement simulation begins";
+                      ? `${Math.abs(delta / expected * 100).toFixed(1)}% ${delta >= 0 ? "ahead of" : "behind"} ${preRetire ? "where your previous checkpoint should have grown to" : "the median forecast"} (${fmtDollar(expected)})`
+                      : startingPoint ? "your starting point, which later balances are measured against" : "with no forecast to compare it with yet";
                     const growthText = `Since this snapshot, the portfolio has ${growthAbs >= 0 ? "grown" : "declined"} ${growthAbs >= 0 ? "+" : ""}${fmtDollar(growthAbs)} (${growthAbs >= 0 ? "+" : ""}${(growthPct * 100).toFixed(1)}%) to today's ${fmtDollar(currentPort)}.`;
                     const noteText = cp.note ? ` Note: "${cp.note}".` : "";
                     const narrative = `At ${narrativeAge} on ${cp.date ? new Date(`${cp.date}T00:00:00`).toLocaleDateString() : "—"}, your portfolio was ${fmtDollar(cp.value)} — ${vsText}.${noteText} ${growthText}`;
@@ -216,11 +241,11 @@ export default function CheckpointsPanel({
                             {cp.note && <span style={{ marginLeft: 6, fontSize: "var(--fs-body)", color: "var(--text-muted)" }}>· {cp.note}</span>}
                           </td>
                           <td style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</td>
-                          <td style={{ color: "var(--text-muted)" }}>{p50AtAge > 0 ? fmtDollar(p50AtAge) : "—"}</td>
+                          <td style={{ color: "var(--text-muted)" }}>{expected > 0 ? fmtDollar(expected) : "—"}</td>
                           <td style={{ color: deltaColor, fontFamily: "var(--font-mono)" }}>
                             {delta !== null ? (delta >= 0 ? "+" : "") + fmtDollar(delta) : "—"}
-                            {delta !== null && p50AtAge > 0 && (
-                              <span style={{ fontSize: "var(--fs-small)", marginLeft: 4 }}>({delta >= 0 ? "+" : ""}{(delta / p50AtAge * 100).toFixed(1)}%)</span>
+                            {delta !== null && (
+                              <span style={{ fontSize: "var(--fs-small)", marginLeft: 4 }}>({delta >= 0 ? "+" : ""}{(delta / expected * 100).toFixed(1)}%)</span>
                             )}
                           </td>
                           <td style={{ color: growthColor, fontFamily: "var(--font-mono)" }}>
@@ -229,19 +254,6 @@ export default function CheckpointsPanel({
                           </td>
                           <td style={{ color: deltaColor }}>{status}</td>
                           <td onClick={(e) => e.stopPropagation()}>
-                            {confirming ? (
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
-                                <span>Reset all balances to {fmtDollar(cp.value)}?</span>
-                                <button type="button" style={{ ...rowBtn, color: "var(--accent-teal)", fontWeight: 700 }}
-                                  aria-label={`Confirm: reset all balances to the ${fmtDollar(cp.value)} checkpoint`}
-                                  onClick={() => { onSetBaseline?.(cp.value); setConfirmingBaselineId(null); }}>
-                                  Confirm
-                                </button>
-                                <button type="button" style={{ ...rowBtn, color: "var(--text-muted)" }} onClick={() => setConfirmingBaselineId(null)}>
-                                  Cancel
-                                </button>
-                              </span>
-                            ) : (
                               <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
                                 <button type="button" style={{ ...rowBtn, color: "var(--text-muted)" }}
                                   aria-label={`Edit the ${cp.date} checkpoint`} onClick={() => startEdit(cp)}>
@@ -251,13 +263,7 @@ export default function CheckpointsPanel({
                                   aria-label={`Delete the ${cp.date} checkpoint`} onClick={() => onDelete?.(cp.id)}>
                                   <span aria-hidden="true"></span> Delete
                                 </button>
-                                <button type="button" style={{ ...rowBtn, color: "var(--accent-teal)" }}
-                                  aria-label={`Set the plan baseline from the ${cp.date} checkpoint, resetting every account balance to ${fmtDollar(cp.value)}`}
-                                  onClick={() => setConfirmingBaselineId(cp.id)}>
-                                  <span aria-hidden="true"></span> Set Plan Balances To This
-                                </button>
                               </span>
-                            )}
                           </td>
                         </tr>
                         {isExpanded && (
@@ -277,11 +283,11 @@ export default function CheckpointsPanel({
                                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Snapshot value</div>
                                   <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</div>
                                 </div>
-                                {p50AtAge > 0 && (
+                                {delta !== null && (
                                   <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                                    <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>vs Median forecast</div>
+                                    <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>{preRetire ? "vs Expected" : "vs Median Forecast"}</div>
                                     <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: deltaColor, fontFamily: "var(--font-mono)" }}>
-                                      {delta >= 0 ? "+" : ""}{fmtDollar(delta)} ({delta >= 0 ? "+" : ""}{(delta / p50AtAge * 100).toFixed(1)}%)
+                                      {delta >= 0 ? "+" : ""}{fmtDollar(delta)} ({delta >= 0 ? "+" : ""}{(delta / expected * 100).toFixed(1)}%)
                                     </div>
                                   </div>
                                 )}

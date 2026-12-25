@@ -97,6 +97,7 @@ import { BucketLegend, BucketResetButton } from "./BucketLegend";
 import BudgetEditor, { budgetLinesToCsv, lineError } from "./planInputs/BudgetEditor";
 import { NavContext, GoStep } from "./NavContext";
 import CheckpointsPanel from "./forecast/CheckpointsPanel";
+import { expectedFromCheckpoint, previousCheckpoint } from "./forecast/checkpointForecast.js";
 import HelpPage from "./HelpPage";
 import ScenarioTrio from "./forecast/ScenarioTrio";
 import { runScenarios } from "./engine/scenarioRuns";
@@ -145,9 +146,9 @@ const FEEDBACK_EMAIL = "tiredtoretire@gmail.com";
 //#C0010
 const aboutLink = (label) => ABOUT_ME.links.find((l) => l.label === label)?.url || "";
 
-const APP_VERSION = "1.3.5";
+const APP_VERSION = "1.3.6";
 //#C0011
-export const BUILD_TAG = `v${APP_VERSION} - Checkpoints first, safer import`;
+export const BUILD_TAG = `v${APP_VERSION} - Checkpoints compare before retirement`;
 export const BUILD_TIME = "2026-12-24T23:31:49Z";
 if (typeof window !== "undefined" && !window.__AIRA_BUILD_LOGGED__) {
   window.__AIRA_BUILD_LOGGED__ = true;
@@ -4220,9 +4221,9 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
               let pctLabel = "";
 
               if (isPreRetire) {
-                const accumAtAge = accumData.find(d => d.age === age)?.accum;
-                if (accumAtAge) {
-                  const ratio = cp.value / accumAtAge;
+                const expected = expectedFromCheckpoint(previousCheckpoint(checkpoints, cp.date), cp.date, hhProfile);
+                if (expected) {
+                  const ratio = cp.value / expected;
                   if (ratio >= 1)         { color = "var(--positive)"; pctLabel = `+${Math.round((ratio - 1) * 100)}%`; }
                   else if (ratio >= 0.85) { color = "var(--accent-gold)"; pctLabel = `${Math.round((ratio - 1) * 100)}%`; }
                   else                    { color = "var(--negative)"; pctLabel = `${Math.round((ratio - 1) * 100)}%`; }
@@ -7910,7 +7911,7 @@ function VerdictHeader({ mc, stress, real = false, inf = 0, endAge, currentAge, 
   );
 }
 
-function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, onDeleteCheckpoint, portfolioGoal, earlyRetireTarget, dob, onSetBaselineFromCheckpoint, withdrawalStrategy, inf = 0, real = false, onAssumptionChange, chart }) {
+function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, onDeleteCheckpoint, portfolioGoal, earlyRetireTarget, dob, withdrawalStrategy, inf = 0, real = false, onAssumptionChange, chart }) {
   const [showInputs, setShowInputs] = useState(false);
   const [showGaps, setShowGaps] = useState(false);
 
@@ -8054,10 +8055,10 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         retireAge={effRetireAge}
         dob={dob}
         currentPort={params?.port || 0}
+        params={params}
         fmtDollar={fmtDollar}
         onUpdate={onUpdateCheckpoints}
         onDelete={onDeleteCheckpoint}
-        onSetBaseline={onSetBaselineFromCheckpoint}
       />
 
       {/*#C0712*/}
@@ -14284,19 +14285,6 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                       real={real}
                       withdrawalStrategy={assumptions.withdrawalStrategy}
                       onAssumptionChange={updateAssumption}
-                      onSetBaselineFromCheckpoint={(value) => {
-                        setPort(value);
-                        const currentTotal = port;
-                        if (currentTotal > 0) {
-                          const scale = value / currentTotal;
-                          const scaledAccounts = assumptions.accounts.map((acc) => ({
-                            ...acc,
-                            balance: Math.round((acc.balance || 0) * scale),
-                          }));
-                          updateAssumption("accounts", scaledAccounts);
-                        }
-                        //#C1045
-                      }}
                       //#C1046
                       chart={mc && (
                       <FanChart
