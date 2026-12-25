@@ -3025,7 +3025,7 @@ const CSS = `
   @media (max-width: 480px) {
     .metrics { grid-template-columns:1fr; }
     .tabs { gap:1px; }
-    .tab { min-width:44px; font-size:var(--fs-small); padding:5px 3px; }
+    .tab { min-width:44px; white-space:normal; line-height:1.25; font-size:var(--fs-small); padding:5px 3px; }
     .hdr { justify-content:center; }
   }
 `;
@@ -6980,8 +6980,8 @@ const STRESS_DEATH_SOONER_YEARS = 10;
 const LTC_ANNUAL_COST = 110000;                 //#C0654
 const LTC_YEARS = 3;
 
-// Ask Your Plan is a preview: it shows under `npm start`, never in a deployed build.
-const ASK_PREVIEW = process.env.NODE_ENV !== "production";
+// Typed Ask Your Plan questions use AI and are a preview: on under `npm start`, off in a deployed build. The starter questions are live.
+const ASK_TYPED = process.env.NODE_ENV !== "production";
 export const ASK_ENV = {
   simulate: (p, paths, seed, shocks) => runMC(p, p.endAge || 90, paths, seed, true, shocks),
   lifetimeTax: (p) => waterfallForActiveStrategy(p).summary?.lifetimeTaxSmart || 0,
@@ -7624,7 +7624,6 @@ function ScenariosTab({
     ["roth",        "Roth conversions"],
     ["withdrawals", "Withdrawal plan"],
     ["stress",      "Stress test"],
-    ...(ASK_PREVIEW ? [["ask", "Ask your plan"]] : []),
     ["buckets",     "Buckets"],
     ["income",      "Income"],
     ["realestate",  "Real estate"],
@@ -7743,7 +7742,6 @@ function ScenariosTab({
       )}
 
       {scenarioSubTab === "roth" && <RothLadder params={baseParams} onSaveConversionOverride={onSaveConversionOverride} onRemoveConversionOverride={onRemoveConversionOverride} onAssumptionChange={onAssumptionChange} />}
-      {ASK_PREVIEW && scenarioSubTab === "ask" && <AskPlan params={baseParams} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions?.geminiApiKey }} />}
       {scenarioSubTab === "buckets"    && <BucketsTab params={baseParams} onAssumptionChange={onAssumptionChange} />}
       {scenarioSubTab === "income"     && (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -13311,6 +13309,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
     ["networth", "Net Worth"],
     ["montecarlo", "Forecast"],
     ["scenarios", "Analysis"],
+    ["ask", "Ask Your Plan"],
     ["actionplan", "Action Plan"],
     ["assumptions", "Plan inputs"],
   ];
@@ -14433,6 +14432,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 {activeTab === "networth" && (
                   <CompareCard plan={assumptions} onChange={(v) => updateAssumption("peers", v)} locked={reportLocked} canOpen={!!mc} onOpenReport={() => setShowReport(true)} />
                 )}
+                {activeTab === "ask" && <AskPlan typed={ASK_TYPED} params={params} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions.geminiApiKey }} />}
                 {activeTab === "actionplan" && (
                   <ActionPlanTab
                     params={params}

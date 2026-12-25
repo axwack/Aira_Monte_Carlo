@@ -4,14 +4,14 @@ import fs from "fs";
 import path from "path";
 import { ASK_ENV } from "./App";
 import AskPlan, { FREE_ANSWERS } from "./ask/AskPlan.jsx";
-import { CANNOT, TOOLS, aboutTheSame, applyChanges, checkExplanation, checkRequest, choosePrompt, declined, runRequest } from "./ask/askPlan.js";
+import { CANNOT, TOOLS, aboutTheSame, applyChanges, checkExplanation, checkRequest, choosePrompt, declined, listAssumptions, runRequest } from "./ask/askPlan.js";
 import { QUESTIONS, TEST_PLAN, samePick } from "./ask/questions.js";
 
 const env = { ...ASK_ENV, simulate: (p, n, seed, s) => ASK_ENV.simulate(p, process.env.WRITE_ASK_ANSWERS ? n : 60, seed, s) };
-const RUNS = ["change_plan", "highest_spending", "earliest_retirement", "stress_test", "current_plan"];
+const RUNS = ["change_plan", "highest_spending", "earliest_retirement", "stress_test", "biggest_risk", "list_assumptions", "current_plan"];
 
-test("all 25 questions: every run completes, says something whole, and passes its own figure check", async () => {
-  expect(QUESTIONS).toHaveLength(25);
+test("all 27 questions: every run completes, says something whole, and passes its own figure check", async () => {
+  expect(QUESTIONS).toHaveLength(27);
   const out = [];
   for (const [i, { q, after, want }] of QUESTIONS.entries()) {
     expect([q, TOOLS.some((t) => t.name === want.name)]).toEqual([q, true]);
@@ -93,6 +93,27 @@ test("searches settle at full strength when the quick look is pessimistic", asyn
   expect(spend.say).toMatch(/\$75,000 a year/);
 });
 
+test("what could break my plan: worst test first, and no alarm when nothing moves", async () => {
+  const rateOf = (p, shocks) => (shocks ? 0.9 : p.carveouts?.length ? 0.6 : p.endAge === 100 ? 0.8 : 0.95);
+  const lasted = (r) => Array.from({ length: 1000 }, (_, i) => i < r * 1000);
+  const fake = (f) => ({ ...env, simulate: (p, n, seed, shocks) => ({ rate: f(p, shocks), lastedByPath: lasted(f(p, shocks)), term: { p50: 1 } }) });
+  const r = await runRequest("biggest_risk", {}, TEST_PLAN, fake(rateOf));
+  expect(r.rows.map(([l]) => l)).toEqual(["Your Plan Today", "Long-Term Care", "Live To 100", "Market Crash"]);
+  expect(r.say).toMatch(/^Long-term care does the most damage.*60\.0%.*95\.0%/);
+  expect(r.say).not.toMatch(/In every test/);
+  expect((await runRequest("biggest_risk", {}, TEST_PLAN, fake(() => 0.95))).say).toMatch(/None of these 3 tests.*In every test/);
+  expect((await runRequest("biggest_risk", {}, { ...TEST_PLAN, endAge: 100 }, fake(rateOf))).rows.map(([l]) => l)).not.toContain("Live To 100");
+});
+
+test("what are you assuming: blanks are flagged, never shown as zero", () => {
+  const value = (p, label) => listAssumptions(p).rows.find(([l]) => l === label)?.[1];
+  expect(listAssumptions({ ...TEST_PLAN, spouse: { enabled: true, ssb: 12_000, ssAge: 67 } }).say).toMatch(/None of these key figures is blank/);
+  const gaps = { ...TEST_PLAN, ssb: 0, stateOfResidence: "", spouse: { enabled: true, ssb: 0, ssAge: 67 } };
+  for (const l of ["Your Social Security", "Spouse's Social Security", "Home State"]) expect([l, value(gaps, l)]).toEqual([l, null]);
+  expect(listAssumptions(gaps).say).toMatch(/^3 things are blank: your Social Security, spouse's Social Security, home state\./);
+  expect(value({ ...TEST_PLAN, filingStatus: "single" }, "Spouse's Details")).toBeUndefined();
+});
+
 test("declined questions get their own reply, and unknown topics the general one", () => {
   expect(declined("roth_conversion")).toMatch(/Tax Room/);
   expect(declined("investment_pick")).toMatch(/doesn't recommend investments/);
@@ -121,24 +142,50 @@ test("scoring needs the exact run", () => {
   expect(samePick({ name: "change_plan", args: { yearlySpending: 59_400 } }, { name: "change_plan", args: { yearlySpending: 59_400, spendingChangePercent: -10 } })).toBe(false);
 });
 
+const quick = { ...env, simulate: () => ({ rate: 0.9, lastedByPath: [], term: { p50: 500_000 } }), lifetimeTax: () => 1000 };
+
 test("the screen: a starter runs without a key, counts once, can be returned, and stops at the limit", async () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   localStorage.clear();
-  const quick = { ...env, simulate: () => ({ rate: 0.9, lastedByPath: [], term: { p50: 500_000 } }), lifetimeTax: () => 1000 };
   const host = document.createElement("div"), root = createRoot(host);
   const press = async (label) => act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent === label).click(); await new Promise((r) => setTimeout(r, 150)); });
-  await act(async () => root.render(<AskPlan params={TEST_PLAN} env={quick} aiKey={{}} />));
+  await act(async () => root.render(<AskPlan typed params={TEST_PLAN} env={quick} aiKey={{}} />));
   await press("What if the market crashes right when I retire?");
   expect(host.textContent).toContain("Stocks fall 40%");
   expect(host.textContent).toContain(`${FREE_ANSWERS - 1} Of ${FREE_ANSWERS} Free Answers Left`);
   await press("This Looks Wrong");
   expect(host.textContent).toContain(`${FREE_ANSWERS} Of ${FREE_ANSWERS} Free Answers Left`);
+  await press("What are you assuming about me?");
+  expect(host.textContent).toContain("Not Entered");
+  expect(host.textContent).toContain(`${FREE_ANSWERS} Of ${FREE_ANSWERS} Free Answers Left`);   // listing inputs is not a run
   await act(async () => root.unmount());
   localStorage.setItem("aira_ask_preview_v1", JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: FREE_ANSWERS }));
   const root2 = createRoot(host);
-  await act(async () => root2.render(<AskPlan params={TEST_PLAN} env={quick} aiKey={{}} />));
+  await act(async () => root2.render(<AskPlan typed params={TEST_PLAN} env={quick} aiKey={{}} />));
   expect(host.textContent).toContain("Ask Your Plan Pass");
   expect(host.querySelector("input")).toBeNull();
   await act(async () => root2.unmount());
   expect(CANNOT).toMatch(/won't guess/);
 });
+
+test("live version: starters only, no AI even with a saved key, and old answers are marked when the plan changes", async () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const fetchSpy = jest.fn(); const realFetch = global.fetch; global.fetch = fetchSpy;
+  localStorage.setItem("aira_ask_preview_v1", JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: 99 }));
+  const host = document.createElement("div"), root = createRoot(host);
+  const show = (p) => act(async () => root.render(<AskPlan params={p} env={quick} aiKey={{ geminiApiKey: "x" }} />));
+  const press = (q) => act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent.includes(q)).click(); await new Promise((r) => setTimeout(r, 150)); });
+  await show(TEST_PLAN);
+  expect(host.querySelector("input")).toBeNull();
+  expect(host.textContent).not.toMatch(/Gemini|Free Answers|Pass|\bAI\b/);
+  await press("What if the market crashes"); await press("What if the market crashes");
+  const answers = () => [...host.querySelectorAll("article")].filter((a) => a.textContent.includes("What if the market crashes"));
+  expect(answers()).toHaveLength(1);
+  answers()[0].querySelectorAll("tr").forEach((tr) => expect(tr.children).toHaveLength(3));   // a full grid, no merged cells
+  expect(answers()[0].textContent).not.toMatch(/have changed/);
+  await show({ ...TEST_PLAN, sp: 99_000 });
+  expect(answers()[0].textContent).toMatch(/have changed since this answer/);
+  expect(fetchSpy).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+  global.fetch = realFetch; localStorage.removeItem("aira_ask_preview_v1");
+}, 20_000);
