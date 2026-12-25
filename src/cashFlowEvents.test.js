@@ -350,13 +350,18 @@ describe("inflows BEFORE retirement are deposited during accumulation", () => {
     expect(with_.rate).toBeGreaterThanOrEqual(base.rate);
   });
 
-  test("an outflow before retirement is still ignored (paid from wages, not the portfolio)", () => {
+  test("an outflow before retirement comes out of savings (owner ruling, 2026-12-24)", () => {
+    // This used to assert the outflow was ignored — "paid from wages". The owner
+    // reversed that on 2026-12-24: a pre-retirement cost is a withdrawal from
+    // savings in the year it falls (src/preRetirementCosts.js; request #45).
+    // 50k leaves cash in year +5, money that would otherwise have grown at the
+    // cash rate (3%) for the remaining 4 accumulation years.
     const base  = accumulateToRetirement(P);
     const with_ = accumulateToRetirement({
       ...P,
       cashFlowEvents: [{ id: "x", label: "Wedding", year: inheritYr, amount: 50_000, inflate: false }],
     });
-    expect(with_.total).toBeCloseTo(base.total, 6);
+    expect(base.total - with_.total).toBeCloseTo(50_000 * 1.03 ** 4, 0);
   });
 });
 

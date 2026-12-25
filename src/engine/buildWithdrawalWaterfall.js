@@ -53,6 +53,7 @@ import { scheduleSpendForYear } from "./expenseImport.js";
 import { expectedReturn } from "./expectedReturn.js";
 import { resolveGlidepathSwitchAge } from "./glidepath.js";
 import { taxableYieldSplit } from "./taxableYield.js";
+import { preRetirementCost, drawFromSavings } from "../preRetirementCosts.js";
 
 const BASE_YEAR = new Date().getFullYear();
 
@@ -250,6 +251,8 @@ export function accumulateToRetirement(params = {}) {
   let taxableBasis0 = taxable0 * (Math.max(0, Math.min(100, taxableBasisPct)) / 100);
 
   const accYrs = Math.max(0, (retireAge ?? 0) - (currentAge ?? 0));
+  // Same draw order runMC uses for a pre-retirement cost (owner ruling, 2026-12-24).
+  const accDrawOrder = resolveDrawOrder(params.orderingMode, params.withdrawalOrder);
   for (let y = 0; y < accYrs; y++) {
     const gr = flatPreRetGr ?? grFor((currentAge ?? 0) + y);
     // When the flat rate is set it replaces the cash rate too: runMC applies
@@ -280,10 +283,7 @@ export function accumulateToRetirement(params = {}) {
     // One-off inflows landing this pre-retirement year get deposited into
     // their bucket, like contributions (they don't earn a return in the year
     // they arrive). The retirement loop starts at BASE_YEAR + accYrs, so an
-    // event fires in exactly one of the two phases, never both. Outflow
-    // events stay retirement-only: pre-retirement spending is presumed paid
-    // from wages, which this engine doesn't model (nor pre-retirement taxes,
-    // so a taxable inflow arrives gross here).
+    // event fires in exactly one of the two phases, never both.
     const ev = computeCashFlowEvents(cashFlowEvents, BASE_YEAR + y, inf, BASE_YEAR);
     if (ev.inflow > 0) {
       pretax0  += ev.byBucket.pretax || 0;
@@ -293,6 +293,26 @@ export function accumulateToRetirement(params = {}) {
       taxable0 += taxableIn;
       // Already-taxed (or stepped-up) money arrives as basis.
       taxableBasis0 += taxableIn;
+    }
+    // A planned one-off cost before retirement is a withdrawal from savings,
+    // taken in the year it falls, after that year's growth and contributions
+    // (owner ruling, 2026-12-24). Same two helpers runMC uses, so the forecast
+    // and this engine cannot drift. `hsa0` is separate here and is never
+    // spent: cash only is passed, and the buckets stop at 0. Pre-retirement
+    // tax and early-withdrawal penalties are not modelled, so a taxable
+    // inflow above arrives gross.
+    const cost = preRetirementCost(cashFlowEvents, BASE_YEAR + y, inf, BASE_YEAR);
+    if (cost > 0) {
+      const after = drawFromSavings(
+        { pretax: pretax0, roth: roth0, taxable: taxable0, cash: cash0, taxableBasis: taxableBasis0 },
+        cost,
+        accDrawOrder
+      );
+      pretax0 = after.pretax;
+      roth0 = after.roth;
+      taxable0 = after.taxable;
+      cash0 = after.cash;
+      taxableBasis0 = after.taxableBasis;
     }
   }
 

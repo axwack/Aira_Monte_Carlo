@@ -76,3 +76,62 @@ describe("accumulateToRetirement honors preRetireReturn", () => {
     expect(r.total).toBe(1_110_000);
   });
 });
+
+/**
+ * A planned one-off cost BEFORE retirement comes out of savings in the year it
+ * falls, after that year's growth and contributions (owner ruling, 2026-12-24).
+ * runMC already does this (src/App.jsx uses src/preRetirementCosts.js); before
+ * these tests the Withdrawal Plan tab ignored the costs while the forecast
+ * counted them.
+ *
+ * The cost is quoted in today's dollars and rises with inflation until it is
+ * paid, so most tests pin inf: 0 to keep the arithmetic exact and one test
+ * checks the inflation step separately.
+ */
+describe("accumulateToRetirement applies planned one-off costs before retirement", () => {
+  const Y = new Date().getFullYear();
+  const costEvent = (amount, extra = {}) => [{ id: "c", label: "Wedding", year: Y + 3, amount, direction: "out", ...extra }];
+  const flat = (extra = {}) => accumulateToRetirement({ ...P, preRetireReturn: 0, inf: 0, ...extra });
+  const base = () => flat();
+
+  test("the portfolio at retirement falls by the cost", () => {
+    expect(total(flat({ cashFlowEvents: costEvent(50_000) }))).toBeCloseTo(total(base()) - 50_000, 6);
+  });
+
+  test("paidFrom: 'pay' leaves the portfolio untouched", () => {
+    expect(flat({ cashFlowEvents: costEvent(50_000, { paidFrom: "pay" }) })).toEqual(base());
+  });
+
+  test("the draw follows the plan order and never goes below zero", () => {
+    // Default order cash → taxable → pretax → roth. 120k takes all of cash (100k)
+    // and 20k of taxable; pretax and roth are untouched, and the taxable basis
+    // keeps its gain share (105k × 130/150 = 91k).
+    const r = flat({ cashFlowEvents: costEvent(120_000) });
+    expect(r.cash0).toBe(0);
+    expect(r.taxable0).toBe(130_000);
+    expect(r.pretax0).toBe(800_000);
+    expect(r.roth0).toBe(50_000);
+    expect(r.taxableBasis0).toBeCloseTo(105_000 * 130_000 / 150_000, 6);
+  });
+
+  test("a cost larger than savings leaves only the HSA, and never spends it", () => {
+    const withHsa = { ...P, preRetireReturn: 0, inf: 0, accounts: [...P.accounts, { id: "h", category: "hsa", name: "HSA", balance: 20_000 }] };
+    const r = accumulateToRetirement({ ...withHsa, cashFlowEvents: costEvent(50_000_000) });
+    expect(r.total).toBe(20_000);      // HSA only — hsa0 is folded into cash0 at the boundary
+    expect(r.cash0).toBe(20_000);
+    expect(r.pretax0).toBe(0);
+    expect(r.taxable0).toBe(0);
+    expect(r.roth0).toBe(0);
+  });
+
+  test("a cost quoted in today's dollars rises with inflation until the year it is paid", () => {
+    // 100k at age Y+3 with 2.5% inflation costs 100k × 1.025³ = 107,689.
+    const r = accumulateToRetirement({ ...P, preRetireReturn: 0, inf: 2.5, cashFlowEvents: costEvent(100_000) });
+    expect(total(base()) - total(r)).toBeCloseTo(100_000 * 1.025 ** 3, 6);
+  });
+
+  test("a cost in a past year does nothing", () => {
+    const past = [{ id: "c", year: Y - 10, amount: 50_000, direction: "out" }];
+    expect(flat({ cashFlowEvents: past })).toEqual(base());
+  });
+});
