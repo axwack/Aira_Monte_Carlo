@@ -2,6 +2,10 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## Server update, December 24, 2026
+
+- CHANGED: Live Updates and Help chat use Gemini Flash-Lite, ahead of Google's January 1 price rise. Same key, same credits.
+
 ## 1.3.7 — Milestones Zooms To Retirement
 
 - CHANGED: Milestones on the forecast chart now zooms in, from your first checkpoint (or today) to five years after you retire. It starts off, so the chart opens on your whole retirement.
