@@ -18,11 +18,11 @@ test("robots.txt allows crawling and points at the sitemap", () => {
   expect(r).toMatch(/Sitemap:\s*https:\/\/aira\.tiredtoretire\.com\/sitemap\.xml/);
 });
 
-test("sitemap.xml lists the five public pages and parses as XML", () => {
+test("sitemap.xml lists the six public pages and parses as XML", () => {
   const x = pub("sitemap.xml");
   const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   expect(locs.map((u) => u.replace("https://aira.tiredtoretire.com", "")))
-    .toEqual(["/", "/compare", "/pricing", "/methodology", "/verification"]);
+    .toEqual(["/", "/compare", "/pricing", "/methodology", "/verification", "/contribute"]);
   expect(x.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   expect(x.trim().endsWith("</urlset>")).toBe(true);
 });
