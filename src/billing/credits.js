@@ -46,14 +46,10 @@ export const FREE_STARTER_CREDITS = 5_000;
 // 1 AiRA credit = 1,000 raw Gemini tokens (must match analyze.js RAW_TOKENS_PER_CREDIT)
 export const RAW_TOKENS_PER_CREDIT = 1_000;
 
-// ─── Report unlock (flat-fee, 24h window) ──────────────────────────────────
-// Keep in sync with functions/api/report-unlock.js DEFAULT_REPORT_COST_CREDITS.
-// Economics: a Starter Pack is 5,000 credits for $5 ($1 ≈ 1,000 credits). The
-// printable report is 100% client-computed (no AI/token cost), so it's priced
-// as a meaningful-but-small flat slice of a pack — 250 credits (~$0.25, 5% of
-// a Starter Pack) so one $5 pack buys ~20 report unlocks.
-export const REPORT_COST_CREDITS = 250;
-
+// ─── Report unlock ─────────────────────────────────────────────────────────
+// The report is a one-time $9 purchase; credits never open it (owner ruling,
+// 2026-12-25). There is therefore no REPORT_COST_CREDITS constant and no
+// credit-spend route left in this file.
 const REPORT_UNLOCK_KEY = "aira_report_unlock";
 
 // ─── JWT management ─────────────────────────────────────────────────────────
@@ -268,13 +264,9 @@ export const REPORT_PRICE_USD = 9.00;
  * currency that means something else — and forced a buyer who only wants the
  * report to first understand credits, buy a pack, and spend a slice of it.
  *
- * Grants a permanent unlock (see report-unlock.js), not the 24-hour window a
- * credit spend buys. Nobody expects a document they paid for to stop opening
- * tomorrow.
- *
- * The 250-credit path (`unlockReport`) stays around for existing credit
- * holders — removing it would break people mid-balance — but this is the
- * one to lead with.
+ * Grants a permanent unlock (see report-unlock.js): there is no time limit on a
+ * document you paid for. The 24-hour credit-spend route was removed on
+ * 2026-12-25 (owner ruling) — credits never open the report now.
  */
 export async function purchaseReport() {
   track("report_checkout_start");
@@ -328,51 +320,6 @@ async function checkoutProduct(packId) {
 }
 
 // ─── Report unlock ──────────────────────────────────────────────────────────
-
-/**
- * Unlock the printable CFP report for 24 hours by POSTing to
- * /api/report-unlock with the stored JWT (same fetch shape as
- * purchaseCreditPack's real-billing branch). On success, syncs the returned
- * balance and persists the unlock window in localStorage so isReportUnlocked()
- * can gate the report client-side without another round-trip.
- *
- * Soft gate by design: this is a client-side convenience gate — the
- * report's data is entirely client-computed, so nothing here is DRM. The
- * only thing the server actually enforces is the credit deduction itself
- * (and, in future, any AI-generated narrative added to the report). See the
- * gating comment in App.jsx for the full rationale.
- */
-export async function unlockReport() {
-  track("report_unlock");
-  const jwt = getStoredJWT();
-  if (!jwt) throw new Error("Not authenticated — please purchase AiRA credits to continue.");
-
-  const res = await fetch("/api/report-unlock", {
-    method:  "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
-    body:    JSON.stringify({}),
-  });
-
-  if (res.status === 401) {
-    clearStoredJWT(); // expired token
-    throw new Error("Session expired — please log in again.");
-  }
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const e = new Error(err.error || "Report unlock failed");
-    if (err.creditsRemaining != null) e.creditsRemaining = err.creditsRemaining;
-    throw e;
-  }
-
-  const result = await res.json();
-  if (result.creditsRemaining != null) syncCreditBalance(result.creditsRemaining);
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(REPORT_UNLOCK_KEY, JSON.stringify({ unlockedUntil: result.unlockedUntil }));
-    }
-  } catch {}
-  return result;
-}
 
 /**
  * Locally-cached unlock window. This is just an optimistic hint for first
