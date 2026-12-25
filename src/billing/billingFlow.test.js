@@ -156,6 +156,6 @@ test("admin grants reach a real customer by email, in any letter case", async ()
 
 test("an AI call is handed to waitUntil, so a closed tab still settles its credits", async () => {
   const waitUntil = jest.fn();
-  await analyze({ env: {}, waitUntil, request: post({ type: "helpchat", values: {} }) });
+  await analyze({ env: {}, waitUntil, request: post({ type: "chat", values: {} }) });
   expect(waitUntil).toHaveBeenCalledTimes(1);
 });

@@ -3,7 +3,9 @@
  * portfolio. Runs the real client call, then feeds what it posted to the real
  * Cloudflare Function and reads the prompt that would reach Gemini.
  */
-import { runAIActionPlan } from "./ai/ai-analysis.js";
+import {
+  analyzeRetirementHealth, generateNarrativeSummary, suggestWithdrawalOptimization, runAIActionPlan,
+} from "./ai/ai-analysis.js";
 import { computeInitialWR } from "./App";
 import { onRequestPost } from "../functions/api/analyze.js";
 
@@ -15,6 +17,9 @@ const plan = {
 const mc = { rate: 0.965, N: 1000, term: { p10: 1, p50: 2, p90: 3 } };
 const wr = computeInitialWR(plan).steadyWRpct;
 const calls = [
+  ["health", () => analyzeRetirementHealth, 1],
+  ["narrative", () => generateNarrativeSummary, 2],
+  ["withdrawal", () => suggestWithdrawalOptimization, 1],
   ["actionplan", () => runAIActionPlan, 1],
 ];
 const reply = (body) => ({ ok: true, status: 200, json: async () => body });
@@ -49,4 +54,10 @@ describe.each(calls)("%s", (type, fn, digits) => {
     });
     expect(global.fetch.mock.calls[0][1].body).toContain(expected);
   });
+});
+
+test("rules fallback does not flag a rate the header shows under 5%", async () => {
+  const flagged = async (p) => (await analyzeRetirementHealth(p, mc)).flags.some((f) => f.startsWith("Withdrawal rate"));
+  expect(await flagged(plan)).toBe(false);
+  expect(await flagged({ ...plan, sp: 300_000 })).toBe(true);
 });

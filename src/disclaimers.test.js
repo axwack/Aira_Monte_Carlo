@@ -86,12 +86,11 @@ describe("advice disclaimers are present", () => {
  */
 describe("AI analysis does not claim to be advice", () => {
   const CLIENT = fs.readFileSync(path.join(__dirname, "ai/ai-analysis.js"), "utf8");
-  const SHARED = fs.readFileSync(path.join(__dirname, "ai/aiRequests.js"), "utf8");
   const SERVER = fs.readFileSync(
     path.join(__dirname, "..", "functions/api/analyze.js"), "utf8");
 
   const personaOf = (src) => {
-    const m = src.match(/^export const AIRA_PERSONA = ".*";$/m);
+    const m = src.match(/^const AIRA_PERSONA = ".*";$/m);
     expect(m).not.toBeNull();
     return m[0];
   };
@@ -102,31 +101,28 @@ describe("AI analysis does not claim to be advice", () => {
     const codeOnly = (src) => src.split("\n")
       .filter((l) => !/^\s*(\*|\/\/|\/\*)/.test(l))
       .join("\n");
-    for (const src of [CLIENT, SERVER, SHARED]) {
+    for (const src of [CLIENT, SERVER]) {
       expect(codeOnly(src)).not.toMatch(/fiduciary/i);
     }
   });
 
   test("the persona disclaims advice and names the limits", () => {
-    const persona = personaOf(SHARED);
+    const persona = personaOf(CLIENT);
     expect(persona).toMatch(/NOT personalised financial, investment, tax, or legal advice/);
     expect(persona).toMatch(/never a recommendation to buy, sell, or hold/);
     expect(persona).toMatch(/licensed professional/);
   });
 
-  test("client and server share the one persona", () => {
-    for (const src of [CLIENT, SERVER]) {
-      expect(src).toMatch(/from "[./a-z]*aiRequests\.js"/);
-      expect(src).not.toMatch(/AIRA_PERSONA = /);
-    }
+  test("client and server personas stay byte-identical", () => {
+    expect(personaOf(CLIENT)).toBe(personaOf(SERVER));
   });
 
   test("generated output carries an inline notice wherever it renders", () => {
-    expect(CLIENT).toContain("export function AiOutputNotice()");
+    expect(CLIENT).toContain("function AiOutputNotice()");
     expect(CLIENT).toMatch(/AI-generated — not financial advice/);
     // Every block that renders model output must include it.
-    expect(SRC).toMatch(/\{card\.aiNote\}<\/div>\s*<AiOutputNotice \/>/);
-    expect(fs.readFileSync(path.join(__dirname, "forecast/PlanReview.jsx"), "utf8")).toContain("<AiOutputNotice />");
+    const rendered = (CLIENT.match(/<AiOutputNotice \/>/g) || []).length;
+    expect(rendered).toBeGreaterThanOrEqual(5);
   });
 
   test("the UI does not label model output as 'Advice'", () => {
