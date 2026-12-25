@@ -2,6 +2,10 @@
 
 Release notes for Aira. Newest first. Kept in GitHub only; not part of the deployed site.
 
+## Unreleased
+
+- FIXED: A planned one-off cost before you retire now lowers your forecast. It was ignored before. It comes out of savings in the year it happens, never your HSA. Choose My Pay if you will cover it from your paycheck.
+
 ## Server update, December 24, 2026
 
 - CHANGED: Live Updates and Help chat use Gemini Flash-Lite, ahead of Google's January 1 price rise. Same key, same credits.

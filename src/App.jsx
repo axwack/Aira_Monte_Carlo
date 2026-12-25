@@ -101,6 +101,7 @@ import { expectedFromCheckpoint, milestoneWindow, previousCheckpoint } from "./f
 import HelpPage from "./HelpPage";
 import ScenarioTrio from "./forecast/ScenarioTrio";
 import AskPlan from "./ask/AskPlan";
+import { preRetirementCost, drawFromSavings } from "./preRetirementCosts";
 import { runScenarios } from "./engine/scenarioRuns";
 import Outcome from "./Outcome";
 import { INCOME_LABELS } from "./engine/incomeLabels";
@@ -886,16 +887,20 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
   const preRetFlat = flatPreRetReturn(p);
   const seqOffset = seqToday ? accYrs : 0; //#C0175
   const failedRuns = [];
-  const accInflowByYear = [];
+  const accInflowByYear = [], accCostByYear = [];
+  const accDrawOrder = resolveDrawOrder(p.orderingMode, p.withdrawalOrder);
   for (let y = 0; y < accYrs; y++) {
     accInflowByYear.push(computeCashFlowEvents(p.cashFlowEvents, CURRENT_YEAR + y, p.inf ?? 2.5, CURRENT_YEAR));
+    accCostByYear.push(preRetirementCost(p.cashFlowEvents, CURRENT_YEAR + y, p.inf ?? 2.5, CURRENT_YEAR));
   }
 
   for (let i = 0; i < N; i++) {
     //#C0176
     let pretax = 0, roth = 0, taxable = 0, cash = 0;
+    let hsa = 0;   // the part of cash that is HSA money, which a pre-retirement cost never spends
     for (const acct of (p.accounts || [])) {
       const bal = acct.balance || 0;
+      if (acct.category === "hsa") hsa += bal;
       if (acct.category === "pretax") pretax += bal;
       else if (acct.category === "roth") roth += bal;
       else if (acct.category === "taxable") taxable += bal;
@@ -921,6 +926,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       roth     = Math.max(0, roth     * (1 + ret));
       taxable  = Math.max(0, taxable  * (1 + ret));
       cash     = Math.max(0, cash     * (1 + ret));
+      hsa      = Math.max(0, hsa      * (1 + ret)) + (p.hsaContrib || 0);
       //#C0182
       const jc = jobContributionsForYear(p, p.currentAge + y);
       pretax  += jc.pretax;
@@ -938,6 +944,9 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         const taxableIn = evAcc.byBucket.taxable || 0;
         taxable += taxableIn;
         taxableBasis += taxableIn;   //#C0186
+      }
+      if (accCostByYear[y] > 0) {
+        ({ pretax, roth, taxable, cash, taxableBasis } = drawFromSavings({ pretax, roth, taxable, cash, taxableBasis, hsa }, accCostByYear[y], accDrawOrder));
       }
       totalPort = pretax + roth + taxable + cash;
     }
@@ -1509,6 +1518,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
     //#C0287
     const evAccDet = computeCashFlowEvents(p.cashFlowEvents, CURRENT_YEAR + y, p.inf ?? 2.5, CURRENT_YEAR);
     if (evAccDet.inflow > 0) port += evAccDet.inflow;
+    port = Math.max(0, port - preRetirementCost(p.cashFlowEvents, CURRENT_YEAR + y, p.inf ?? 2.5, CURRENT_YEAR));
   }
 
   const portAtRetire = port;
@@ -4043,7 +4053,8 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
       const evIn = computeCashFlowEvents(
         hhProfile?.cashFlowEvents, CURRENT_YEAR + (age - currentAge), hhProfile?.inf ?? 2.5, CURRENT_YEAR,
       ).inflow;
-      p = Math.round(p * (1 + ret) + add + evIn);
+      const cost = preRetirementCost(hhProfile?.cashFlowEvents, CURRENT_YEAR + (age - currentAge), hhProfile?.inf ?? 2.5, CURRENT_YEAR);
+      p = Math.max(0, Math.round(p * (1 + ret) + add + evIn - cost));
     }
     return pts;
   }, [currentPort, currentAge, retireAge, contrib, preRetireEq, hhProfile]);
@@ -7968,7 +7979,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
   ]);
   const cfOutflowRows = cfOutflows.flatMap((ev) => [
     [cfWhen(ev, "One-off cost"), "−" + fmtDollar(Number(ev.amount) || 0)],
-    [`↳ ${ev.deferrable ? "discretionary" : "committed"}`, cfBasis(ev)],
+    [`↳ ${ev.deferrable ? "discretionary" : "committed"}${cfAgeAt(ev.year) < params.retireAge ? (ev.paidFrom === "pay" ? ", from pay" : ", from savings") : ""}`, cfBasis(ev)],
   ]);
 
   //#C0705
@@ -8472,6 +8483,7 @@ export function NetWorthTab({ p, mc, inf, real }) {
           //#C0733
           acc = acc * (1 + preReturnRate) + householdAnnualContribution(p, p.currentAge + y)
               + computeCashFlowEvents(p.cashFlowEvents, CURRENT_YEAR + y, p.inf ?? 2.5, CURRENT_YEAR).inflow;
+          acc = Math.max(0, acc - preRetirementCost(p.cashFlowEvents, CURRENT_YEAR + y, p.inf ?? 2.5, CURRENT_YEAR));
         }
         port = Number.isFinite(acc) ? Math.round(acc) : null;
       } else {
@@ -11781,6 +11793,7 @@ function ExpenseImport({ values, onChange }) {
 function ExpensesPanel({ values, onChange }) {
   const meta = values.spImportMeta || null;
   const usSp = values.sp || 0;
+  const retireYear = CURRENT_YEAR + (values.retireAge || 0) - (ageFromDob(values.dob) ?? values.currentAge ?? 0);
   const outOfCountrySp = values.spOutOfCountry != null ? values.spOutOfCountry : (values.spSpendOutofState || 0);
   const combinedSp = usSp + outOfCountrySp;
   return (
@@ -11901,6 +11914,15 @@ function ExpensesPanel({ values, onChange }) {
                 <input type="checkbox" checked={!!ev.deferrable} onChange={(e) => upd({ deferrable: e.target.checked })} />
                 I could delay this in a bad market <span style={{ color: "var(--text-faint)" }}>(guardrails may trim it)</span>
               </label>
+              {Number(ev.year) < retireYear && (
+                <label style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 4, fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
+                  Before you retire, paid from
+                  <select value={ev.paidFrom === "pay" ? "pay" : "savings"} onChange={(e) => upd({ paidFrom: e.target.value })} style={cell}>
+                    <option value="savings">My Savings</option>
+                    <option value="pay">My Pay</option>
+                  </select>
+                </label>
+              )}
             </div>
           );
         })}
@@ -11914,6 +11936,7 @@ function ExpensesPanel({ values, onChange }) {
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginTop: 8, lineHeight: 1.5 }}>
           Leave <strong style={{ color: "var(--text-muted)" }}>Every</strong> blank for a one-time cost. Set it to 7 for a car
           every seven years, and use <strong style={{ color: "var(--text-muted)" }}>Until</strong> to stop it (e.g. when you'd stop driving).
+          A cost before you retire comes out of your savings that year, never your HSA, unless you choose My Pay. Tax on that withdrawal is not included.
         </div>
       </ACard>
     </div>
