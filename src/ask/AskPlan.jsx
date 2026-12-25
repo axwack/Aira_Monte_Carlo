@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import { NavContext } from "../NavContext";
 import { SectionDisclaimer } from "../report/SectionDisclaimer.jsx";
 import { chooseRun, explainRun } from "../ai/ai-analysis.js";
-import { CANNOT, checkExplanation, checkRequest, runRequest } from "./askPlan.js";
+import { CANNOT, declined, checkExplanation, checkRequest, runRequest } from "./askPlan.js";
 
 export const FREE_ANSWERS = 5;
 const PASS = { price: "$29", answers: 500 };
@@ -54,7 +54,7 @@ export default function AskPlan({ params, env, aiKey }) {
         pick = await chooseRun(aiKey, question, params, turns);
       }
       if (pick.name === "ask_user") return add({ question, answer: String(pick.args?.question || "Could you say a bit more?").slice(0, 300) });
-      if (pick.name === "cannot_calculate") return add({ question, answer: CANNOT });
+      if (pick.name === "cannot_calculate") return add({ question, answer: declined(pick.args?.topic), taxRoom: pick.args?.topic === "roth_conversion" });
       const again = pick.name === "explain_last_answer" && [...turns].reverse().find((t) => t.result)?.result;
       const problem = !again && checkRequest(pick.name, pick.args, params);
       if (problem || (pick.name === "explain_last_answer" && !again)) return add({ question, answer: problem || CANNOT });
@@ -88,7 +88,7 @@ export default function AskPlan({ params, env, aiKey }) {
       <p style={{ ...body, margin: "6px 0 14px" }}>Ask a what-if question. AiRA runs your plan to answer it. Nothing in your plan changes.</p>
 
       <div role="log" aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        {turns.map((t) => <Turn key={t.id} turn={t} onWrong={() => wrong(t)} />)}
+        {turns.map((t) => <Turn key={t.id} turn={t} onWrong={() => wrong(t)} nav={nav} />)}
         {busy && <div role="status" style={small}>{busy}</div>}
         <div ref={end} />
       </div>
@@ -119,7 +119,7 @@ export default function AskPlan({ params, env, aiKey }) {
 
       <details style={{ ...small, margin: "14px 0" }}>
         <summary style={{ cursor: "pointer" }}>What Is Sent To Google Gemini</summary>
-        <p style={{ margin: "6px 0 0" }}>Your question, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age, stock share and inflation. Then the result AiRA calculated, so it can be explained. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
+        <p style={{ margin: "6px 0 0" }}>Your question and up to three recent ones with their runs, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age and stock share. Then the result AiRA calculated, so it can be explained. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
       </details>
       <SectionDisclaimer summary="Answers describe your own figures. They are not recommendations.">
         AiRA calculates every number. AI chooses which calculation to run and writes the explanation, and it can misread a question, so check what was run. Discuss any decision with a licensed financial, tax or legal professional.
@@ -128,12 +128,13 @@ export default function AskPlan({ params, env, aiKey }) {
   );
 }
 
-function Turn({ turn, onWrong }) {
+function Turn({ turn, onWrong, nav }) {
   const { result } = turn;
   return (
     <article>
       <p style={{ ...body, color: "var(--text-primary)", fontWeight: 700, margin: "0 0 6px" }}>{turn.question}</p>
       <p style={{ ...body, margin: "0 0 10px", whiteSpace: "pre-wrap" }}>{turn.answer}</p>
+      {turn.taxRoom && nav && <button type="button" style={link} onClick={() => nav("scenarios", "roth")}>Open Roth Conversions, Then Choose Tax Room</button>}
       {result && !turn.repeat && (
         <div style={{ border: "1px solid var(--divider)", borderRadius: 10, padding: "12px 14px" }}>
           <div style={small}>What AiRA Ran: {result.title}</div>

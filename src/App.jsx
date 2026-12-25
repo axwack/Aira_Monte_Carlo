@@ -1422,6 +1422,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
   const mwRate = 1 - failSurvivalSum / N;
   return {
     rate: nS / N,
+    lastedByPath: results.map(r => r.survived),
     bracketOverrideRate,
     rothReserveBrokenRate,
     medianExhaustAge,
