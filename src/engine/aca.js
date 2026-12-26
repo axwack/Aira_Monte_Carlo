@@ -27,13 +27,19 @@
  * of against a copy of the implementation.
  */
 
-/** 2025 HHS poverty guidelines — used for the 2026 coverage year. */
-export const FPL_BASE_YEAR = 2025;
-export const FPL_TABLE = {
-  contiguous: { first: 15_650, additional: 5_500 },
-  AK:         { first: 19_550, additional: 6_870 },
-  HI:         { first: 17_990, additional: 6_320 },
+/**
+ * HHS poverty guidelines by COVERAGE year. A plan year uses the table published
+ * the January before it (IRC §36B(d)(3)(B)), exactly as published: 2026 coverage
+ * uses the 2025 guidelines, 2027 coverage the 2026 ones. Add a year here when HHS
+ * publishes; years past the last one are estimated from it.
+ */
+export const FPL_TABLES = {
+  2026: { contiguous: { first: 15_650, additional: 5_500 }, AK: { first: 19_550, additional: 6_880 }, HI: { first: 17_990, additional: 6_330 } },
+  2027: { contiguous: { first: 15_960, additional: 5_680 }, AK: { first: 19_950, additional: 7_100 }, HI: { first: 18_360, additional: 6_530 } },
 };
+const FIRST_YEAR = 2026;
+const LAST_YEAR = 2027;
+const publishedYear = (year) => Math.min(LAST_YEAR, Math.max(FIRST_YEAR, Number(year) || FIRST_YEAR));
 
 /**
  * Applicable-percentage bands. Each entry is [fplLowerPct, fplUpperPct, pctAtLower,
@@ -50,7 +56,8 @@ export const ACA_BANDS_ENHANCED = [   // ARPA/IRA regime — no cliff
   [400, Infinity, 0.085, 0.085],
 ];
 
-export const ACA_BANDS_STATUTORY = [  // pre-ARPA shape — cliff above 400%
+// Statutory table, in force from 2026: no credit above 400%. IRS Rev. Proc. 2025-25 (2026) and 2026-26 (2027).
+const ACA_BANDS_2026 = [
   [0,   133, 0.0210, 0.0210],
   [133, 150, 0.0314, 0.0419],
   [150, 200, 0.0419, 0.0660],
@@ -58,25 +65,32 @@ export const ACA_BANDS_STATUTORY = [  // pre-ARPA shape — cliff above 400%
   [250, 300, 0.0844, 0.0996],
   [300, 400, 0.0996, 0.0996],
 ];
+const ACA_BANDS_2027 = [
+  [0,   133, 0.0215, 0.0215],
+  [133, 150, 0.0323, 0.0430],
+  [150, 200, 0.0430, 0.0678],
+  [200, 250, 0.0678, 0.0866],
+  [250, 300, 0.0866, 0.1022],
+  [300, 400, 0.1022, 0.1022],
+];
 
 /** Below this share of FPL, Medicaid generally applies and PTC is unavailable. */
 export const MEDICAID_FLOOR_PCT = 100;
 export const CLIFF_PCT = 400;
 
-/** Federal poverty level for a household. `state` only matters for AK and HI. */
-export function federalPovertyLevel(householdSize, state = null, year = FPL_BASE_YEAR, inflationPct = 2.5) {
+/** Poverty level that applies to coverage in `year`. `state` only matters for AK and HI. */
+export function federalPovertyLevel(householdSize, state = null, year = FIRST_YEAR, inflationPct = 2.5) {
   const size = Math.max(1, Math.floor(Number(householdSize) || 1));
   const key = state === "AK" ? "AK" : state === "HI" ? "HI" : "contiguous";
-  const { first, additional } = FPL_TABLE[key];
+  const { first, additional } = FPL_TABLES[publishedYear(year)][key];
   const base = first + additional * (size - 1);
-  // Indexed forward from the published year rather than hardcoding future tables.
-  const yrs = Math.max(0, (Number(year) || FPL_BASE_YEAR) - FPL_BASE_YEAR);
+  const yrs = Math.max(0, (Number(year) || FIRST_YEAR) - LAST_YEAR);
   return base * Math.pow(1 + (inflationPct || 0) / 100, yrs);
 }
 
 /** Applicable percentage at a given % of FPL, interpolated within its band. */
-export function applicablePercentage(fplPct, cliffReturns = true) {
-  const bands = cliffReturns ? ACA_BANDS_STATUTORY : ACA_BANDS_ENHANCED;
+export function applicablePercentage(fplPct, cliffReturns = true, year = FIRST_YEAR) {
+  const bands = !cliffReturns ? ACA_BANDS_ENHANCED : publishedYear(year) >= 2027 ? ACA_BANDS_2027 : ACA_BANDS_2026;
   if (cliffReturns && fplPct > CLIFF_PCT) return null;   // null = no credit at all
   for (const [lo, hi, pLo, pHi] of bands) {
     if (fplPct >= lo && fplPct <= hi) {
@@ -109,7 +123,7 @@ export function computeAcaSubsidy({
   householdSize = 1,
   state = null,
   benchmarkPremium = 0,
-  year = FPL_BASE_YEAR + 1,
+  year = FIRST_YEAR,
   cliffReturns = true,
   inflationPct = 2.5,
 } = {}) {
@@ -127,7 +141,7 @@ export function computeAcaSubsidy({
     return { ...base, reason: "below_medicaid_floor" };
   }
 
-  const pct = applicablePercentage(fplPct, cliffReturns);
+  const pct = applicablePercentage(fplPct, cliffReturns, year);
   if (pct === null) {
     return { ...base, reason: "over_cliff", overCliff: true };
   }
@@ -155,7 +169,7 @@ export function computeAcaSubsidy({
  * of capping. Returning Infinity there is intentional: inventing a ceiling the
  * law doesn't have would under-convert for no reason.
  */
-export function acaMagiCeiling({ householdSize = 1, state = null, year = FPL_BASE_YEAR + 1, cliffReturns = true, inflationPct = 2.5 } = {}) {
+export function acaMagiCeiling({ householdSize = 1, state = null, year = FIRST_YEAR, cliffReturns = true, inflationPct = 2.5 } = {}) {
   if (!cliffReturns) return Infinity;
   return federalPovertyLevel(householdSize, state, year, inflationPct) * (CLIFF_PCT / 100);
 }
