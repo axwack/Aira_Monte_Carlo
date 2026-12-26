@@ -31,7 +31,7 @@ export function computeInitialWR(p) {
   const ssAtRetire = computeHouseholdSS(p, retireAge) / toToday;
   const rentalAtRetire = ((p.ab > 0 ? p.ab : 0) + (p.propIncome || 0)) / toToday;
   const retireCalYear = CURRENT_YEAR + (retireAge - currentAge);
-  const otherIncAtRetire = computeOtherIncome(p.otherIncomes, retireCalYear).total / toToday;
+  const otherIncAtRetire = computeOtherIncome(p.otherIncomes, retireCalYear, p).total / toToday;
   const housingType = p.housingType || "own";
   let housingAtRetire = 0;
   if (housingType === "own" && p.mortBalance > 0) {

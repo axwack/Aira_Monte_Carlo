@@ -7,6 +7,7 @@
  * (buildWithdrawalWaterfall.js), so housing costs, carveouts, and other
  * income are computed identically everywhere they affect a year's "need".
  */
+import { firstDeathYear, firstToDie } from "./ages.js";
 
 /**
  * Amortization schedule for a mortgage, given today's balance/rate/term.
@@ -91,6 +92,12 @@ export function mortgageAnnualPayments(ms) {
   return m;
 }
 
+/** The fraction of an income its survivor keeps. Unset, or not 0 to 100 in an imported file, counts as all of it. */
+export function survivorShare(inc) {
+  const pct = parseFloat(inc.survivorPct);
+  return pct >= 0 && pct <= 100 ? pct / 100 : 1;
+}
+
 /**
  * Sums a profile's "other income" streams (e.g. pensions, part-time work,
  * royalties) active in a given calendar year, applying each stream's own
@@ -100,11 +107,16 @@ export function mortgageAnnualPayments(ms) {
  *   - "fixed" → a flat dollar COLA each year: amount = annual + growthAmount × years
  *     (matches many pensions that raise by a set $ amount, not a %).
  *   - anything else (default "pct") → compounding: annual × (1 + growthRate%)^years.
+ *
+ * From the year the stream's owner dies, it pays inc.survivorPct of the amount
+ * (unset = 100%). Same year rule as survivor Social Security in buildRothExplorer.js.
+ * @param {object} p the plan; every caller must pass it or the death is ignored
  * @returns {{ total: number, totalTaxable: number }}
  */
-export function computeOtherIncome(otherIncomes, calYear) {
+export function computeOtherIncome(otherIncomes, calYear, p) {
   let total = 0, totalTaxable = 0;
   if (!otherIncomes?.length) return { total, totalTaxable };
+  const deathYear = firstDeathYear(p);
   for (const inc of otherIncomes) {
     const start = inc.startYear || 2026;
     const end = inc.endYear || Infinity;
@@ -113,9 +125,11 @@ export function computeOtherIncome(otherIncomes, calYear) {
       const cap = inc.growthCapYears ?? Infinity;
       const years = Math.min(yearsElapsed, cap);
       const base = inc.annual || 0;
-      const amt = inc.growthMode === "fixed"
+      const fullAmt = inc.growthMode === "fixed"
         ? Math.max(0, base + (inc.growthAmount || 0) * years)          // flat $/yr increase
         : base * Math.pow(1 + (inc.growthRate || 0) / 100, years);     // compounding %
+      const ownerDied = calYear >= deathYear && (inc.owner || "primary") === firstToDie(p);
+      const amt = ownerDied ? fullAmt * survivorShare(inc) : fullAmt;
       total += amt;
       if (inc.taxable) totalTaxable += amt;
     }
