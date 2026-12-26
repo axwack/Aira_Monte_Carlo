@@ -6,12 +6,6 @@ import { chooseRun, explainRun } from "../ai/ai-analysis.js";
 import { PROVIDERS, providerOf } from "../ai/providers.js";
 import { CANNOT, declined, checkExplanation, checkRequest, runRequest } from "./askPlan.js";
 
-export const FREE_ANSWERS = 5;
-const PASS = { price: "$29", answers: 500 };
-const COUNT_KEY = "aira_ask_preview_v1";
-const month = () => new Date().toISOString().slice(0, 7);
-const readUsed = () => { try { const c = JSON.parse(localStorage.getItem(COUNT_KEY)); return c?.month === month() ? c.used : 0; } catch { return 0; } };
-
 // Starters name their run, so they work without a key and never depend on the AI reading them right.
 const STARTERS = [
   { q: "What is the earliest I could retire?", name: "earliest_retirement", args: {} },
@@ -64,31 +58,26 @@ const CSS = `
 let kept = [];
 
 /** Ask Your Plan. AI picks the run, AiRA calculates, AI explains. The plan itself never changes. */
-/** `typed` turns on the typed box, the AI, the free-answer count and the pass. Without it, only the starters show and nothing leaves the browser. */
+/** `typed` lets people with their own AI key type questions, and AI words the answers. Without it, only the starters show and nothing leaves the browser. */
 export default function AskPlan({ params, env, aiKey, typed = false }) {
   const nav = useContext(NavContext);
   const [turns, setTurns] = useState(kept);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
-  const [used, setUsed] = useState(readUsed);
-  const [told, setTold] = useState(false);
   const end = useRef(null);
   const alive = useRef(true);
   const hasKey = typed && !!aiKey?.geminiApiKey?.trim();
-  const left = typed ? Math.max(0, FREE_ANSWERS - used) : FREE_ANSWERS;
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { kept = turns; if (turns.length) end.current?.scrollIntoView?.({ block: "nearest" }); }, [turns]);
 
-  const count = (n) => { if (!typed) return; const next = Math.max(0, readUsed() + n); localStorage.setItem(COUNT_KEY, JSON.stringify({ month: month(), used: next })); setUsed(next); };
-  const add = (turn) => { kept = [...(typed ? kept : kept.filter((t) => t.question !== turn.question)), { id: `${Date.now()}-${kept.length}`, plan: params, ...turn }]; if (alive.current) setTurns(kept); };
+  const add = (turn) => { kept = [...(hasKey ? kept : kept.filter((t) => t.question !== turn.question)), { id: `${Date.now()}-${kept.length}`, plan: params, ...turn }]; if (alive.current) setTurns(kept); };
 
   const ask = async (question, preset) => {
-    if (!question || busy || left === 0) return;
+    if (!question || busy) return;
     setQ("");
     try {
       let pick = preset;
       if (!pick) {
-        if (!hasKey) return add({ question, answer: "This preview needs your own AI key (Google Gemini, OpenRouter or DeepSeek) to read a typed question. Add it in Plan Inputs, Settings, under AI Assistant, or try one of the questions below." });
         setBusy("Reading your question…");
         pick = await chooseRun(aiKey, question, params, turns);
       }
@@ -105,17 +94,10 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
         words = checkExplanation(await explainRun(aiKey, question, result).catch(() => ""), result.facts);
       }
       add({ question, answer: words || result.say, byAi: !!words, result, repeat: !!again });
-      if (!again && result.counted) count(1);
     } catch (e) {
       console.error("[ask]", e);
-      add({ question, answer: `That didn't work, and it wasn't counted. ${e.message || ""}` });
+      add({ question, answer: `That didn't work. ${e.message || ""}` });
     } finally { if (alive.current) setBusy(""); }
-  };
-
-  const wrong = (turn) => {
-    kept = kept.map((t) => (t.id === turn.id ? { ...t, reported: true } : t));
-    setTurns(kept);
-    if (turn.result.counted) count(-1);
   };
 
   return (
@@ -123,53 +105,40 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
       <style>{CSS}</style>
       <div className="ask-head">
         <h3 id="ask-title">Ask Your Plan</h3>
-        {typed && <span className="ask-note">{left} Of {FREE_ANSWERS} Free Answers Left This Month</span>}
       </div>
-      <p style={{ marginTop: 6 }}>{typed ? "Ask a what-if question." : "Pick a question."} AiRA runs your plan to answer it. Nothing in your plan changes.</p>
+      <p style={{ marginTop: 6 }}>{hasKey ? "Ask a what-if question." : "Pick a question."} AiRA runs your plan to answer it. Nothing in your plan changes.</p>
 
       <div role="log" aria-live="polite">
-        {turns.map((t, i) => <Turn key={t.id} turn={t} open={i === turns.length - 1} stale={t.plan !== params} onWrong={typed ? () => wrong(t) : null} nav={nav} />)}
+        {turns.map((t, i) => <Turn key={t.id} turn={t} open={i === turns.length - 1} stale={t.plan !== params} showSource={hasKey} nav={nav} />)}
         {busy && <p role="status" className="ask-note" style={{ padding: "14px 0" }}>{busy}</p>}
         <div ref={end} />
       </div>
 
-      {left > 0 ? (
-        <>
-          {(turns.length === 0 || !hasKey) && (
-            <ul className="ask-list" aria-label="Questions to try" style={{ marginTop: turns.length ? 0 : 20 }}>
-              {STARTERS.map((s) => (
-                <li key={s.q}>
-                  <button type="button" className="ask-q" disabled={!!busy} onClick={() => ask(s.q, s)}>
-                    {s.q}
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {typed && <form className="ask-form" onSubmit={(e) => { e.preventDefault(); ask(q.trim()); }}>
-            <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?" />
-            <button type="submit" className="mbtn on" disabled={!!busy || !q.trim()}>Ask</button>
-          </form>}
-          {typed && !hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>Add An AI Key (Settings, AI Assistant) To Type Your Own Questions</button>}
-        </>
-      ) : (
-        <section className="ask-turn" aria-label="Ask Your Plan Pass">
-          <h4>You've Used Your {FREE_ANSWERS} Free Answers This Month</h4>
-          <p style={{ margin: "6px 0 14px" }}>The Ask Your Plan Pass will be {PASS.price} once for 12 months and {PASS.answers} answers. It won't renew on its own.</p>
-          {told ? <span role="status">Thanks. In this preview, nothing was sent.</span>
-            : <button type="button" className="mbtn on" onClick={() => setTold(true)}>Tell Me When It's Available</button>}
-          <div><button type="button" className="ask-link" onClick={() => { localStorage.removeItem(COUNT_KEY); setUsed(0); setTold(false); }}>Preview Only: Reset My Count</button></div>
-        </section>
+      {(turns.length === 0 || !hasKey) && (
+        <ul className="ask-list" aria-label="Questions to try" style={{ marginTop: turns.length ? 0 : 20 }}>
+          {STARTERS.map((s) => (
+            <li key={s.q}>
+              <button type="button" className="ask-q" disabled={!!busy} onClick={() => ask(s.q, s)}>
+                {s.q}
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
+      {hasKey && <form className="ask-form" onSubmit={(e) => { e.preventDefault(); ask(q.trim()); }}>
+        <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?" />
+        <button type="submit" className="mbtn on" disabled={!!busy || !q.trim()}>Ask</button>
+      </form>}
+      {typed && !hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>To Type Your Own Questions, Add An AI Key (Settings, AI Assistant)</button>}
 
-      {typed && <details className="ask-note" style={{ marginTop: 18 }}>
+      {hasKey && <details className="ask-note" style={{ marginTop: 18 }}>
         <summary>What Is Sent To {PROVIDERS[providerOf(aiKey?.geminiApiKey)]?.name || "Your AI Provider"}</summary>
         <p style={{ marginTop: 6 }}>Your question and up to three recent ones with their runs, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age and stock share. Then the result AiRA calculated, so it can be explained. The list of what AiRA is using about you stays in your browser. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
         <p style={{ marginTop: 6 }}>Your key pays for each question, and the company it belongs to may keep what it receives under its own privacy policy. OpenRouter also passes questions on to the companies that run its models.</p>
       </details>}
       <div style={{ marginTop: 18 }}><SectionDisclaimer summary="Answers describe your own figures. They are not recommendations.">
-        AiRA calculates every number.{typed && " AI chooses which calculation to run and writes the explanation, and it can misread a question, so check what was run."} Discuss any decision with a licensed financial, tax or legal professional.
+        AiRA calculates every number.{hasKey && " AI chooses which calculation to run and writes the explanation, and it can misread a question, so check what was run."} Discuss any decision with a licensed financial, tax or legal professional.
       </SectionDisclaimer></div>
     </section>
   );
@@ -193,7 +162,7 @@ function tableOf({ rows, rates, local }) {
 }
 
 /** The newest turn is open and earlier ones collapse. The shared `name` lets only one be open at a time. */
-function Turn({ turn, open, stale, onWrong, nav }) {
+function Turn({ turn, open, stale, showSource, nav }) {
   const result = turn.repeat ? null : turn.result;
   const [head, rows] = result ? tableOf(result) : [];
   return (
@@ -222,9 +191,8 @@ function Turn({ turn, open, stale, onWrong, nav }) {
           {!result.local && <p className="ask-note"><strong>What AiRA Ran:</strong> {result.ran.join(". ")}.</p>}
           {result.assumed.length > 0 && <p className="ask-note"><strong>Assumed:</strong> {result.assumed.join(" ")}</p>}
           <div className="ask-note" style={{ display: "flex", flexWrap: "wrap", gap: "0 16px", alignItems: "center", marginTop: 4 }}>
-            {onWrong && <span>{turn.byAi ? "Explained by AI. Numbers by AiRA." : "Written by AiRA. No AI wording."}</span>}
+            {showSource && <span>{turn.byAi ? "Explained by AI. Numbers by AiRA." : "Written by AiRA. No AI wording."}</span>}
             {result.local && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions")}>Open Plan Inputs</button>}
-            {onWrong && (turn.reported ? <span role="status">{result.counted ? "Answer returned. Thank you." : "Thank you."}</span> : <button type="button" className="ask-link" onClick={onWrong}>This Looks Wrong</button>)}
           </div>
         </>
       )}
