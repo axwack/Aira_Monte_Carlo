@@ -3,8 +3,9 @@ import { createRoot } from "react-dom/client";
 import fs from "fs";
 import path from "path";
 import { ASK_ENV } from "./App";
-import AskPlan, { FREE_ANSWERS } from "./ask/AskPlan.jsx";
+import AskPlan from "./ask/AskPlan.jsx";
 import { CANNOT, TOOLS, aboutTheSame, applyChanges, checkExplanation, checkRequest, choosePrompt, declined, listAssumptions, runRequest } from "./ask/askPlan.js";
+import { NavContext } from "./NavContext";
 import { QUESTIONS, TEST_PLAN, samePick } from "./ask/questions.js";
 
 const env = { ...ASK_ENV, simulate: (p, n, seed, s) => ASK_ENV.simulate(p, process.env.WRITE_ASK_ANSWERS ? n : 60, seed, s) };
@@ -144,34 +145,9 @@ test("scoring needs the exact run", () => {
 
 const quick = { ...env, simulate: () => ({ rate: 0.9, lastedByPath: [], term: { p50: 500_000 } }), lifetimeTax: () => 1000 };
 
-test("the screen: a starter runs without a key, counts once, can be returned, and stops at the limit", async () => {
-  global.IS_REACT_ACT_ENVIRONMENT = true;
-  localStorage.clear();
-  const host = document.createElement("div"), root = createRoot(host);
-  const press = async (label) => act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent === label).click(); await new Promise((r) => setTimeout(r, 150)); });
-  await act(async () => root.render(<AskPlan typed params={TEST_PLAN} env={quick} aiKey={{}} />));
-  await press("What if the market crashes right when I retire?");
-  expect(host.textContent).toContain("Stocks fall 40%");
-  expect(host.textContent).toContain(`${FREE_ANSWERS - 1} Of ${FREE_ANSWERS} Free Answers Left`);
-  await press("This Looks Wrong");
-  expect(host.textContent).toContain(`${FREE_ANSWERS} Of ${FREE_ANSWERS} Free Answers Left`);
-  await press("What are you assuming about me?");
-  expect(host.textContent).toContain("Not Entered");
-  expect(host.textContent).toContain(`${FREE_ANSWERS} Of ${FREE_ANSWERS} Free Answers Left`);   // listing inputs is not a run
-  await act(async () => root.unmount());
-  localStorage.setItem("aira_ask_preview_v1", JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: FREE_ANSWERS }));
-  const root2 = createRoot(host);
-  await act(async () => root2.render(<AskPlan typed params={TEST_PLAN} env={quick} aiKey={{}} />));
-  expect(host.textContent).toContain("Ask Your Plan Pass");
-  expect(host.querySelector("input")).toBeNull();
-  await act(async () => root2.unmount());
-  expect(CANNOT).toMatch(/won't guess/);
-});
-
 test("live version: starters only, no AI even with a saved key, and old answers are marked when the plan changes", async () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const fetchSpy = jest.fn(); const realFetch = global.fetch; global.fetch = fetchSpy;
-  localStorage.setItem("aira_ask_preview_v1", JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: 99 }));
   const host = document.createElement("div"), root = createRoot(host);
   const show = (p) => act(async () => root.render(<AskPlan params={p} env={quick} aiKey={{ geminiApiKey: "x" }} />));
   const press = (q) => act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent.includes(q)).click(); await new Promise((r) => setTimeout(r, 150)); });
@@ -192,5 +168,33 @@ test("live version: starters only, no AI even with a saved key, and old answers 
   expect(new Set(turns.map((t) => t.getAttribute("name")))).toEqual(new Set(["ask-turn"]));   // the browser keeps one open
   expect(fetchSpy).not.toHaveBeenCalled();
   await act(async () => root.unmount());
-  global.fetch = realFetch; localStorage.removeItem("aira_ask_preview_v1");
+  global.fetch = realFetch;
+}, 20_000);
+
+test("the screen: no key shows the starters and a link; an own key opens the box with no limit, count or pass", async () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const realFetch = global.fetch;
+  global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { tool_calls: [{ function: { name: "stress_test", arguments: '{"event":"crash"}' } }] } }] }) }));
+  const host = document.createElement("div"), root = createRoot(host);
+  const wait = () => new Promise((r) => setTimeout(r, 150));
+  const show = (aiKey) => act(async () => root.render(<NavContext.Provider value={() => {}}><AskPlan typed params={TEST_PLAN} env={quick} aiKey={aiKey} /></NavContext.Provider>));
+  await show({});
+  expect(host.querySelector("input")).toBeNull();
+  expect(host.textContent).toContain("Add An AI Key");
+  await act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent === "What are you assuming about me?").click(); await wait(); });
+  expect(host.textContent).toContain("Not Entered");
+  expect(global.fetch).not.toHaveBeenCalled();
+
+  await show({ geminiApiKey: `sk-${"a1".repeat(16)}` });
+  for (let i = 0; i < 6; i++) {               // the old limit was five
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(host.querySelector("input"), `Crash ${i}?`); host.querySelector("input").dispatchEvent(new Event("input", { bubbles: true })); });
+    await act(async () => { host.querySelector("form").requestSubmit(); await wait(); });
+  }
+  expect(host.textContent).toContain("Crash 5?");
+  expect(host.textContent).toContain("Stocks fall 40%");
+  expect(host.querySelector("input")).not.toBeNull();
+  expect(host.textContent).not.toMatch(/preview|Free Answers|Ask Your Plan Pass|\$29|counted/i);
+  await act(async () => root.unmount());
+  global.fetch = realFetch;
+  expect(CANNOT).toMatch(/won't guess/);
 }, 20_000);

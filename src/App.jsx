@@ -6989,7 +6989,7 @@ const STRESS_DEATH_SOONER_YEARS = 10;
 const LTC_ANNUAL_COST = 110000;                 //#C0654
 const LTC_YEARS = 3;
 
-// Typed Ask Your Plan questions use AI and are a preview: on under `npm start`, off in a deployed build. The starter questions are live.
+// Typed Ask Your Plan questions use the visitor's own AI key. On under `npm start`; off in a deployed build until scripts/ask-eval.mjs passes and the owner approves.
 const ASK_TYPED = process.env.NODE_ENV !== "production";
 export const ASK_ENV = {
   simulate: (p, paths, seed, shocks) => runMC(p, p.endAge || 90, paths, seed, true, shocks),

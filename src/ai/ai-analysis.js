@@ -663,7 +663,7 @@ export async function askHelp(question, history, entries, geminiApiKey, geminiMo
   return getText(res);
 }
 
-// ─── Ask Your Plan (preview: own key only, no credits) ───────────────────────
+// ─── Ask Your Plan (own key only, no credits) ───────────────────────
 
 // Google uses the cheap model picked for this job. Other providers use the model chosen in Settings.
 const askModel = ({ geminiApiKey, geminiModel }) => (providerOf(geminiApiKey) === "google" ? ASK_MODEL : geminiModel);
