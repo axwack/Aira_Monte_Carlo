@@ -169,6 +169,12 @@ function LifetimePlan({ plan, rows }) {
   const years = rows.filter((r) => r.yr >= CURRENT_YEAR).map((r) => ({ year: r.yr, age: r.age, amount: Math.round(r.conv) })), first = years[0];
   const total = years.reduce((sum, y) => sum + y.amount, 0);
   const why = plan.reasons || {};
+  // The first conversion can come after the first retirement year (a year pinned to $0), so use its own amount, not plan.headroomYear0.
+  const reasons = !first ? [] : [
+    why.headroomTooSmall && first.amount < 0.2 * plan.totalTraditional && `The room to convert in ${first.year} (${fmtDollar(first.amount)}) is less than 20% of your Traditional balance (${fmtDollar(plan.totalTraditional)}). Converting it all at once would push you into much higher brackets.`,
+    why.cannotPayTaxFromCash && `Your cash and taxable savings alone can't cover the tax on the ${first.year} conversion.`,
+    why.rmdBracketIncrease && `Without conversions, required withdrawals (RMDs) at age ${plan.rmdAge} would push you into a higher bracket.`,
+  ].filter(Boolean);
   const cell = { padding: "6px 0", borderBottom: "1px solid var(--divider)", textAlign: "right" };
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", alignItems: "baseline", justifyContent: "space-between", marginTop: 8, fontSize: "var(--fs-body)", color: "var(--text-secondary)" }}>
@@ -177,13 +183,9 @@ function LifetimePlan({ plan, rows }) {
           <span><strong style={{ color: "var(--text-primary)" }}>Lifetime Plan:</strong> convert {fmtDollar(total)} over {years.length} year{years.length === 1 ? "" : "s"} (ages {first.age} to {years[years.length - 1].age}), starting with {fmtDollar(first.amount)} in {first.year}.</span>
           <InfoModal title="Recommended Conversion Schedule" maxWidth={560} bodyMaxHeight="60vh" closeLabel="Close"
             trigger={<span style={{ color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: 3 }}>See The Schedule</span>}>
-            {plan.needs_schedule && <>
+            {reasons.length > 0 && <>
               <ModalP>Spreading conversions over several years is recommended because:</ModalP>
-              <ul style={{ margin: "0 0 14px 18px", padding: 0 }}>
-                {why.headroomTooSmall && <li>The room to convert in {first.year} ({fmtDollar(plan.headroomYear0)}) is less than 20% of your Traditional balance ({fmtDollar(plan.totalTraditional)}). Converting it all at once would push you into much higher brackets.</li>}
-                {why.cannotPayTaxFromCash && <li>Your cash and taxable savings alone can't cover the tax on the {first.year} conversion.</li>}
-                {why.rmdBracketIncrease && <li>Without conversions, required withdrawals (RMDs) at age {plan.rmdAge} would push you into a higher bracket.</li>}
-              </ul>
+              <ul style={{ margin: "0 0 14px 18px", padding: 0 }}>{reasons.map((r) => <li key={r}>{r}</li>)}</ul>
             </>}
             <table style={{ width: "100%", borderCollapse: "collapse", color: "var(--text-primary)" }}>
               <thead><tr>{["Year", "Your Age", "Convert"].map((h, i) => <th key={h} scope="col" style={{ ...cell, fontSize: "var(--fs-label)", color: "var(--text-muted)", textAlign: i ? "right" : "left" }}>{h}</th>)}</tr></thead>

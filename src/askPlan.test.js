@@ -126,7 +126,7 @@ test("explanations with a new figure or an instruction are dropped", () => {
   const facts = "Success Rate: 88.0% today, 79.4% with the change\nRetire at 60 instead of 62\nTypical Ending Balance: $512,300 today";
   expect(checkExplanation("Retiring at 60 lowers success from 88.0% to 79.4%.", facts)).toBeTruthy();
   expect(checkExplanation("No retirement age below 60 was tested.", facts)).toBeTruthy();   // "No" as a word is fine
-  for (const bad of ["It falls to 75%.", "You would have $900,000.", "You should wait until 62.", "It is guaranteed.", "At 58 it fails.", "Your risk doubles.", "Yes, retiring at 60 lowers success to 79.4%.", ""]) expect([bad, checkExplanation(bad, facts)]).toEqual([bad, null]);
+  for (const bad of ["It falls to 75%.", "You would have $900,000.", "You should wait until 62.", "It is guaranteed.", "At 58 it fails.", "Your risk doubles.", "Yes, retiring at 60 lowers success to 79.4%.", "Yes it lasts.", "**Yes** it lasts.", "Based on this run, yes, it lasts.", "No, it falls to 79.4%.", "**No**, it falls to 79.4%.", ""]) expect([bad, checkExplanation(bad, facts)]).toEqual([bad, null]);
 });
 
 test("the AI is told no name, birth date, account or address", () => {
