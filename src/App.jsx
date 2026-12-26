@@ -306,6 +306,8 @@ export const getStrategyDescription = (strategy) => {
 //#C0050
 export { _defaultBucket, accountBucketPieces, expandAccountBuckets, clampBucket };
 
+export const accountsTotal = (accounts) => (accounts || []).reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
+
 export const BLANK_PROFILE = {
   label: "My Plan",
   name: "",
@@ -316,7 +318,7 @@ export const BLANK_PROFILE = {
   currentAge: 50,
   retireAge: 60,
   endAge: 85,
-  port: 1_000_000,
+  port: 0,
   contrib: 20,
   employerContrib: 0,           //#C0053
   //#C0054
@@ -13016,7 +13018,6 @@ export default function AiRAForecaster() {
   //#C0953
   // Read before the first render: loading these in an effect let the first run use the defaults.
   const [start] = useState(() => ({ ...BLANK_PROFILE, ...loadProfileFromLocal() }));
-  const [port, setPort] = useState(start.port);
   const [contrib, setContrib] = useState(start.contrib);
   const [retAge, setRetAge] = useState(start.retireAge);
   const [endAge, setEndAge] = useState(start.endAge);
@@ -13049,6 +13050,8 @@ export default function AiRAForecaster() {
 
   // Read from assumptions, never a second useState: Advanced Settings writes here, and a copy went stale.
   const inf = assumptions.inf ?? BLANK_PROFILE.inf;
+  // Always the sum of the accounts the simulation spends, so the charts can't start from a different total.
+  const port = accountsTotal(assumptions.accounts);
 
   const dismissWelcome = () => {
     setShowWelcome(false);
@@ -13395,7 +13398,6 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   const enterFromLanding = (inp) => {
     if (inp) {
       const yr = new Date().getFullYear();
-      setPort(inp.savings);
       updateAssumption(
         "accounts",
         (assumptions.accounts || BLANK_PROFILE.accounts).map((a) =>
@@ -13517,7 +13519,6 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   }
                   if (data.retireAge !== undefined) setRetAge(data.retireAge);
                   if (data.endAge !== undefined) setEndAge(data.endAge);
-                  if (data.port !== undefined) setPort(data.port);
                   if (data.contrib !== undefined) setContrib(data.contrib);
                   if (data.sp !== undefined) setSp(data.sp);
                   if (data.ssAge !== undefined) updateAssumption("ssAge", data.ssAge);
@@ -13551,10 +13552,6 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     delete data.taxable;
                   }
                   if (!Array.isArray(data.accounts)) data.accounts = BLANK_PROFILE.accounts;
-                  if (data.port === undefined) {
-                    const acctTotal = data.accounts.reduce((s, a) => s + (a.balance || 0), 0);
-                    if (acctTotal > 0) setPort(acctTotal);
-                  }
                   if (data.mortStart && !data.mortStart.includes("-01")) data.mortStart = data.mortStart + "-01";
                  
                   if (!Array.isArray(data.properties)){
@@ -14509,7 +14506,6 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                       updateAssumption(k, v);
                       if (k === "retireAge") setRetAge(v);
                       if (k === "endAge") setEndAge(v);
-                      if (k === "port") setPort(v);
                       if (k === "contrib") setContrib(v);
                       if (k === "sp") setSp(v);
                       if (k === "ssAge") updateAssumption("ssAge", v);

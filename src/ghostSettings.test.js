@@ -26,7 +26,7 @@
  * "…wait, why DOESN'T this affect anything?"
  */
 
-import { BLANK_PROFILE, runMC, runStress, simulateDeterministicWithStrategy } from "./App";
+import { BLANK_PROFILE, accountsTotal, runMC, runStress, simulateDeterministicWithStrategy } from "./App";
 import { SAMPLE_START_YEAR, SAMPLE_END_YEAR } from "./engine/mcSampling";
 import { buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall.js";
 import { resolveGlidepathSwitchAge, glidepathEqPct, LEGACY_GLIDEPATH_SWITCH_AGE } from "./engine/glidepath.js";
@@ -36,6 +36,7 @@ import { resolveGlidepathSwitchAge, glidepathEqPct, LEGACY_GLIDEPATH_SWITCH_AGE 
 // there often changes nothing for uninteresting reasons.
 const BASE = {
   ...BLANK_PROFILE,
+  port: 1_000_000,
   currentAge: 60,
   retireAge: 62,
   endAge: 92,
@@ -680,4 +681,12 @@ describe("taxable yield tax drag (taxableYieldPct) reaches runMC", () => {
     const { taxableYieldPct, taxableYieldOrdinaryPct, ...ytWithoutYield } = YT;
     expect(median({ taxableYieldPct: 0 })).toBe(runMC(ytWithoutYield, 92, 500, 42, true).term.p50);
   });
+});
+
+test("a blank plan starts at $0, and the total is always the sum of the accounts", () => {
+  expect(BLANK_PROFILE.port).toBe(accountsTotal(BLANK_PROFILE.accounts));
+  expect(accountsTotal([{ balance: 100_000 }, { balance: "50000" }, {}])).toBe(150_000);
+  const app = require("fs").readFileSync(require("path").join(__dirname, "App.jsx"), "utf8");
+  expect(app).toContain("const port = accountsTotal(assumptions.accounts);");
+  expect(app).not.toContain("setPort");
 });
