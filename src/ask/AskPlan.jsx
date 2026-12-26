@@ -166,6 +166,7 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
       {typed && <details className="ask-note" style={{ marginTop: 18 }}>
         <summary>What Is Sent To {PROVIDERS[providerOf(aiKey?.geminiApiKey)]?.name || "Your AI Provider"}</summary>
         <p style={{ marginTop: 6 }}>Your question and up to three recent ones with their runs, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age and stock share. Then the result AiRA calculated, so it can be explained. The list of what AiRA is using about you stays in your browser. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
+        <p style={{ marginTop: 6 }}>Your key pays for each question, and the company it belongs to may keep what it receives under its own privacy policy. OpenRouter also passes questions on to the companies that run its models.</p>
       </details>}
       <div style={{ marginTop: 18 }}><SectionDisclaimer summary="Answers describe your own figures. They are not recommendations.">
         AiRA calculates every number.{typed && " AI chooses which calculation to run and writes the explanation, and it can misread a question, so check what was run."} Discuss any decision with a licensed financial, tax or legal professional.

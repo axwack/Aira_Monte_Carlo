@@ -49,8 +49,8 @@ async function callViaProxy(type, data) {
   const res = await fetch("/api/analyze", {
     method:  "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
-    // The server can't compute the withdrawal rate, so every plan goes up with it.
-    body:    JSON.stringify({ type, ...data, ...(data.values && { values: { wrPct: wrOf(data.values), ...data.values } }) }),
+    // The server can't compute the withdrawal rate, so every plan goes up with it. The user's own AI key never does.
+    body:    JSON.stringify({ type, ...data, ...(data.values && { values: { wrPct: wrOf(data.values), ...data.values, geminiApiKey: undefined } }) }),
   });
   if (res.status === 401) throw new Error("Session expired — please log in again.");
   if (res.status === 402) throw new Error("Insufficient AiRA credits. Please purchase more.");

@@ -3933,7 +3933,8 @@ async function saveBlobAs(blob, filename, description, accept) {
 }
 
 function exportProfile(values, name = "AiRA_Profile") {
-  const blob = new Blob([JSON.stringify(values, null, 2)], { type: "application/json" });
+  // People share this file, so the AI key stays out. Importing keeps the key already in the browser.
+  const blob = new Blob([JSON.stringify({ ...values, geminiApiKey: undefined }, null, 2)], { type: "application/json" });
   return saveBlobAs(blob, `${name}_${new Date().toISOString().slice(0, 10)}.json`,
     "AiRA profile", { "application/json": [".json"] });
 }
@@ -10836,7 +10837,7 @@ function AssumptionsPanel({ values, onChange }) {
 
       {/*#C0845*/}
       <ACard title="AI Assistant" accent="#c4b5fd" collapsible defaultOpen={false}
-        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company.">
+        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company, which charges you directly and gets the plan figures each AI feature needs. OpenRouter passes those on to the companies that run its models. See Help: Use Your Own AI Key.">
         <ARow label="Your AI Key" desc="Paste one key. AiRA can tell which company it belongs to. Your provider may charge you for each question.">
           <input
             type="password"
