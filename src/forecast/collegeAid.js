@@ -36,15 +36,17 @@ export function fafsaIncomeYears(children) {
 /**
  * One tax year with `conv` converted: AGI, SAI before/after, aid lost, tax, total cost.
  * Optional income fields: selfEmp (taxed and counted as work), ss (Social Security),
- * adjust (SAI untaxed additions minus offsets), fedTax (actual tax before the
- * conversion, replacing the estimate).
+ * adjust (SAI untaxed additions minus offsets), fedTax (actual total tax, Form 1040
+ * line 24, with inc.conversion included, replacing the estimate).
  */
 export function yearOutcome({ taxYear, students, inc, conv, taxFor, household }) {
   const base = taxFor(taxYear, inc, 0);
   const withC = conv > 0 ? taxFor(taxYear, inc, conv) : base;
+  // The tax entered is the return's own total, so it already includes the conversion entered for that year.
+  const entered = inc.fedTax > 0 && inc.conversion > 0 ? taxFor(taxYear, inc, inc.conversion) : base;
   const run = (t) => {
     const exempt = assetsExempt({ agi: t.magi, benefits: household.benefits, simpleReturn: household.simpleReturn });
-    const paid = inc.fedTax > 0 ? inc.fedTax + (t.fedTax - base.fedTax) : t.fedTax;
+    const paid = inc.fedTax > 0 ? Math.max(0, inc.fedTax + (t.fedTax - entered.fedTax)) : t.fedTax;
     const hh = {
       ...household,
       income: t.magi + (inc.adjust || 0), fedTaxPaid: paid, earned: (inc.wages || 0) + Math.max(0, inc.selfEmp || 0),   // FSA Handbook ch.4: a business loss does not reduce earned income

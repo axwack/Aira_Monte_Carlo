@@ -321,7 +321,8 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         cost of attendance minus SAI (a negative SAI counts as zero), so a family whose SAI is already above the cost
         loses nothing. Pell is a standing only; Partial and Minimum use 2026-27 amounts until 2027-28 is published.
         SAI Adjustments means untaxed additions (IRA deductions, tax-exempt interest, untaxed pensions) minus taxable
-        grants, education credits and work-study. Fed Tax Paid, if entered, is the tax before any conversion.
+        grants, education credits and work-study. Fed Tax Paid, if entered, is the total
+        tax on your return (Form 1040, line 24), including any conversion you entered for that year.
         CSS Profile schools use their own formula. Tax uses your filing status
         and state from Plan inputs; capital gains are taxed at long-term rates, on top of other income.
       </div>

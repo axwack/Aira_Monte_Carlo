@@ -196,3 +196,15 @@ test("a business loss lowers AGI but not income earned from work", () => {
   expect(seen(-8_000)).toBe(seen(0));
   expect(seen(8_000)).toBeLessThan(seen(0));
 });
+
+// Worked by hand from the 2027-28 SAI guide, Formula A: AGI 120,000 - (tax 7,000 + payroll 3,060 + IPA 46,590 + EEA 5,200)
+// = 58,150; 12,336 + 47% x (58,150 - 45,600) = 18,235.
+test("tax from the return already includes the conversion entered that year", () => {
+  const inc = { wages: 40_000, other: 0, conversion: 80_000, fedTax: 7_000 };
+  const args = { taxYear: 2025, students: [{ name: "Kid", coa: 90_000 }], inc, conv: 80_000, taxFor };
+  const hh = { mfj: true, familySize: 4, assets: 500_000, businessNetWorth: 0 };
+  const o = yearOutcome({ ...args, household: { ...hh, benefits: true } });
+  expect(o.sai1).toBe(18_235);
+  expect(o.assetsExempt).toBe(true);
+  expect(yearOutcome({ ...args, household: { ...hh, benefits: false } }).sai1).toBe(18_235 + 0.47 * 60_000);
+});
