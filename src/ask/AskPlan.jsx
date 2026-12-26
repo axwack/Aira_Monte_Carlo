@@ -30,6 +30,9 @@ const CSS = `
   .ask-note { font-size:var(--fs-label); color:var(--text-muted); line-height:1.55; }
   .ask-turn { padding:22px 0; border-top:1px solid var(--divider); }
   .ask-turn:first-child { margin-top:20px; }
+  details.ask-turn:not([open]) { padding:12px 0; }
+  .ask-turn summary h4 { display:inline; }
+  .ask-turn:not([open]) summary h4 { font-size:var(--fs-body); font-weight:600; color:var(--text-secondary); }
   .ask-answer { font-size:var(--fs-h2); line-height:1.5; color:var(--text-secondary); margin:8px 0 0 !important; white-space:pre-wrap; text-wrap:pretty; }
   .ask-table { border-collapse:collapse; table-layout:fixed; width:100%; margin:18px 0 14px; font-size:var(--fs-body); }
   .ask-table th, .ask-table td { width:30%; padding:11px 0 11px 16px; border-bottom:1px solid var(--divider); text-align:right; vertical-align:baseline; font-weight:400; }
@@ -124,7 +127,7 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
       <p style={{ marginTop: 6 }}>{typed ? "Ask a what-if question." : "Pick a question."} AiRA runs your plan to answer it. Nothing in your plan changes.</p>
 
       <div role="log" aria-live="polite">
-        {turns.map((t) => <Turn key={t.id} turn={t} stale={t.plan !== params} onWrong={typed ? () => wrong(t) : null} nav={nav} />)}
+        {turns.map((t, i) => <Turn key={t.id} turn={t} open={i === turns.length - 1} stale={t.plan !== params} onWrong={typed ? () => wrong(t) : null} nav={nav} />)}
         {busy && <p role="status" className="ask-note" style={{ padding: "14px 0" }}>{busy}</p>}
         <div ref={end} />
       </div>
@@ -187,12 +190,13 @@ function tableOf({ rows, rates, local }) {
   return [compares ? ["Measure", "Today", "With The Change"] : ["Measure", "Today"], cells];
 }
 
-function Turn({ turn, stale, onWrong, nav }) {
+/** The newest turn is open and earlier ones collapse. The shared `name` lets only one be open at a time. */
+function Turn({ turn, open, stale, onWrong, nav }) {
   const result = turn.repeat ? null : turn.result;
   const [head, rows] = result ? tableOf(result) : [];
   return (
-    <article className="ask-turn">
-      <h4>{turn.question}</h4>
+    <details className="ask-turn" name="ask-turn" open={open}>
+      <summary><h4>{turn.question}</h4></summary>
       {stale && <p role="status" className="ask-note" style={{ marginTop: 6 }}>Your plan inputs have changed since this answer. Ask again to update it.</p>}
       <p className="ask-answer">{turn.answer}</p>
       {turn.taxRoom && nav && <button type="button" className="ask-link" onClick={() => nav("scenarios", "roth")}>Open Roth Conversions, Then Choose Tax Room</button>}
@@ -222,6 +226,6 @@ function Turn({ turn, stale, onWrong, nav }) {
           </div>
         </>
       )}
-    </article>
+    </details>
   );
 }
