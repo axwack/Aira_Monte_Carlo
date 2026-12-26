@@ -2,7 +2,7 @@ import React from "react";
 import { ANumInput } from "../planInputs/inputs.jsx";
 import { SECTION_TITLE_STYLE } from "../SectionHeader.jsx";
 import { REPORT_PRICE_USD } from "../billing/credits.js";
-import { householdOf } from "./compare.js";
+import { compareToPeers, householdOf } from "./compare.js";
 
 const text = { fontSize: "var(--fs-body)", color: "var(--text-secondary)", lineHeight: 1.55, margin: "8px 0", maxWidth: "68ch" };
 const label = { display: "block", fontSize: "var(--fs-label)", color: "var(--text-secondary)" };
@@ -13,19 +13,23 @@ const EXTRAS = [
   ["otherDebt", "Other Debts (Cards, Car, Student Loans)"],
 ];
 
-/** Full-width strip at the top of the Net Worth tab, until the report is bought. */
-export function CompareBanner({ onOpenReport }) {
+/** Full-width band at the top of the Net Worth tab, until the report is bought. Never shows the user's own ranking. */
+export function CompareBanner({ plan, age, onOpenReport }) {
+  const peers = compareToPeers(plan, age);
+  if (!peers) return null;   // the survey has no group for this age, so there is nothing to sell
   return (
-    <section aria-labelledby="compare-ad" style={{ background: "var(--card-bg)", borderBottom: "2px solid var(--accent)", padding: "12px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 24px" }}>
-      <h2 id="compare-ad" style={{ margin: 0, fontSize: "var(--fs-h1)", fontWeight: 700, lineHeight: 1.2, color: "var(--accent)" }}>
-        How Do You Compare With Others Your Age?
-      </h2>
-      <p style={{ margin: 0, fontSize: "var(--fs-body)", lineHeight: 1.45, color: "var(--text-secondary)", flex: "1 1 340px" }}>
-        Rank your net worth, retirement accounts and share in stocks against couples or singles your age, using the
-        Federal Reserve&rsquo;s 2025 survey. Part of the printable report.
-      </p>
-      <button type="button" className="mbtn on" style={{ padding: "9px 18px", fontSize: "var(--fs-body)", fontWeight: 600 }} onClick={onOpenReport}>
-        See The Report, ${REPORT_PRICE_USD}
+    <section aria-labelledby="compare-ad" style={{ background: "var(--accent)", color: "var(--bg-base)", padding: "14px 20px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 24px" }}>
+      <div style={{ flex: "1 1 340px" }}>
+        <h2 id="compare-ad" style={{ margin: 0, fontSize: "var(--fs-h1)", fontWeight: 800, lineHeight: 1.2 }}>
+          At {Math.floor(age)}, Are You Ahead Or Behind?
+        </h2>
+        <p style={{ margin: "4px 0 0", fontSize: "var(--fs-body)", lineHeight: 1.45 }}>
+          See how your net worth, retirement accounts and share in stocks rank against {peers.who}. Based on the
+          Federal Reserve&rsquo;s 2025 survey, in your printable report.
+        </p>
+      </div>
+      <button type="button" className="mbtn" style={{ padding: "11px 22px", fontSize: "var(--fs-body)", fontWeight: 700, background: "var(--bg-base)", color: "var(--text-primary)", borderColor: "transparent" }} onClick={onOpenReport}>
+        See Where I Rank, ${REPORT_PRICE_USD}
       </button>
     </section>
   );
