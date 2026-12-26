@@ -142,7 +142,7 @@ test("assets are skipped for a benefit, or low AGI with a simple return", () => 
 
 test("Pell: automatic maximum up to 175% of poverty, none far above it", () => {
   const at = (agi) => studentAid({ household: { ...hh4, income: agi, fedTaxPaid: 0 }, agi, student: {} });
-  expect(at(34_000)).toEqual({ sai: -1_500, pell: "Maximum" });
+  expect(at(34_000)).toMatchObject({ sai: -1_500, pell: "Maximum" });
   expect(at(56_263).pell).toBe("Maximum");   // 175% of $32,150
   expect(at(56_263).sai).toBeLessThanOrEqual(0);
   expect(at(117_000).pell).toBe("None");
@@ -206,5 +206,6 @@ test("tax from the return already includes the conversion entered that year", ()
   const o = yearOutcome({ ...args, household: { ...hh, benefits: true } });
   expect(o.sai1).toBe(18_235);
   expect(o.assetsExempt).toBe(true);
+  expect(o.byStudent[0].steps.parent).toMatchObject({ fedTaxPaid: 7_000, payroll: 3_060, ipa: 46_590, eea: 5_200, pai: 58_150, pca: 0, contribution: 18_235 });
   expect(yearOutcome({ ...args, household: { ...hh, benefits: false } }).sai1).toBe(18_235 + 0.47 * 60_000);
 });

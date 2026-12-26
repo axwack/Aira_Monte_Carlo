@@ -11,7 +11,7 @@ export const withAlpha = (color, hexAlpha) => {
   return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 };
 
-export function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWidth = 480, bodyMaxHeight = null, open: controlledOpen, onClose }) {
+export function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWidth = 480, bodyMaxHeight = null, open: controlledOpen, onClose, closeLabel = "Got it" }) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolledOpen;
@@ -67,7 +67,7 @@ export function InfoModal({ title, children, accent = "var(--chart-2)", trigger,
           style={{ marginTop:20, width:"100%", background:withAlpha(accent, "22"),
             border:`1px solid ${withAlpha(accent, "44")}`, borderRadius:8, padding:"8px 0",
             color:accent, fontSize: "var(--fs-body)", fontWeight: 700, cursor:"pointer", flexShrink: 0 }}>
-          Got it
+          {closeLabel}
         </button>
       </div>
     </div>,
