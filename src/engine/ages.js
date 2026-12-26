@@ -193,6 +193,11 @@ export function firstDeathOnPrimaryClock(p, asOf) {
   return survivorIsPrimary(p) ? deathAge + spouseAgeOffset(p, asOf) : deathAge;
 }
 
+/** The calendar year of the first death. Infinity (or NaN without an age) when not modeled. */
+export function firstDeathYear(p) {
+  return new Date().getFullYear() + firstDeathOnPrimaryClock(p) - (p?.currentAge ?? personAgeNow(p));
+}
+
 /**
  * The survivor's own age in the year the primary would be primaryAge.
  *

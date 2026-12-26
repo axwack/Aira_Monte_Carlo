@@ -196,7 +196,8 @@ function MonteCarloSection({ mc, params }) {
       </p>
       <p className="pr-note">
         A plan that "ran out" does not mean no income at all. Social Security, rental, and pension
-        income continue in every case — what runs out is the savings.
+        income do not depend on savings, so they keep paying. After a modeled death, a pension pays the
+        survivor share set in the plan.
       </p>
       <p className="pr-note">
         The success rate says how often the plan survived. The 10th percentile says how much is

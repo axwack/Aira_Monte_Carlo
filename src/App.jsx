@@ -107,6 +107,7 @@ import Outcome from "./Outcome";
 import { INCOME_LABELS } from "./engine/incomeLabels";
 import { bucketColor } from "./engine/bucketColors";
 import { retirementTarget, formatRemaining } from "./engine/retirementTarget";
+import { needsSurvivorChoice, missingSurvivorChoice, spouseDiesOnDayOne } from "./survivorChoice.js";
 import { ageFromDob, parseCalendarDate, personAgeNow, spouseAgeOffset, spouseAgeAt, personsAtLeastAge, filesJointlyAt, filingStatusAt, spouseDeathOnPrimaryClock, planEndAgeOnPrimaryClock, survivorAgeOnPrimaryClock, survivorIsPrimary, firstToDie, contribStopOnPrimaryClock } from "./engine/ages.js";
 import { survivorFra, survivorReductionFactor, survivorBasis, resolveSurvivorClaimAge } from "./engine/survivorBenefit.js";
 import { STRATEGY_LABELS, resolveStrategy, migrateWithdrawalStrategy, migrationNotice } from "./engine/withdrawalStrategies.js";
@@ -1020,7 +1021,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         return sum + (calYear <= (c.endYear || 9999) ? Math.round((c.annual || 0) * toRetire * cumInfl) : 0);
       }, 0);
 
-      const { total: otherIncTotal, totalTaxable: otherIncTaxable } = computeOtherIncome(p.otherIncomes, calYear);
+      const { total: otherIncTotal, totalTaxable: otherIncTaxable } = computeOtherIncome(p.otherIncomes, calYear, p);
 
       //#C0200
       const ev = computeCashFlowEvents(p.cashFlowEvents, calYear, p.inf ?? 2.5, CURRENT_YEAR);
@@ -1541,7 +1542,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
   const ss0 = computeHouseholdSS(p, retAgeDet);
   const ab0 = (p.ab > 0 ? p.ab : 0) + (p.propIncome || 0);
   const calYear0 = CURRENT_YEAR + (retAgeDet - p.currentAge);
-  const { total: otherInc0 } = computeOtherIncome(p.otherIncomes, calYear0);
+  const { total: otherInc0 } = computeOtherIncome(p.otherIncomes, calYear0, p);
   const housingType0 = p.housingType || "own";
   let housing0 = 0;
   if (housingType0 === "own") {
@@ -1597,7 +1598,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
     const growthFactor = Math.pow(1 + (p.abGrowth ?? 3)/100, Math.min(y, 20));
     const rawAb = Math.round(((p.ab > 0 ? p.ab : 0) + (p.propIncome || 0)) * growthFactor);
     const ab = (p.abEndYear && yr > p.abEndYear) ? 0 : rawAb;
-    const { total: otherIncTotal } = computeOtherIncome(p.otherIncomes, yr);
+    const { total: otherIncTotal } = computeOtherIncome(p.otherIncomes, yr, p);
 
     //#C0297
     let housingCost = 0;
@@ -2213,8 +2214,8 @@ function MCBandTable({ pcts, inf, useReal, ssAge, rmdAge, currentAge, endAge, ho
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.6, background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 8, padding: "10px 12px", marginBottom: 8 }}>
           <strong style={{ color: "var(--text-secondary)" }}>Still Funded</strong> is the share of simulated retirement
           histories where your accounts still had money at that age — not a literal forecast, and not a
-          chance of zero income. Social Security, rental, and pension income keep paying even in "failed"
-          paths; a failure just means living on those guaranteed streams alone from that age onward.
+          chance of zero income. Social Security, rental, and pension income do not depend on your savings, so they keep paying in "failed"
+          paths (after a modeled death, a pension pays the survivor share you set); a failure just means living on those guaranteed streams alone from that age onward.
           Read Still Funded together with the <strong style={{ color: "var(--text-secondary)" }}>10th percentile</strong> column
           for fragility: a high Still Funded % paired with a thin 10th percentile is one bad market
           sequence away from joining the failures, while a high 10th percentile means real margin.
@@ -7025,6 +7026,8 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
     return Math.max((nowAge || 0) + 1, Number(p.spouse.deathAge) - STRESS_DEATH_SOONER_YEARS);
   }, [authoredDeath, p]);
 
+  const unansweredIncomes = (p.otherIncomes || []).filter((inc) => missingSurvivorChoice(inc, "spouse")).length;
+
   const scenarios = useMemo(() => [
     {
       id: "crash", label: "Market crashes early",
@@ -7054,25 +7057,20 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
       label: authoredDeath ? `First death ${STRESS_DEATH_SOONER_YEARS} years sooner` : "Spouse passes early",
       sub: authoredDeath
         ? `Your modelled first death at ${soonerDeathAge} instead of ${p.spouse.deathAge} — same survivor rules, worse timing`
-        : "Survivor keeps the larger SS check AND files Single, from day one — a worst-case bound, not a forecast",
+        : p.spouse?.enabled
+          ? "Your spouse dies on day one: you keep the larger SS check and the survivor share of their pensions, and file Single. Your own death is not tested here"
+            + (unansweredIncomes ? `. ${unansweredIncomes} income ${unansweredIncomes === 1 ? "entry has" : "entries have"} no survivor choice and ${unansweredIncomes === 1 ? "pays" : "pay"} 100%` : "")
+          : "Survivor keeps about two-thirds of Social Security and files Single, from day one",
       run: (N, seed) => runMC(
         authoredDeath
           //#C0666
           ? { ...p, spouse: { ...p.spouse, deathAge: soonerDeathAge } }
           //#C0667
-          : {
-              ...p,
-              ssb: p.spouse?.enabled
-                ? Math.max(p.ssb || 0, p.spouse.ssb || 0)
-                : Math.round((p.ssb || 0) * 0.67),
-              spouse: { ...(p.spouse || {}), enabled: false },
-              filingStatus: "single",
-              twoHousehold: false,
-            },
+          : spouseDiesOnDayOne(p),
         endAge, N, seed, true
       ),
     },
-  ], [p, endAge, severity]);
+  ], [p, endAge, severity, authoredDeath, soonerDeathAge, unansweredIncomes]);
 
   //#C0668
   const [estRunning, setEstRunning] = useState(false);
@@ -11229,7 +11227,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                           That is why the success rate drops.{" "}
                         </span>
                       )}
-                      Three things change, and the last is the one people miss:
+                      Four things change, and the last is the one people miss:
                       <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                         <li>
                           The survivor benefit is{" "}
@@ -11253,6 +11251,10 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                           {ownAmt > 0 && survAmt > ownAmt && (values.ssAge || 67) > survClaim
                             ? " Because the two are independent, the survivor benefit can be drawn now while your own keeps growing, then switched when yours is larger."
                             : ""}
+                        </li>
+                        <li>
+                          Each pension or other income of the person who dies pays its{" "}
+                          <strong>Survivor Keeps</strong> share from that year on, or all of it if you have not set one.
                         </li>
                         <li>
                           You file <strong>Single</strong> from the following year: narrower brackets, roughly
@@ -11307,6 +11309,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
           >
             <OtherIncomeCard
               inc={inc}
+              plan={values}
               onChange={(updated) => onChange("otherIncomes", (values.otherIncomes || []).map((x) => x.id === inc.id ? updated : x))}
               onRemove={() => onChange("otherIncomes", (values.otherIncomes || []).filter((x) => x.id !== inc.id))}
             />
@@ -11373,6 +11376,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
           <OtherIncomeCard
             key={inc.id}
             inc={inc}
+            plan={values}
             autoFocus={idx === (values.otherIncomes || []).filter(x => x.kind !== "pension").length - 1 && !inc.annual}
             onChange={(updated) => onChange("otherIncomes", (values.otherIncomes || []).map((x) => x.id === inc.id ? updated : x))}
             onRemove={() => onChange("otherIncomes", (values.otherIncomes || []).filter((x) => x.id !== inc.id))}
@@ -11440,6 +11444,7 @@ function convertPension(values, onChange, entry, fromType, toType) {
       id: entry.id, kind: "pension", name: label, annual: amount,
       startYear: year, endYear: null,
       growthMode: "pct", growthRate: 0, growthAmount: 0, growthCapYears: null, taxable: true,
+      owner: entry.owner, survivorPct: entry.survivorPct,
     }]);
     return;
   }
@@ -11448,6 +11453,7 @@ function convertPension(values, onChange, entry, fromType, toType) {
   onChange("otherIncomes", incomes.filter(x => x.id !== entry.id));
   onChange("cashFlowEvents", [...events.filter(x => x.id !== entry.id), {
     id: entry.id, source: "pension", label,
+    owner: entry.owner, survivorPct: entry.survivorPct,   // unused by a lump sum; kept so switching back restores them
     amount, year, direction: "in",
     bucket: isCash ? "pretax" : "cash",
     taxable: !isCash,
@@ -11516,7 +11522,7 @@ function LumpPensionFields({ ev, upd, placeholder = "Cash balance pension", taxH
   );
 }
 
-function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
+function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
   const [focused, setFocused] = useState(false);
   const blurTimer = useRef(null);
   const nameRef = useRef(null);
@@ -11530,6 +11536,9 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
   const onBlurCard = () => { blurTimer.current = setTimeout(() => setFocused(false), 150); };
 
   const upd = (patch) => onChange({ ...inc, ...patch });
+  const spouse = plan?.spouse;
+  const missing = needsSurvivorChoice(inc, plan);
+  const survivorSelect = { display: "block", marginTop: 2, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", cursor: "pointer" };
 
   return (
     <div
@@ -11645,6 +11654,35 @@ function OtherIncomeCard({ inc, autoFocus, onChange, onRemove }) {
             <Toggle val={inc.taxable} onChange={(v) => upd({ taxable: v })} accent="#0ea5e9" />
             <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Taxable</span>
           </div>
+        </div>
+      )}
+      {focused && spouse?.enabled && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
+          <label style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Whose Income
+            <select value={inc.owner || ""} onChange={(e) => upd({ owner: e.target.value || null })} style={survivorSelect}>
+              <option value="">Not Set (Counts as Mine)</option>
+              <option value="primary">Mine</option>
+              <option value="spouse">My Spouse's</option>
+            </select>
+          </label>
+          <label style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Survivor Keeps
+            <select value={inc.survivorPct ?? ""} onChange={(e) => upd({ survivorPct: e.target.value === "" ? null : Number(e.target.value) })} style={survivorSelect}>
+              <option value="">Not Set (Pays 100%)</option>
+              {[100, 75, 50, 0].map((pct) => <option key={pct} value={pct}>{pct === 0 ? "0% (Stops)" : `${pct}%`}</option>)}
+            </select>
+          </label>
+          {!(Number(spouse.deathAge) > 0) && (
+            <div style={{ flexBasis: "100%", fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.5 }}>
+              Your plan does not model a death yet, so for now these only change the Spouse Passes Early stress test.
+            </div>
+          )}
+        </div>
+      )}
+      {missing && (
+        <div role="note" style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginTop: 8, lineHeight: 1.5 }}>
+          {missing === "owner"
+            ? "Your plan models a death, but does not know whose income this is. Click its name, then set Whose Income and Survivor Keeps."
+            : "Your plan models the death of the person this income belongs to, but still pays all of it afterward. Click its name and set Survivor Keeps. Pay from a job stops, so choose 0% for that."}
         </div>
       )}
     </div>
@@ -14720,5 +14758,5 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
   );
 }
 
-export { RothLadder, runMC, runStress, mortgageSchedule, calcYearTax, getRmdStartAge, guytonKlingerWithdrawal, progTax, irmaaCost, simulateDeterministicWithStrategy, waterfallForActiveStrategy, getStandardDeduction, getIrmaaCeiling, getBracketCeiling, loadCheckIns, saveCheckIns, ProgressTab, planShapeScores, mergeCheckIns, ageFromDob, AGE_LIMITS, InfoIcon, InfoDot, mcMedianAtAge, selectPortfolioAtAge, deflate, ANumInput, parseNumericEntry, TaxDetailsModal, resolveSampleRange, MCAdvancedSettings, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, DeterministicWithdrawalView, SimMethodModal, MCBandTable, bandLabel, MCOverviewCards, VerdictHeader, NetWorthTip, PillTab, SequenceBuilder, FailedPathPanel };
+export { RothLadder, runMC, runStress, mortgageSchedule, calcYearTax, getRmdStartAge, guytonKlingerWithdrawal, progTax, irmaaCost, simulateDeterministicWithStrategy, waterfallForActiveStrategy, getStandardDeduction, getIrmaaCeiling, getBracketCeiling, loadCheckIns, saveCheckIns, ProgressTab, planShapeScores, mergeCheckIns, ageFromDob, AGE_LIMITS, InfoIcon, InfoDot, mcMedianAtAge, selectPortfolioAtAge, deflate, ANumInput, parseNumericEntry, TaxDetailsModal, resolveSampleRange, MCAdvancedSettings, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, DeterministicWithdrawalView, SimMethodModal, MCBandTable, bandLabel, MCOverviewCards, VerdictHeader, NetWorthTip, PillTab, SequenceBuilder, FailedPathPanel, OtherIncomeCard, convertPension, StressScenarioGrid };
 export { fmtDollar, collegeDeps, CURRENT_YEAR, TAX_BASE_YEAR, FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, getStateBrackets, InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH };

@@ -828,7 +828,7 @@ export function buildWithdrawalWaterfall(params = {}) {
     // longer inflated by iF0 separately — that separate CPI track was half of
     // an old rental-income bug (see the Step 1 comment below for the rest).
     const ab0  = (ab > 0 ? ab : 0) + (propIncome || 0);
-    const { total: otherInc0 } = computeOtherIncome(otherIncomes, retireYear);
+    const { total: otherInc0 } = computeOtherIncome(otherIncomes, retireYear, params);
     let housing0 = 0;
     if (housingType === "own") {
       housing0 = mortByYear.get(retireYear) || 0;
@@ -914,7 +914,7 @@ export function buildWithdrawalWaterfall(params = {}) {
 
       // Other income streams (pensions, part-time work, etc.) — offset "need"
       // and, if taxable, stack as ordinary income alongside RMDs/pretax draws.
-      let { total: otherIncTotal, totalTaxable: otherIncTaxable } = computeOtherIncome(otherIncomes, yr);
+      let { total: otherIncTotal, totalTaxable: otherIncTaxable } = computeOtherIncome(otherIncomes, yr, params);
 
       // Housing cost: mortgage cash cost (P&I + extra, incl. the partial payoff
       // year) while the loan is active, or inflation-adjusted rent — same model
