@@ -142,6 +142,16 @@ test("Lifetime Plan box: with Bracket Fill Off it says no conversions are planne
   off.done();
   const on = mount();
   expect(on.container.textContent).not.toContain("No conversions are planned");
+  expect(on.container.textContent).toContain("Lifetime Plan:");
+  act(() => { [...on.container.querySelectorAll('[role="button"]')].find((b) => b.textContent === "See The Schedule").click(); });
+  const dialog = document.querySelector('[role="dialog"]');
+  const money = (e) => Number(e.textContent.replace(/[^0-9]/g, ""));
+  const rows = [...dialog.querySelectorAll("tbody tr")].map((r) => money(r.lastChild));
+  expect(rows.length).toBeGreaterThan(0);
+  expect(money(dialog.querySelector("tfoot td"))).toBe(rows.reduce((t, n) => t + n, 0));   // every year is listed
+  act(() => { dialog.querySelector('[aria-label="Close"]').click(); });
+  act(() => { [...on.container.querySelectorAll("button")].find((b) => b.textContent === "Tax Room").click(); });
+  expect(on.container.textContent).not.toContain("Lifetime Plan:");   // only on Conversion Plan
   on.done();
 });
 

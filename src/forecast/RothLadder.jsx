@@ -161,6 +161,45 @@ const ROTHMODE_TO_PROFILE = {
   fill_32: "fill_32", fill_35: "fill_35", fill_37: "fill_37",
 };
 
+/**
+ * One line on the Conversion Plan view. The reasons and every year open in a window.
+ * `rows` are the chart's own rows: plan.recommendedSchedule stops at today's balance and leaves out growth.
+ */
+function LifetimePlan({ plan, rows }) {
+  const years = rows.filter((r) => r.yr >= CURRENT_YEAR).map((r) => ({ year: r.yr, age: r.age, amount: Math.round(r.conv) })), first = years[0];
+  const total = years.reduce((sum, y) => sum + y.amount, 0);
+  const why = plan.reasons || {};
+  const cell = { padding: "6px 0", borderBottom: "1px solid var(--divider)", textAlign: "right" };
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", alignItems: "baseline", justifyContent: "space-between", marginTop: 8, fontSize: "var(--fs-body)", color: "var(--text-secondary)" }}>
+      {!first ? <span>No conversions are planned, so there is no schedule to show. Pick a Bracket Fill strategy above to see one.</span> : (
+        <>
+          <span><strong style={{ color: "var(--text-primary)" }}>Lifetime Plan:</strong> convert {fmtDollar(total)} over {years.length} year{years.length === 1 ? "" : "s"} (ages {first.age} to {years[years.length - 1].age}), starting with {fmtDollar(first.amount)} in {first.year}.</span>
+          <InfoModal title="Recommended Conversion Schedule" maxWidth={560} bodyMaxHeight="60vh" closeLabel="Close"
+            trigger={<span style={{ color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: 3 }}>See The Schedule</span>}>
+            {plan.needs_schedule && <>
+              <ModalP>Spreading conversions over several years is recommended because:</ModalP>
+              <ul style={{ margin: "0 0 14px 18px", padding: 0 }}>
+                {why.headroomTooSmall && <li>The room to convert in {first.year} ({fmtDollar(plan.headroomYear0)}) is less than 20% of your Traditional balance ({fmtDollar(plan.totalTraditional)}). Converting it all at once would push you into much higher brackets.</li>}
+                {why.cannotPayTaxFromCash && <li>Your cash and taxable savings alone can't cover the tax on the {first.year} conversion.</li>}
+                {why.rmdBracketIncrease && <li>Without conversions, required withdrawals (RMDs) at age {plan.rmdAge} would push you into a higher bracket.</li>}
+              </ul>
+            </>}
+            <table style={{ width: "100%", borderCollapse: "collapse", color: "var(--text-primary)" }}>
+              <thead><tr>{["Year", "Your Age", "Convert"].map((h, i) => <th key={h} scope="col" style={{ ...cell, fontSize: "var(--fs-label)", color: "var(--text-muted)", textAlign: i ? "right" : "left" }}>{h}</th>)}</tr></thead>
+              <tbody>{years.map((y) => (
+                <tr key={y.year}><th scope="row" style={{ ...cell, textAlign: "left", fontWeight: 400 }}>{y.year}</th><td style={cell}>{y.age}</td><td style={{ ...cell, fontFamily: "var(--font-mono)" }}>{fmtDollar(y.amount)}</td></tr>
+              ))}</tbody>
+              <tfoot><tr><th scope="row" colSpan={2} style={{ ...cell, textAlign: "left" }}>Total Through Age {years[years.length - 1].age}</th><td style={{ ...cell, fontFamily: "var(--font-mono)", fontWeight: 700 }}>{fmtDollar(total)}</td></tr></tfoot>
+            </table>
+            <ModalNote>These are the same amounts as the chart. The total can be more than today's Traditional balance because the money keeps growing. The amounts don't count college aid; see the College tab for {CURRENT_YEAR}.</ModalNote>
+          </InfoModal>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function RothLadder({ params, onSaveConversionOverride, onRemoveConversionOverride, onAssumptionChange }) {
 
   const [showInputs, setShowInputs] = useState(false);
@@ -606,63 +645,7 @@ const modeDescs = {
           <div className="ms">optimized vs current</div>
         </div>
       </div>
-      {conversionPlan.totalTraditional > 0 && (
-        <div
-          style={{
-            background: "var(--tint-sky-06)",
-            border: "1px solid var(--tint-sky-25)",
-            borderRadius: 8,
-            padding: "10px 12px",
-            marginTop: 8,
-            fontSize: "var(--fs-small)",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
-            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)" }}>
-              Lifetime Plan, Starts {conversionPlan.recommendedSchedule[0]?.year ?? "Year 1"}: {fmtDollar(conversionPlan.recommendedSchedule[0]?.amount || 0)}
-            </div>
-            <div style={{ color: "var(--text-muted)" }}>
-              Matches the "Roth Conv" figure for {conversionPlan.recommendedSchedule[0]?.year ?? "year 1"} on the Withdrawal Schedule tab. Does not count college aid; see the College tab for {CURRENT_YEAR}.
-            </div>
-          </div>
-          {conversionPlan.recommendedSchedule.length === 0 ? (
-            <div style={{ color: "var(--text-muted)", marginTop: 4 }}>
-              No conversions are planned, so there is no schedule to show. Pick a Bracket Fill strategy above to see one.
-            </div>
-          ) : conversionPlan.needs_schedule ? (
-            <>
-              <div style={{ color: "var(--accent-gold)", marginTop: 6 }}>
-                A multi-year conversion schedule is recommended because:
-              </div>
-              <ul style={{ margin: "4px 0 6px 18px", padding: 0, color: "var(--text-secondary)" }}>
-                {conversionPlan.reasons.headroomTooSmall && (
-                  <li>This year's conversion headroom ({fmtDollar(conversionPlan.headroomYear0)}) is less than 20% of your total Traditional balance ({fmtDollar(conversionPlan.totalTraditional)}) — converting it all at once would push you into much higher brackets.</li>
-                )}
-                {conversionPlan.reasons.cannotPayTaxFromCash && (
-                  <li>The tax owed on this year's conversion can't be covered by cash/taxable savings alone.</li>
-                )}
-                {conversionPlan.reasons.rmdBracketIncrease && (
-                  <li>Without conversions, projected RMDs at age {conversionPlan.rmdAge} would push you into a higher bracket than today.</li>
-                )}
-              </ul>
-              <div style={{ color: "var(--text-muted)" }}>
-                Recommended schedule (through age {conversionPlan.rmdAge}, {conversionPlan.recommendedSchedule.length} year{conversionPlan.recommendedSchedule.length === 1 ? "" : "s"}):{" "}
-                {conversionPlan.recommendedSchedule.slice(0, 6).map((s, i) => (
-                  <span key={s.year} style={{ color: "var(--accent-teal)" }}>
-                    {i > 0 && ", "}
-                    {s.year} (age {s.age}): {fmtDollar(s.amount)}
-                  </span>
-                ))}
-                {conversionPlan.recommendedSchedule.length > 6 && <span style={{ color: "var(--text-faint)" }}> …</span>}
-              </div>
-            </>
-          ) : (
-            <div style={{ color: "var(--text-muted)", marginTop: 4 }}>
-              This year's headroom covers a large share of your Traditional balance — no multi-year schedule needed.
-            </div>
-          )}
-        </div>
-      )}
+      {view === "optimized" && conversionPlan.totalTraditional > 0 && <LifetimePlan plan={conversionPlan} rows={convRows} />}
       </>)}
       {aidHelpOpen && <HelpPage entries={ABOUT_FEATURES} initialId="student-aid-index" onClose={() => setAidHelpOpen(false)} />}
       {view === "college" && (collegeOn ? (
