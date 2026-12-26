@@ -179,12 +179,17 @@ test("live version: starters only, no AI even with a saved key, and old answers 
   expect(host.querySelector("input")).toBeNull();
   expect(host.textContent).not.toMatch(/Gemini|Free Answers|Pass|\bAI\b/);
   await press("What if the market crashes"); await press("What if the market crashes");
-  const answers = () => [...host.querySelectorAll("article")].filter((a) => a.textContent.includes("What if the market crashes"));
+  const answers = () => [...host.querySelectorAll("details.ask-turn")].filter((a) => a.textContent.includes("What if the market crashes"));
   expect(answers()).toHaveLength(1);
   answers()[0].querySelectorAll("tr").forEach((tr) => expect(tr.children).toHaveLength(3));   // a full grid, no merged cells
   expect(answers()[0].textContent).not.toMatch(/have changed/);
   await show({ ...TEST_PLAN, sp: 99_000 });
   expect(answers()[0].textContent).toMatch(/have changed since this answer/);
+  await press("What are you assuming about me?");
+  const turns = [...host.querySelectorAll("details.ask-turn")];
+  expect(turns.map((t) => [t.querySelector("summary").textContent, t.open])).toEqual([
+    ["What if the market crashes right when I retire?", false], ["What are you assuming about me?", true]]);   // only the newest is open
+  expect(new Set(turns.map((t) => t.getAttribute("name")))).toEqual(new Set(["ask-turn"]));   // the browser keeps one open
   expect(fetchSpy).not.toHaveBeenCalled();
   await act(async () => root.unmount());
   global.fetch = realFetch; localStorage.removeItem("aira_ask_preview_v1");
