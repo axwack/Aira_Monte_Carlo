@@ -6989,8 +6989,6 @@ const STRESS_DEATH_SOONER_YEARS = 10;
 const LTC_ANNUAL_COST = 110000;                 //#C0654
 const LTC_YEARS = 3;
 
-// Typed Ask Your Plan questions use the visitor's own AI key. On under `npm start`; off in a deployed build until scripts/ask-eval.mjs passes and the owner approves.
-const ASK_TYPED = process.env.NODE_ENV !== "production";
 export const ASK_ENV = {
   simulate: (p, paths, seed, shocks) => runMC(p, p.endAge || 90, paths, seed, true, shocks),
   lifetimeTax: (p) => waterfallForActiveStrategy(p).summary?.lifetimeTaxSmart || 0,
@@ -10839,7 +10837,7 @@ function AssumptionsPanel({ values, onChange }) {
 
       {/*#C0845*/}
       <ACard title="AI Assistant" accent="#c4b5fd" collapsible defaultOpen={false}
-        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company, which charges you directly and gets the plan figures each AI feature needs. OpenRouter passes those on to the companies that run its models. Exported plan files include your key, so keep them private. See Help: Use Your Own AI Key.">
+        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company, which charges you directly and gets the plan figures each AI feature needs. OpenRouter passes those on to the companies that run its models. Ask Your Plan was tested with DeepSeek V4.1 Flash through OpenRouter; other models may misread more questions. Exported plan files include your key, so keep them private. See Help: Use Your Own AI Key.">
         <ARow label="Your AI Key" desc="Paste one key. AiRA can tell which company it belongs to. Your provider may charge you for each question.">
           <input
             type="password"
@@ -14484,7 +14482,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 {activeTab === "networth" && !reportLocked && (
                   <CompareCard plan={assumptions} onChange={(v) => updateAssumption("peers", v)} canOpen={!!mc} onOpenReport={() => setShowReport(true)} />
                 )}
-                {activeTab === "ask" && <AskPlan typed={ASK_TYPED} params={params} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions.geminiApiKey, geminiModel: assumptions.geminiModel }} />}
+                {activeTab === "ask" && <AskPlan params={params} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions.geminiApiKey, geminiModel: assumptions.geminiModel }} />}
                 {activeTab === "actionplan" && (
                   <ActionPlanTab
                     params={params}

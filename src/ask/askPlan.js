@@ -297,7 +297,7 @@ export function choosePrompt(question, p, turns = []) {
 
 export function explainPrompt(question, result) {
   return {
-    system: `${PERSONA} Explain a result AiRA already calculated, in 2 to 4 short plain sentences for someone aged 50 to 65. Answer the question first. Use only the figures in RESULT, copied exactly. Never calculate, estimate or add a figure, a cause that is not listed, or a recommendation. Never write "you should". No headings or lists.`,
+    system: `${PERSONA} Explain a result AiRA already calculated, in 2 to 4 short plain sentences for someone aged 50 to 65. Start with the success rate or the figure asked for, never with "Yes" or "No". Use only the figures in RESULT, copied exactly. Never calculate, estimate or add a figure, a cause that is not listed, or a recommendation. Never write "you should". No headings or lists.`,
     user: `QUESTION: ${question}\n\nRESULT:\n${result.facts}`,
   };
 }
@@ -314,10 +314,10 @@ function figuresIn(text) {
   });
 }
 
-/** The AI's explanation, or null when it used a figure AiRA didn't give it, or told the user what to do. */
+/** The AI's explanation, or null when it used a figure AiRA didn't give it, told the user what to do, or opened with a yes or no. */
 export function checkExplanation(text, facts) {
   const t = String(text || "").trim();
-  if (!t || /\byou (?:should|must|need to|ought to)\b|\bguarantee|\b(?:doubl|tripl|halv)\w*|\btwice\b|\bhalf\b/i.test(t)) return null;
+  if (!t || /^(?:yes|no)\s*[,.!:;–—-]|\byou (?:should|must|need to|ought to)\b|\bguarantee|\b(?:doubl|tripl|halv)\w*|\btwice\b|\bhalf\b/i.test(t)) return null;
   const known = figuresIn(facts);
   const ok = figuresIn(t).every((f) => known.some((k) => (k.kind === f.kind || (f.kind === "n" && k.kind !== "%")) && Math.abs(k.value - f.value) <= (f.kind === "n" ? 0 : f.slack) + 1e-9));
   return ok ? t : null;
