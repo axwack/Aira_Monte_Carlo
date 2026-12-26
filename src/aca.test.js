@@ -10,10 +10,10 @@
 import {
   federalPovertyLevel, applicablePercentage, computeAcaSubsidy,
   acaMagiCeiling, marginalSubsidyCost,
-  FPL_TABLE, FPL_BASE_YEAR, CLIFF_PCT,
+  FPL_TABLES, CLIFF_PCT,
 } from './engine/aca.js';
 
-const Y = FPL_BASE_YEAR;   // no inflation indexing in the base year
+const Y = 2026;   // 2026 coverage uses the 2025 HHS guidelines as published
 
 describe('federalPovertyLevel', () => {
   test('single person, contiguous US, matches the published table', () => {
@@ -26,8 +26,8 @@ describe('federalPovertyLevel', () => {
   });
 
   test('Alaska and Hawaii use their own higher tables', () => {
-    expect(federalPovertyLevel(1, 'AK', Y)).toBe(FPL_TABLE.AK.first);
-    expect(federalPovertyLevel(1, 'HI', Y)).toBe(FPL_TABLE.HI.first);
+    expect(federalPovertyLevel(1, 'AK', Y)).toBe(FPL_TABLES[Y].AK.first);
+    expect(federalPovertyLevel(1, 'HI', Y)).toBe(FPL_TABLES[Y].HI.first);
     expect(federalPovertyLevel(1, 'AK', Y)).toBeGreaterThan(federalPovertyLevel(1, 'NJ', Y));
   });
 
@@ -36,8 +36,14 @@ describe('federalPovertyLevel', () => {
     expect(federalPovertyLevel(1, 'ZZ', Y)).toBe(15_650);
   });
 
-  test('indexes forward from the published year, never hardcodes a future table', () => {
-    expect(federalPovertyLevel(1, 'NJ', Y + 4, 2.5)).toBeCloseTo(15_650 * 1.025 ** 4, 4);
+  test('a plan year uses the guidelines published the January before, not inflated', () => {
+    // HHS two-person figures: 2025 guidelines for 2026 coverage, 2026 guidelines for 2027.
+    expect(['NJ', 'AK', 'HI'].map((st) => federalPovertyLevel(2, st, 2026))).toEqual([21_150, 26_430, 24_320]);
+    expect(['NJ', 'AK', 'HI'].map((st) => federalPovertyLevel(2, st, 2027))).toEqual([21_640, 27_050, 24_890]);
+  });
+
+  test('years past the last published table are estimated from it', () => {
+    expect(federalPovertyLevel(1, 'NJ', 2030, 2.5)).toBeCloseTo(15_960 * 1.025 ** 3, 4);
   });
 
   test('household size is floored at 1', () => {
@@ -59,6 +65,12 @@ describe('applicablePercentage', () => {
   test('interpolates linearly inside a band, as the statute defines it', () => {
     // Enhanced 200–250% runs 2.0% → 4.0%; the midpoint must be 3.0%.
     expect(applicablePercentage(225, false)).toBeCloseTo(0.03, 6);
+  });
+
+  test('uses the percentages the IRS published for the year', () => {
+    // Rev. Proc. 2025-25 (2026) and Rev. Proc. 2026-26 (2027).
+    expect([120, 133, 150, 200, 250, 350].map((p) => applicablePercentage(p, true, 2026))).toEqual([0.021, 0.021, 0.0419, 0.066, 0.0844, 0.0996]);
+    expect([120, 133, 150, 200, 250, 350].map((p) => applicablePercentage(p, true, 2027))).toEqual([0.0215, 0.0215, 0.043, 0.0678, 0.0866, 0.1022]);
   });
 
   test('is monotonic — more income never lowers your required contribution %', () => {
@@ -137,6 +149,13 @@ describe('acaMagiCeiling — what the conversion sizer caps against', () => {
   test('statutory: exactly 400% FPL', () => {
     expect(acaMagiCeiling({ householdSize: 2, state: 'NJ', year: Y, cliffReturns: true }))
       .toBeCloseTo((15_650 + 5_500) * (CLIFF_PCT / 100), 6);
+  });
+
+  test('2027: a couple loses the whole credit one dollar past $86,560', () => {
+    const p = { householdSize: 2, state: 'NJ', benchmarkPremium: 24_000, year: 2027 };
+    expect(acaMagiCeiling(p)).toBe(86_560);
+    expect(computeAcaSubsidy({ ...p, magi: 86_560 }).ptc).toBeCloseTo(24_000 - 0.1022 * 86_560, 4);
+    expect(computeAcaSubsidy({ ...p, magi: 86_561 }).ptc).toBe(0);
   });
 
   test('enhanced: Infinity — never invent a ceiling the law does not have', () => {

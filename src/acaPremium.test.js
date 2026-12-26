@@ -57,6 +57,13 @@ describe("ACA premium before Medicare", () => {
     expect(r.acaPremium).toBe(12_000);
   });
 
+  test("the income limit grows with the plan's own inflation, not a fixed 2.5%", () => {
+    // At 0% inflation the 2027 limit ($63,840, single) still holds in 2028, and this plan is just past it.
+    const row = buildWithdrawalWaterfall({ ...base, currentAge: 58, retireAge: 58, sp: 60_000, gkFloor: 60_000, gkCeiling: 60_000 })
+      .smart.rows.find((r) => r.yr === 2028);
+    expect(row.acaSubsidy).toBe(0);
+  });
+
   test("the premium is a real cost, not a label", () => {
     // Same plan, ACA on and off: the premium has to reach the draws. Compared
     // in year one, because this plan depletes — a final-balance comparison is

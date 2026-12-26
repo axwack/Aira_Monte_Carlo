@@ -625,7 +625,7 @@ export function buildWithdrawalWaterfall(params = {}) {
     if (!bench) return { premium: 0, bench: 0 };
     const sub = computeAcaSubsidy({
       magi: magiNow, householdSize: mfjAt(a) ? 2 : 1, state: stateOfResidence,
-      benchmarkPremium: bench, year: yr, cliffReturns: acaCliffReturns,
+      benchmarkPremium: bench, year: yr, cliffReturns: acaCliffReturns, inflationPct: inf,
     });
     return { premium: Math.round(sub.netPremium), bench: Math.round(bench) };
   };
