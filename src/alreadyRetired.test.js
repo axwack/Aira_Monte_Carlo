@@ -16,6 +16,7 @@
 
 import { effectiveRetireAge, buildWithdrawalWaterfall } from "./engine/buildWithdrawalWaterfall";
 import { runMC } from "./App";
+import { computeInitialWR } from "./engine/initialWR";
 
 describe("effectiveRetireAge", () => {
   test("a future retirement age is left alone", () => {
@@ -104,4 +105,12 @@ describe("runMC — already retired", () => {
     const minAge = Math.min(...r.pcts.map((d) => d.age));
     expect(minAge).toBeGreaterThanOrEqual(67);
   });
+});
+
+test("the header's withdrawal rate counts a pension that started after the past retirement age", () => {
+  const Y = new Date().getFullYear();
+  const p = { currentAge: 67, retireAge: 60, port: 1_000_000, sp: 60_000, inf: 2.5,
+    otherIncomes: [{ id: "p", annual: 40_000, startYear: Y - 2, growthRate: 0 }] };
+  expect(computeInitialWR(p).otherIncAtRetire).toBe(40_000);
+  expect(computeInitialWR(p).steadyWRpct).toBeCloseTo(2, 5);
 });

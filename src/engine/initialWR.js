@@ -9,7 +9,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 /*#C0044*/
 export function computeInitialWR(p) {
   const currentAge = p.currentAge || 35;
-  const retireAge = p.retireAge || 65;
+  const retireAge = Math.max(p.retireAge || 65, currentAge);   // already retired: start today, like the engines
   const yrsToRetire = Math.max(0, retireAge - currentAge);
   const eqPct = p.preRetireEq ?? 91;
   const nominalRate = expectedReturn(eqPct) / 100;
