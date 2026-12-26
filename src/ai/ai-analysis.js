@@ -15,6 +15,7 @@ import { useState, useEffect, useCallback } from "react";
 import { plainText, helpContext, HELP_CHAT_RULES } from "../helpChat.js";
 import { ASK_MODEL, choosePayload, explainPayload, readChoice } from "../ask/askPlan.js";
 import { initialWRpct } from "../engine/initialWR.js";
+import { PROVIDERS, providerOf, modelFor, callOpenAI, openRouterModels } from "./providers.js";
 import { hasEnoughCredits, deductCredits, MIN_CREDITS_TO_RUN, getStoredJWT, fetchCreditBalance, syncCreditBalance } from "../billing/credits.js";
 /**
  * Shared persona for every Gemini call.
@@ -133,7 +134,7 @@ function _notify() {
   _usageListeners.forEach(l => { try { l(); } catch { /* ignore */ } });
 }
 
-function recordUsage(model, fnLabel, usage) {
+function recordUsage(model, fnLabel, usage, knownCost) {
   if (!usage) return null;
   const promptTokens   = usage.promptTokenCount      || 0;
   const outputTokens   = usage.candidatesTokenCount  || 0;
@@ -141,7 +142,7 @@ function recordUsage(model, fnLabel, usage) {
   // Thinking tokens bill at the output rate.
   const billableOutput = outputTokens + thoughtsTokens;
   const totalTokens    = usage.totalTokenCount || (promptTokens + billableOutput);
-  const costUsd        = calcCost(model, promptTokens, billableOutput);
+  const costUsd        = knownCost ?? calcCost(model, promptTokens, billableOutput);
   const rec = { ts: Date.now(), model, fnLabel, promptTokens, outputTokens, thoughtsTokens, totalTokens, costUsd };
   _usageRecords.push(rec);
   if (_usageRecords.length > USAGE_MAX_RECORDS) _usageRecords.splice(0, _usageRecords.length - USAGE_MAX_RECORDS);
@@ -238,6 +239,16 @@ export async function fetchAvailableModels(apiKey) {
   } catch { return []; }
 }
 
+/** Dropdown entries for whichever provider the key belongs to. Empty until a recognized key is entered. */
+export async function fetchModelOptions(apiKey) {
+  const provider = providerOf(apiKey);
+  if (!provider) return [];
+  if (provider === "google") return (await fetchAvailableModels(apiKey)).map((id) => ({ id, label: GEMINI_MODELS.find((m) => m.id === id)?.label || id }));
+  const own = PROVIDERS[provider].models;
+  const live = provider === "openrouter" ? await openRouterModels().catch(() => []) : [];
+  return [...own, ...live.filter((m) => m.id !== own[0].id)];
+}
+
 /**
  * Is this id a general text model we can send an analysis prompt to?
  *
@@ -273,6 +284,15 @@ const _deadModels = new Set();
 async function callGemini(apiKey, payload, model = DEFAULT_GEMINI_MODEL, fnLabel = "unknown") {
   // callGemini is the BYOK path only — the billing/proxy path uses callViaProxy.
   // No credit guards here; credits are managed server-side for proxy calls.
+  const provider = providerOf(apiKey);
+  if (!provider) throw new Error("AiRA doesn't recognize that key. It works with Google Gemini, OpenRouter and DeepSeek keys.");
+  if (provider !== "google") {
+    const id = modelFor(provider, model);
+    const { data, costUsd } = await callOpenAI(provider, apiKey, payload, id);
+    recordUsage(id, fnLabel, data.usageMetadata, costUsd);
+    return data;
+  }
+  model = modelFor("google", model, DEFAULT_GEMINI_MODEL);
   //
   // Candidate order: what was asked for, then the rest of the shipped list. A
   // retired id used to surface as a raw Gemini 404 to the user, who has no way
@@ -479,7 +499,7 @@ export async function generateNarrativeSummary(values, mcResults) {
   }
   const apiKey = values.geminiApiKey?.trim();
   const rate   = mcResults?.rate ?? 0;
-  const fallback = `**Aira Narrative (AI unavailable)**\n\nYour plan shows a **${(rate * 100).toFixed(1)}% success rate** across ${mcResults?.N?.toLocaleString() ?? "N/A"} simulations to age ${values.endAge || 90}.\n\n**Portfolio:** $${(values.port || 0).toLocaleString()} · **Spending:** $${(values.sp || 0).toLocaleString()}/yr · **State:** ${values.stateOfResidence || "unknown"}\n\n_Add your Gemini API key in Profile → Assumptions to receive a personalized AI narrative._`;
+  const fallback = `**Aira Narrative (AI unavailable)**\n\nYour plan shows a **${(rate * 100).toFixed(1)}% success rate** across ${mcResults?.N?.toLocaleString() ?? "N/A"} simulations to age ${values.endAge || 90}.\n\n**Portfolio:** $${(values.port || 0).toLocaleString()} · **Spending:** $${(values.sp || 0).toLocaleString()}/yr · **State:** ${values.stateOfResidence || "unknown"}\n\n_Add your AI key in Profile → Assumptions to receive a personalized AI narrative._`;
   if (!apiKey) return fallback;
   try {
     const res = await callGemini(apiKey, {
@@ -502,7 +522,7 @@ export async function suggestWithdrawalOptimization(values, mcResults) {
     catch { return { recommended: current, reason: "AI unavailable.", projectedRateImprovement: "N/A" }; }
   }
   const apiKey  = values.geminiApiKey?.trim();
-  if (!apiKey) return { recommended: current, reason: "AI unavailable — add your Gemini API key in Profile.", projectedRateImprovement: "N/A" };
+  if (!apiKey) return { recommended: current, reason: "AI unavailable — add your AI key in Profile.", projectedRateImprovement: "N/A" };
   // Needs to stay the set the app can actually run (engine/withdrawalStrategies.js
   // LIVE_STRATEGIES) — a model told about a retired strategy would recommend
   // one the picker no longer offers. "smart" is left out on purpose: it's the
@@ -549,7 +569,7 @@ export async function evaluateRothStrategy(values) {
     assessment: preTaxPct > 70
       ? "Pre-tax heavy — Roth conversions strongly recommended before RMD age."
       : "Balanced allocation — moderate Roth conversion may still reduce lifetime taxes.",
-    conversionAdvice: "Add your Gemini API key in Profile for a personalised analysis of these figures.",
+    conversionAdvice: "Add your AI key in Profile for a personalised analysis of these figures.",
     suggestedAnnualAmount: 0,
   };
   if (!apiKey) return fallback;
@@ -592,7 +612,7 @@ export async function generateChatResponse(values, mcResults, question, history 
   }
   const apiKey = values.geminiApiKey?.trim();
   if (!apiKey) {
-    return `**Aira:** You asked: _"${question}"_\n\nAI is currently unavailable. Add your Gemini API key in Profile → Assumptions to enable Aira chat.\n\nPlan snapshot: ${(mcResults?.rate * 100 || 0).toFixed(1)}% success · $${(values.port || 0).toLocaleString()} portfolio.`;
+    return `**Aira:** You asked: _"${question}"_\n\nAI is currently unavailable. Add your AI key in Profile → Assumptions to enable Aira chat.\n\nPlan snapshot: ${(mcResults?.rate * 100 || 0).toFixed(1)}% success · $${(values.port || 0).toLocaleString()} portfolio.`;
   }
   try {
     const contents = [
@@ -627,7 +647,7 @@ export async function askHelp(question, history, entries, geminiApiKey, geminiMo
     return result.text;
   }
   const apiKey = geminiApiKey?.trim();
-  if (!apiKey) throw new Error("Add your Gemini API key in Profile → Assumptions, or sign in with AiRA credits, to ask Aira.");
+  if (!apiKey) throw new Error("Add your AI key in Profile → Assumptions, or sign in with AiRA credits, to ask Aira.");
   const contents = [
     ...(history || []).slice(-4).map(m => ({
       role: m.role === "assistant" ? "model" : "user",
@@ -645,13 +665,16 @@ export async function askHelp(question, history, entries, geminiApiKey, geminiMo
 
 // ─── Ask Your Plan (preview: own key only, no credits) ───────────────────────
 
+// Google uses the cheap model picked for this job. Other providers use the model chosen in Settings.
+const askModel = ({ geminiApiKey, geminiModel }) => (providerOf(geminiApiKey) === "google" ? ASK_MODEL : geminiModel);
+
 /** { name, args }: which of AiRA's runs answers the question. */
-export const chooseRun = async ({ geminiApiKey }, question, plan, turns) =>
-  readChoice(await callGemini(geminiApiKey.trim(), choosePayload(question, plan, turns), ASK_MODEL, "ask_choose"));
+export const chooseRun = async (aiKey, question, plan, turns) =>
+  readChoice(await callGemini(aiKey.geminiApiKey.trim(), choosePayload(question, plan, turns), askModel(aiKey), "ask_choose"));
 
 /** AI wording of a finished result. The caller must pass it through checkExplanation. */
-export const explainRun = async ({ geminiApiKey }, question, result) =>
-  getText(await callGemini(geminiApiKey.trim(), explainPayload(question, result), ASK_MODEL, "ask_explain"));
+export const explainRun = async (aiKey, question, result) =>
+  getText(await callGemini(aiKey.geminiApiKey.trim(), explainPayload(question, result), askModel(aiKey), "ask_explain"));
 
 // ─── 6. AI-Enhanced Action Plan ───────────────────────────────────────────────
 
@@ -679,7 +702,7 @@ export async function runAIActionPlan(values, mcResults, cards = []) {
   }
 
   const apiKey = values.geminiApiKey?.trim();
-  if (!apiKey) throw new Error("No Gemini API key — add it in Profile → Assumptions");
+  if (!apiKey) throw new Error("No AI key — add it in Profile → Assumptions");
 
   const ctx      = ctxActionPlan(slimValues, mcResults, cards);
   const cardList = cards.map(c => `[${c.id}] ${c.priority.toUpperCase()} | ${c.category}: ${c.action}`).join("\n");
@@ -1391,7 +1414,7 @@ export function AiraAITab({ values, mcResults, onApplyWithdrawal }) {
           fontSize: "var(--fs-label)",
           color: "var(--accent-gold)",
         }}>
-          No Gemini API key set. AI features fall back to rules-based output. {" "}
+          No AI key set. AI features fall back to rules-based output. {" "}
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-gold)", textDecoration: "underline" }}>
             Get a free key
           </a>

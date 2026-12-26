@@ -118,6 +118,7 @@ import { taxableYieldSplit } from "./engine/taxableYield.js";
 import { formulaFor } from "./provenance.js";
 import { track } from "./analytics.js";
 import { solveRetirementDate, GEMINI_MODELS, DEFAULT_GEMINI_MODEL, AiUsageBadge, BILLING_ENABLED /*#C0002*/ } from "./ai/ai-analysis.js";
+import { PROVIDERS, providerOf, modelFor } from "./ai/providers.js";
 import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessModal, useStripeReturn, useRestoreReturn, useCreditBalance, useReportUnlocked, useReportCapability , getStoredJWT, MIN_CREDITS_TO_RUN, LOW_BALANCE_WARN_AT, getStoredRecoveryLink } from "./billing/credits.js";
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
 import { useCollegeAccess } from "./billing/featureAccess.js";
@@ -9142,7 +9143,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
       if (BILLING_ENABLED && e.message?.toLowerCase().includes("credit")) {
         setShowBuyModal(true);
       } else {
-        setAiError(e.message || "AI unavailable — check that your Gemini API_KEY is set in the UI in the Profile Section.");
+        setAiError(e.message || "AI unavailable — check your AI key in Plan Inputs, Settings.");
       }
     } finally {
       setLoadingAI(false);
@@ -9198,7 +9199,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
   const aiDisabledReason = !profileReady
     ? "Complete your profile and run Monte Carlo first"
     : !hasAiAccess
-    ? "Buy AiRA credits or add a free Gemini API key in Plan inputs → Settings"
+    ? "Buy AiRA credits or add your own AI key in Plan inputs → Settings"
     : "Run AI analysis on your plan";
 
   const COLORS = {
@@ -9239,7 +9240,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
           )}
           {!loadingAI && !cards && profileReady && !hasAiAccess && !BILLING_ENABLED && (
             <span style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)" }}>
-              Add a free Gemini key in <GoStep step={PROFILE_STEP_SETTINGS}>Plan inputs → Settings</GoStep> ·{" "}
+              Add your own AI key in <GoStep step={PROFILE_STEP_SETTINGS}>Plan inputs → Settings</GoStep> ·{" "}
               <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-gold)", textDecoration: "underline" }}>
                 Get one here
               </a>
@@ -9331,7 +9332,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
           </div>
         ) : (
           <div
-            title="The AiRA Credits billing system is built and audited but not yet live. While in development, all AI calls use your personal Gemini API key (BYOK)."
+            title="The AiRA Credits billing system is built and audited but not yet live. While in development, all AI calls use your own AI key (BYOK)."
             style={{
               display:      "flex",
               alignItems:   "center",
@@ -10564,16 +10565,16 @@ function AssumptionsPanel({ values, onChange }) {
     let alive = true;
     const t = setTimeout(() => {
       import("./ai/ai-analysis.js")
-        .then(({ fetchAvailableModels }) => fetchAvailableModels(geminiKey))
-        .then((ids) => { if (alive) setLiveModels(ids); })
+        .then(({ fetchModelOptions }) => fetchModelOptions(geminiKey))
+        .then((models) => { if (alive) setLiveModels(models); })
         .catch(() => { if (alive) setLiveModels([]); });
     }, 600);
     return () => { alive = false; clearTimeout(t); };
   }, [geminiKey]);
   //#C0833
-  const modelOptions = liveModels.length
-    ? liveModels.map((id) => ({ id, label: GEMINI_MODELS.find(m => m.id === id)?.label || id }))
-    : GEMINI_MODELS.map(({ id, label }) => ({ id, label }));
+  const provider = geminiKey.trim() ? providerOf(geminiKey) : "google";
+  const modelOptions = liveModels.length ? liveModels : PROVIDERS[provider]?.models || GEMINI_MODELS;
+  const model = provider ? modelFor(provider, values.geminiModel, DEFAULT_GEMINI_MODEL) : DEFAULT_GEMINI_MODEL;
 
   const {
     dob,
@@ -10835,21 +10836,21 @@ function AssumptionsPanel({ values, onChange }) {
 
       {/*#C0845*/}
       <ACard title="AI Assistant" accent="#c4b5fd" collapsible defaultOpen={false}
-        desc="Optional. Bring your own free Gemini key to run AI analysis without spending AiRA credits.">
-        <ARow label="Gemini API Key" desc="Bring your own free key from Google AI Studio to unlock AI analysis.">
+        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company.">
+        <ARow label="Your AI Key" desc="Paste one key. AiRA can tell which company it belongs to. Your provider may charge you for each question.">
           <input
             type="password"
             value={values.geminiApiKey || ''}
             onChange={(e) => onChange('geminiApiKey', e.target.value)}
-            placeholder="AIza..."
+            aria-label="Your AI Key" placeholder="Gemini, OpenRouter or DeepSeek key"
             style={{ width: "260px", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)" }}
           />
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ fontSize: "var(--fs-small)", color: "var(--chart-2)", marginLeft: 8 }}>Get free key →</a>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ fontSize: "var(--fs-small)", color: "var(--chart-2)", marginLeft: 8 }}>Get A Gemini Key</a>
         </ARow>
         {/*#C0846*/}
-        <ARow label="AI Model" desc="Fetched live from Google using your key, so a model Google retires disappears from this list instead of failing mid-analysis.">
+        <ARow label="AI Model" desc="The models your key can use with AiRA. OpenRouter shows its price for each one.">
           <select
-            value={values.geminiModel || DEFAULT_GEMINI_MODEL}
+            value={model}
             onChange={(e) => onChange('geminiModel', e.target.value)}
             style={{ width: "260px", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
@@ -10857,17 +10858,16 @@ function AssumptionsPanel({ values, onChange }) {
               <option key={m.id} value={m.id}>{m.label}</option>
             ))}
             {/*#C0847*/}
-            {!modelOptions.some(m => m.id === (values.geminiModel || DEFAULT_GEMINI_MODEL)) && (
-              <option value={values.geminiModel || DEFAULT_GEMINI_MODEL}>
-                {values.geminiModel || DEFAULT_GEMINI_MODEL} (not offered by your key)
+            {!modelOptions.some(m => m.id === model) && (
+              <option value={model}>
+                {model} (not offered by your key)
               </option>
             )}
           </select>
-          <span style={{ fontSize: "var(--fs-small)", color: liveModels.length ? "var(--accent-teal)" : "var(--text-muted)", marginLeft: 8 }}>
-            {liveModels.length
-              ? `${liveModels.length} models available to your key`
-              : (GEMINI_MODELS.find(m => m.id === (values.geminiModel || DEFAULT_GEMINI_MODEL))?.note
-                 || "Enter your API key to load the live model list")}
+          <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginLeft: 8 }}>
+            {!provider ? "AiRA doesn't recognize this key"
+              : !geminiKey.trim() ? "Enter a key to load its models"
+              : `Using ${PROVIDERS[provider].name}`}
           </span>
         </ARow>
       </ACard>
@@ -12399,7 +12399,7 @@ const LANDING_FEATURES = [
     img: "/landing/checkpoints.png", alt: "The Progress tab showing latest success rate, change since first snapshot and a plan shape chart.", cap: "The Progress tab, using example numbers." },
   { kicker: "AI Analysis", t: "Turn Your Results Into Next Steps",
     d: "An optional AI analysis reads your plan and writes a ranked list of actions to consider.",
-    points: ["Optional: the calculator works fully without it", "Uses AiRA credits, or your own free Gemini key", "It suggests. You decide."],
+    points: ["Optional: the calculator works fully without it", "Uses AiRA credits, or your own AI key", "It suggests. You decide."],
     img: "/landing/ai.png", alt: "The Action Plan tab after AI analysis: a retirement date solver table and a ranked list of nine items marked critical, important or on track.", cap: "The Action Plan tab after an AI analysis, using example numbers." },
 ];
 
@@ -14478,7 +14478,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 {activeTab === "networth" && (
                   <CompareCard plan={assumptions} onChange={(v) => updateAssumption("peers", v)} locked={reportLocked} canOpen={!!mc} onOpenReport={() => setShowReport(true)} />
                 )}
-                {activeTab === "ask" && <AskPlan typed={ASK_TYPED} params={params} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions.geminiApiKey }} />}
+                {activeTab === "ask" && <AskPlan typed={ASK_TYPED} params={params} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions.geminiApiKey, geminiModel: assumptions.geminiModel }} />}
                 {activeTab === "actionplan" && (
                   <ActionPlanTab
                     params={params}

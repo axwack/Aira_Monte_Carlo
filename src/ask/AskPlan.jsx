@@ -3,6 +3,7 @@ import { NavContext } from "../NavContext";
 import { outcomeFor } from "../Outcome";
 import { SectionDisclaimer } from "../report/SectionDisclaimer.jsx";
 import { chooseRun, explainRun } from "../ai/ai-analysis.js";
+import { PROVIDERS, providerOf } from "../ai/providers.js";
 import { CANNOT, declined, checkExplanation, checkRequest, runRequest } from "./askPlan.js";
 
 export const FREE_ANSWERS = 5;
@@ -87,7 +88,7 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
     try {
       let pick = preset;
       if (!pick) {
-        if (!hasKey) return add({ question, answer: "This preview needs your Gemini key to read a typed question. Add it in Plan Inputs, Settings, under AI Assistant, or try one of the questions below." });
+        if (!hasKey) return add({ question, answer: "This preview needs your own AI key (Google Gemini, OpenRouter or DeepSeek) to read a typed question. Add it in Plan Inputs, Settings, under AI Assistant, or try one of the questions below." });
         setBusy("Reading your question…");
         pick = await chooseRun(aiKey, question, params, turns);
       }
@@ -150,7 +151,7 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
             <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?" />
             <button type="submit" className="mbtn on" disabled={!!busy || !q.trim()}>Ask</button>
           </form>}
-          {typed && !hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>Add A Gemini Key (Settings, AI Assistant) To Type Your Own Questions</button>}
+          {typed && !hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>Add An AI Key (Settings, AI Assistant) To Type Your Own Questions</button>}
         </>
       ) : (
         <section className="ask-turn" aria-label="Ask Your Plan Pass">
@@ -163,7 +164,7 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
       )}
 
       {typed && <details className="ask-note" style={{ marginTop: 18 }}>
-        <summary>What Is Sent To Google Gemini</summary>
+        <summary>What Is Sent To {PROVIDERS[providerOf(aiKey?.geminiApiKey)]?.name || "Your AI Provider"}</summary>
         <p style={{ marginTop: 6 }}>Your question and up to three recent ones with their runs, and from your plan: your age, retirement age, plan-to age, yearly spending, Social Security age and stock share. Then the result AiRA calculated, so it can be explained. The list of what AiRA is using about you stays in your browser. Your name, birth date, accounts and addresses are not sent, unless you type them.</p>
       </details>}
       <div style={{ marginTop: 18 }}><SectionDisclaimer summary="Answers describe your own figures. They are not recommendations.">
