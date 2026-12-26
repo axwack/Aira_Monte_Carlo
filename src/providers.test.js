@@ -84,7 +84,9 @@ test("someone paying with AiRA credits never sends their own key to AiRA's serve
   expect(o.body).not.toContain(DEEPSEEK);
 });
 
-test("an exported plan file leaves the AI key out", () => {
+test("the AI key travels in the exported file, a key already in the browser wins on import, and people are warned", () => {
   const app = require("fs").readFileSync(require("path").join(__dirname, "App.jsx"), "utf8");
-  expect(app).toMatch(/function exportProfile[\s\S]{0,250}\{ \.\.\.values, geminiApiKey: undefined \}/);
+  expect(app).toMatch(/function exportProfile[\s\S]{0,250}JSON\.stringify\(values, null, 2\)/);
+  expect(app).toContain("geminiApiKey: prev.geminiApiKey || data.geminiApiKey ||");
+  expect(app).toContain("Exported plan files include your key, so keep them private.");
 });

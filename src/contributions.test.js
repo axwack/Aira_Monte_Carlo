@@ -282,3 +282,9 @@ describe("totalRetirementIncome — annual figures stay annual", () => {
     expect(totalRetirementIncome(p)).toBe(24_000);
   });
 });
+
+test("the sidebar slider says it is the 401(k) only and when it stops", () => {
+  const app = require("fs").readFileSync(require("path").join(__dirname, "App.jsx"), "utf8");
+  expect(app).toContain('label="Your 401(k) Savings"\n                value={contrib}');
+  expect(app).toContain("Added each year until you retire at ${retAge}, then it stops.");
+});
