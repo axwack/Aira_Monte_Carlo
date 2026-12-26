@@ -1,4 +1,5 @@
 import { providerOf, modelFor, toOpenAI } from "./ai/providers.js";
+import * as credits from "./billing/credits.js";
 import { chooseRun, explainRun, generateTimeSensitiveCards } from "./ai/ai-analysis.js";
 
 // Made-up keys in each company's shape.
@@ -71,4 +72,19 @@ test("chat history keeps who said what, and one function is forced by name", () 
   const b = toOpenAI({ contents: [{ role: "user", parts: [{ text: "a" }] }, { role: "model", parts: [{ text: "b" }] }], tools: [{ functionDeclarations: [{ name: "score" }] }] }, "m");
   expect(b.messages).toEqual([{ role: "user", content: "a" }, { role: "assistant", content: "b" }]);
   expect(b.tool_choice).toEqual({ type: "function", function: { name: "score" } });
+});
+
+test("someone paying with AiRA credits never sends their own key to AiRA's server", async () => {
+  jest.spyOn(credits, "getStoredJWT").mockReturnValue("jwt");
+  global.fetch.mockReturnValue(reply({ cards: [], _credits_remaining: 10 }));
+  await generateTimeSensitiveCards({ ...plan, geminiApiKey: DEEPSEEK }, null);
+  const [url, o] = global.fetch.mock.calls[0];
+  expect(url).toBe("/api/analyze");
+  expect(o.body).toContain('"currentAge":55');
+  expect(o.body).not.toContain(DEEPSEEK);
+});
+
+test("an exported plan file leaves the AI key out", () => {
+  const app = require("fs").readFileSync(require("path").join(__dirname, "App.jsx"), "utf8");
+  expect(app).toMatch(/function exportProfile[\s\S]{0,250}\{ \.\.\.values, geminiApiKey: undefined \}/);
 });
