@@ -2929,7 +2929,7 @@ const CSS = `
   .roth-tbl td:first-child { text-align:left; font-family:var(--font-sans); color:var(--text-primary); }
   .gold { background:var(--tint-amber-07); }
   .gk-bar { background:rgba(14,165,233,0.07); border:1px solid rgba(14,165,233,0.2); border-radius:9px; padding:11px 15px; font-size:12px; color:#bae6fd; }
-  .cfg-btn { display:block; width:100%; margin:0 0 12px; padding:9px 12px; border:0; border-radius:8px; background:var(--accent-teal); color:#04201c; font-size:13px; font-weight:700; letter-spacing:0.02em; cursor:pointer; text-align:center; }
+  .cfg-btn { display:block; width:100%; margin:0 0 12px; padding:9px 12px; border:0; border-radius:8px; background:var(--accent-teal); color:var(--bg-base); font-size:13px; font-weight:700; letter-spacing:0.02em; cursor:pointer; text-align:center; }
   .cfg-btn:hover { filter:brightness(1.08); }
   .cfg-btn:focus-visible, .sb-edit:focus-visible, .donut-btn:focus-visible, .tog:focus-visible, .info-trig:focus-visible, .sb-title[role=button]:focus-visible { outline:2px solid var(--accent-teal); outline-offset:2px; }
   .cfg-launch { margin:0; min-height:44px; flex-shrink:0; }
