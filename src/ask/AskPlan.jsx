@@ -58,15 +58,15 @@ const CSS = `
 let kept = [];
 
 /** Ask Your Plan. AI picks the run, AiRA calculates, AI explains. The plan itself never changes. */
-/** `typed` lets people with their own AI key type questions, and AI words the answers. Without it, only the starters show and nothing leaves the browser. */
-export default function AskPlan({ params, env, aiKey, typed = false }) {
+/** People with their own AI key can type questions, and AI words the answers. Without a key, only the starters show and nothing leaves the browser. */
+export default function AskPlan({ params, env, aiKey }) {
   const nav = useContext(NavContext);
   const [turns, setTurns] = useState(kept);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
   const end = useRef(null);
   const alive = useRef(true);
-  const hasKey = typed && !!aiKey?.geminiApiKey?.trim();
+  const hasKey = !!aiKey?.geminiApiKey?.trim();
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { kept = turns; if (turns.length) end.current?.scrollIntoView?.({ block: "nearest" }); }, [turns]);
 
@@ -130,7 +130,7 @@ export default function AskPlan({ params, env, aiKey, typed = false }) {
         <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?" />
         <button type="submit" className="mbtn on" disabled={!!busy || !q.trim()}>Ask</button>
       </form>}
-      {typed && !hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>To Type Your Own Questions, Add An AI Key (Settings, AI Assistant)</button>}
+      {!hasKey && nav && <button type="button" className="ask-link" onClick={() => nav("assumptions", null, 6)}>To Type Your Own Questions, Add An AI Key (Settings, AI Assistant)</button>}
 
       {hasKey && <details className="ask-note" style={{ marginTop: 18 }}>
         <summary>What Is Sent To {PROVIDERS[providerOf(aiKey?.geminiApiKey)]?.name || "Your AI Provider"}</summary>

@@ -125,7 +125,8 @@ test("declined questions get their own reply, and unknown topics the general one
 test("explanations with a new figure or an instruction are dropped", () => {
   const facts = "Success Rate: 88.0% today, 79.4% with the change\nRetire at 60 instead of 62\nTypical Ending Balance: $512,300 today";
   expect(checkExplanation("Retiring at 60 lowers success from 88.0% to 79.4%.", facts)).toBeTruthy();
-  for (const bad of ["It falls to 75%.", "You would have $900,000.", "You should wait until 62.", "It is guaranteed.", "At 58 it fails.", "Your risk doubles.", ""]) expect([bad, checkExplanation(bad, facts)]).toEqual([bad, null]);
+  expect(checkExplanation("No retirement age below 60 was tested.", facts)).toBeTruthy();   // "No" as a word is fine
+  for (const bad of ["It falls to 75%.", "You would have $900,000.", "You should wait until 62.", "It is guaranteed.", "At 58 it fails.", "Your risk doubles.", "Yes, retiring at 60 lowers success to 79.4%.", ""]) expect([bad, checkExplanation(bad, facts)]).toEqual([bad, null]);
 });
 
 test("the AI is told no name, birth date, account or address", () => {
@@ -145,11 +146,11 @@ test("scoring needs the exact run", () => {
 
 const quick = { ...env, simulate: () => ({ rate: 0.9, lastedByPath: [], term: { p50: 500_000 } }), lifetimeTax: () => 1000 };
 
-test("live version: starters only, no AI even with a saved key, and old answers are marked when the plan changes", async () => {
+test("no key: starters only, no AI, and old answers are marked when the plan changes", async () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   const fetchSpy = jest.fn(); const realFetch = global.fetch; global.fetch = fetchSpy;
   const host = document.createElement("div"), root = createRoot(host);
-  const show = (p) => act(async () => root.render(<AskPlan params={p} env={quick} aiKey={{ geminiApiKey: "x" }} />));
+  const show = (p) => act(async () => root.render(<AskPlan params={p} env={quick} aiKey={{}} />));
   const press = (q) => act(async () => { [...host.querySelectorAll("button")].find((b) => b.textContent.includes(q)).click(); await new Promise((r) => setTimeout(r, 150)); });
   await show(TEST_PLAN);
   expect(host.querySelector("input")).toBeNull();
@@ -177,7 +178,7 @@ test("the screen: no key shows the starters and a link; an own key opens the box
   global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { tool_calls: [{ function: { name: "stress_test", arguments: '{"event":"crash"}' } }] } }] }) }));
   const host = document.createElement("div"), root = createRoot(host);
   const wait = () => new Promise((r) => setTimeout(r, 150));
-  const show = (aiKey) => act(async () => root.render(<NavContext.Provider value={() => {}}><AskPlan typed params={TEST_PLAN} env={quick} aiKey={aiKey} /></NavContext.Provider>));
+  const show = (aiKey) => act(async () => root.render(<NavContext.Provider value={() => {}}><AskPlan params={TEST_PLAN} env={quick} aiKey={aiKey} /></NavContext.Provider>));
   await show({});
   expect(host.querySelector("input")).toBeNull();
   expect(host.textContent).toContain("Add An AI Key");
