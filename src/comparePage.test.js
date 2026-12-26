@@ -81,6 +81,10 @@ describe("compare.html says what the page is for", () => {
     expect(PAGE).toMatch(/2025 dollars/);
   });
 
+  test("the $0 singles' retirement column is explained", () => {
+    expect(PAGE).toContain("$0 means at least half of the households in that group have no retirement account.");
+  });
+
   test("plain HTML — no script, no logo, no endorsement", () => {
     expect(PAGE).not.toMatch(/<script/i);
     expect(PAGE).not.toMatch(/<img/i);
