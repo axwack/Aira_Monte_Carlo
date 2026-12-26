@@ -314,10 +314,10 @@ function figuresIn(text) {
   });
 }
 
-/** The AI's explanation, or null when it used a figure AiRA didn't give it, told the user what to do, or opened with a yes or no. */
+/** The AI's explanation, or null when it used a figure AiRA didn't give it, told the user what to do, or answered yes or no. */
 export function checkExplanation(text, facts) {
   const t = String(text || "").trim();
-  if (!t || /^(?:yes|no)\s*[,.!:;–—-]|\byou (?:should|must|need to|ought to)\b|\bguarantee|\b(?:doubl|tripl|halv)\w*|\btwice\b|\bhalf\b/i.test(t)) return null;
+  if (!t || /\byes\b|^\W*no\b\W*[,.!:;–—-]|\byou (?:should|must|need to|ought to)\b|\bguarantee|\b(?:doubl|tripl|halv)\w*|\btwice\b|\bhalf\b/i.test(t)) return null;
   const known = figuresIn(facts);
   const ok = figuresIn(t).every((f) => known.some((k) => (k.kind === f.kind || (f.kind === "n" && k.kind !== "%")) && Math.abs(k.value - f.value) <= (f.kind === "n" ? 0 : f.slack) + 1e-9));
   return ok ? t : null;

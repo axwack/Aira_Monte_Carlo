@@ -54,11 +54,11 @@ await Promise.all(Array.from({ length: 4 }, async () => {
       const got = readChoice(await askAI(choosePayload(r.q, TEST_PLAN, before ? [{ question: before.q, result: before.result }] : []), spent));
       const right = samePick(r.want, got);
       let words = "", clean = true;
-      if (r.result && !r.result.local) {
+      if (right && r.result && !r.result.local) {   // on a miss, a visitor would never see this answer
         words = (await askAI(explainPayload(r.q, r.result), spent)).candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
         clean = !!checkExplanation(words, r.result.facts);
       }
-      out.push({ n: r.n, q: r.q, free: r.result?.say, words, tokens: spent.tokens, right, clean, text: `${right ? "ok   " : "WRONG"} ${r.n}. ${r.q}\n      ${right ? "" : `wanted ${JSON.stringify(r.want)}, got `}${JSON.stringify(got)}${words ? `\n      ${clean ? "" : "HIDDEN BY THE CHECK: "}${words}` : ""}` });
+      out.push({ n: r.n, q: r.q, free: r.result?.say, words, tokens: spent.tokens, right, clean, got, want: r.want, text: `${right ? "ok   " : "WRONG"} ${r.n}. ${r.q}\n      ${right ? "" : `wanted ${JSON.stringify(r.want)}, got `}${JSON.stringify(got)}${words ? `\n      ${clean ? "" : "HIDDEN BY THE CHECK: "}${words}` : ""}` });
     } catch (e) { out.push({ n: r.n, q: r.q, tokens: spent.tokens, failed: e.message, right: false, clean: true, text: `ERROR ${r.n}. ${r.q}: ${e.message}` }); }
   }
 }));
@@ -72,7 +72,7 @@ Model: ${model}. Right runs: ${right} of 27. Read each AI answer: is it right, c
 
 ${out.map((r) => `## ${r.n}. ${r.q}
 
-- **Run picked:** ${r.failed ? `Error: ${r.failed}` : r.right ? "Right" : "Wrong"}. ${r.tokens} tokens.
+- **Run picked:** ${r.failed ? `Error: ${r.failed}` : r.right ? "Right" : `Wrong. It picked \`${JSON.stringify(r.got)}\` instead of \`${JSON.stringify(r.want)}\``}. ${r.tokens} tokens.
 ${r.words ? `- **Free answer:** ${r.free}\n- **AI answer${r.clean ? "" : " (hidden by the figure check)"}:** ${r.words || "None"}` : "- No AI explanation for this one."}`).join("\n\n")}
 `);
 process.exit(right >= 25 ? 0 : 1);

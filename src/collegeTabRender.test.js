@@ -155,6 +155,17 @@ test("Lifetime Plan box: with Bracket Fill Off it says no conversions are planne
   on.done();
 });
 
+test("Lifetime Plan window: a first year pinned to $0 is never described as the room to convert", () => {
+  const y = new Date().getFullYear();
+  const m = mount({ ...P, conversionOverrides: [{ year: y + Math.max(0, P.retireAge - P.currentAge), amount: 0 }] });
+  act(() => { [...m.container.querySelectorAll('[role="button"]')].find((b) => b.textContent === "See The Schedule").click(); });
+  const dialog = document.querySelector('[role="dialog"]');
+  expect(dialog.textContent).toContain("recommended because");
+  expect(dialog.textContent).not.toMatch(/\$0(?![\d,.])/);
+  act(() => { dialog.querySelector('[aria-label="Close"]').click(); });
+  m.done();
+});
+
 test("Children: a first visit shows only an Add link; every child has Delete, including the last one", () => {
   mockOwner = true;
   const m = mount();
