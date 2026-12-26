@@ -13776,7 +13776,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
           {/*#C1026*/}
         </div>
 
-        {activeTab === "networth" && mc && reportLocked && <CompareBanner onOpenReport={() => setShowReport(true)} />}
+        {activeTab === "networth" && mc && reportLocked && <CompareBanner plan={assumptions} age={params.currentAge} onOpenReport={() => setShowReport(true)} />}
 
         <div className="layout">
           <div className="sidebar">

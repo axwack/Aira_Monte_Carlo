@@ -77,13 +77,17 @@ test("the report page leads with the plan's own result and handles thin plans", 
 
 test("the ad names the price, never shows the user's own ranking, and opens the report", () => {
   const open = jest.fn();
-  const a = show(<CompareBanner onOpenReport={open} />);
-  expect(a.host.querySelector("h2").textContent).toBe("How Do You Compare With Others Your Age?");
-  expect(a.text).toMatch(/See The Report, \$9/);
+  const a = show(<CompareBanner plan={PLAN} age={57} onOpenReport={open} />);
+  expect(a.host.querySelector("h2").textContent).toBe("At 57, Are You Ahead Or Behind?");
+  expect(a.text).toMatch(/See Where I Rank, \$9/);
+  expect(a.text).not.toMatch(/Ahead of (fewer|more|roughly)|of 100/);
   expect(a.host.querySelectorAll("input, select")).toHaveLength(0);
   act(() => a.host.querySelector("button").click());
   expect(open).toHaveBeenCalledTimes(1);
   a.done();
+  const young = show(<CompareBanner plan={PLAN} age={22} onOpenReport={open} />);
+  expect(young.text).toBe("");               // no survey group under 25: do not advertise a page with no comparison
+  young.done();
 });
 
 test("once the report is bought, the card collects the extra figures", () => {
