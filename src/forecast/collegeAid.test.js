@@ -187,3 +187,12 @@ describe("nextChildName", () => {
     expect(nextChildName([{ name: "Child 1" }, { name: "Child 5" }])).toBe("Child 3");
   });
 });
+
+test("a business loss lowers AGI but not income earned from work", () => {
+  const seen = (selfEmp) => yearOutcome({
+    taxYear: 2025, students: [{ name: "Kid", coa: 90_000 }], conv: 0, household: { mfj: true, familySize: 4 },
+    inc: { wages: 10_000, selfEmp }, taxFor: () => ({ magi: 100_000, fedTax: 5_000, totalTax: 5_000, taxableIncome: 70_000 }),
+  }).sai0;
+  expect(seen(-8_000)).toBe(seen(0));
+  expect(seen(8_000)).toBeLessThan(seen(0));
+});
