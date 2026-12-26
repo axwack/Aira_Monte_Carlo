@@ -170,7 +170,7 @@ describe('Profile Import/Export', () => {
     // the function definition ~10k lines earlier, and the resulting slice sweeps
     // up an unrelated `checkIns,` prop destructure, so the assertion would pass
     // whatever the export omits. An inert guard is worse than none.
-    const i = SRC.indexOf('title="Export profile to JSON"');
+    const i = SRC.indexOf('title="Export your plan to a file.');
     expect(i).toBeGreaterThan(-1);
     const j = SRC.indexOf('</button>', i); // end of the Export button
     expect(j).toBeGreaterThan(i);

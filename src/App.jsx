@@ -123,7 +123,7 @@ import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessMo
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
 import { useCollegeAccess } from "./billing/featureAccess.js";
 import PrintReport from "./report/PrintReport.jsx";
-import CompareCard from "./compare/CompareCard.jsx";
+import CompareCard, { CompareBanner } from "./compare/CompareCard.jsx";
 import CompareSection from "./compare/CompareSection.jsx";
 import { AGE_LIMITS } from './data/ageLimits.js';
 import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,ReferenceDot,Legend,RadarChart,PolarGrid,PolarAngleAxis,PolarRadiusAxis,Radar,PieChart,Pie,Cell,} from "recharts";
@@ -3933,8 +3933,8 @@ async function saveBlobAs(blob, filename, description, accept) {
 }
 
 function exportProfile(values, name = "AiRA_Profile") {
-  // People share this file, so the AI key stays out. Importing keeps the key already in the browser.
-  const blob = new Blob([JSON.stringify({ ...values, geminiApiKey: undefined }, null, 2)], { type: "application/json" });
+  // Owner decision 2026-12-26: the AI key stays in this file so nobody has to retype it. Help and Settings warn about sharing.
+  const blob = new Blob([JSON.stringify(values, null, 2)], { type: "application/json" });
   return saveBlobAs(blob, `${name}_${new Date().toISOString().slice(0, 10)}.json`,
     "AiRA profile", { "application/json": [".json"] });
 }
@@ -10837,7 +10837,7 @@ function AssumptionsPanel({ values, onChange }) {
 
       {/*#C0845*/}
       <ACard title="AI Assistant" accent="#c4b5fd" collapsible defaultOpen={false}
-        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company, which charges you directly and gets the plan figures each AI feature needs. OpenRouter passes those on to the companies that run its models. See Help: Use Your Own AI Key.">
+        desc="Optional. Bring your own key from Google Gemini, OpenRouter or DeepSeek. Your key is saved in this browser and sent only to that company, which charges you directly and gets the plan figures each AI feature needs. OpenRouter passes those on to the companies that run its models. Exported plan files include your key, so keep them private. See Help: Use Your Own AI Key.">
         <ARow label="Your AI Key" desc="Paste one key. AiRA can tell which company it belongs to. Your provider may charge you for each question.">
           <input
             type="password"
@@ -13464,7 +13464,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </button>
             <button
               className="mbtn"
-              title="Export profile to JSON"
+              title="Export your plan to a file. It includes your AI key if you saved one, so keep the file private."
               onClick={() =>
                 exportProfile(
                   {
@@ -13618,7 +13618,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     fafsaEndYear: data.fafsaEndYear || null,
                     cssEndYear: data.cssEndYear || null,
                     //#C1022
-                    geminiApiKey: prev.geminiApiKey || "",
+                    geminiApiKey: prev.geminiApiKey || data.geminiApiKey || "",
                   }));
 
                   setStale(true);
@@ -13779,6 +13779,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
           {/*#C1026*/}
         </div>
 
+        {activeTab === "networth" && mc && reportLocked && <CompareBanner onOpenReport={() => setShowReport(true)} />}
+
         <div className="layout">
           <div className="sidebar">
             {/*#C1027*/}
@@ -13827,7 +13829,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 onChange={setSp}
               />
               <Slider
-                label="Annual savings"
+                label="Your 401(k) Savings"
                 value={contrib}
                 min={0}
                 max={100000}
@@ -13836,6 +13838,12 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 format={(v) => fmtDollar(v) + "/yr"}
                 onChange={setContrib}
               />
+              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.45, margin: "-4px 0 10px" }}>
+                {currentAge < retAge
+                  ? `Pre-tax 401(k), 403(b) or 457(b). Added each year until you retire at ${retAge}, then it stops.`
+                  : "You're at or past your retire age, so AiRA adds no more savings."}{" "}
+                <button type="button" className="sb-edit" onClick={() => openPlanInputs(PROFILE_STEP_MONEY_IN)}>Edit Roth, HSA, Match And Other Savings</button>
+              </div>
               <Slider
                 key={`ssAge-${assumptions.ssAge}`}
                 dataLever="ssAge"
@@ -14476,8 +14484,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   />
                 )}
                 {activeTab === "networth" && <NetWorthTab p={params} mc={mc} inf={inf} real={real} />}
-                {activeTab === "networth" && (
-                  <CompareCard plan={assumptions} onChange={(v) => updateAssumption("peers", v)} locked={reportLocked} canOpen={!!mc} onOpenReport={() => setShowReport(true)} />
+                {activeTab === "networth" && !reportLocked && (
+                  <CompareCard plan={assumptions} onChange={(v) => updateAssumption("peers", v)} canOpen={!!mc} onOpenReport={() => setShowReport(true)} />
                 )}
                 {activeTab === "ask" && <AskPlan typed={ASK_TYPED} params={params} env={ASK_ENV} aiKey={{ geminiApiKey: assumptions.geminiApiKey, geminiModel: assumptions.geminiModel }} />}
                 {activeTab === "actionplan" && (

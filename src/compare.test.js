@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import PEERS from "./compare/peerData.json";
-import CompareCard from "./compare/CompareCard.jsx";
+import CompareCard, { CompareBanner } from "./compare/CompareCard.jsx";
 import CompareSection from "./compare/CompareSection.jsx";
 import { compareToPeers, householdOf, peerNetWorth, rankIn, rankWords } from "./compare/compare.js";
 
@@ -75,17 +75,21 @@ test("the report page leads with the plan's own result and handles thin plans", 
   }
 });
 
-test("the locked card shows only the made-up example, never the user's own ranking or the inputs", () => {
+test("the ad names the price, never shows the user's own ranking, and opens the report", () => {
   const open = jest.fn();
-  const a = show(<CompareCard plan={PLAN} onChange={() => {}} locked canOpen onOpenReport={open} />);
-  expect(a.text).toMatch(/Made-up example, not your result/);
+  const a = show(<CompareBanner onOpenReport={open} />);
+  expect(a.host.querySelector("h2").textContent).toBe("How Do You Compare With Others Your Age?");
+  expect(a.text).toMatch(/See The Report, \$9/);
   expect(a.host.querySelectorAll("input, select")).toHaveLength(0);
-  act(() => a.host.querySelector("button.mbtn").click());
+  act(() => a.host.querySelector("button").click());
   expect(open).toHaveBeenCalledTimes(1);
   a.done();
+});
+
+test("once the report is bought, the card collects the extra figures", () => {
+  const open = jest.fn();
   const change = jest.fn();
-  const b = show(<CompareCard plan={PLAN} onChange={change} locked={false} canOpen onOpenReport={open} />);
+  const b = show(<CompareCard plan={PLAN} onChange={change} canOpen onOpenReport={open} />);
   expect(b.host.querySelectorAll("input")).toHaveLength(3);
-  expect(b.text).not.toMatch(/Made-up/);
   b.done();
 });
