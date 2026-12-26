@@ -184,3 +184,24 @@ test("College income: Tax Room first, then plan wages until retirement; no $0 su
   expect(none.container.textContent).not.toMatch(/Suggested: convert/);
   none.done();
 });
+
+test("an income box accepts a loss and does not wipe a half-typed minus sign", () => {
+  mockOwner = true;
+  const { container, done } = mount();
+  act(() => tabNamed(container, "College Paid").click());
+  addFirstChild(container);
+  const box = () => container.querySelector('input[aria-label^="other "]');
+  const type = (v) => act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box(), v);
+    box().dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  type("5");
+  type("");                                  // what the browser reports for a lone "-"
+  expect(box().value).toBe("");
+  type("-17000");
+  expect(box().value).toBe("-17000");
+  expect(box().getAttribute("min")).toBeNull();
+  expect(container.querySelector('input[aria-label^="wages "]').getAttribute("min")).toBe("0");
+  done();
+  mockOwner = false;
+});

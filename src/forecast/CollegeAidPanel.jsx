@@ -15,10 +15,17 @@ const inputStyle = {
   width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)",
   borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-label)", ...num,
 };
-const NumIn = ({ value, onChange, step = 1000, label }) => (
-  <input type="number" aria-label={label} value={value} min={0} step={step} style={inputStyle}
-    onFocus={(e) => e.target.select()} onChange={(e) => onChange(Number(e.target.value) || 0)} />
-);
+const NumIn = ({ value, onChange, step = 1000, label, min = 0 }) => {
+  // Keep what is being typed: a lone "-" reads as empty, and showing the saved 0 would erase it.
+  const [draft, setDraft] = useState(null);
+  return (
+    <input type="number" aria-label={label} value={draft ?? value} min={min ?? undefined} step={step} style={inputStyle}
+      onFocus={(e) => e.target.select()} onBlur={() => setDraft(null)}
+      onChange={(e) => { setDraft(e.target.value === "" ? "" : null); onChange(Number(e.target.value) || 0); }} />
+  );
+};
+/** Boxes that can hold a loss: rental, K-1 or business losses, and SAI offsets. */
+const minFor = (k) => (["other", "selfEmp", "adjust"].includes(k) ? null : 0);
 
 /** Small "Paid" pill for paid features: a label, not a lock. */
 export function PaidBadge({ onClick, title = "Part of the College Pass" }) {
@@ -267,10 +274,10 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                     )}
                   </td>
                   {["wages", "other", "gains"].map((k) => (
-                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k]} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
+                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k]} min={minFor(k)} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
                   ))}
                   {showExtra && extra.map(([k, l]) => (
-                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k] || 0} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
+                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k] || 0} min={minFor(k)} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
                   ))}
                   <td style={{ ...num, color: "var(--accent-teal)", fontWeight: 700 }}
                     title={r.best ? `Saves about ${money(r.best.saving)} against converting later at ${laterPct}%` : undefined}>

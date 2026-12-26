@@ -47,7 +47,7 @@ export function yearOutcome({ taxYear, students, inc, conv, taxFor, household })
     const paid = inc.fedTax > 0 ? inc.fedTax + (t.fedTax - base.fedTax) : t.fedTax;
     const hh = {
       ...household,
-      income: t.magi + (inc.adjust || 0), fedTaxPaid: paid, earned: (inc.wages || 0) + (inc.selfEmp || 0),
+      income: t.magi + (inc.adjust || 0), fedTaxPaid: paid, earned: (inc.wages || 0) + Math.max(0, inc.selfEmp || 0),   // FSA Handbook ch.4: a business loss does not reduce earned income
       ...(exempt && { assets: 0, businessNetWorth: 0 }),
     };
     const each = students.map((st) => {
