@@ -3,30 +3,14 @@ import { buildCollegeAnalysis, fafsaIncomeYears, hasIncome, nextChildName } from
 import HelpPage from "../HelpPage";
 import { ABOUT_FEATURES } from "../about";
 import CollegeReport from "./CollegeReport";
+import CollegeYearDetails from "./CollegeYearDetails";
+import { money, num, inputStyle, NumIn } from "./collegeFields.jsx";
 
 /**
  * College tab: which tax years count for FAFSA, and what a Roth conversion in
  * each of them costs in tax plus need-based aid. `taxFor(year, income, conv)`
  * is the plan's own tax function (calcYearTax), passed in from RothLadder.
  */
-const money = (n) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString()}`;
-const num = { fontFamily: "var(--font-mono)", textAlign: "right" };
-const inputStyle = {
-  width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)",
-  borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-label)", ...num,
-};
-const NumIn = ({ value, onChange, step = 1000, label, min = 0 }) => {
-  // Keep what is being typed: a lone "-" reads as empty, and showing the saved 0 would erase it.
-  const [draft, setDraft] = useState(null);
-  return (
-    <input type="number" aria-label={label} value={draft ?? value} min={min ?? undefined} step={step} style={inputStyle}
-      onFocus={(e) => e.target.select()} onBlur={() => setDraft(null)}
-      onChange={(e) => { setDraft(e.target.value === "" ? "" : null); onChange(Number(e.target.value) || 0); }} />
-  );
-};
-/** Boxes that can hold a loss: rental, K-1 or business losses, and SAI offsets. */
-const minFor = (k) => (["other", "selfEmp", "adjust"].includes(k) ? null : 0);
-
 /** Small "Paid" pill for paid features: a label, not a lock. */
 export function PaidBadge({ onClick, title = "Part of the College Pass" }) {
   const style = {
@@ -53,7 +37,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const [income, setIncome] = useState(saved?.income || {});
   // Suggestion settings: the rate you expect to pay if you convert after the FAFSA years,
   // and the bracket the suggestion may fill up to.
-  const [moreIncome, setMoreIncome] = useState(false);
+  const [openYear, setOpenYear] = useState(null);
   const [laterPct, setLaterPct] = useState(saved?.laterPct ?? 22);
   const [bracket, setBracket] = useState(saved?.bracket ?? 0.22);
   // Save to the profile on every edit (the app autosaves the profile), not on first render.
@@ -71,10 +55,6 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
     ? { ...m[y], [k]: v } : { ...incomeFor(y), [k]: v, typed: true } }));
   const setChild = (i, k, v) => setChildren((cs) => cs.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
   const setStudent = (i, k, v) => setChild(i, "student", { ...(children[i].student || {}), [k]: v });
-  const extra = [["selfEmp", "Self-Employment"], ["ss", "Social Security"], ["adjust", "SAI Adjustments"], ["fedTax", "Fed Tax Paid"]];
-  // Show the extra columns whenever one holds a value, so nothing counts unseen.
-  const showExtra = moreIncome || [...fafsaIncomeYears(children).keys()].some((y) => extra.some(([k]) => incomeFor(y)[k]));
-
   const years = [...fafsaIncomeYears(children).keys()];
   // A tax year that has ended can't take a conversion any more: no suggestion for it.
   const past = (r) => r.taxYear < firstYear;
@@ -90,8 +70,17 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
   const noIncomeYears = rows.filter((r) => r.noIncome).map((r) => r.taxYear);
   const zeroYears = rows.filter((r) => !r.noIncome && !hasIncome(incomeFor(r.taxYear))).map((r) => r.taxYear);
 
+  const shown = rows.findIndex((r) => r.taxYear === openYear);
+  const closeYear = () => { setOpenYear(null); document.getElementById(`college-year-${openYear}`)?.focus(); };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {shown >= 0 && (
+        <CollegeYearDetails row={rows[shown]} inc={incomeFor(openYear)} source={incomeSource(openYear)} typed={Boolean(income[openYear]?.typed)}
+          benefits={Boolean(household.benefits)} past={past(rows[shown])} laterPct={laterPct} setInc={setInc}
+          onReset={() => setIncome((m) => ({ ...m, [openYear]: { conversion: m[openYear]?.conversion || 0 } }))}
+          prevYear={rows[shown - 1]?.taxYear} nextYear={rows[shown + 1]?.taxYear} onYear={setOpenYear} onClose={closeYear} />
+      )}
       {reportOpen && (
         <CollegeReport rows={rows} children={children} household={household} laterPct={laterPct} bracket={bracket}
           firstYear={firstYear} currentAge={currentAge} onClose={() => setReportOpen(false)} />
@@ -116,7 +105,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
           <div className="ct">Your {firstYear} Roth Conversion</div>
           {thisYear?.noIncome ? (
             <div role="alert" style={{ color: "var(--text-primary)", lineHeight: 1.55 }}>
-              <strong>Add your {firstYear} income to see a suggestion.</strong> Type it in the table below, enter it in Tax Room,
+              <strong>Add your {firstYear} income to see a suggestion.</strong> Choose Add Income in the table below, enter it in Tax Room,
               or set Current Wages in Plan inputs. With $0 income the suggested conversion would be too high.
             </div>
           ) : thisYear ? (() => {
@@ -237,7 +226,6 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             </select>
           </label>
           <button type="button" className="sb-edit" onClick={useSuggestions}>Use Suggested Conversions</button>
-          <button type="button" className="sb-edit" onClick={() => setMoreIncome((v) => !v)}>{showExtra ? "Extra Income Fields Shown" : "Show More Income Fields"}</button>
         </div>
         {lastYear != null && (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", marginBottom: 6 }}>
@@ -253,8 +241,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         <table className="roth-tbl">
           <thead>
             <tr>
-              <th>Tax Year</th><th>Counts For</th><th>Income From</th><th>Wages</th><th>Other Income</th><th>Capital Gains</th>{showExtra && extra.map(([k, l]) => <th key={k}>{l}</th>)}<th>Suggested</th><th>Roth Conversion</th>
-              <th>AGI</th><th>SAI</th><th>Pell</th><th>Aid Lost</th><th>Tax On Conversion</th><th>Cost Per $1</th>
+              <th>Tax Year</th><th style={{ textAlign: "left" }}>Counts For</th><th>AGI</th><th>Roth Conversion</th><th>SAI</th><th>Aid Lost</th><th aria-label="Details" />
             </tr>
           </thead>
           <tbody>
@@ -266,30 +253,19 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
                   <td style={{ fontSize: "var(--fs-small)", minWidth: 120, textAlign: "left" }}>
                     {r.students.map((s) => <div key={s.name + s.aidYear} style={{ whiteSpace: "nowrap" }}>{s.name} {s.aidYear}</div>)}
                   </td>
-                  <td style={{ fontSize: "var(--fs-small)", textAlign: "left" }}>
-                    {incomeSource(r.taxYear) || "None"}
-                    {income[r.taxYear]?.typed && (
-                      <button type="button" className="sb-edit" aria-label={`Reset ${r.taxYear} income`}
-                        onClick={() => setIncome((m) => ({ ...m, [r.taxYear]: { conversion: m[r.taxYear]?.conversion || 0 } }))}>Reset</button>
-                    )}
-                  </td>
-                  {["wages", "other", "gains"].map((k) => (
-                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k]} min={minFor(k)} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
-                  ))}
-                  {showExtra && extra.map(([k, l]) => (
-                    <td key={k} style={{ minWidth: 90 }}><NumIn label={`${k} ${r.taxYear}`} value={inc[k] || 0} min={minFor(k)} onChange={(v) => setInc(r.taxYear, k, v)} /></td>
-                  ))}
-                  <td style={{ ...num, color: "var(--accent-teal)", fontWeight: 700 }}
-                    title={r.best ? `Saves about ${money(r.best.saving)} against converting later at ${laterPct}%` : undefined}>
-                    {past(r) ? <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>Year Ended</span> : r.best ? money(r.best.conv) : "–"}
-                  </td>
-                  <td style={{ minWidth: 90 }}><NumIn label={`conversion ${r.taxYear}`} value={inc.conversion} onChange={(v) => setInc(r.taxYear, "conversion", v)} /></td>
                   <td style={num}>{money(r.agi)}</td>
-                  <td style={num}>{r.byStudent.map((b) => <div key={b.name} style={{ whiteSpace: "nowrap" }}>{r.conv > 0 ? `${money(b.sai0)} → ${money(b.sai1)}` : money(b.sai0)}</div>)}</td>
-                  <td style={num}>{r.byStudent.map((b) => <div key={b.name} style={{ whiteSpace: "nowrap" }}>{r.conv > 0 && b.pell0 !== b.pell1 ? `${b.pell0} → ${b.pell1}` : b.pell0}</div>)}</td>
+                  <td>
+                    <div style={{ width: 130, marginLeft: "auto" }}>
+                      <NumIn label={`conversion ${r.taxYear}`} value={inc.conversion} onChange={(v) => setInc(r.taxYear, "conversion", v)} />
+                    </div>
+                    {!past(r) && r.best?.conv > 0 && <div style={{ fontSize: "var(--fs-small)", color: "var(--accent-teal)", marginTop: 2 }}>Suggested {money(r.best.conv)}</div>}
+                  </td>
+                  <td style={num}>{r.byStudent.map((b, i) => <div key={b.name + i} style={{ whiteSpace: "nowrap" }}>{r.conv > 0 ? `${money(b.sai0)} → ${money(b.sai1)}` : money(b.sai0)}</div>)}</td>
                   <td style={{ ...num, color: r.aidLost > 0 ? "var(--accent-red, #ef4444)" : undefined }}>{money(r.aidLost)}</td>
-                  <td style={num}>{money(r.convTax)}</td>
-                  <td style={num}>{r.conv > 0 ? `${Math.round((r.cost / r.conv) * 100)}¢` : "–"}</td>
+                  <td>
+                    <button type="button" className="sb-edit" id={`college-year-${r.taxYear}`} aria-haspopup="dialog" aria-label={`${r.noIncome ? "Add Income" : "Details"} ${r.taxYear}`}
+                      onClick={() => setOpenYear(r.taxYear)}>{r.noIncome ? "Add Income" : "Details"}</button>
+                  </td>
                 </tr>
               );
             })}

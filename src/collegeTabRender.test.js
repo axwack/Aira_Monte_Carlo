@@ -28,6 +28,15 @@ function mount(params = P) {
 }
 const addFirstChild = (c) => act(() => { [...c.querySelectorAll("button")].find((b) => b.textContent === "Add a child").click(); });
 const tabNamed = (c, name) => [...c.querySelectorAll("button")].find((b) => b.textContent.trim() === name);
+/** Income boxes live in the year's window: open it, use it, close it. */
+function inYear(c, year, fn) {
+  act(() => { c.querySelector(`#college-year-${year}`).click(); });
+  const dialog = document.body.querySelector('[role="dialog"]');
+  const out = fn(dialog);
+  act(() => { [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Done").click(); });
+  return out;
+}
+const setIncome = (c, k, year, v) => inYear(c, year, (d) => act(() => { setInput(d.querySelector(`input[aria-label="${k} ${year}"]`), v); }));
 function setInput(el, value) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, String(value));
   el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -55,8 +64,8 @@ test("for the owner it lists the FAFSA tax years and prices a conversion", () =>
   addFirstChild(m.container);
   const y = new Date().getFullYear() + 1;            // the first child's first fall defaults to next year
   expect(m.container.textContent).toContain(`Income from ${y + 2} on no longer counts for FAFSA.`);
-  act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 2}"]`), 90_000); });
-  act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y - 1}"]`), 30_000); });   // no income, no suggestion
+  setIncome(m.container, "wages", y - 2, 90_000);
+  setIncome(m.container, "wages", y - 1, 30_000);   // no income, no suggestion
   act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y - 2}"]`), 30_000); });
   expect(m.container.textContent).toMatch(/Converting \$30,000 in these years costs \$[\d,]+ in tax and \$[\d,]+ in aid/);
   expect(m.container.textContent).toMatch(/Worth converting if your tax rate\s+later is above \d+\.\d%/);
@@ -161,7 +170,8 @@ test("College income: Tax Room first, then plan wages until retirement; no $0 su
   };
   const taxRoom = { byYear: { [y]: { w2: 70_000, ss: 0, rental: 8_000, other: 12_000 }, [y + 1]: { w2: 0, ss: 0, rental: 0, other: 0 } } };
   const open = (extra) => { const m = mount({ ...P, retireAge: 52, college, ...extra }); act(() => { tabNamed(m.container, "College Paid").click(); }); return m; };
-  const val = (m, k, yr) => m.container.querySelector(`input[aria-label="${k} ${yr}"]`).value;
+  const val = (m, k, yr) => inYear(m.container, yr, (d) => d.querySelector(`input[aria-label="${k} ${yr}"]`).value);
+  const text = (m, yr) => inYear(m.container, yr, (d) => d.textContent);
 
   const m = open({ taxRoom, currentWages: 85_000 });
   expect([val(m, "wages", y), val(m, "other", y)]).toEqual(["70000", "20000"]);
@@ -169,13 +179,13 @@ test("College income: Tax Room first, then plan wages until retirement; no $0 su
   expect(val(m, "wages", y + 2)).toBe("0");                 // retired by then
   expect(val(m, "wages", y - 1)).toBe("0");                 // today's wages are not assumed for a past year
   expect(m.container.textContent).toContain(`No income found for ${y - 1}, ${y + 2}`);
-  expect(m.container.textContent).toContain("Plan Wages");
+  expect(text(m, y + 1)).toContain("Plan Wages");
   act(() => { setInput(m.container.querySelector(`input[aria-label="conversion ${y}"]`), 5_000); });
-  expect(m.container.querySelector(`button[aria-label="Reset ${y} income"]`)).toBeNull();   // still follows Tax Room
-  act(() => { setInput(m.container.querySelector(`input[aria-label="wages ${y + 1}"]`), 0); });
+  expect(inYear(m.container, y, (d) => d.querySelector(`button[aria-label="Reset ${y} income"]`))).toBeNull();   // still follows Tax Room
+  setIncome(m.container, "wages", y + 1, 0);
   expect(val(m, "wages", y + 1)).toBe("0");
   expect(m.container.textContent).toContain(`Income is set to $0 for ${y + 1}`);
-  act(() => { m.container.querySelector(`button[aria-label="Reset ${y + 1} income"]`).click(); });
+  inYear(m.container, y + 1, (d) => act(() => { d.querySelector(`button[aria-label="Reset ${y + 1} income"]`).click(); }));
   expect(val(m, "wages", y + 1)).toBe("85000");
   m.done();
 
@@ -190,7 +200,9 @@ test("an income box accepts a loss and does not wipe a half-typed minus sign", (
   const { container, done } = mount();
   act(() => tabNamed(container, "College Paid").click());
   addFirstChild(container);
-  const box = () => container.querySelector('input[aria-label^="other "]');
+  act(() => container.querySelector('[id^="college-year-"]').click());
+  const dialog = document.body.querySelector('[role="dialog"]');
+  const box = () => dialog.querySelector('input[aria-label^="other "]');
   const type = (v) => act(() => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(box(), v);
     box().dispatchEvent(new Event("input", { bubbles: true }));
@@ -201,7 +213,34 @@ test("an income box accepts a loss and does not wipe a half-typed minus sign", (
   type("-17000");
   expect(box().value).toBe("-17000");
   expect(box().getAttribute("min")).toBeNull();
-  expect(container.querySelector('input[aria-label^="wages "]').getAttribute("min")).toBe("0");
+  expect(dialog.querySelector('input[aria-label^="wages "]').getAttribute("min")).toBe("0");
+  done();
+  mockOwner = false;
+});
+
+test("the year window shows how the income becomes the SAI, moves between years and hands focus back", () => {
+  mockOwner = true;
+  const y = new Date().getFullYear();
+  const college = {
+    children: [{ name: "Kid", start: y + 1, years: 2, coa: 90_000 }], household: { familySize: 4, businessNetWorth: 0, benefits: true },
+    income: { [y - 1]: { wages: 40_000, other: 0, gains: 0, conversion: 80_000, fedTax: 7_000, typed: true } },
+  };
+  const { container, done } = mount({ ...P, college });
+  act(() => tabNamed(container, "College Paid").click());
+  act(() => container.querySelector(`#college-year-${y - 1}`).click());
+  const dialog = () => document.body.querySelector('[role="dialog"]');
+  // 120,000 - (7,000 + 3,060 + 46,590 + 5,200) = 58,150, then the rate table: 18,235 (worked by hand in collegeAid.test.js)
+  for (const part of ["Kid's SAI is $18,235.", "Without the conversion it would be", "Payroll Tax Allowance-$3,060", "Income FAFSA Counts$58,150", "Skipped because of the federal benefit"]) {
+    expect(dialog().textContent).toContain(part);
+  }
+  const fedTax = () => dialog().querySelector(`input[aria-label="fedTax ${y - 1}"]`);
+  act(() => setInput(fedTax(), 0));
+  expect(fedTax()).not.toBeNull();            // clearing a rarely used box must not hide it
+  act(() => [...dialog().querySelectorAll("button")].find((b) => b.textContent === `Next Year (${y})`).click());
+  expect(dialog().textContent).toContain(`No income is entered for ${y}`);
+  act(() => [...dialog().querySelectorAll("button")].find((b) => b.textContent === "Done").click());
+  expect(dialog()).toBeNull();
+  expect(document.activeElement.id).toBe(`college-year-${y}`);
   done();
   mockOwner = false;
 });

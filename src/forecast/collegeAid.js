@@ -69,7 +69,7 @@ export function yearOutcome({ taxYear, students, inc, conv, taxFor, household })
   return {
     agi: withC.magi, taxable: withC.taxableIncome,
     sai0: before.each[0]?.sai ?? 0, sai1: after.each[0]?.sai ?? 0,
-    byStudent: students.map((st, i) => ({ name: st.name, sai0: before.each[i].sai, sai1: after.each[i].sai, pell0: before.each[i].pell, pell1: after.each[i].pell })),
+    byStudent: students.map((st, i) => ({ name: st.name, sai0: before.each[i].sai, sai1: after.each[i].sai, pell0: before.each[i].pell, pell1: after.each[i].pell, steps: after.each[i].steps })),
     assetsExempt: after.exempt,
     aidLost, convTax, cost, breakEven: conv > 0 ? cost / conv : null,
   };

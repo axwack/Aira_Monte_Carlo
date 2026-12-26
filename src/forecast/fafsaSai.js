@@ -73,10 +73,11 @@ export function parentContribution({ income = 0, fedTaxPaid = 0, earned = 0, mfj
   const size = Math.max(2, Math.round(familySize) || 2);
   const ipa = size <= 6 ? T.ipa[size] : T.ipa[6] + (size - 6) * T.ipaEachExtra;
   const eea = Math.min(T.eeaRate * Math.max(0, earned), T.eeaMax);
-  const pai = income - (fedTaxPaid + payrollAllowance(Math.max(0, earned), mfj) + ipa + eea);
+  const payroll = payrollAllowance(Math.max(0, earned), mfj);
+  const pai = income - (fedTaxPaid + payroll + ipa + eea);
   const pca = Math.max(0, Math.round((Math.max(0, assets) + businessAdjust(businessNetWorth)) * T.assetRate));
   const paai = pai + pca;
-  return { pai, pca, paai, contribution: contributionFromAai(paai) };
+  return { fedTaxPaid, payroll, ipa, eea, pai, pca, paai, contribution: contributionFromAai(paai) };
 }
 
 /**
@@ -124,10 +125,11 @@ export function studentAid({ household, agi, student }) {
   const single = household.mfj === false;
   const atMost = (mult) => agi <= Math.round(poverty * mult);
   const autoMax = agi > 0 && atMost(single ? 2.25 : 1.75);
-  let sai = Math.max(T.saiFloor, parent.contribution + own.fromIncome + own.fromAssets);
-  if (autoMax) sai = Math.min(sai, 0);
+  const sum = parent.contribution + own.fromIncome + own.fromAssets;
+  const raw = Math.max(T.saiFloor, sum);
+  const sai = autoMax ? Math.min(raw, 0) : raw;
   const pell = autoMax || sai <= 0 ? "Maximum"
     : sai <= T.pellMax - T.pellMin ? "Partial"
     : atMost(single ? 3.25 : 2.75) && sai < 2 * T.pellMax ? "Minimum" : "None";
-  return { sai, pell };
+  return { sai, pell, steps: { parent, own, floored: sum < T.saiFloor, capped: sai < raw } };
 }
