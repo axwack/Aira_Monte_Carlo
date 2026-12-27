@@ -27,6 +27,7 @@ import {
   irmaaCost,
   taxableSocialSecurity,
   computeHouseholdSS,
+  stateIncomeTax,
   TAX_BASE_YEAR,
   getStateBrackets,
   getRmdStartAge,
@@ -47,8 +48,9 @@ import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCa
 import { computeAcaSubsidy, acaMagi } from "./aca.js";
 import { jobContributionsForYear } from "./contributions.js";
 import { spouseAgeAt, personsAtLeastAge, spouseDeathOnPrimaryClock, filesJointlyAt, planEndAgeOnPrimaryClock, survivorAgeOnPrimaryClock, survivorIsPrimary, spouseAgeOffset } from "./ages.js";
-import { earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_RATE, EARLY_PENALTY_AGE } from "./earlyWithdrawal.js";
+import { earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_RATE, EARLY_PENALTY_AGE, hsaNonMedicalPenalty } from "./earlyWithdrawal.js";
 import { maxConversionUnderCap } from "./maxConversionUnderCap.js";
+import { fundConversion } from "./conversionFunding.js";
 import { scheduleSpendForYear } from "./expenseImport.js";
 import { expectedReturn } from "./expectedReturn.js";
 import { resolveGlidepathSwitchAge } from "./glidepath.js";
@@ -316,12 +318,9 @@ export function accumulateToRetirement(params = {}) {
     }
   }
 
-  // HSA is folded into cash0 only here, at the boundary — every downstream
-  // consumer (draw order, tax logic, the deterministic table) still sees a
-  // single cash0 number and needs no changes; only the growth rate HSA earned
-  // on the way here changed.
+  // HSA is reported inside cash0. `hsa0` says how much of it is HSA, which the draws below treat as a last resort.
   const cash0Total = cash0 + hsa0;
-  return { pretax0, roth0, taxable0, cash0: cash0Total, total: pretax0 + roth0 + taxable0 + cash0Total, taxableBasis0 };
+  return { pretax0, roth0, taxable0, cash0: cash0Total, hsa0, total: pretax0 + roth0 + taxable0 + cash0Total, taxableBasis0 };
 }
 
 // The four drawable buckets, in canonical order. Shared so runMC and this
@@ -644,7 +643,7 @@ export function buildWithdrawalWaterfall(params = {}) {
   // wins for both phases (grParam is forwarded as `gr` only when the caller
   // supplied one — passing preGr unconditionally would re-pin it and defeat
   // the glide).
-  const { pretax0, roth0, taxable0, cash0, taxableBasis0 } = accumulateToRetirement({
+  const { pretax0, roth0, taxable0, cash0, hsa0, taxableBasis0 } = accumulateToRetirement({
     currentAge, retireAge, accounts, cashRealReturn, taxableBasisPct,
     preRetireEq, postRetireEq, glidepathSwitchAge: glideSwitchAge,
     ...(grParam != null ? { gr: grParam } : {}),
@@ -743,13 +742,11 @@ export function buildWithdrawalWaterfall(params = {}) {
     // States generally tax capital gains as ordinary income (no LTCG preferential
     // rate) — add the realized gain to the state taxable base.
     const stBr   = stateBrAt(age);
-    // NJ fully exempts Social Security from state tax (CLAUDE.md rule 4) —
-    // txInc already has taxSS folded into it via totInc, so back it out of
-    // the state base specifically. Real per-state SS treatment varies; this
-    // app only models NJ's exemption explicitly (the documented domicile),
-    // so no other state gets this subtraction.
-    const stateTaxSS = stateOfResidence === "NJ" ? taxSS : 0;
-    const stT    = stBr ? Math.round(progTax(Math.max(0, txInc - stateTaxSS) + ltcg, idxB(stBr, iF))) : 0;
+    // NJ's own rules (no standard deduction, no Social Security) live in stateIncomeTax.
+    const stT    = stBr ? stateIncomeTax({
+      state: stateOfResidence, isMFJ: mfjAt(age), federalTaxable: txInc, otherIncome: otherOrdInc, gains: ltcg,
+      retirementIncome: fromPretax + rmd, age: perPersonAgeAt(age), spouseAge: spAgeAt(age), inflFactor: iF,
+    }) : 0;
     // IRMAA 2-year lookback: the charge uses the 2-years-ago MAGI when
     // supplied, else this year's own MAGI (the pre-lookback fallback).
     // Because magiLookback is fixed before the tax↔draw fixed point runs (it
@@ -795,6 +792,7 @@ export function buildWithdrawalWaterfall(params = {}) {
   // ── Scenario runner ────────────────────────────────────────────────────────
   function runScenario(isSmart, acaSchedule = null) {
     let pretax = pretax0, roth = roth0, taxable = taxable0, cash = cash0;
+    let hsa = hsa0;   // the part of cash that is HSA money: spent last, taxed, plus 20% before 65
     // Smart and naive each track their own basis (they draw taxable
     // differently year to year), both seeded from the same taxableBasis0.
     let taxableBasis = taxableBasis0;
@@ -1103,7 +1101,7 @@ export function buildWithdrawalWaterfall(params = {}) {
       //   • naive — pretax (uncapped) → cash → taxable → Roth ("pretax first":
       //     the no-planning retiree drains the 401k/IRA first, maximizing ordinary
       //     income early; Roth is still saved for last)
-      let fromCash = 0, fromTaxable = 0, fromPretax = 0, fromRoth = 0;
+      let fromCash = 0, fromTaxable = 0, fromPretax = 0, fromRoth = 0, fromHsa = 0;
       let pretaxCapReason = "uncapped";
       let rothReserveHeld = 0;
       // True when the emergency reserve had to be broken to stay funded — a
@@ -1131,10 +1129,10 @@ export function buildWithdrawalWaterfall(params = {}) {
       for (let pass = 0; pass < 12; pass++) {
         // Surplus income funds the tax bill before any asset is sold (§34).
         let need = Math.max(0, baseNeed + acaCharged + taxDue - rmd - incomeSurplus);
-        fromCash = 0; fromTaxable = 0; fromPretax = 0; fromRoth = 0;
+        fromCash = 0; fromTaxable = 0; fromPretax = 0; fromRoth = 0; fromHsa = 0;
         pretaxCapReason = "uncapped";
 
-        const drawCash    = () => { fromCash    = Math.min(need, cash);    need -= fromCash;    };
+        const drawCash    = () => { fromCash    = Math.min(need, Math.max(0, cash - hsa));    need -= fromCash;    };
         const drawTaxable = () => { fromTaxable = Math.min(need, taxable); need -= fromTaxable; };
 
         // Step 5 — Pretax (bracket-capped in smart mode, uncapped in naive).
@@ -1328,6 +1326,11 @@ export function buildWithdrawalWaterfall(params = {}) {
           }
         }
 
+        if (need > 0.01 && hsa > 0) {
+          fromHsa = Math.min(need, hsa);
+          fromCash += fromHsa;   // reported with cash, where the balance is
+          need -= fromHsa;
+        }
         // Realized LTCG on this pass's taxable draw — read-only off the
         // current (pre-draw) taxable balance/basis; the real `taxableBasis`
         // is mutated exactly once below, after the fixed point converges.
@@ -1338,7 +1341,7 @@ export function buildWithdrawalWaterfall(params = {}) {
         // pass's draws) — an improvement over the old same-year charge, which
         // was itself part of the step function the fixed point had to
         // converge through.
-        taxNoConv = yearTax(age, yr, fromPretax, ss, annuity, rmd, taxF, otherIncTaxable, gPass + taxableQualYield, magiLookback);
+        taxNoConv = yearTax(age, yr, fromPretax + fromHsa, ss, annuity, rmd, taxF, otherIncTaxable, gPass + taxableQualYield, magiLookback);
         // IRC §72(t) 10% additional tax. Inside the fixed point because it's
         // a real cash cost that the draws themselves have to fund: a bigger
         // pretax draw owes a bigger penalty, which widens the need, which
@@ -1353,6 +1356,8 @@ export function buildWithdrawalWaterfall(params = {}) {
           ruleOf55, ruleOf55Share, retireAge,
           sepp72t, sepp72tStartAge: sepp72tStartAge ?? retireAge,
         });
+        const hsaPenalty = hsaNonMedicalPenalty(fromHsa, age);
+        if (hsaPenalty > 0) earlyPenalty = { ...earlyPenalty, penalty: earlyPenalty.penalty + hsaPenalty };
         const newTax = taxNoConv.irmaaFull + earlyPenalty.penalty; // all real cash costs
         if (Math.abs(newTax - taxDue) < 1) { taxDue = newTax; break; }
         taxDue = newTax;
@@ -1493,70 +1498,32 @@ export function buildWithdrawalWaterfall(params = {}) {
       // lookback (convTax below already uses totalTax = fed+state only,
       // excluding irmaa, so this was already a pure conversion cost and needed
       // no change here).
-      let tax     = convAmt > 0 ? yearTax(age, yr, fromPretax + convAmt, ss, annuity, rmd, taxF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback) : taxNoConv;
-      let convTax = convAmt > 0 ? Math.max(0, tax.totalTax - taxNoConv.totalTax) : 0;
-
-      // Affordability: pretax has to cover both the conversion and its incremental tax.
-      // Shrink (rather than zero out) when the full fill can't be afforded — converging
-      // toward the largest conversion the remaining pretax balance can self-fund.
-      // Who actually pays the conversion tax.
-      //   "from_conversion" — withhold it out of the amount transferred, so less
-      //                       lands in the Roth. Nothing else is touched.
-      //   anything else     — pay it from real, tracked buckets: taxable first,
-      //                       then cash, then pre-tax as the last resort.
-      //
-      // Before this, `taxFunding` was read by nothing in this engine (it only
-      // existed in the dead buildRothExplorer path), so conversion tax always
-      // came out of pre-tax no matter what the user chose — silently the most
-      // punitive option, and the "outside cash" choice implied an unlimited
-      // external pot the simulation never tracked or depleted. Both are gone
-      // now: every dollar of conversion tax leaves a balance the user
-      // actually entered, and the plan can run out of money paying it. If we
-      // don't know about money, we don't spend it.
-      // The Profile dropdown emits "from_conv" (App.jsx). "from_conversion" is
-      // accepted too so a stored profile written with either spelling
-      // behaves the same — a mismatch here fails silently: withholding never
-      // fires and the tax quietly comes from the buckets instead, which is
-      // exactly the class of bug this whole change is fixing.
+      // The Profile dropdown emits "from_conv"; "from_conversion" is accepted too.
       const withholdFromConversion = taxFunding === "from_conv" || taxFunding === "from_conversion";
-      // Funds available to pay tax without touching pre-tax, after this year's
-      // spending draws have already been taken.
-      const taxableLeftForConv = Math.max(0, taxable - fromTaxable);
-      const cashLeftForConv    = Math.max(0, cash    - fromCash);
-      const outsideFundsForConv = withholdFromConversion
-        ? 0
-        : taxableLeftForConv + cashLeftForConv;
-
-      if (convAmt > 0) {
-        const convAmtBeforeShrink = convAmt;
-        for (let i = 0; i < 5 && convAmt > 0; i++) {
-          // Affordability now depends on where the tax comes from.
-          //   withholding: the conversion pays for itself, so pre-tax only needs to
-          //                cover the gross conversion.
-          //   real buckets: taxable+cash absorb the tax first; only the excess falls
-          //                back to pre-tax, so that's all pre-tax has to cover.
-          const taxOnPretax = withholdFromConversion
-            ? 0
-            : Math.max(0, convTax - outsideFundsForConv);
-          const needFromPretax = withholdFromConversion
-            ? convAmt
-            : convAmt + taxOnPretax;
-          const shortfall = needFromPretax - (pretax - fromPretax);
-          if (shortfall <= 0) break;
-          convAmt = Math.max(0, convAmt - shortfall);
-          tax     = convAmt > 0 ? yearTax(age, yr, fromPretax + convAmt, ss, annuity, rmd, taxF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback) : taxNoConv;
-          convTax = convAmt > 0 ? Math.max(0, tax.totalTax - taxNoConv.totalTax) : 0;
-        }
-        // If affordability shrank the fill, that's the binding constraint now —
-        // not the bracket/IRMAA ceiling that sized the original attempt. Report the
-        // reason the user can actually act on.
-        if (convAmt > 0 && convAmt < convAmtBeforeShrink) convCapReason = "affordability";
-        if (convAmt <= 500) {
-          convAmt = 0;
-          convTax = 0;
-          tax = taxNoConv;
-          convCapReason = null;
-        }
+      const taxWith = (c) => (c > 0
+        ? yearTax(age, yr, fromPretax + c, ss, annuity, rmd, taxF, otherIncTaxable, realizedGain + taxableQualYield, magiLookback)
+        : taxNoConv);
+      const pretaxLeft = Math.max(0, pretax - fromPretax);
+      // Who pays the conversion tax: withheld from the conversion, or taxable, then cash, then the IRA itself.
+      // HSA money never pays it. IRA money that does is income too, which is what fundConversion handles.
+      const funded = fundConversion({
+        amount: convAmt, isTotal: convCapReason !== "manual", available: pretaxLeft,
+        addedTax: (c) => Math.max(0, taxWith(c).totalTax - taxNoConv.totalTax),
+        outsideFunds: withholdFromConversion
+          ? Infinity
+          : Math.max(0, taxable - fromTaxable) + Math.max(0, cash - hsa - fromCash),
+      });
+      const wantedConv = convAmt;
+      let tax = taxNoConv, convTax = 0;
+      if (funded.converted > 500) {
+        convAmt = funded.converted;
+        tax     = taxWith(funded.total);
+        convTax = funded.tax;
+        // The IRA itself ran short, so that is the limit, not the bracket.
+        if (funded.fromIra > 0 && funded.total >= pretaxLeft - 1 && convAmt < wantedConv) convCapReason = "affordability";
+      } else {
+        convAmt = 0;
+        convCapReason = null;
       }
 
       // Step 8: Landmine detection.
@@ -1594,7 +1561,7 @@ export function buildWithdrawalWaterfall(params = {}) {
           let owed = convTax;
           convTaxFromTaxable = Math.min(owed, Math.max(0, taxable - fromTaxable));
           owed -= convTaxFromTaxable;
-          convTaxFromCash = Math.min(owed, Math.max(0, cash - fromCash));
+          convTaxFromCash = Math.min(owed, Math.max(0, cash - hsa - fromCash));
           owed -= convTaxFromCash;
           // Last resort. Reaching here means taxable+cash were exhausted, which
           // the shrink loop above already tried to avoid by cutting the conversion.
@@ -1621,12 +1588,16 @@ export function buildWithdrawalWaterfall(params = {}) {
         };
       }
 
-      const cashGrThisYr    = cashGr;
+      const cashGrThisYr    = cash - fromCash - convTaxFromCash > 0 ? cashGr + (gr - cashGr) * Math.min(1, Math.max(0, hsa - fromHsa) / (cash - fromCash - convTaxFromCash)) : cashGr;   // blended with the HSA part
       const taxableGrThisYr = gr;
       const pretaxGrThisYr  = gr;
       const rothGrThisYr    = gr;
 
-      cash    = Math.max(0, cash    - fromCash    - convTaxFromCash)    * (1 + cashGrThisYr);
+      // HSA money stays invested like the other accounts; the rest of cash earns the cash rate.
+      hsa = Math.max(0, hsa - fromHsa);
+      const cashKept = Math.max(0, cash - fromCash - convTaxFromCash);
+      cash = Math.max(0, cashKept - hsa) * (1 + cashGr) + hsa * (1 + gr);
+      hsa *= 1 + gr;
       // NOTE (documented simplification): a taxable draw taken to PAY the conversion
       // tax would itself realize capital gains, creating a second-order tax on the
       // tax. The year's realizedGain/basis figures above are already converged
@@ -1689,7 +1660,7 @@ export function buildWithdrawalWaterfall(params = {}) {
         acaPremium:   Math.round(acaCharged),
         acaSubsidy:   acaBenchToday > 0 ? Math.max(0, Math.round(acaBenchAt(age, iF) - acaCharged)) : 0,
         rmd, rmdActive,
-        fromCash, fromTaxable, fromPretax, pretaxCapReason, convCapReason,
+        fromCash, fromHsa, fromTaxable, fromPretax, pretaxCapReason, convCapReason,
         convTaxFromTaxable, convTaxFromCash, convTaxFromPretax, convToRoth,
         fromRoth, rothReserveHeld, rothReserveBroken,
         conversionAmount: Math.round(convAmt), conversionTax: convTax,

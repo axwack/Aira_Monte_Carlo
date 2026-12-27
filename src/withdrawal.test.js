@@ -1380,7 +1380,7 @@ describe("NJ Social Security state-tax exemption (regression)", () => {
     expect(mc.rate).toBeGreaterThanOrEqual(0); // smoke: run completes
   });
 
-  test("NJ state tax on mixed SS + pretax income equals progTax(taxableIncome minus taxSS)", () => {
+  test("NJ state tax on mixed SS + pretax income is NJ tax on the pretax draw alone", () => {
     const mixed = { ...ssOnlyNJ, sp: 200_000, gkFloor: 100_000, gkCeiling: 300_000,
       accounts: [
         { id: "p1", category: "pretax", balance: 2_000_000 },
@@ -1388,12 +1388,9 @@ describe("NJ Social Security state-tax exemption (regression)", () => {
       ] };
     const r = buildWithdrawalWaterfall(mixed).smart.rows[0];
     expect(r.stateTax).toBeGreaterThan(0); // real pretax income is taxed
-    // r.taxableIncome (federal, includes taxSS) minus r.taxSS is exactly the
-    // NJ base the fix computes — reconstructed from the row's own reported
-    // figures rather than a fully independent NJ-bracket replica here, since
-    // the bracket table itself is covered by a separate audit/test already.
-    expect(r.stateTax).toBe(6_448);
-    expect(r.taxableIncome - r.taxSS).toBe(164_684);
+    // Over $150,000, so no exclusion: 5,512.50 on the first 150,000, then 6.37%, after four $1,000 exemptions.
+    expect(r.fromPretax).toBeGreaterThan(154_000);
+    expect(r.stateTax).toBeCloseTo(5_512.5 + 0.0637 * (r.fromPretax - 4_000 - 150_000), -1);
   });
 });
 

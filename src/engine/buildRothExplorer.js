@@ -221,6 +221,35 @@ function irmaaCost(magi, yr, infR = 0.025, isMFJ = true, beneficiaries = null) {
   return 0;
 }
 
+const NJ_EXEMPTION = 1_000;   // per filer, and again at 65
+
+/**
+ * New Jersey income tax. NJ has no standard deduction, doesn't raise its brackets with inflation, and exempts Social
+ * Security. Filers 62+ may exclude retirement income while NJ gross income is $150,000 or less (NJ-1040 line 28a).
+ * shortcut: skips the "unclaimed exclusion" for non-retirement income (line 28b); add it if small-pension plans matter.
+ */
+function njIncomeTax({ gross, retirementIncome, age, spouseAge, isMFJ }) {
+  let exclusion = 0;
+  if (personsAtLeastAge(age, spouseAge, isMFJ, 62) > 0) {
+    const full = isMFJ ? 100_000 : 75_000, share = isMFJ ? 0.5 : 0.375;
+    if (gross <= 100_000) exclusion = Math.min(retirementIncome, full);
+    else if (gross <= 125_000) exclusion = retirementIncome * share;
+    else if (gross <= 150_000) exclusion = retirementIncome * share / 2;
+  }
+  const income = Math.max(0, gross - exclusion);
+  if (income <= (isMFJ ? 20_000 : 10_000)) return 0;   // under NJ's filing threshold
+  const exemptions = NJ_EXEMPTION * ((isMFJ ? 2 : 1) + personsAtLeastAge(age, spouseAge, isMFJ, 65));
+  return Math.round(progTax(Math.max(0, income - exemptions), getStateBrackets("NJ", isMFJ)));
+}
+
+/** State income tax for a year. Other states still use federal taxable income plus gains, on brackets that rise with inflation. */
+function stateIncomeTax({ state, isMFJ, federalTaxable, otherIncome, gains, retirementIncome, age, spouseAge, inflFactor }) {
+  const brackets = getStateBrackets(state, isMFJ);
+  if (!brackets) return 0;
+  if (state === "NJ") return njIncomeTax({ gross: otherIncome + gains, retirementIncome, age, spouseAge, isMFJ });
+  return Math.round(progTax(federalTaxable + gains, idxB(brackets, inflFactor)));
+}
+
 /**
  * Taxable portion of Social Security per IRC §86 provisional-income tiers.
  * Thresholds are statutory and not inflation-indexed (unchanged since 1984/1994).
@@ -472,7 +501,7 @@ function getRmdStartAge({ dob, birthYear, currentAge } = {}) {
 }
 
 export {
-  TAX_BASE_YEAR, progTax, idxB, irmaaCost, taxableSocialSecurity, computeHouseholdSS, survivorHouseholdSS, getStateBrackets, getRmdStartAge,
+  TAX_BASE_YEAR, progTax, idxB, irmaaCost, taxableSocialSecurity, computeHouseholdSS, survivorHouseholdSS, getStateBrackets, stateIncomeTax, getRmdStartAge,
   FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE,
   LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,

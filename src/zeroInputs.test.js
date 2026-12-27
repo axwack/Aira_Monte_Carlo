@@ -31,9 +31,15 @@ describe("zero inputs are not replaced by defaults", () => {
   test("abGrowth: 0 keeps rental income flat (less than 3%/yr growth)", () => {
     // Rental income only flows in retirement, so compare end-of-plan wealth, not medR (at retirement).
     // Fixed real spending: under guardrails, more income also triggers spending raises.
-    const flat = run({ propIncome: 30_000, abGrowth: 0, withdrawalStrategy: "bengen" });
-    const grown = run({ propIncome: 30_000, abGrowth: 3, withdrawalStrategy: "bengen" });
-    expect(flat.term.p50).toBeLessThan(grown.term.p50);
+    // One path per seed, so both plans get the same luck: in a batch, one early failure reshuffles every later path.
+    const end = (abGrowth, seed) => runMC({ ...P, propIncome: 30_000, abGrowth, withdrawalStrategy: "bengen" }, 90, 1, seed, true).term.p50;
+    let flat = 0, grown = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const [a, b] = [end(0, seed), end(3, seed)];
+      expect(b).toBeGreaterThanOrEqual(a);
+      flat += a; grown += b;
+    }
+    expect(flat).toBeLessThan(grown);
   });
 
   test("mortRate: a 0% mortgage is not replaced by the 6.5% default", () => {

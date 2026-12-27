@@ -1157,11 +1157,12 @@ describe("Net income = gross withdrawal − total taxes", () => {
     expect(50_000 - r.totalTax).toBeCloseTo(46_180, 0);
   });
 
-  // NJ progressive brackets on $33,900 taxable → 523 (much lower than old flat 10.75%)
-  test("Single, age 62, NJ, $50K: NJ progressive state tax, net lower than FL", () => {
-    const rFL = tax26(62, 50_000, "single", "FL");
-    const rNJ = tax26(62, 50_000, "single", "NJ");
-    expect(rNJ.stateTax).toBeCloseTo(523, 0);
+  // NJ has no standard deduction: 50,000 less the 1,000 exemption is taxed. At 62 the retirement exclusion covers it all.
+  test("Single, age 61, NJ, $50K: NJ progressive state tax, net lower than FL", () => {
+    const rFL = tax26(61, 50_000, "single", "FL");
+    const rNJ = tax26(61, 50_000, "single", "NJ");
+    expect(rNJ.stateTax).toBeCloseTo(1_215, 0);
+    expect(tax26(62, 50_000, "single", "NJ").stateTax).toBe(0);
     expect(50_000 - rFL.totalTax).toBeGreaterThan(50_000 - rNJ.totalTax);
   });
 

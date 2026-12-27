@@ -196,3 +196,6 @@ export function earlyWithdrawalPenalty({
   }
   return { penalty, exemptAmount: Math.round(exemptAmount), reason };
 }
+
+/** HSA money spent on anything but medical bills owes 20% on top of income tax, until 65 (IRS Pub. 969). */
+export const hsaNonMedicalPenalty = (amount, age) => (age < 65 ? Math.round(0.2 * Math.max(0, amount)) : 0);

@@ -19,7 +19,8 @@ const FAIL = { ...P, currentAge: 65, retireAge: 65, endAge: 95, sp: 120_000, ssb
 describe("pre-retirement return", () => {
   // Captured from the pre-Stress-Lab commit c412186 (N=400, seed 42, GK on), then re-captured on 2026-11-14
   // after spending began using the PRIOR year's inflation (inflPrev), and again on 2026-11-23 for the CMS 2027 IRMAA table, and on 2026-12-24 when spending and Social Security became today's dollars. A blank rate must still equal "no feature".
-  const BASE = { rate: 0.9825, medR: 2460134, term: { p10: 1871894, p25: 4779786, p50: 10537330, p75: 20959976, p90: 35330294, mean: 15574275 } };
+  // Re-captured 2026-12-26: New Jersey tax now has no standard deduction and no inflation-raised brackets.
+  const BASE = { rate: 0.9825, medR: 2460134, term: { p10: 1862145, p25: 4711329, p50: 10392118, p75: 20648928, p90: 34780888, mean: 15326854 } };
   const sig = (r) => ({ rate: r.rate, medR: r.medR, term: r.term });
 
   test.each([["undefined", undefined], ["empty string", ""], ["null", null]])("blank (%s) reproduces the numbers from before the feature", (_, v) => {

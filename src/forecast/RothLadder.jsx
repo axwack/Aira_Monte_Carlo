@@ -1014,10 +1014,10 @@ const modeDescs = {
                   ? "From conversion (taxes deducted)"
                   : cyTaxFunding === "outside_cash"
                   ? "Outside cash"
-                  : "From taxable / HSA bucket";
+                  : "From taxable / cash bucket";
                 const cyCpaTax = cyTaxFunding === "from_conv"
                   ? `Tax cost is ${fmtN(recTax.total)} — deducted from conversion; ${fmtN(cyNetRoth)} net reaches Roth.`
-                  : `Tax cost is ${fmtN(recTax.total)} — pay from ${cyTaxFunding === "outside_cash" ? "outside cash (e.g. SGOV/HYSA)" : "your taxable / HSA bucket"}.`;
+                  : `Tax cost is ${fmtN(recTax.total)} — pay from ${cyTaxFunding === "outside_cash" ? "outside cash (e.g. SGOV/HYSA)" : "your taxable / cash bucket"}.`;
                 return (
                   <>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 12 }}>
@@ -1827,7 +1827,7 @@ const modeDescs = {
         before executing Roth conversions. Progressive fed brackets (IRS Rev.
         Proc. 2025-32) · NJ graduated rates · Joint &amp; Last Survivor RMD table ·
         7% growth assumption · Conversion tax default funded from your taxable /
-        HSA / cash bucket (Vanguard BETR best practice — lowest effective rate).
+        cash bucket (Vanguard BETR best practice — lowest effective rate).
         Override in Assumptions → Roth Conversion Strategy.
       </div>
     </div>

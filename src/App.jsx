@@ -65,6 +65,7 @@ import { ABOUT_ME, ABOUT_THANKS, ABOUT_PRODUCT, ABOUT_FEATURES } from "./about.j
 import {
   taxableSocialSecurity,
   computeHouseholdSS,
+  stateIncomeTax,
   TAX_BASE_YEAR,
   LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,
@@ -80,7 +81,8 @@ import { buildConversionPlan, buildConversionLadder, buildWaterfallComparison } 
 import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCashFlowEvents, spendingSmileFactor, healthcareShockDraw, expectedHealthcareShock } from "./engine/expenses.js";
 import { scheduleSpendForYear, parseExpenseCsv, resolveSpendGuardrails, SINGLE_YEAR_TEMPLATE, MULTI_YEAR_TEMPLATE } from "./engine/expenseImport.js";
 import { evaluateRules as evaluateRulesEngine } from "./engine/rulesEngine.js";
-import { earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_AGE } from "./engine/earlyWithdrawal.js";
+import { fundConversion } from "./engine/conversionFunding.js";
+import { hsaNonMedicalPenalty, earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_AGE } from "./engine/earlyWithdrawal.js";
 import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yearEnd.js";
 import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
 import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
@@ -740,11 +742,10 @@ function calcYearTax(
   let stateTax = 0;
 
   if (!isTwoHousehold) {
-    const stateBr = getStateBrackets(stateOfResidence, isMFJ);
-    //#C0141
-    const stateTaxSS = stateOfResidence === "NJ" ? taxableSS : 0;
-    //#C0142
-    if (stateBr) stateTax = Math.round(progTax(Math.max(0, taxableIncome - stateTaxSS) + ltcgAmount, idxB(stateBr, inflationFactor)));
+    stateTax = stateIncomeTax({
+      state: stateOfResidence, isMFJ, federalTaxable: taxableIncome, otherIncome, gains: ltcgAmount,
+      retirementIncome: withdrawalAmount + rmdIncome + conversionAmount, age, spouseAge, inflFactor: inflationFactor,
+    });
   }
       //#C0143
       const irmaaMagi = (typeof magiLookback === "number" && !isNaN(magiLookback)) ? magiLookback : magi;
@@ -1195,7 +1196,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       const magiLookbackMC = (y >= 2 && typeof magiTwoYearsAgo === "number") ? magiTwoYearsAgo : null;
       let taxResult = null;
       let totalTax = 0;
-      let fromCash = 0, fromTaxable = 0, fromPretax = 0, fromRoth = 0;
+      let fromCash = 0, fromTaxable = 0, fromPretax = 0, fromRoth = 0, fromHsa = 0;
       let shortfall = 0;
       //#C0237
       const rowOf = (end, short = 0) => ({
@@ -1209,9 +1210,9 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       for (let pass = 0; pass < 12; pass++) {
         //#C0239
         let remaining = Math.max(0, need + totalTax - rmd - incomeSurplus);
-        fromCash = fromTaxable = fromPretax = fromRoth = 0;
+        fromCash = fromTaxable = fromPretax = fromRoth = fromHsa = 0;
         const drawMC = {
-          cash:    () => { fromCash    = Math.min(remaining, cash);                                             remaining -= fromCash;    },
+          cash:    () => { fromCash    = Math.min(remaining, Math.max(0, cash - hsa));                         remaining -= fromCash;    },
           taxable: () => { fromTaxable = Math.min(remaining, taxable);                                          remaining -= fromTaxable; },
           pretax:  () => { fromPretax  = Math.min(Math.min(remaining, bracketRoomMC), Math.max(0, pretax - rmd)); remaining -= fromPretax;  },
           roth:    () => { fromRoth    = Math.min(remaining, Math.max(0, roth - rothFloorMC));                  remaining -= fromRoth;    },
@@ -1238,12 +1239,17 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
             rothReserveBrokenYears++;
           }
         }
+        if (remaining > 0.01 && hsa > 0) {   // HSA last: taxed, plus 20% before 65
+          fromHsa = Math.min(remaining, hsa);
+          fromCash  += fromHsa;
+          remaining -= fromHsa;
+        }
         shortfall = remaining;
 
         //#C0242
         const gPass = realizedGainFromDraw(fromTaxable, taxable, taxableBasis);
         taxResult = calcYearTax(
-          age, yr, fromPretax, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, 0,
+          age, yr, fromPretax + fromHsa, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, 0,
           p.twoHousehold || false, taxInfl, filingStatus, p.stateOfResidence || "NJ", gPass + qualifiedYieldMC, magiLookbackMC,
           spouseAgeAt(p, age)
         );
@@ -1254,7 +1260,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
           ruleOf55: p.ruleOf55, ruleOf55Share: ruleOf55ShareMC, retireAge: retAgeMC,
           sepp72t: p.sepp72t, sepp72tStartAge: p.sepp72tStartAge ?? retAgeMC,
         });
-        const newTax = taxEnabled ? taxResult.totalTax + earlyPenMC.penalty : 0;
+        const newTax = taxEnabled ? taxResult.totalTax + earlyPenMC.penalty + hsaNonMedicalPenalty(fromHsa, age) : 0;
         if (Math.abs(newTax - totalTax) < 1) { totalTax = newTax; break; }
         totalTax = newTax;
       }
@@ -1278,6 +1284,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       //#C0248
       taxableBasis = Math.max(0, taxableBasis - consumedBasisMC) + rmdExcess + surplusToTaxableMC + taxableYieldAmtMC;
       cash    = Math.max(0, cash    - fromCash);
+      hsa     = Math.max(0, hsa     - fromHsa);
       taxable = Math.max(0, taxable - fromTaxable) + rmdExcess + surplusToTaxableMC;
       pretax  = Math.max(0, pretax  - fromPretax - rmd);
       roth    = Math.max(0, roth    - fromRoth);
@@ -1304,54 +1311,39 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
             );
         if (room > 500) {
           let convAmt = Math.min(room, pretax);
-          let lastWithConv = null;
           //#C0253
           const withConvFor = (amt) => calcYearTax(
             age, yr, fromPretax, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, amt,
             p.twoHousehold || false, taxInfl, filingStatus, p.stateOfResidence || "NJ", realizedGainMC + qualifiedYieldMC, magiLookbackMC,
             spouseAgeAt(p, age)
           );
-          const convTaxFor = (amt) => {
-            if (!taxEnabled || amt <= 0) return 0;
-            const withConv = withConvFor(amt);
-            lastWithConv = withConv;
-            return Math.max(0, withConv.totalTax - totalTax);
-          };
           //#C0254
           if (p.rothConversionTarget === "irmaa" || irmaaOnMC) {
             convAmt = maxConversionUnderCap({ magiAtConv: (a) => withConvFor(a).magi, convAmt, capMagi: getIrmaaCeiling(1, filingStatus, inflFactor) });
           }
-          let convTax = convTaxFor(convAmt);
-
           //#C0255
           const withholdConvMC = p.taxFunding === "from_conv" || p.taxFunding === "from_conversion";
-          const outsideForConvMC = withholdConvMC ? 0 : Math.max(0, taxable) + Math.max(0, cash);
+          const cashForConvMC = Math.max(0, cash - hsa);
+          const { total, converted, tax: convTax, fromIra } = fundConversion({
+            amount: convAmt, isTotal: true, available: pretax,
+            addedTax: (a) => (taxEnabled && a > 0 ? Math.max(0, withConvFor(a).totalTax - taxResult.totalTax) : 0),
+            outsideFunds: withholdConvMC ? Infinity : taxable + cashForConvMC,
+          });
 
-          for (let i = 0; i < 5 && convAmt > 0; i++) {
-            const taxOnPretaxMC = withholdConvMC ? 0 : Math.max(0, convTax - outsideForConvMC);
-            const needMC = withholdConvMC ? convAmt : convAmt + taxOnPretaxMC;
-            const shortfall = needMC - pretax;
-            if (shortfall <= 0) break;
-            convAmt = Math.max(0, convAmt - shortfall);
-            convTax = convTaxFor(convAmt);
-          }
-
-          if (convAmt > 500) {
+          if (converted > 500) {
+            pretax -= total;
             if (withholdConvMC) {
               //#C0256
-              pretax -= convAmt;
-              roth   += Math.max(0, convAmt - convTax);
+              roth += Math.max(0, converted - convTax);
             } else {
               //#C0257
-              let owed = convTax;
-              const fromTaxConv  = Math.min(owed, Math.max(0, taxable)); owed -= fromTaxConv;
-              const fromCashConv = Math.min(owed, Math.max(0, cash));    owed -= fromCashConv;
-              taxable = Math.max(0, taxable - fromTaxConv);
-              cash    = Math.max(0, cash    - fromCashConv);
-              pretax -= (convAmt + Math.max(0, owed));
-              roth   += convAmt;
+              const owed = convTax - fromIra;
+              const fromTaxConv = Math.min(owed, taxable);
+              taxable -= fromTaxConv;
+              cash     = Math.max(0, cash - Math.min(owed - fromTaxConv, cashForConvMC));
+              roth    += converted;
             }
-            if (lastWithConv) finalMagiMC = lastWithConv.magi;
+            finalMagiMC = withConvFor(total).magi;
           }
         }
       }
@@ -1361,7 +1353,8 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       magiOneYearAgo = finalMagiMC;
 
       //#C0259
-      cash    = Math.max(0, cash    * (1 + cashRealReturn));
+      cash    = Math.max(0, cash - hsa) * (1 + cashRealReturn) + hsa * (1 + r);   // HSA stays invested
+      hsa    *= 1 + r;
       pretax  = Math.max(0, pretax  * (1 + r));
       roth    = Math.max(0, roth    * (1 + r));
       taxable = Math.max(0, taxable * (1 + r));
@@ -5640,6 +5633,12 @@ function WaterfallPlanView({ p, result }) {
                 <td data-cg="income" style={opTdStyle}>+</td>
                 <td data-cg="draw" style={{ textAlign: "right", color: "var(--text-muted)" }} title={fmtDollar(r.fromCash)}>
                   {r.fromCash > 0 ? fmtDollar(r.fromCash) : "—"}
+                  {r.fromHsa > 0 && (
+                    <span style={{ color: "var(--text-muted)", fontSize: "var(--fs-small)", marginLeft: 3, whiteSpace: "nowrap" }}
+                          title={`${fmtDollar(r.fromHsa)} of this is HSA money, spent because nothing else was left. It is taxed as income, plus 20% before 65.`}>
+                      incl. HSA
+                    </span>
+                  )}
                   {/*#C0587*/}
                   {r.convTaxFromCash > 0 && (
                     <span style={{ color: "var(--accent-purple)", fontSize: "var(--fs-small)", marginLeft: 3, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}
@@ -10656,13 +10655,13 @@ function AssumptionsPanel({ values, onChange }) {
           </ARow>
         </div>
         {/*#C0840*/}
-        <ARow label="Tax funding source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable / HSA / cash buckets — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
+        <ARow label="Tax funding source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable and cash buckets, never your HSA — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
           <select
             value={values.taxFunding || "from_taxable"}
             onChange={(e) => onChange("taxFunding", e.target.value)}
             style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
-            <option value="from_taxable">From taxable / HSA / cash bucket (recommended)</option>
+            <option value="from_taxable">From taxable / cash bucket (recommended)</option>
             <option value="from_conv">From the conversion (withhold)</option>
             <option value="outside_cash">Outside cash (legacy — same as From taxable)</option>
           </select>
