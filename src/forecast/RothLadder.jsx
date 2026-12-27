@@ -77,7 +77,7 @@ const TaxYearTip = ({ active, payload, label }) => {
           {tipRow("var(--chart-8)", "Federal Income Tax", oF, cF)}
           {hasState && tipRow("var(--chart-3)", "State Income Tax", oS, cS)}
           {hasIrmaa && tipRow("var(--chart-1)", "IRMAA Surcharge", oI, cI)}
-          {tipRow("#334155", "FICA (payroll tax)", 0, 0, "not applicable — retired")}
+          {tipRow("#334155", "FICA (Payroll Tax)", 0, 0, "not applicable — retired")}
           {tipRow("#334155", "Capital Gains Tax", 0, 0, "not modeled here")}
         </tbody>
         <tfoot>
@@ -313,7 +313,7 @@ export function RothLadder({ params, onSaveConversionOverride, onRemoveConversio
 
 const state = params.stateOfResidence || "NJ";   //#C0498
 const domLabel = isNoTaxState
-  ? "No Tax State Move or Out of Country"
+  ? "No Tax State Move Or Out Of Country"
   : `${state} Domicile (with tax)`;
   const domColor = isNoTaxState ? "var(--positive)" : "var(--accent-gold)";
   
@@ -369,7 +369,7 @@ const modeDescs = {
             ["Bracket Target", modeLabels[rothMode], "var(--accent-teal)"],
             [
               //#C0499
-              "Std Deduction (under 65)",
+              "Std Deduction (Under 65)",
               fmtDollar(getStandardDeduction(64, filingStatus, 1)) +
                 " (indexed " + params.inf + "%/yr; higher from 65)",
               "var(--text-secondary)",
@@ -379,7 +379,7 @@ const modeDescs = {
               "Annuity/Rental",
               (params.ab > 0
                 ? fmtDollar(params.ab) + "/yr"
-                : "Not set") +
+                : "Not Set") +
                 " (" + (params.abGrowth ?? 3) + "% growth)",
               "var(--text-secondary)",
             ],
@@ -579,7 +579,7 @@ const modeDescs = {
         </span>
         <span style={{ color: "var(--text-faint)" }}>
           · {isNoTaxState
-            ? "Solo mode (lower spend, no state tax)"
+            ? "Solo Mode (Lower Spend, No State Tax)"
             : `Both in ${params.stateOfResidence || "your state"} (full spend, state tax applies)`}
         </span>
       </div>
@@ -590,9 +590,9 @@ const modeDescs = {
         const _past     = convRows.filter(r => r.yr < _cy).length;
         return (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 6, display: "flex", gap: 16, alignItems: "center" }}>
-            <span><strong style={{ color: "var(--accent-gold)" }}>{_pinned} pinned</strong> — anchored to real income data</span>
-            <span><strong style={{ color: "var(--accent-teal)" }}>{_forecast} forecasted</strong> — optimizer projection</span>
-            {_past > 0 && <span><strong style={{ color: "var(--text-faint)" }}>{_past} past</strong> — historical</span>}
+            <span><strong style={{ color: "var(--accent-gold)" }}>{_pinned} Pinned</strong> — anchored to real income data</span>
+            <span><strong style={{ color: "var(--accent-teal)" }}>{_forecast} Forecasted</strong> — optimizer projection</span>
+            {_past > 0 && <span><strong style={{ color: "var(--text-faint)" }}>{_past} Past</strong> — historical</span>}
           </div>
         );
       })()}
@@ -608,7 +608,7 @@ const modeDescs = {
           <div className="mv" style={{ color: "var(--accent-teal)", fontSize: "var(--fs-h1)" }}>
             {convRows.length}
           </div>
-          <div className="ms">during plan window</div>
+          <div className="ms">During Plan Window</div>
         </div>
         <div className="met" style={{ border: convRows.filter(r => r.capReason?.startsWith("manual")).length > 0 ? "1px solid rgba(244,211,94,0.3)" : undefined }}>
           <div className="ml">Pinned / Forecast</div>
@@ -617,7 +617,7 @@ const modeDescs = {
             <span style={{ color: "var(--text-faint)" }}> / </span>
             <span style={{ color: "var(--accent-teal)" }}>{convRows.filter(r => !r.capReason?.startsWith("manual") && r.yr >= new Date().getFullYear()).length}</span>
           </div>
-          <div className="ms">real anchor vs optimizer</div>
+          <div className="ms">Real Anchor Vs Optimizer</div>
         </div>
         <div className="met">
           <div className="ml">Lifetime Tax Delta</div>
@@ -629,7 +629,7 @@ const modeDescs = {
             {fmtDollar(Math.abs(taxD))}
           </div>
           <div className="ms">
-            {taxD > 0 ? "more" : "less"} with conversions
+            {taxD > 0 ? "more" : "less"} With Conversions
           </div>
         </div>
         <div className="met">
@@ -637,14 +637,14 @@ const modeDescs = {
           <div className="mv" style={{ color: "var(--positive)", fontSize: "var(--fs-h1)" }}>
             {rmdRed}%
           </div>
-          <div className="ms">lower forced distributions</div>
+          <div className="ms">Lower Forced Distributions</div>
         </div>
         <div className="met">
           <div className="ml">Lifetime Eff. Rate</div>
           <div className="mv" style={{ color: "var(--accent-teal)", fontSize: "var(--fs-h2)" }}>
             {(leOpt * 100).toFixed(1)}% vs {(leCur * 100).toFixed(1)}%
           </div>
-          <div className="ms">optimized vs current</div>
+          <div className="ms">Optimized Vs Current</div>
         </div>
       </div>
       {view === "optimized" && conversionPlan.totalTraditional > 0 && <LifetimePlan plan={conversionPlan} rows={convRows} />}
@@ -764,7 +764,7 @@ const modeDescs = {
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {/*#C0511*/}
             <InfoModal
-              title="How Tax Room and the Lifetime Ladder Work Together"
+              title="How Tax Room And The Lifetime Ladder Work Together"
               accent="var(--accent-gold)"
               maxWidth={560}
               trigger={
@@ -774,17 +774,17 @@ const modeDescs = {
               }
             >
               <ModalP>
-                <Em>Tax Room (this tab)</Em> is grounded in reality — you enter your actual known income
+                <Em>Tax Room (This Tab)</Em> is grounded in reality — you enter your actual known income
                 for the year and get the exact conversion amount to hand your CPA. It reflects what you
                 can actually do right now, not a forecast.
               </ModalP>
               <ModalP>
-                <Em>Lifetime Ladder (Conversion Plan tab)</Em> projects conversions over every future year.
+                <Em>Lifetime Ladder (Conversion Plan Tab)</Em> projects conversions over every future year.
                 For years where you have not saved a real number, it uses the bracket-fill optimizer —
                 which does not know about your working income, Cash or Taxable/Brokerage balance, or IRMAA timing.
               </ModalP>
               <ModalNote>
-                <Em color="var(--accent-gold)">Press "Save to Lifetime Ladder"</Em> to anchor the current year to your real number.
+                <Em color="var(--accent-gold)">Press "Save To Lifetime Ladder"</Em> to anchor the current year to your real number.
                 The Ladder will then use the optimizer only for future years it does not have a pin for.
                 Do this every December to keep the projection grounded year by year — the same way
                 Monte Carlo checkpoints anchor the portfolio balance to reality.
@@ -857,7 +857,7 @@ const modeDescs = {
                       <ModalP>
                         <Em>Stop At Top Of Bracket:</Em> convert until your taxable income reaches the top of this federal
                         bracket, so no dollar is taxed at the next rate. This is the same setting as Bracket Fill Strategy
-                        at the top of the Roth conversions tab.
+                        at the top of the Roth Conversions tab.
                       </ModalP>
                       <ModalP>
                         <Em>Stop At Income (AGI):</Em> convert until your adjusted gross income, conversion included,
@@ -893,14 +893,14 @@ const modeDescs = {
                           <button
                             onClick={() => setCySGOVOverride(null)}
                             style={{ background: "none", border: "none", color: "var(--accent-teal)", cursor: "pointer", fontSize: "var(--fs-small)", textDecoration: "underline", padding: 0, fontFamily: "inherit" }}
-                          >↺ reset to profile</button>
+                          >↺ Reset To Profile</button>
                         </>
                       : <>From Bucket 1 — Cash ({fmtN(profileCashForTaxes)}) — edit to refine for this analysis only.</>}
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 8, alignItems: "center", marginTop: 6, ...rowSep }}>
                     <span style={{ color: "var(--text-secondary)" }} title="Adjusted gross income with the conversion included: the income IRMAA, ACA and FAFSA use. 0 means no limit.">
                       Stop At Income (AGI)
-                      <span style={{ display: "block", fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{cyIncomeCap > 0 ? "Conversion included" : "0 = No Income Limit"}</span>
+                      <span style={{ display: "block", fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{cyIncomeCap > 0 ? "Conversion Included" : "0 = No Income Limit"}</span>
                     </span>
                     <input type="number" value={cyIncomeCap} onChange={e => setCyIncomeCap(Number(e.target.value) || 0)}
                       min={0} step={1000} style={inputStyle} onFocus={selectAllOnFocus} />
@@ -933,7 +933,7 @@ const modeDescs = {
                   )}
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 6 }}>
                     Filing: {isMFJ ? "Married Filing Jointly" : "Single"} ·{" "}
-                    State: {params?.stateOfResidence || "NJ"}{stateBr ? "" : " (no state tax)"}
+                    State: {params?.stateOfResidence || "NJ"}{stateBr ? "" : " (No State Tax)"}
                   </div>
                 </div>
               </div>
@@ -945,13 +945,13 @@ const modeDescs = {
               <table className="roth-tbl">
                 <tbody>
                   {[
-                    ["W-2 wages (gross)",     fmtN(cyW2),      "var(--text-primary)"],
+                    ["W-2 Wages (Gross)",     fmtN(cyW2),      "var(--text-primary)"],
                     ["Social Security (taxable " + (cySS > 0 ? Math.round((ssTaxable / cySS) * 100) : 0) + "%)", fmtN(ssTaxable), "var(--text-primary)"],
-                    ["Rental / Airbnb net",   fmtN(cyRental),   "var(--text-primary)"],
-                    ["Other income",          fmtN(cyOther),    "var(--text-primary)"],
-                    ["Gross income",          fmtN(grossInc),   "var(--accent-teal)"],
-                    ["Standard deduction",    `(${fmtN(stdD)})`, "var(--chart-1)"],
-                    ["Taxable income before conversion", fmtN(taxableBC), "var(--accent-gold)"],
+                    ["Rental / Airbnb Net",   fmtN(cyRental),   "var(--text-primary)"],
+                    ["Other Income",          fmtN(cyOther),    "var(--text-primary)"],
+                    ["Gross Income",          fmtN(grossInc),   "var(--accent-teal)"],
+                    ["Standard Deduction",    `(${fmtN(stdD)})`, "var(--chart-1)"],
+                    ["Taxable Income Before Conversion", fmtN(taxableBC), "var(--accent-gold)"],
                   ].map(([lbl, val, col]) => (
                     <tr key={lbl}>
                       <td style={{ color: "var(--text-secondary)" }}>{lbl}</td>
@@ -964,12 +964,12 @@ const modeDescs = {
 
             {/*#C0514*/}
             <div className="chart-card">
-              <div className="ct">Bracket Headroom — {cyYear} (inflation-indexed)</div>
+              <div className="ct">Bracket Headroom — {cyYear} (Inflation-Indexed)</div>
               <table className="roth-tbl">
                 <thead>
                   <tr>
                     <th>Bracket</th>
-                    <th>Top of Bracket</th>
+                    <th>Top Of Bracket</th>
                     <th>Headroom</th>
                     <th>Fed Tax Cost</th>
                     <th>State Tax Cost</th>
@@ -1011,10 +1011,10 @@ const modeDescs = {
                   ? Math.max(0, recConv - recTax.total)
                   : recConv;
                 const cyFundLabel = cyTaxFunding === "from_conv"
-                  ? "From conversion (taxes deducted)"
+                  ? "From Conversion (Taxes Deducted)"
                   : cyTaxFunding === "outside_cash"
-                  ? "Outside cash"
-                  : "From taxable / cash bucket";
+                  ? "Outside Cash"
+                  : "From Taxable / Cash Bucket";
                 const cyCpaTax = cyTaxFunding === "from_conv"
                   ? `Tax cost is ${fmtN(recTax.total)} — deducted from conversion; ${fmtN(cyNetRoth)} net reaches Roth.`
                   : `Tax cost is ${fmtN(recTax.total)} — pay from ${cyTaxFunding === "outside_cash" ? "outside cash (e.g. SGOV/HYSA)" : "your taxable / cash bucket"}.`;
@@ -1024,12 +1024,12 @@ const modeDescs = {
                       <div className="met" style={{ border: "1px solid rgba(244,211,94,0.3)" }}>
                         <div className="ml">Convert This Amount</div>
                         <div className="mv" style={{ color: "var(--accent-gold)", fontSize: "var(--fs-h1)" }}>{fmtN(recConv)}</div>
-                        <div className="ms">pretax → Roth</div>
+                        <div className="ms">Pretax → Roth</div>
                       </div>
                       <div className="met" style={{ border: "1px solid var(--tint-red-30)" }}>
                         <div className="ml">Total Tax Cost</div>
                         <div className="mv" style={{ color: "var(--chart-1)", fontSize: "var(--fs-h1)" }}>{fmtN(recTax.total)}</div>
-                        <div className="ms">fed {fmtN(recTax.fedInc)} + state {fmtN(recTax.stInc)}</div>
+                        <div className="ms">Fed {fmtN(recTax.fedInc)} + State {fmtN(recTax.stInc)}</div>
                       </div>
                       <div className="met" style={{ border: "1px solid var(--tint-sky-30)" }}>
                         <div className="ml">Net → Roth</div>
@@ -1065,13 +1065,13 @@ const modeDescs = {
                     {cyPin && (
                       <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 8, background: "rgba(167,139,250,0.08)", border: "1px solid var(--tint-violet-400-30)", borderRadius: 8, padding: "8px 12px" }}>
                         <span style={{ fontSize: "var(--fs-label)", color: "var(--accent-purple)", fontWeight: 700, flex: 1 }}>
-                          Pinned for {cyYear}: {fmtN(cyPin.amount)}
+                          Pinned For {cyYear}: {fmtN(cyPin.amount)}
                         </span>
                         {onRemoveConversionOverride && (
                           <button
                             onClick={() => onRemoveConversionOverride(cyYear)}
                             style={{ background: "var(--tint-red-15)", border: "1px solid var(--tint-red-30)", color: "var(--chart-1)", borderRadius: 5, cursor: "pointer", fontSize: "var(--fs-label)", padding: "3px 10px", fontFamily: "inherit" }}
-                          >× Remove pin</button>
+                          >× Remove Pin</button>
                         )}
                       </div>
                     )}
@@ -1088,7 +1088,7 @@ const modeDescs = {
                           fontSize: "var(--fs-body)", fontWeight: 700, fontFamily: "inherit",
                         }}
                       >
-                        {cyPin ? "↺ Update Lifetime Ladder pin" : "→ Save to Lifetime Ladder"}
+                        {cyPin ? "↺ Update Lifetime Ladder Pin" : "→ Save To Lifetime Ladder"}
                       </button>
                     )}
                     {recConv > 0 && onSaveConversionOverride && (
@@ -1148,12 +1148,12 @@ const modeDescs = {
               <span><span style={{ color: "var(--accent-teal)" }}>Default</span> = optimizer projection</span>
               <span><span style={{ color: "var(--text-faint)" }}>Gray</span> = historical (already past)</span>
               <span style={{ marginLeft: "auto", color: "var(--text-muted)" }}>
-                Net→Roth basis:{" "}
+                Net→Roth Basis:{" "}
                 {params?.taxFunding === "from_conv"
-                  ? <span style={{ color: "var(--chart-1)" }}>From conversion (Conv − total tax)</span>
+                  ? <span style={{ color: "var(--chart-1)" }}>From Conversion (Conv − Total Tax)</span>
                   : params?.taxFunding === "outside_cash"
-                  ? <span style={{ color: "var(--positive)" }}>Outside cash (full conversion)</span>
-                  : <span style={{ color: "var(--accent-teal)" }}>From taxable bucket (full conversion)</span>}
+                  ? <span style={{ color: "var(--positive)" }}>Outside Cash (Full Conversion)</span>
+                  : <span style={{ color: "var(--accent-teal)" }}>From Taxable Bucket (Full Conversion)</span>}
               </span>
             </div>
             <table className="roth-tbl" style={{ marginTop: 4 }}>
@@ -1163,7 +1163,7 @@ const modeDescs = {
                   <th>Age</th>
                   <th>Label</th>
                   <th>Source</th>
-                  <ThInfo tip={"Pre-tax IRA/401k balance at the start of this year, before the conversion"}>Pre-Tax (before)</ThInfo>
+                  <ThInfo tip={"Pre-tax IRA/401k balance at the start of this year, before the conversion"}>Pre-Tax (Before)</ThInfo>
                   <th>Conversion</th>
                   <th>Fed Tax</th>
                   <th>State Tax</th>
@@ -1317,7 +1317,7 @@ const modeDescs = {
               return (
                 <div style={{ marginTop: 14, padding: "10px 14px", background: "var(--tint-red-07)", border: "1px solid var(--tint-red-25)", borderRadius: 8 }}>
                   <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--chart-1)", marginBottom: 6 }}>
-                    Stale Pins — producing $0 conversion
+                    Stale Pins — Producing $0 Conversion
                   </div>
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 10, lineHeight: 1.6 }}>
                     The pins below exist in your plan but result in <strong style={{ color: "var(--text-primary)" }}>$0 converted</strong> — the pre-tax balance was likely exhausted before that year, or your income already exceeds the bracket ceiling. They have no effect and can be safely removed.
@@ -1341,7 +1341,7 @@ const modeDescs = {
           </div>
           <div className="chart-card">
             <div className="ct">
-              Projected Account Balances · Pre-Tax vs Roth
+              Projected Account Balances · Pre-Tax Vs Roth
             </div>
             <ResponsiveContainer width="100%" height={340}>
               <BarChart
@@ -1380,14 +1380,14 @@ const modeDescs = {
           >
           {/*#C0516*/}
           <div className="met">
-              <div className="ml">Savings at Age {params.endAge || 90} — Without</div>
+              <div className="ml">Savings At Age {params.endAge || 90} — Without</div>
               <div className="mv" style={{ color: "var(--text-secondary)", fontSize: "var(--fs-h2)" }}>
                 {fmtDollar(cur.rows[cur.rows.length - 1]?.nw || 0)}
               </div>
-              <div className="ms">All buckets: cash + taxable + pre-tax + Roth</div>
+              <div className="ms">All Buckets: Cash + Taxable + Pre-Tax + Roth</div>
             </div>
             <div className="met">
-              <div className="ml">Savings at Age {params.endAge || 90} — With Conversions</div>
+              <div className="ml">Savings At Age {params.endAge || 90} — With Conversions</div>
               <div className="mv" style={{ color: "var(--accent-teal)", fontSize: "var(--fs-h2)" }}>
                 {fmtDollar(opt.rows[opt.rows.length - 1]?.nw || 0)}
               </div>
@@ -1396,8 +1396,8 @@ const modeDescs = {
           </div>
           {rmdYears.length > 0 && (
             <div className="chart-card">
-              <div className="ct">Required minimum distributions (RMDs)</div>
-              <div className="ct-sub">IRS Joint &amp; Last Survivor table</div>
+              <div className="ct">Required Minimum Distributions (RMDs)</div>
+              <div className="ct-sub">IRS Joint &amp; Last Survivor Table</div>
               <div
                 style={{
                   display: "grid",
@@ -1475,7 +1475,7 @@ const modeDescs = {
                   border: "1px solid rgba(124,58,237,0.2)",
                 }}
               >
-                ★ Golden year {g.yr} (age {g.age}): last year before Social
+                ★ Golden Year {g.yr} (age {g.age}): last year before Social
                 Security begins. Maximum bracket room up to the 24% ceiling.
                 Once SS starts, available space compresses — prioritize larger
                 conversions here.
@@ -1598,7 +1598,7 @@ const modeDescs = {
             </div>
 
             <div className="chart-card">
-              <div className="ct">Gross Taxable Income by Source</div>
+              <div className="ct">Gross Taxable Income By Source</div>
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 10 }}>
                 What generates taxable income each year — bright bars = with conversions, muted = without
               </div>
@@ -1649,7 +1649,7 @@ const modeDescs = {
             </div>
 
             <div className="chart-card">
-              <div className="ct">Effective Tax Rate · Optimized vs Current Plan</div>
+              <div className="ct">Effective Tax Rate · Optimized Vs Current Plan</div>
               <ResponsiveContainer width="100%" height={180}>
                 <LineChart
                   data={opt.rows.filter((_, i) => i % 2 === 0).map(r => {
@@ -1675,7 +1675,7 @@ const modeDescs = {
         <div className="chart-card" style={{ overflowX: "auto" }}>
           <div className="ct">Year-by-Year Comparison Table</div>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 10, lineHeight: 1.5, padding: "6px 8px", background: "var(--card-bg)", borderRadius: 6, border: "1px solid var(--tint-white-06)" }}>
-            <strong style={{ color: "var(--text-primary)" }}>OPT</strong> = With Roth conversion ladder &nbsp;|&nbsp; <strong style={{ color: "var(--text-primary)" }}>CUR</strong> = Without conversions &nbsp;|&nbsp; <span style={{ color: "var(--chart-1)" }}>Red numbers</span> = you're paying more tax that year by choice to pay less at {rmdAge}
+            <strong style={{ color: "var(--text-primary)" }}>OPT</strong> = With Roth conversion ladder &nbsp;|&nbsp; <strong style={{ color: "var(--text-primary)" }}>CUR</strong> = Without conversions &nbsp;|&nbsp; <span style={{ color: "var(--chart-1)" }}>Red Numbers</span> = you're paying more tax that year by choice to pay less at {rmdAge}
           </div>
           <table className="roth-tbl">
             <thead>
@@ -1738,7 +1738,7 @@ const modeDescs = {
         const ntSave = baseCur.cTax - noTaxOpt.cTax;
         return (
           <div className="chart-card" style={{ overflowX: "auto" }}>
-            <div className="ct">Three scenarios compared</div>
+            <div className="ct">Three Scenarios Compared</div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginBottom: 10, lineHeight: 1.5, padding: "6px 8px", background: "var(--card-bg)", borderRadius: 6, border: "1px solid var(--tint-white-06)" }}>
               <strong style={{ color: "var(--chart-1)" }}>No Conversion</strong> = stay put, do nothing &nbsp;|&nbsp;
               <strong style={{ color: "var(--accent-teal)" }}>{userState} + Convert</strong> = stay put, execute Roth ladder &nbsp;|&nbsp;

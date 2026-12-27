@@ -256,7 +256,7 @@ describe('Progress check-ins — storage + rendering', () => {
 
   test('ProgressTab shows the empty state with no check-ins', () => {
     const div = renderToDiv(React.createElement(ProgressTab, { checkIns: [], onDelete: () => {} }));
-    expect(div.textContent).toContain('Start your journey');
+    expect(div.textContent).toContain('Start Your Journey');
   });
 
   test('ProgressTab renders history rows and summary for saved check-ins', () => {
@@ -265,7 +265,7 @@ describe('Progress check-ins — storage + rendering', () => {
       { id: 'ci_2', ts: '2026-07-11T12:00:00Z', successRate: 0.91, port: 800_000, sp: 72_000, retireAge: 62, endAge: 90, medianTerminal: 1_100_000 },
     ];
     const div = renderToDiv(React.createElement(ProgressTab, { checkIns, onDelete: () => {} }));
-    expect(div.textContent).toContain('Latest success rate');
+    expect(div.textContent).toContain('Latest Success Rate');
     expect(div.textContent).toContain('91.0%');
     expect(div.textContent).toContain('+6.0%');
     expect(div.textContent).toContain('Plan Snapshots');
@@ -287,7 +287,7 @@ describe('Progress check-ins — storage + rendering', () => {
     expect(div.textContent).not.toContain('Export progress');
     // ...and says where it went, rather than leaving a hole where a button was.
     expect(div.textContent).toContain('Included in');
-    expect(div.textContent).toContain('Import progress');
+    expect(div.textContent).toContain('Import Progress');
   });
 
   test('the import path is still offered in the empty state, for files already on disk', () => {

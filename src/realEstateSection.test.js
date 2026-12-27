@@ -17,7 +17,7 @@ test("renders the canonical real-estate and original-term fields", () => {
     mortgage: { balance: 340000, rate: 5.25, start: "2020-01", term: 30, extra: 0 },
   });
   expect(el.textContent).toMatch(/Real Estate & Debt/);
-  expect(el.textContent).toMatch(/Original term \(yrs\)/);
+  expect(el.textContent).toMatch(/Original Term \(Yrs\)/);
   expect(el.querySelector('[data-testid="mortgage-start"]').value).toBe("2020-01");
   expect(el.querySelector('[data-testid="p1-mortgage"]').value).toBe("340000");
   act(() => root.unmount());

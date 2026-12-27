@@ -68,19 +68,19 @@ test("row actions carry text and an accessible name, not emoji alone", () => {
 test("save explains why it did nothing on an empty field", () => {
   const onUpdate = jest.fn();
   const { el, buttons, text, unmount } = mount({ checkpoints: [], onUpdate });
-  act(() => buttons().find((b) => /Add checkpoint/.test(b.textContent)).click());
+  act(() => buttons().find((b) => /Add Checkpoint/.test(b.textContent)).click());
   // The date starts as today, so clear it to reach the date message.
   const dateInput = el.querySelector('input[aria-label="Checkpoint date"]');
   expect(dateInput.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
   act(() => { set.call(dateInput, ""); dateInput.dispatchEvent(new Event("input", { bubbles: true })); });
-  act(() => buttons().find((b) => /Save checkpoint/.test(b.textContent)).click());
+  act(() => buttons().find((b) => /Save Checkpoint/.test(b.textContent)).click());
   expect(onUpdate).not.toHaveBeenCalled();
   expect(text()).toMatch(/Add the date this balance was true/);
 
   // Fill the date, leave the value: the message must change to the new field.
   act(() => { set.call(dateInput, "2020-01-01"); dateInput.dispatchEvent(new Event("input", { bubbles: true })); });
-  act(() => buttons().find((b) => /Save checkpoint/.test(b.textContent)).click());
+  act(() => buttons().find((b) => /Save Checkpoint/.test(b.textContent)).click());
   expect(onUpdate).not.toHaveBeenCalled();
   expect(text()).toMatch(/Add the portfolio value/);
   unmount();

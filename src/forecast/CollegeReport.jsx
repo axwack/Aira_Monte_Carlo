@@ -131,7 +131,7 @@ export function CollegeAnalysisBody({ rows, children, household, laterPct, brack
             </p>
             <table>
               <thead><tr><th>Advantage Of Converting In {years} Years</th><th>Poor Markets (10th)</th><th>Typical (Median)</th><th>Strong Markets (90th)</th><th>Paths Where Converting Wins</th></tr></thead>
-              <tbody><tr><td className="cp-left">Future dollars</td><td>{money(range.p10)}</td><td>{money(range.p50)}</td><td>{money(range.p90)}</td><td>{Math.round(range.winShare * 100)}%</td></tr></tbody>
+              <tbody><tr><td className="cp-left">Future Dollars</td><td>{money(range.p10)}</td><td>{money(range.p50)}</td><td>{money(range.p90)}</td><td>{Math.round(range.winShare * 100)}%</td></tr></tbody>
             </table>
             <p>Both accounts earn the same return in each path, so markets alone don&apos;t pick a winner; the yearly tax on savings gains and your later tax rate do.</p>
           </>

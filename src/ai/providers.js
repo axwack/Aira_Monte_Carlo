@@ -9,12 +9,12 @@ export const PROVIDERS = {
   openrouter: {
     name: "OpenRouter", base: "https://openrouter.ai/api/v1", noThinking: { reasoning: { enabled: false } },
     owns: (id) => id.includes("/"),
-    models: [{ id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash (recommended)" }],
+    models: [{ id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash (Recommended)" }],
   },
   deepseek: {
     name: "DeepSeek", base: "https://api.deepseek.com", noThinking: { thinking: { type: "disabled" } },
     owns: (id) => id.startsWith("deepseek-") && !id.includes("/"),
-    models: [{ id: "deepseek-flash", label: "DeepSeek Flash (recommended)" }, { id: "deepseek-v4-pro", label: "DeepSeek V4 Pro (costs more)" }],
+    models: [{ id: "deepseek-flash", label: "DeepSeek Flash (Recommended)" }, { id: "deepseek-v4-pro", label: "DeepSeek V4 Pro (Costs More)" }],
   },
 };
 

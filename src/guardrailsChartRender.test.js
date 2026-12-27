@@ -113,12 +113,12 @@ test("GK guardrails chart mounts for a funded plan and shows the spending-path s
     );
   }).not.toThrow();
   // The deterministic schedule rendered (not the empty-state fallback)...
-  expect(text).toContain("Steady-return schedule");
+  expect(text).toContain("Steady-Return Schedule");
   expect(text).not.toContain("No data available");
   // ...and the guardrail view is present for a GK-family strategy (tabbed now:
   // Spending Path · Adjustment Events · Across All Scenarios).
   expect(text).toContain("Adjustment Events");
-  expect(text).toContain("Portfolio (right axis)");
+  expect(text).toContain("Portfolio (Right Axis)");
   // No NaN anywhere in the rendered money. This surface prints a lot of dollars
   // across the schedule, the guardrail bands and the summary cards, and "$NaN"
   // is what a half-populated fixture (or a broken engine input) looks like on
@@ -141,7 +141,7 @@ test("non-guardrail strategy (bengen) renders the schedule but hides the guardra
       <DeterministicWithdrawalView p={{ ...FUNDED, withdrawalStrategy: "bengen" }} inf={2.5} withdrawalStrategy="bengen" smartRows={[]} />
     );
   }).not.toThrow();
-  expect(text).toContain("Steady-return schedule");
+  expect(text).toContain("Steady-Return Schedule");
   // Bengen is not a guardrail strategy, so the guardrail view is absent.
   expect(text).not.toContain("Adjustment Events");
 });

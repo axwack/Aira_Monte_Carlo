@@ -25,7 +25,7 @@ function bodyOf(name) {
 describe("advice disclaimers are present", () => {
   test("the shared SectionDisclaimer component exists and leads with the disclaimer", () => {
     const body = bodyOf("SectionDisclaimer");
-    expect(body).toContain("Not financial advice.");
+    expect(body).toContain("Not Financial Advice.");
     expect(body).toContain('role="note"');
   });
 
@@ -33,7 +33,7 @@ describe("advice disclaimers are present", () => {
   // tab was a lot of prime screen). That makes the ALWAYS-VISIBLE line the
   // thing that has to carry the warning — so assert its two load-bearing hooks
   // are in the default summary, not only in the expandable long form. Without
-  // this, a future edit could hollow the summary out to "Not financial advice."
+  // this, a future edit could hollow the summary out to "Not Financial Advice."
   // and move every other word behind the toggle, which is the version a
   // regulator would call a buried disclosure.
   test("the always-visible short form carries the warning on its own", () => {
@@ -43,7 +43,7 @@ describe("advice disclaimers are present", () => {
     expect(body).toMatch(/Consult a licensed professional before acting/);
     // And it is a real control, not a tooltip: a button with aria-expanded.
     expect(body).toContain("aria-expanded={open}");
-    expect(body).toMatch(/Full disclosure/);
+    expect(body).toMatch(/Full Disclosure/);
   });
 
   test("Monte Carlo results carry an inline disclaimer", () => {

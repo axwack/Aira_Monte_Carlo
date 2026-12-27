@@ -146,7 +146,7 @@ export default function CheckpointsPanel({
               }}
               style={{ background: "rgba(13,148,136,0.2)", border: "1px solid #0d9488", borderRadius: 6, padding: "4px 12px", color: "var(--accent-teal)", cursor: "pointer" }}
             >
-              {showForm ? "− Hide form" : "+ Add checkpoint"}
+              {showForm ? "− Hide Form" : "+ Add Checkpoint"}
             </button>
           </div>
 
@@ -155,14 +155,14 @@ export default function CheckpointsPanel({
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <input type="date" aria-label="Checkpoint date" value={date} onChange={(e) => { setDate(e.target.value); setError(""); }}
                   style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px" }} />
-                <input type="number" aria-label="Portfolio value" placeholder="Portfolio value ($)" value={value}
+                <input type="number" aria-label="Portfolio value" placeholder="Portfolio Value ($)" value={value}
                   onChange={(e) => { setValue(e.target.value); setError(""); }}
                   style={{ width: 140, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px" }} />
-                <input type="text" aria-label="Note" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)}
+                <input type="text" aria-label="Note" placeholder="Note (Optional)" value={note} onChange={(e) => setNote(e.target.value)}
                   style={{ width: 240, background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "6px 8px" }} />
                 <button type="button" onClick={save}
                   style={{ background: "var(--positive)", border: "none", borderRadius: 6, padding: "6px 16px", color: "white", cursor: "pointer" }}>
-                  {editingId ? "Update checkpoint" : "Save checkpoint"}
+                  {editingId ? "Update Checkpoint" : "Save Checkpoint"}
                 </button>
                 {editingId && (
                   <button type="button" onClick={cancelEdit}
@@ -183,7 +183,7 @@ export default function CheckpointsPanel({
               <table className="nw-table" style={{ fontSize: "var(--fs-body)" }}>
                 <thead>
                   <tr>
-                    <th>Date</th><th>Actual</th><th>Expected</th><th>vs Forecast</th>
+                    <th>Date</th><th>Actual</th><th>Expected</th><th>Vs Forecast</th>
                     <th>Growth Since</th><th>Status</th><th>Actions</th>
                   </tr>
                 </thead>
@@ -280,25 +280,25 @@ export default function CheckpointsPanel({
                               </div>
                               <div style={{ display: "flex", gap: 16, marginTop: 10, flexWrap: "wrap" }}>
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Snapshot value</div>
+                                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Snapshot Value</div>
                                   <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(cp.value)}</div>
                                 </div>
                                 {delta !== null && (
                                   <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                                    <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>{preRetire ? "vs Expected" : "vs Median Forecast"}</div>
+                                    <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>{preRetire ? "Vs Expected" : "Vs Median Forecast"}</div>
                                     <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: deltaColor, fontFamily: "var(--font-mono)" }}>
                                       {delta >= 0 ? "+" : ""}{fmtDollar(delta)} ({delta >= 0 ? "+" : ""}{(delta / expected * 100).toFixed(1)}%)
                                     </div>
                                   </div>
                                 )}
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Growth since snapshot</div>
+                                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Growth Since Snapshot</div>
                                   <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: growthColor, fontFamily: "var(--font-mono)" }}>
                                     {growthAbs >= 0 ? "+" : ""}{fmtDollar(growthAbs)} ({growthAbs >= 0 ? "+" : ""}{(growthPct * 100).toFixed(1)}%)
                                   </div>
                                 </div>
                                 <div style={{ background: "var(--card-bg)", borderRadius: 6, padding: "6px 12px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Current portfolio</div>
+                                  <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Current Portfolio</div>
                                   <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</div>
                                 </div>
                               </div>

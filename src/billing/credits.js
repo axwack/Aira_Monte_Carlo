@@ -677,7 +677,7 @@ export function CreditBalanceBadge({ style, onBuyClick }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, ...style }}>
       <span style={{ fontSize: 11, color: low ? "#f87171" : "#64748b" }}>
-        {balance.toLocaleString()} credits{low ? " — low" : ""}
+        {balance.toLocaleString()} Credits{low ? " — low" : ""}
       </span>
       {onBuyClick && (
         <button
@@ -741,7 +741,7 @@ export function RecoveryLinkModal({ url, expiresAt, onClose }) {
         borderRadius: 14, padding: "24px 22px", maxWidth: 520, width: "100%",
       }}>
         <div style={{ fontSize: 16, fontWeight: 700, color: "var(--accent-teal)", marginBottom: 8 }}>
-          🔑 Save your recovery link
+          🔑 Save Your Recovery Link
         </div>
         <div style={{ fontSize: 12.5, color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 14 }}>
           AiRA has no accounts or passwords, so your credits are tied to <strong>this browser</strong>.
@@ -780,7 +780,7 @@ export function RecoveryLinkModal({ url, expiresAt, onClose }) {
             padding: "8px 18px", fontSize: 13, fontWeight: 600, cursor: "pointer",
           }}
         >
-          I've saved it
+          I've Saved It
         </button>
       </div>
     </div>
@@ -865,7 +865,7 @@ export function RestoreAccessModal({ onClose, onRestored }) {
         borderRadius: 14, padding: "24px 22px", maxWidth: 560, width: "100%",
       }}>
         <div style={{ fontSize: 16, fontWeight: 700, color: "var(--accent-teal)", marginBottom: 8 }}>
-          🔑 Restore your credits on this device
+          🔑 Restore Your Credits On This Device
         </div>
 
         {done != null ? (
@@ -915,7 +915,7 @@ export function RestoreAccessModal({ onClose, onRestored }) {
               <button onClick={submit} disabled={busy} style={{
                 background: busy ? "#334155" : "#0d9488", border: "none", borderRadius: 8, color: "white",
                 padding: "8px 18px", fontSize: 13, fontWeight: 600, cursor: busy ? "default" : "pointer",
-              }}>{busy ? "Restoring…" : "Restore credits"}</button>
+              }}>{busy ? "Restoring…" : "Restore Credits"}</button>
               <button onClick={onClose} style={{
                 background: "none", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8,
                 color: "var(--text-muted)", padding: "8px 18px", fontSize: 13, cursor: "pointer",

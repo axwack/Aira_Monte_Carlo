@@ -12,7 +12,7 @@ import { money, num, inputStyle, NumIn } from "./collegeFields.jsx";
  * is the plan's own tax function (calcYearTax), passed in from RothLadder.
  */
 /** Small "Paid" pill for paid features: a label, not a lock. */
-export function PaidBadge({ onClick, title = "Part of the College Pass" }) {
+export function PaidBadge({ onClick, title = "Part Of The College Pass" }) {
   const style = {
     display: "inline-block", marginLeft: 6, padding: "1px 7px", borderRadius: 999,
     border: "1px solid var(--accent-gold)", color: "var(--accent-gold)", background: "transparent",
@@ -155,7 +155,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         {children.length === 0 ? (
           <div style={{ color: "var(--text-secondary)" }}>
             No children entered yet.{" "}
-            <button type="button" className="sb-edit" onClick={addChild}>Add a child</button>
+            <button type="button" className="sb-edit" onClick={addChild}>Add A Child</button>
           </div>
         ) : (<>
         <table className="roth-tbl">
@@ -164,10 +164,10 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
             {children.map((c, i) => (
               <tr key={i}>
                 <td><input aria-label="Child name" value={c.name} onChange={(e) => setChild(i, "name", e.target.value)} style={{ ...inputStyle, textAlign: "left" }} /></td>
-                <td><NumIn label="First fall" value={c.start} step={1} onChange={(v) => setChild(i, "start", v)} /></td>
+                <td><NumIn label="First Fall" value={c.start} step={1} onChange={(v) => setChild(i, "start", v)} /></td>
                 <td><NumIn label="Years" value={c.years} step={1} onChange={(v) => setChild(i, "years", v)} /></td>
-                <td><NumIn label="Cost of attendance" value={c.coa} onChange={(v) => setChild(i, "coa", v)} /></td>
-                {[["income", "Student AGI"], ["wages", "Student wages"], ["taxPaid", "Student tax paid"], ["assets", "Student savings"]].map(([k, lbl]) => (
+                <td><NumIn label="Cost Of Attendance" value={c.coa} onChange={(v) => setChild(i, "coa", v)} /></td>
+                {[["income", "Student AGI"], ["wages", "Student Wages"], ["taxPaid", "Student Tax Paid"], ["assets", "Student Savings"]].map(([k, lbl]) => (
                   <td key={k}><NumIn label={lbl} value={c.student?.[k] || 0} onChange={(v) => setStudent(i, k, v)} /></td>
                 ))}
                 <td>
@@ -216,7 +216,7 @@ export default function CollegeAidPanel({ taxFor, mfj, firstYear, profileAssets 
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "end", marginBottom: 8 }}>
           <label style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", width: 210 }}>
             Tax Rate If You Convert Later (%)
-            <NumIn label="Tax rate if you convert later" value={laterPct} step={1} onChange={setLaterPct} />
+            <NumIn label="Tax Rate If You Convert Later" value={laterPct} step={1} onChange={setLaterPct} />
           </label>
           <label style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
             Suggest Up To The Top Of

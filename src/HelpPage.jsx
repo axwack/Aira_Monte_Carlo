@@ -8,10 +8,10 @@ import ReactDOM from "react-dom";
 // 11 authored groups -> 6 tabs. shortcut: a group not listed keeps its own name.
 const TAB_OF = {
   "Getting Started": "Getting Started",
-  "Your Income": "Income and Spending", "Your Spending": "Income and Spending", "Your Properties": "Income and Spending",
-  "Withdrawal Strategies": "Withdrawals and Buckets", "3-Bucket Strategy": "Withdrawals and Buckets",
-  "Tax Modeling": "Taxes and Roth", "Roth Conversions": "Taxes and Roth",
-  "Reading the Charts": "Charts and Results", "Risk & Returns": "Charts and Results",
+  "Your Income": "Income And Spending", "Your Spending": "Income And Spending", "Your Properties": "Income And Spending",
+  "Withdrawal Strategies": "Withdrawals And Buckets", "3-Bucket Strategy": "Withdrawals And Buckets",
+  "Tax Modeling": "Taxes And Roth", "Roth Conversions": "Taxes And Roth",
+  "Reading The Charts": "Charts And Results", "Risk & Returns": "Charts And Results",
   "AI Action Plan": "AI Help",
 };
 const CHIPS = ["Roth", "IRMAA", "Buckets", "Social Security", "Plan Snapshot"];
@@ -235,7 +235,7 @@ export default function HelpPage({ entries, onClose, initialId = null }) {
     <div className="hp" ref={rootRef} role="dialog" aria-modal="true" aria-label="Help">
       <style>{CSS}</style>
       {/* Always on screen, on every help page, so the way out is never a scroll away. */}
-      <button type="button" className="hp-close" onClick={onClose}>← Back to Plan</button>
+      <button type="button" className="hp-close" onClick={onClose}>← Back To Plan</button>
       {open ? (
         <header className="hp-band"><div className="hp-band-in">
           <button type="button" className="hp-back" onClick={() => setOpenId(null)}>All Help</button>

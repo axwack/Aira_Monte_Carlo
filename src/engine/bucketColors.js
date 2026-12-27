@@ -20,9 +20,9 @@ export function bucketColor(bucket) {
 }
 
 export const BUCKET_LABELS = Object.freeze({
-  b1: "Bucket 1 — Cash cushion",
-  b2: "Bucket 2 — Income bridge",
-  b3: "Bucket 3 — Growth / long-term",
+  b1: "Bucket 1 — Cash Cushion",
+  b2: "Bucket 2 — Income Bridge",
+  b3: "Bucket 3 — Growth / Long-Term",
 });
 
 export const BUCKET_HORIZONS = Object.freeze({

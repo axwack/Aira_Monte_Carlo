@@ -63,11 +63,11 @@ test("renders all four headline cards from one mc object", () => {
   // "Funded to age" is no longer duplicated here — the success rate is the hero
   // number on the card above the strip. The strip leads with the withdrawal rate
   // instead, then the three survival answers.
-  expect(text).toContain("Withdrawal rate");
+  expect(text).toContain("Withdrawal Rate");
   expect(text).not.toContain("Funded to age");
-  expect(text).toContain("Money outlives you");
-  expect(text).toContain(`Worst case at ${P.endAge}`);
-  expect(text).toContain("Runs out");
+  expect(text).toContain("Money Outlives You");
+  expect(text).toContain(`Worst Case At ${P.endAge}`);
+  expect(text).toContain("Runs Out");
   // The withdrawal rate is passed in as the already-formatted swr string.
   expect(text).toContain(`${base.swr}%`);
   if (MC.mwRate != null) expect(text).toContain(`${(MC.mwRate * 100).toFixed(1)}%`);
@@ -103,7 +103,7 @@ test("the worst case is labelled a BALANCE, never a floor spend", () => {
   // The brief's wording. term.p10 is an ending portfolio value, so calling it
   // spend would be a Rule-1 mislabel.
   expect(text).not.toMatch(/floor spend/i);
-  expect(text).toMatch(/Worst case/i);
+  expect(text).toMatch(/Worst Case/i);
 });
 
 test("names the basis with the retirement year, never \"today's dollars\" (§41 A3)", () => {

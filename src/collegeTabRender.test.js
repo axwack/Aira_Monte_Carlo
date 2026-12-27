@@ -26,7 +26,7 @@ function mount(params = P) {
   act(() => { root.render(<RothLadder params={params} onSaveConversionOverride={() => {}} />); });
   return { container, done: () => { act(() => root.unmount()); container.remove(); } };
 }
-const addFirstChild = (c) => act(() => { [...c.querySelectorAll("button")].find((b) => b.textContent === "Add a child").click(); });
+const addFirstChild = (c) => act(() => { [...c.querySelectorAll("button")].find((b) => b.textContent === "Add A Child").click(); });
 const tabNamed = (c, name) => [...c.querySelectorAll("button")].find((b) => b.textContent.trim() === name);
 /** Income boxes live in the year's window: open it, use it, close it. */
 function inYear(c, year, fn) {

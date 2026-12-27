@@ -187,7 +187,7 @@ export function earlyWithdrawalPenalty({
   const penalty = Math.round(taxableBase * EARLY_PENALTY_RATE);
 
   let reason;
-  if (penalty <= 0 && exemptShare >= 1) reason = "Rule of 55 — former-employer plan";
+  if (penalty <= 0 && exemptShare >= 1) reason = "Rule Of 55 — Former-Employer Plan";
   else if (exemptShare > 0) {
     reason = `Rule of 55 covers ${Math.round(exemptShare * 100)}% (employer plan); ` +
       `the IRA remainder is penalized`;

@@ -13,7 +13,7 @@ const EXAMPLE_TAX = 8_800;   // $40,000 at the 22% bracket
 
 const INSIDE = [
   ["Which Tax Years Count", "The income years FAFSA reads for each child, through their last aid year"],
-  ["Aid Cost of a Conversion", "How much each year's Roth conversion raises the Student Aid Index, and the aid lost"],
+  ["Aid Cost Of A Conversion", "How much each year's Roth conversion raises the Student Aid Index, and the aid lost"],
   ["Best Conversion Each Year", "The amount that saves the most once tax and lost aid are both counted"],
   ["Pell Standing", "Maximum, Partial, Minimum or None, per child"],
   ["Printable College Report", "The same analysis as pages you can hand to a planner"],

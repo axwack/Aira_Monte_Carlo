@@ -21,13 +21,13 @@ test("savings row is labelled as including 401(k)/IRA draws", () => {
 });
 
 test("labels and captions", () => {
-  expect(SRC).toContain('label="Original term (yrs)"');
-  expect(SRC).toContain("Current life phase");
+  expect(SRC).toContain('label="Original Term (Yrs)"');
+  expect(SRC).toContain("Current Life Phase");
   expect(SRC).not.toMatch(/ℹ️<\/span>\}>/); // Median Final Balance uses the standard icon
 });
 
 test("real-estate headers are right-aligned over their inputs", () => {
-  ["Gross value", "Mortgage balance", "Annual income (opt)"].forEach((l) =>
+  ["Gross Value", "Mortgage Balance", "Annual Income (Opt)"].forEach((l) =>
     expect(SRC).toMatch(new RegExp(`textAlign:"right" \\}\\}>${l.replace(/[()]/g, "\\$&")}</div>`)));
 });
 

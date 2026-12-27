@@ -18,8 +18,10 @@ test("emoji lines in App.jsx never grow past the ratchet", () => {
   expect(lines.length).toBeLessThanOrEqual(MAX);
 });
 
-test("the Analysis sub-tabs and Roth view tabs carry plain sentence-case names", () => {
+test("the Analysis sub-tabs and Roth view tabs carry plain Title Case names", () => {
   const block = SRC.slice(SRC.indexOf("const SCENARIO_SUBTABS"), SRC.indexOf("const SCENARIO_SUBTABS") + 600);
   expect(block).not.toMatch(EMOJI);
   expect(block).not.toMatch(/"[A-Z]{3,}( [A-Z]{3,})*"/);
+  // Owner rule: every word of a label starts with a capital.
+  expect([...block.matchAll(/\["\w+",\s*"([^"]+)"\]/g)].map((m) => m[1]).filter((l) => /(^| )[a-z]/.test(l))).toEqual([]);
 });

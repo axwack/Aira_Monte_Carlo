@@ -187,9 +187,9 @@ describe("Stress Lab panels render", () => {
 
   test("SequenceBuilder shows Run button, history picker, and custom inputs after switching mode", () => {
     const { host, root } = mount(<SequenceBuilder p={P} onResult={() => {}} />);
-    expect(host.textContent).toMatch(/Run scenario/);
+    expect(host.textContent).toMatch(/Run Scenario/);
     expect(host.querySelector("select")).not.toBeNull();
-    const customBtn = [...host.querySelectorAll("button")].find((b) => /My own numbers/.test(b.textContent));
+    const customBtn = [...host.querySelectorAll("button")].find((b) => /My Own Numbers/.test(b.textContent));
     act(() => customBtn.click());
     const inputs = host.querySelectorAll('input[type="number"]');
     expect(inputs.length).toBe(5);
@@ -200,9 +200,9 @@ describe("Stress Lab panels render", () => {
   test("SequenceBuilder Run with all custom years removed does nothing", () => {
     const calls = [];
     const { host, root } = mount(<SequenceBuilder p={P} onResult={(x) => calls.push(x)} />);
-    act(() => [...host.querySelectorAll("button")].find((b) => /My own numbers/.test(b.textContent)).click());
+    act(() => [...host.querySelectorAll("button")].find((b) => /My Own Numbers/.test(b.textContent)).click());
     for (let i = 0; i < 5; i++) act(() => [...host.querySelectorAll("button")].find((b) => /Remove year/.test(b.getAttribute("aria-label") || "")).click());
-    act(() => [...host.querySelectorAll("button")].find((b) => /Run scenario/.test(b.textContent)).click());
+    act(() => [...host.querySelectorAll("button")].find((b) => /Run Scenario/.test(b.textContent)).click());
     expect(calls).toEqual([]);
     act(() => root.unmount());
   });
@@ -210,9 +210,9 @@ describe("Stress Lab panels render", () => {
   test("SequenceBuilder disables Run and says why when no valid year is left; paste fills the boxes", () => {
     const { host, root } = mount(<SequenceBuilder p={P} onResult={() => {}} />);
     const btn = (re) => [...host.querySelectorAll("button")].find((b) => re.test(b.textContent) || re.test(b.getAttribute("aria-label") || ""));
-    act(() => btn(/My own numbers/).click());
+    act(() => btn(/My Own Numbers/).click());
     for (let i = 0; i < 5; i++) act(() => btn(/Remove year/).click());
-    expect(btn(/Run scenario/).disabled).toBe(true);
+    expect(btn(/Run Scenario/).disabled).toBe(true);
     expect(host.querySelector('[role="alert"]').textContent).toMatch(/at least one year/);
     root.unmount();
   });
@@ -221,7 +221,7 @@ describe("Stress Lab panels render", () => {
     const calls = [];
     const { host, root } = mount(<SequenceBuilder p={P} onResult={(x) => calls.push(x)} />);
     const btn = (re) => [...host.querySelectorAll("button")].find((b) => re.test(b.textContent));
-    act(() => btn(/My own numbers/).click());
+    act(() => btn(/My Own Numbers/).click());
     const type = (i, v) => {
       const input = host.querySelectorAll('input[type="number"]')[i];
       act(() => {
@@ -230,16 +230,16 @@ describe("Stress Lab panels render", () => {
       });
     };
     type(0, "500");
-    expect(btn(/Run scenario/).disabled).toBe(true);
+    expect(btn(/Run Scenario/).disabled).toBe(true);
     expect(host.querySelector('[role="alert"]').textContent).toMatch(/will not run/);
-    act(() => btn(/Run scenario/).click());
+    act(() => btn(/Run Scenario/).click());
     expect(calls).toEqual([]);
     act(() => root.unmount());
   });
 
   test("SequenceBuilder pasting more years than fit says how many were kept", () => {
     const { host, root } = mount(<SequenceBuilder p={P} onResult={() => {}} />);
-    act(() => [...host.querySelectorAll("button")].find((b) => /My own numbers/.test(b.textContent)).click());
+    act(() => [...host.querySelectorAll("button")].find((b) => /My Own Numbers/.test(b.textContent)).click());
     const paste = host.querySelector("#seq-paste");
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(paste, "1,2,3,4,5,6,7,8,9,10,11,12");
@@ -260,7 +260,7 @@ describe("Stress Lab panels render", () => {
     expect(b.host.textContent).toMatch(/simulated paths ran out of money/);
     expect(b.host.querySelectorAll("tbody tr").length).toBe(0);
     act(() => { b.host.querySelector("button[aria-expanded]").click(); });
-    expect(b.host.textContent).toMatch(/Worst case/);
+    expect(b.host.textContent).toMatch(/Worst Case/);
     expect(b.host.querySelectorAll("tbody tr").length).toBe(f.worst.rows.length);
     act(() => b.root.unmount());
   });

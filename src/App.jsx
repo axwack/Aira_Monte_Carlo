@@ -1924,7 +1924,7 @@ function InfoIcon({ size = 14, title, style }) {
 
 /*#C0343*/
 //#C0344
-function InfoDot({ title, heading = "What this means", size = 14, color = "var(--text-secondary)", hoverColor = "var(--text-primary)" }) {
+function InfoDot({ title, heading = "What This Means", size = 14, color = "var(--text-secondary)", hoverColor = "var(--text-primary)" }) {
   const [hover, setHover] = useState(false);
   return (
     <InfoModal
@@ -1978,7 +1978,7 @@ function SimMethodModal({ params, withdrawalStrategy, strategyHowItWorks = STRAT
   }, []);
   return (
     <InfoModal
-      title="Chance of Success — How This Simulation Works"
+      title="Chance Of Success — How This Simulation Works"
       accent={INFO_ACCENT.method}
       maxWidth={640}
       bodyMaxHeight="72vh"
@@ -1986,7 +1986,7 @@ function SimMethodModal({ params, withdrawalStrategy, strategyHowItWorks = STRAT
     >
       <div>
         <div>
-          <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 10 }}>What is Chance of Success?</div>
+          <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 10 }}>What Is Chance Of Success?</div>
           <div style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)", lineHeight: 1.7 }}>
             It runs your plan through <strong style={{ color: "var(--text-primary)" }}>{MC_PATHS_LABEL} Monte Carlo simulations</strong>. For <em>every year</em> of your retirement, each path draws a <strong style={{ color: "var(--text-primary)" }}>random</strong> year from <strong style={{ color: "var(--text-primary)" }}>{SAMPLE_YEARS} years of real market history (1928–2025)</strong> and applies that year’s actual S&amp;P 500 return, 10-year Treasury return, and inflation <em>together</em> — so the real correlation between them survives (e.g. 2008’s −36.6% stocks paired with its +20.1% bond rally).
           </div>
@@ -2001,12 +2001,12 @@ function SimMethodModal({ params, withdrawalStrategy, strategyHowItWorks = STRAT
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.6 }}>
             <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>1. Accumulation (ages {params.currentAge}–{params.retireAge})</div>Each path draws a random paired S&amp;P 500 + bond year, blended by glide path. Contributions added annually.</div>
-            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>2. Retirement spending</div>Fresh random returns each year. {params.smile !== false ? "Blanchett smile curve." : "Flat real spending."} SS{params.ab > 0 ? " and rental" : ""} income offsets draws.</div>
+            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>2. Retirement Spending</div>Fresh random returns each year. {params.smile !== false ? "Blanchett smile curve." : "Flat real spending."} SS{params.ab > 0 ? " And Rental" : ""} income offsets draws.</div>
             <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>3. {getStrategyLabel(strat)} {strat === "gk" ? "guardrails" : "strategy"}</div>{strategyHowItWorks[strat] || strategyHowItWorks.gk}</div>
-            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>4. Survival check</div>Balance above $0 through age {params.endAge} = success. The fan chart shows the 10th–90th percentile spread.</div>
+            <div><div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3 }}>4. Survival Check</div>Balance above $0 through age {params.endAge} = success. The fan chart shows the 10th–90th percentile spread.</div>
           </div>
           <div style={{ marginTop: 14, background: "var(--tint-teal-600-08)", border: "1px solid var(--tint-teal-600-25)", borderRadius: 8, padding: "12px 14px" }}>
-            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)", marginBottom: 6 }}>Why this beats a single projection</div>
+            <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)", marginBottom: 6 }}>Why This Beats A Single Projection</div>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.7 }}>
               <li>Built on real historical market performance, not a guessed average</li>
               <li>Reports a probability and a range, not one false-precision number</li>
@@ -2015,20 +2015,20 @@ function SimMethodModal({ params, withdrawalStrategy, strategyHowItWorks = STRAT
             </ul>
           </div>
           <div style={{ marginTop: 12, fontSize: "var(--fs-small)", color: "var(--text-faint)", lineHeight: 1.6 }}>
-            <strong style={{ color: "var(--text-muted)" }}>Data source:</strong> Aswath Damodaran’s historical returns dataset (S&amp;P 500, 10-year U.S. Treasury, CPI-U), 1928–2025, paired by calendar year. No winsorization — real tail years (1931, 2008, 2022) are kept.
+            <strong style={{ color: "var(--text-muted)" }}>Data Source:</strong> Aswath Damodaran’s historical returns dataset (S&amp;P 500, 10-year U.S. Treasury, CPI-U), 1928–2025, paired by calendar year. No winsorization — real tail years (1931, 2008, 2022) are kept.
           </div>
         </div>
         <div style={{ marginTop: 16, background: "var(--row-highlight)", border: "1px solid var(--card-border)", borderRadius: 8, padding: "14px 16px" }}>
-          <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 3 }}>What the simulation draws from</div>
+          <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 3 }}>What The Simulation Draws From</div>
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 10, lineHeight: 1.55 }}>
             The pool of <strong style={{ color: "var(--text-secondary)" }}>{pool.years} real market years (1928–2025)</strong>. Each simulated year picks one at random — <strong style={{ color: "var(--text-secondary)" }}>the past won’t repeat in order</strong>, so we reshuffle history, we don’t replay it.
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(128px, 1fr))", gap: 10 }}>
             {[
-              ["Avg stock year", `${pool.eqAvg >= 0 ? "+" : ""}${pool.eqAvg.toFixed(1)}%`, "var(--accent-teal)"],
-              ["Best / worst", `+${pool.eqBest.toFixed(0)}% / ${pool.eqWorst.toFixed(0)}%`, "var(--text-secondary)"],
-              ["Down years", `${pool.downPct}% of ${pool.years}`, "var(--chart-1)"],
-              ["Avg inflation", `${pool.inflAvg.toFixed(1)}%`, "var(--accent-gold)"],
+              ["Avg Stock Year", `${pool.eqAvg >= 0 ? "+" : ""}${pool.eqAvg.toFixed(1)}%`, "var(--accent-teal)"],
+              ["Best / Worst", `+${pool.eqBest.toFixed(0)}% / ${pool.eqWorst.toFixed(0)}%`, "var(--text-secondary)"],
+              ["Down Years", `${pool.downPct}% of ${pool.years}`, "var(--chart-1)"],
+              ["Avg Inflation", `${pool.inflAvg.toFixed(1)}%`, "var(--accent-gold)"],
             ].map(([l, v, c]) => (
               <div key={l} style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: 6, padding: "8px 10px" }}>
                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 3 }}>{l}</div>
@@ -2088,7 +2088,7 @@ function AllocationDonut({ accounts, onEdit }) {
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         {/*#C0355*/}
         <Ring
-          {...(onEdit ? { type: "button", className: "donut-btn", onClick: onEdit, "aria-label": "Edit account split" } : { style: { flexShrink: 0 } })}
+          {...(onEdit ? { type: "button", className: "donut-btn", onClick: onEdit, "aria-label": "Edit Account Split" } : { style: { flexShrink: 0 } })}
           title={data.map((d) => `${d.label}: ${fmtDollar(d.value)} (${((d.value / total) * 100).toFixed(0)}%)`).join("\n")}
         >
           <span
@@ -2316,9 +2316,9 @@ function MCBandTable({ pcts, inf, useReal, ssAge, rmdAge, currentAge, endAge, ho
             ))}
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <span style={{ width: 8, height: 8, borderRadius: 2, background: rateColor(0) }} />
-              Critical (below {Math.round(MC_BAND_ELEVATED * 100)}%)
+              Critical (Below {Math.round(MC_BAND_ELEVATED * 100)}%)
             </span>
-            <span style={{ color: "var(--text-faint)" }}>· (SS) Social Security starts · (RMD) RMDs begin</span>
+            <span style={{ color: "var(--text-faint)" }}>· (SS) Social Security Starts · (RMD) RMDs Begin</span>
           </div>
         </>
       )}
@@ -2331,7 +2331,7 @@ const SECTORS = [
   {
     n: "Sector 1: The Escape",
     color: "var(--negative)",
-    range: "Before age 59½",
+    range: "Before Age 59½",
     active: (age) => age < 59.5,
     desc: (
       <>
@@ -2423,7 +2423,7 @@ function SectorBadge({ age }) {
   const cur = SECTORS.find((s) => s.active(age)) || SECTORS[0];
   return (
     <InfoModal
-      title="Life-phase sectors"
+      title="Life-Phase Sectors"
       accent={cur.color}
       maxWidth={460}
       bodyMaxHeight="60vh"
@@ -2474,7 +2474,7 @@ function SectorBadge({ age }) {
                   {isCur && (
                     <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, letterSpacing: 0.4,
                       color: s.color, background: withAlpha(s.color, "22"), border: `1px solid ${withAlpha(s.color, "55")}`,
-                      borderRadius: 999, padding: "1px 7px", lineHeight: 1.55, whiteSpace: "nowrap" }}>You are here</span>
+                      borderRadius: 999, padding: "1px 7px", lineHeight: 1.55, whiteSpace: "nowrap" }}>You Are Here</span>
                   )}
                 </span>
                 <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-muted)", whiteSpace: "nowrap", flexShrink: 0 }}>{s.range}</span>
@@ -3094,7 +3094,7 @@ function Toggle({ val, onChange, label, accent = "var(--positive)", hint, infoTi
         {label}
         {hint && (
           <InfoModal
-            title={infoTitle || (typeof label === "string" ? label : "About this option")}
+            title={infoTitle || (typeof label === "string" ? label : "About This Option")}
             accent={infoAccent || accent}
             trigger={
               <span style={{ marginLeft: 6, color: "var(--text-secondary)", cursor: "pointer", display: "inline-flex", verticalAlign: "-2px" }}
@@ -3187,7 +3187,7 @@ function ThemeSwitch() {
 
   return (
     <div role="group" aria-label="Colour theme" style={{ display: "inline-flex", border: "1px solid var(--card-border)", borderRadius: 7, overflow: "hidden" }}>
-      {[{ id: "dark", label: "Dark", title: "Dark palette" }, { id: "brand", label: "Light", title: "Light palette" }].map((opt) => (
+      {[{ id: "dark", label: "Dark", title: "Dark Palette" }, { id: "brand", label: "Light", title: "Light Palette" }].map((opt) => (
         <button
           key={opt.id}
           onClick={() => choose(opt.id)}
@@ -3287,7 +3287,7 @@ function AboutButton() {
             {ABOUT_THANKS?.people?.length > 0 && (
               <div style={{ marginTop: 26, paddingTop: 20, borderTop: "1px solid var(--tint-white-08)" }}>
                 <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-gold)", marginBottom: 8 }}>
-                  ⭐ Special thanks
+                  ⭐ Special Thanks
                 </div>
                 <p style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 14 }}>
                   {ABOUT_THANKS.intro}
@@ -4110,7 +4110,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
                   <strong style={{ color }}>{icon} {name} ${Math.round(amount).toLocaleString()}</strong>{" "}
                   {!cross
                     ? "not reached on the median path"
-                    : `age ${cross.age} · ${currentYear + (cross.age - (currentAge || 60))} · ${diff < 0 ? `${yrs} before retirement` : diff === 0 ? "at retirement" : `${yrs} after retirement`}`}
+                    : `age ${cross.age} · ${currentYear + (cross.age - (currentAge || 60))} · ${diff < 0 ? `${yrs} before retirement` : diff === 0 ? "At Retirement" : `${yrs} after retirement`}`}
                 </span>
               );
             };
@@ -4206,7 +4206,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
           {/*#C0459*/}
           {showTargets && accumData.length > 0 && (
             <Line yAxisId="port" type="monotone" dataKey="accum" stroke="var(--chart-2)" strokeWidth={2}
-              strokeDasharray="6 3" dot={false} name="Expected path" connectNulls={false} />
+              strokeDasharray="6 3" dot={false} name="Expected Path" connectNulls={false} />
           )}
 
           {/*#C0460*/}
@@ -4335,7 +4335,7 @@ function FanChart({ pcts, retireAge, ssAge, rmdAge, inf, useReal, title, checkpo
       {/*#C0465*/}
       <div className="leg">
         {[
-          ...(showTargets && accumData.length > 0 ? [{ c: "var(--chart-2)", l: "Expected path" }] : []),
+          ...(showTargets && accumData.length > 0 ? [{ c: "var(--chart-2)", l: "Expected Path" }] : []),
           { c: FAN_COLORS["Median"], l: "Median" },
           { c: `linear-gradient(90deg, ${FAN_COLORS["75th"]} 50%, ${FAN_COLORS["25th"]} 50%)`, l: "75th / 25th %ile" },
           { c: `linear-gradient(90deg, ${FAN_COLORS["90th"]} 50%, ${FAN_COLORS["10th"]} 50%)`, l: "90th / 10th %ile" },
@@ -4385,8 +4385,8 @@ const EXPENSE_CATS = [
   ["Other Expenses", "var(--text-secondary)"],
   ["Income Tax", "var(--chart-1)"],
   ["Capital Gains Tax", "var(--text-muted)"],
-  ["Moved to Roth", "var(--accent-gold)"],
-  ["Saved to Accounts", withAlpha("#ec4899", "cc")],
+  ["Moved To Roth", "var(--accent-gold)"],
+  ["Saved To Accounts", withAlpha("#ec4899", "cc")],
 ];
 
 //#C0469
@@ -4419,8 +4419,8 @@ export function incomeExpenseRow(r, carveouts, inf) {
     "Income Tax": r.fedTax + r.stateTax + r.irmaa + (r.earlyPenalty || 0),
     "Capital Gains Tax": 0,
     //#C0473
-    "Moved to Roth": r.convToRoth ?? r.conversionAmount ?? 0,
-    "Saved to Accounts": (r.eventInflow || 0) + (r.surplusToTaxable || 0),
+    "Moved To Roth": r.convToRoth ?? r.conversionAmount ?? 0,
+    "Saved To Accounts": (r.eventInflow || 0) + (r.surplusToTaxable || 0),
   };
 }
 
@@ -4460,7 +4460,7 @@ function IncomeExpensesChart({ p, inf }) {
       />
       {p.ssAge > p.retireAge && (
         <div className="flag-w" style={{ fontSize: "var(--fs-small)" }}>
-          Social Security gap, ages {p.retireAge}–{p.ssAge - 1} — with no SS yet, your
+          Social Security Gap, Ages {p.retireAge}–{p.ssAge - 1} — with no SS yet, your
           portfolio carries the full spending need (the green Savings &amp; 401(k)/IRA Drawdown above is
           largest here). This is the highest sequence-of-returns risk window.
         </div>
@@ -4518,7 +4518,7 @@ function IncomeExpenseStack({ title, subtitle, data, categories, hoverYr, hoverR
     const spendNeed    = sumKey("General/Living") + sumKey("Mortgage/Housing") + sumKey("Medical")
       + sumKey("Long-Term Care") + sumKey("Other Expenses");
     const taxes        = sumKey("Income Tax") + sumKey("Capital Gains Tax");
-    const kept         = sumKey("Moved to Roth") + sumKey("Saved to Accounts");
+    const kept         = sumKey("Moved To Roth") + sumKey("Saved To Accounts");
     return { otherIncome, draw, spendNeed, taxes, kept };
   })() : null;
 
@@ -4562,14 +4562,14 @@ function IncomeExpenseStack({ title, subtitle, data, categories, hoverYr, hoverR
           {recon && (
             <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px dashed var(--tint-white-12)" }}>
               <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 }}>
-                What your portfolio must cover
+                What Your Portfolio Must Cover
               </div>
-              <ReconLine label="Spending, housing, carveouts, one-offs" value={recon.spendNeed} color="var(--text-secondary)" />
+              <ReconLine label="Spending, Housing, Carveouts, One-Offs" value={recon.spendNeed} color="var(--text-secondary)" />
               <ReconLine label="+ Taxes" value={recon.taxes} color="var(--chart-1)" />
-              <ReconLine label="+ Moved to Roth / saved to accounts" value={recon.kept} color="var(--accent-gold)" />
-              <ReconLine label="− Other income (SS, rental, pension, one-off, conversion)" value={-recon.otherIncome} color="#7c3aed" />
+              <ReconLine label="+ Moved To Roth / Saved To Accounts" value={recon.kept} color="var(--accent-gold)" />
+              <ReconLine label="− Other Income (SS, Rental, Pension, One-Off, Conversion)" value={-recon.otherIncome} color="#7c3aed" />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--tint-white-08)", marginTop: 6, paddingTop: 6, fontWeight: 700 }}>
-                <div style={{ color: "var(--chart-11)" }}>= Drawn from savings</div>
+                <div style={{ color: "var(--chart-11)" }}>= Drawn From Savings</div>
                 <div style={{ color: "var(--chart-11)", fontFamily: "var(--font-mono)" }}>{fmtDollar(recon.draw)}</div>
               </div>
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 8, lineHeight: 1.5 }}>
@@ -4628,7 +4628,7 @@ function ackYearEnd(year) {
 
 /*#C0527*/
 function YearEndBody({ room, days, year, compact }) {
-  const money = (n) => (n === Infinity ? "no limit" : fmtDollar(n));
+  const money = (n) => (n === Infinity ? "No Limit" : fmtDollar(n));
   return (
     <div style={{ fontSize: compact ? 10 : 12, color: "var(--text-secondary)", lineHeight: 1.6 }}>
       <div style={{ marginBottom: compact ? 4 : 8 }}>
@@ -4640,11 +4640,11 @@ function YearEndBody({ room, days, year, compact }) {
       {room.hasData ? (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-            <span>Room to top of {room.marginalBracket != null ? "your target" : ""} bracket</span>
+            <span>Room To Top Of {room.marginalBracket != null ? "Your Target" : ""} Bracket</span>
             <strong style={{ color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{money(room.bracketRoom)}</strong>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-            <span>Room before the IRMAA cliff (MAGI)</span>
+            <span>Room Before The IRMAA Cliff (MAGI)</span>
             <strong style={{ color: "var(--accent-purple)", fontFamily: "var(--font-mono)" }}>{money(room.irmaaRoom)}</strong>
           </div>
           <div style={{
@@ -4652,8 +4652,8 @@ function YearEndBody({ room, days, year, compact }) {
             paddingTop: 4, borderTop: "1px solid var(--tint-slate-400-15)",
           }}>
             <span style={{ color: "var(--text-primary)" }}>
-              Convertible now{" "}
-              <span style={{ color: "var(--text-muted)" }}>({room.bindingConstraint === "irmaa" ? "IRMAA binds" : "bracket binds"})</span>
+              Convertible Now{" "}
+              <span style={{ color: "var(--text-muted)" }}>({room.bindingConstraint === "irmaa" ? "IRMAA Binds" : "Bracket Binds"})</span>
             </span>
             <strong style={{ color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{money(room.conversionRoom)}</strong>
           </div>
@@ -4681,7 +4681,7 @@ function YearEndStrip({ room, days, year }) {
       background: "var(--tint-amber-08)", border: "1px solid rgba(251,191,36,0.25)",
     }}>
       <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-gold)", marginBottom: 3 }}>
-        Year-end check
+        Year-End Check
       </div>
       <YearEndBody room={room} days={days} year={year} compact />
     </div>
@@ -4709,19 +4709,19 @@ function YearEndModal({ room, days, year, onClose, onSaveCheckIn, canCheckIn }) 
         }}
       >
         <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--accent-gold)", marginBottom: 4 }}>
-          Year-end check &mdash; {year}
+          Year-End Check &mdash; {year}
         </div>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 12 }}>
           Shown once each December. Two things are worth doing before the 31st.
         </div>
 
         <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>
-          1 &middot; Your remaining tax room
+          1 &middot; Your Remaining Tax Room
         </div>
         <YearEndBody room={room} days={days} year={year} />
 
         <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--text-primary)", margin: "14px 0 6px" }}>
-          2 &middot; Save a plan snapshot
+          2 &middot; Save A Plan Snapshot
         </div>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 8 }}>
           A year-end snapshot of your real balances and success rate. Snapshots anchor the
@@ -4848,7 +4848,7 @@ function LandmineTip({ emoji, label, detail, color }) {
 
 /*#C0533*/
 //#C0534
-const BUCKET_LABELS = { cash: "Cash ", taxable: "Taxable brokerage", pretax: "Pre-tax (IRA/401k)", roth: "Roth" };
+const BUCKET_LABELS = { cash: "Cash ", taxable: "Taxable Brokerage", pretax: "Pre-Tax (IRA/401k)", roth: "Roth" };
 const BUCKET_LABELS_SHORT = { cash: "cash", taxable: "taxable", pretax: "pre-tax", roth: "Roth" };
 
 //#C0535
@@ -4868,9 +4868,9 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
 
   //#C0538
   const MODES = [
-    ["tax_reactive", "Tax-reactive", true],
+    ["tax_reactive", "Tax-Reactive", true],
     ["custom",       "Custom",       false],
-    ["pretax_first", "Pre-tax first", false],
+    ["pretax_first", "Pre-Tax First", false],
   ];
   const radioLbl = { fontSize: "var(--fs-label)", color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 5, cursor: "pointer", whiteSpace: "nowrap" };
   const arrow = (dis) => ({ background: dis ? "transparent" : "var(--bg-base)", border: "1px solid var(--card-border)", color: dis ? "#334155" : "var(--accent-teal)", borderRadius: 4, width: 20, height: 18, cursor: dis ? "default" : "pointer", fontSize: "var(--fs-small)", lineHeight: 1, padding: 0 });
@@ -4882,12 +4882,12 @@ function AccountDrawOrder({ p, onAssumptionChange }) {
     }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
         <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent)" }}>
-          Account draw order
+          Account Draw Order
         </span>
         {MODES.map(([val, name, rec]) => (
           <label key={val} style={radioLbl}>
             <input type="radio" name="orderingMode" checked={mode === val} onChange={() => set("orderingMode", val)} style={{ cursor: "pointer" }} />
-            {name}{rec && <em style={{ color: "var(--text-muted)", fontStyle: "normal", fontSize: "var(--fs-small)" }}>&nbsp;(recommended)</em>}
+            {name}{rec && <em style={{ color: "var(--text-muted)", fontStyle: "normal", fontSize: "var(--fs-small)" }}>&nbsp;(Recommended)</em>}
           </label>
         ))}
         {mode !== "custom" && (
@@ -4930,25 +4930,25 @@ function SourcingGuardrails({ p, onAssumptionChange, summary }) {
       borderRadius: 8, padding: "10px 14px", margin: "10px 0",
     }}>
       <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-teal)" }}>
-        Sourcing guardrails
+        Sourcing Guardrails
       </span>
       <label style={lbl} title="Stop pre-tax (IRA/401k) draws when ordinary income would hit this tax bracket. Roth covers the rest. 'Off' = naive (pretax first, no ceiling).">
-        Stop pre-tax draws at
+        Stop Pre-Tax Draws At
         <select value={p.withdrawalBracketTarget || "22"} onChange={(e) => set("withdrawalBracketTarget", e.target.value)} style={ctl}>
-          <option value="off">Off — pretax first</option>
-          <option value="10">10% bracket</option>
-          <option value="12">12% bracket</option>
-          <option value="22">22% bracket (rec.)</option>
-          <option value="24">24% bracket</option>
+          <option value="off">Off — Pretax First</option>
+          <option value="10">10% Bracket</option>
+          <option value="12">12% Bracket</option>
+          <option value="22">22% Bracket (Rec.)</option>
+          <option value="24">24% Bracket</option>
           <option value="irmaa">IRMAA-safe</option>
         </select>
       </label>
       <label style={lbl} title="IRMAA = income-based Medicare premium surcharge. Caps pre-tax draws below the Tier-1 income limit (ages 63+) so your Medicare premiums don't spike 2 years later.">
         <input type="checkbox" checked={p.irmaaGuard || false} onChange={(e) => set("irmaaGuard", e.target.checked)} style={{ cursor: "pointer", width: 15, height: 15 }} />
-        Avoid Medicare (IRMAA) surcharges
+        Avoid Medicare (IRMAA) Surcharges
       </label>
       <label style={lbl} title="AiRA will not draw your Roth below this balance — protects tax-free funds during market downturns.">
-        Keep Roth above $
+        Keep Roth Above $
         <input type="number" value={p.rothEmergencyReserve ?? 0} onChange={(e) => set("rothEmergencyReserve", Number(e.target.value) || 0)} min={0} max={2_000_000} step={10_000}
           style={{ ...ctl, width: 110, fontFamily: "var(--font-mono)", textAlign: "right" }}
                 onFocus={selectAllOnFocus}
@@ -4990,7 +4990,7 @@ function SourcingGuardrails({ p, onAssumptionChange, summary }) {
               <input type="checkbox" checked={p.sepp72t || false}
                 onChange={(e) => set("sepp72t", e.target.checked)}
                 style={{ cursor: "pointer", width: 15, height: 15 }} />
-              72(t) SEPP starting at age
+              72(t) SEPP Starting At Age
               <input type="number" value={p.sepp72tStartAge ?? p.retireAge ?? 55}
                 onChange={(e) => set("sepp72tStartAge", Number(e.target.value) || null)}
                 min={30} max={59} step={1} disabled={!p.sepp72t}
@@ -5008,7 +5008,7 @@ function SourcingGuardrails({ p, onAssumptionChange, summary }) {
       })()}
       <label style={lbl} title="The 'tax torpedo': as income rises, up to 85% of your Social Security becomes taxable. This flags the years where that happens (thresholds frozen since the 1980s).">
         <input type="checkbox" checked={p.ssTorpedoGuard ?? false} onChange={(e) => set("ssTorpedoGuard", e.target.checked)} style={{ cursor: "pointer", width: 15, height: 15 }} />
-        Flag when Social Security gets taxed at 85%
+        Flag When Social Security Gets Taxed At 85%
       </label>
       {/*#C0540*/}
       <span
@@ -5115,7 +5115,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
             style={{ marginTop: 9, fontSize: "var(--fs-small)" }}
             onClick={() => onAssumptionChange("withdrawalStrategyMigratedFrom", null)}
           >
-            Got it — don't show this again
+            Got It — Don't Show This Again
           </button>
         </div>
       )}
@@ -5154,12 +5154,12 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
               fontFamily: "var(--font-sans)",
             }}
           >
-            <option value="smart">Smart Waterfall (Tax-Optimal · GK→Bengen at 15yr)</option>
+            <option value="smart">Smart Waterfall (Tax-Optimal · GK→Bengen At 15yr)</option>
             <option value="gk">Guyton‑Klinger (Dynamic)</option>
-            <option value="bengen">Bengen 4% Rule (fixed, inflation-adjusted)</option>
-            <option value="fixed">Fixed % of Portfolio</option>
+            <option value="bengen">Bengen 4% Rule (Fixed, Inflation-Adjusted)</option>
+            <option value="fixed">Fixed % Of Portfolio</option>
             <option value="ninety_five_rule">95% Rule (Cut Protection)</option>
-            <option value="vpw">VPW (Variable Percentage · spends to zero)</option>
+            <option value="vpw">VPW (Variable Percentage · Spends To Zero)</option>
           </select>
           <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.5 }}>{getStrategyDescription(previewStrategy)}</div>
           {/*#C0551*/}
@@ -5168,7 +5168,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
               <span style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", display: "inline-flex", alignItems: "center", gap: 5 }}>
                 Previewing your saved default — the whole app (including Monte Carlo) uses this strategy.
                 <InfoModal
-                  title="How this works"
+                  title="How This Works"
                   accent="var(--positive)"
                   trigger={
                     <span style={{ color: "var(--text-secondary)", cursor: "pointer", display: "inline-flex" }}
@@ -5202,7 +5202,7 @@ function WithdrawalPlanCombined({ p, inf, withdrawalStrategy, onAssumptionChange
                   }}
                   title="Save this strategy to your plan. This re-runs the Monte Carlo simulation and updates every tab, including the Net Worth summary card."
                 >
-                  Use {getStrategyLabel(previewStrategy)} in my plan →
+                  Use {getStrategyLabel(previewStrategy)} In My Plan →
                 </button>
                 <button
                   onClick={() => setPreviewStrategy(withdrawalStrategy)}
@@ -5357,14 +5357,14 @@ function WaterfallPlanView({ p, result }) {
           <div className="ms">drawn cash → taxable → pre-tax → Roth, in that order</div>
         </div>
         <div className="met">
-          <div className="ml">Tax Savings vs No Plan</div>
+          <div className="ml">Tax Savings Vs No Plan</div>
           <div className="mv" style={{ color: summary.taxSavings > 0 ? "var(--positive)" : "var(--chart-1)", fontSize: "var(--fs-h2)" }}>
             {summary.taxSavings >= 0 ? "+" : ""}{fmtDollar(summary.taxSavings)}
           </div>
-          <div className="ms">vs draining pre-tax first, no plan</div>
+          <div className="ms">Vs Draining Pre-Tax First, No Plan</div>
         </div>
         <div className="met">
-          <div className="ml">Roth at Age {p.endAge || 90}</div>
+          <div className="ml">Roth At Age {p.endAge || 90}</div>
           <div className="mv" style={{ color: "var(--accent-purple)", fontSize: "var(--fs-h2)" }}>{fmtDollar(summary.finalRothSmart)}</div>
           <div className="ms">your plan · {fmtDollar(summary.finalRothNaive)} without a plan</div>
         </div>
@@ -5373,14 +5373,14 @@ function WaterfallPlanView({ p, result }) {
           <div className="mv" style={{ color: summary.irmaaYearsTriggered > 0 ? "var(--accent-gold)" : "var(--positive)", fontSize: "var(--fs-h2)" }}>
             {summary.irmaaYearsTriggered}
           </div>
-          <div className="ms">{summary.ssTorpedoYears} SS torpedo yrs</div>
+          <div className="ms">{summary.ssTorpedoYears} SS Torpedo Yrs</div>
         </div>
         <div className="met">
           <div className="ml">Avg. Withdrawal Rate</div>
           <div className="mv" style={{ color: avgWithdrawalRate > initialWR * 1.2 ? "var(--chart-1)" : "var(--accent-teal)", fontSize: "var(--fs-h2)" }}>
             {(avgWithdrawalRate * 100).toFixed(1)}%
           </div>
-          <div className="ms">total withdrawal ÷ prior-year portfolio</div>
+          <div className="ms">Total Withdrawal ÷ Prior-Year Portfolio</div>
         </div>
         <div className="met">
           <div className="ml">Portfolio Depletion</div>
@@ -5394,8 +5394,8 @@ function WaterfallPlanView({ p, result }) {
       {/*#C0570*/}
       <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
         <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginRight: 4 }}>View:</span>
-        <button style={btnStyle(mode === "smart")} onClick={() => setMode("smart")}>Your plan</button>
-        <button style={btnStyle(mode === "naive")} onClick={() => setMode("naive")}>No plan (pretax first, uncapped)</button>
+        <button style={btnStyle(mode === "smart")} onClick={() => setMode("smart")}>Your Plan</button>
+        <button style={btnStyle(mode === "naive")} onClick={() => setMode("naive")}>No Plan (Pretax First, Uncapped)</button>
         {mode === "naive" && (
           <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginLeft: 8 }}>
             The common default — pretax drains first, no bracket ceiling, Roth used last
@@ -5405,7 +5405,7 @@ function WaterfallPlanView({ p, result }) {
 
       {/*#C0571*/}
       <div className="chart-card">
-        <div className="ct">Annual Withdrawals by Source — {mode === "smart" ? "Your plan" : "No plan"}</div>
+        <div className="ct">Annual Withdrawals By Source — {mode === "smart" ? "Your Plan" : "No Plan"}</div>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 8 }}>
           Stacks show where each year's spending comes from; Fed Tax / State Tax / IRMAA sit on top (match the table columns exactly)
           {anyConversion && mode === "smart" && <> · Roth Conversion (purple) is a pretax→Roth transfer, not spending — shown for visibility</>}
@@ -5435,7 +5435,7 @@ function WaterfallPlanView({ p, result }) {
         {/*#C0573*/}
         <div className="wf-views">
           <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginRight: 2 }}>Show:</span>
-          {[["all", "All columns"], ["flows", "Flows (in → out)"], ["tax", "Taxes & risk"], ["bal", "Balances"]].map(([k, label]) => (
+          {[["all", "All Columns"], ["flows", "Flows (In → Out)"], ["tax", "Taxes & Risk"], ["bal", "Balances"]].map(([k, label]) => (
             <button key={k} type="button" className={wfView === k ? "on" : ""} onClick={() => setWfView(k)}>{label}</button>
           ))}
         </div>
@@ -5444,7 +5444,7 @@ function WaterfallPlanView({ p, result }) {
             {wfView === "flows" && "Income is applied first; only the shortfall becomes a withdrawal. Draw columns are in the order the waterfall uses them."}
             {wfView === "tax" && "Only the tax columns and the two risk checks — the funding columns are hidden so the tax picture fits on one screen."}
             {wfView === "bal" && "Bucket 1 and the total portfolio at each year end. Switch to Flows to see what moved them."}
-            {" "}The full schedule is always one click away under <strong style={{ color: "var(--text-secondary)" }}>All columns</strong>.
+            {" "}The full schedule is always one click away under <strong style={{ color: "var(--text-secondary)" }}>All Columns</strong>.
           </div>
         )}
           LEGEND:
@@ -5474,7 +5474,7 @@ function WaterfallPlanView({ p, result }) {
               {/*#C0575*/}
               <th data-cg="income">
                 Income{" "}
-                <InfoModal title="Income — what this column contains" accent="var(--accent-teal)"
+                <InfoModal title="Income — What This Column Contains" accent="var(--accent-teal)"
                   trigger={<span style={{ cursor: "pointer", display: "inline-flex", color: "var(--accent-teal)" }}><InfoIcon size={12} /></span>}>
                   <p style={{ margin: "0 0 10px" }}>
                     Money that arrives whether or not you sell anything. It is used <strong style={{ color: "var(--text-primary)" }}>first</strong>,
@@ -5507,7 +5507,7 @@ function WaterfallPlanView({ p, result }) {
               )}
               <ThInfo data-cg="bal" style={{ borderLeft: "1px solid var(--tint-slate-400-15)" }} tip={"Bucket 1 is the safe cash reserve — the slice of your accounts tagged for near-term spending, tracked separately from Bucket 2 (income bridge) and Bucket 3 (long-term growth).\n\nThis column is Bucket 1's true dollar share of the portfolio at the end of each year, summed across every account/category it's tagged in — not one category's whole balance. A taxable account split 40% Bucket 1 / 60% Bucket 2 only contributes its 40% share here.\n\n\"—\" means no account is tagged Bucket 1 at all. \"$0\" means Bucket 1 has actually depleted. Hover any row's value for that year's exact calculation."}>B1 End</ThInfo>
               <th data-cg="tax">Fed Tax</th><th data-cg="tax">State Tax</th><th data-cg="tax">IRMAA</th><th data-cg="tax">Eff %</th>
-              <ThInfo data-cg="risk" tip={"What share of the portfolio this year's DRAW represents: Total Draw ÷ the portfolio at the START of the year.\n\nNot your spending rate. If income covers most of your spending, this stays low even when spending is high — which is the point of the column.\n\nGreen means within ±20% of your first-year rate, the Guyton-Klinger guardrail band. Amber = well below it, red = well above."}>WR <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>(of draw)</span></ThInfo>
+              <ThInfo data-cg="risk" tip={"What share of the portfolio this year's DRAW represents: Total Draw ÷ the portfolio at the START of the year.\n\nNot your spending rate. If income covers most of your spending, this stays low even when spending is high — which is the point of the column.\n\nGreen means within ±20% of your first-year rate, the Guyton-Klinger guardrail band. Amber = well below it, red = well above."}>WR <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>(Of Draw)</span></ThInfo>
               <th data-cg="risk">
                 <LandmineTip
                   emoji=""
@@ -5636,7 +5636,7 @@ function WaterfallPlanView({ p, result }) {
                   {r.fromHsa > 0 && (
                     <span style={{ color: "var(--text-muted)", fontSize: "var(--fs-small)", marginLeft: 3, whiteSpace: "nowrap" }}
                           title={`${fmtDollar(r.fromHsa)} of this is HSA money, spent because nothing else was left. It is taxed as income, plus 20% before 65.`}>
-                      incl. HSA
+                      Incl. HSA
                     </span>
                   )}
                   {/*#C0587*/}
@@ -5690,7 +5690,7 @@ function WaterfallPlanView({ p, result }) {
                   {(r.totalWithdrawal - r.spending) !== 0 && (
                     <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", fontWeight: 400, marginTop: 1 }}
                          title={`Total Draw ${fmtDollar(r.totalWithdrawal)} − Spending ${fmtDollar(r.spending)} — the gap is housing, carveouts, taxes, and any Roth-conversion tax funding, none of which is spending itself.`}>
-                      {r.totalWithdrawal > r.spending ? "+" : "−"}{fmtDollar(Math.abs(r.totalWithdrawal - r.spending))} vs spend
+                      {r.totalWithdrawal > r.spending ? "+" : "−"}{fmtDollar(Math.abs(r.totalWithdrawal - r.spending))} Vs Spend
                     </div>
                   )}
                 </td>
@@ -5776,7 +5776,7 @@ function WaterfallPlanView({ p, result }) {
                         fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-teal)",
                         textDecoration: "underline", textUnderlineOffset: 2, whiteSpace: "nowrap" }}
                     >
-                      Tax details
+                      Tax Details
                     </button>
                   </div>
                 </td>
@@ -5817,7 +5817,7 @@ This is the DRAW, not your spending — income covers the rest. Guardrail band i
                         emoji=""
                         label="IRMAA Surcharge"
                         color="var(--chart-3)"
-                        detail={`This year's ${fmtDollar(r.irmaa)} surcharge is based on your ${r.yr - 2} income (IRMAA uses a 2-year lookback — the current Tier-1 threshold ~$218,000 MFJ was checked against that year's MAGI, not this year's). Income this year affects premiums in ${r.yr + 2}. Enable IRMAA Guard in Plan inputs → Settings → Withdrawal Order to cap pretax draws before this threshold.`}
+                        detail={`This year's ${fmtDollar(r.irmaa)} surcharge is based on your ${r.yr - 2} income (IRMAA uses a 2-year lookback — the current Tier-1 threshold ~$218,000 MFJ was checked against that year's MAGI, not this year's). Income this year affects premiums in ${r.yr + 2}. Enable IRMAA Guard in Plan Inputs → Settings → Withdrawal Order to cap pretax draws before this threshold.`}
                       />
                     );
                   })()}
@@ -5888,11 +5888,11 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
   }));
   const gkChartData = rows.map((r) => ({
     age: r.age, gkEvent: r.gkEvent, gkReason: r.gkReason,
-    "Prior spend (real)": r.priorReal,
-    "Actual spend (real)": r.actualReal,
-    "Floor (real)": r.floorReal,
-    "Ceiling (real)": r.ceilingReal,
-    "Portfolio (real)": r.portReal,
+    "Prior Spend (Real)": r.priorReal,
+    "Actual Spend (Real)": r.actualReal,
+    "Floor (Real)": r.floorReal,
+    "Ceiling (Real)": r.ceilingReal,
+    "Portfolio (Real)": r.portReal,
   }));
   const events = rows.filter((r) => r.gkEvent === "cut" || r.gkEvent === "raise" || r.gkEvent === "constrained" || r.gkReason === "longevity-hold");
   const cutCount = rows.filter((r) => r.gkEvent === "cut").length;
@@ -5971,29 +5971,29 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
                   return (
                     <div style={{ background: "var(--card-bg-raised)", border: "1px solid var(--tint-white-14)", borderRadius: 8, padding: "9px 12px", fontSize: "var(--fs-small)", lineHeight: 1.6 }}>
                       <div style={{ fontWeight: 700, color: "var(--text-primary)", marginBottom: 4 }}>Age {label}</div>
-                      <div style={{ color: "var(--text-secondary)" }}>Prior spend <strong style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(row["Prior spend (real)"])}</strong> <span style={{ color: "var(--text-faint)" }}>({monthly(row["Prior spend (real)"])}/mo)</span></div>
-                      <div style={{ color: "var(--text-secondary)" }}>After guardrail <strong style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(row["Actual spend (real)"])}</strong> <span style={{ color: "var(--text-faint)" }}>({monthly(row["Actual spend (real)"])}/mo)</span></div>
-                      <div style={{ color: "var(--text-muted)" }}>Floor {fmtDollar(row["Floor (real)"])} · Ceiling {fmtDollar(row["Ceiling (real)"])}</div>
-                      <div style={{ color: "var(--chart-2)" }}>Portfolio {fmtDollar(row["Portfolio (real)"])}</div>
-                      {ev === "cut" && <div style={{ color: "var(--chart-1)", fontWeight: 700, marginTop: 4 }}>▼ Spending cut {Math.round(GK_ADJUST_PCT * 100)}% — withdrawal rate crossed the {Math.round(GK_BAND_PCT * 100)}% upper band</div>}
-                      {ev === "raise" && <div style={{ color: "var(--positive)", fontWeight: 700, marginTop: 4 }}>▲ Spending raised {Math.round(GK_ADJUST_PCT * 100)}% — withdrawal rate fell {Math.round(GK_BAND_PCT * 100)}% below the initial rate</div>}
+                      <div style={{ color: "var(--text-secondary)" }}>Prior Spend <strong style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(row["Prior Spend (Real)"])}</strong> <span style={{ color: "var(--text-faint)" }}>({monthly(row["Prior Spend (Real)"])}/mo)</span></div>
+                      <div style={{ color: "var(--text-secondary)" }}>After Guardrail <strong style={{ fontFamily: "var(--font-mono)" }}>{fmtDollar(row["Actual Spend (Real)"])}</strong> <span style={{ color: "var(--text-faint)" }}>({monthly(row["Actual Spend (Real)"])}/mo)</span></div>
+                      <div style={{ color: "var(--text-muted)" }}>Floor {fmtDollar(row["Floor (Real)"])} · Ceiling {fmtDollar(row["Ceiling (Real)"])}</div>
+                      <div style={{ color: "var(--chart-2)" }}>Portfolio {fmtDollar(row["Portfolio (Real)"])}</div>
+                      {ev === "cut" && <div style={{ color: "var(--chart-1)", fontWeight: 700, marginTop: 4 }}>▼ Spending Cut {Math.round(GK_ADJUST_PCT * 100)}% — withdrawal rate crossed the {Math.round(GK_BAND_PCT * 100)}% upper band</div>}
+                      {ev === "raise" && <div style={{ color: "var(--positive)", fontWeight: 700, marginTop: 4 }}>▲ Spending Raised {Math.round(GK_ADJUST_PCT * 100)}% — withdrawal rate fell {Math.round(GK_BAND_PCT * 100)}% below the initial rate</div>}
                       {ev === "constrained" && (
                         <div style={{ color: "var(--chart-6)", fontWeight: 700, marginTop: 4 }}>
-                          ◆ {row.gkReason === "floor-bind" ? "Floor bound" : "Ceiling bound"} — the guardrail rule was held at your {row.gkReason === "floor-bind" ? "floor" : "ceiling"} setting ({money(row[`${row.gkReason === "floor-bind" ? "Floor" : "Ceiling"} (real)`])}). This is a settings effect, not a market reaction.
+                          ◆ {row.gkReason === "floor-bind" ? "Floor Bound" : "Ceiling Bound"} — the guardrail rule was held at your {row.gkReason === "floor-bind" ? "floor" : "ceiling"} setting ({money(row[`${row.gkReason === "floor-bind" ? "Floor" : "Ceiling"} (real)`])}). This is a settings effect, not a market reaction.
                         </div>
                       )}
                       {!ev && row.gkReason === "longevity-hold" && <div style={{ color: "var(--accent-gold)", marginTop: 4 }}>Band crossed, but the longevity rule held — {GK_LONGEVITY_YEARS} years or fewer remain</div>}
-                      {!ev && !row.gkReason && <div style={{ color: "var(--text-faint)", marginTop: 4 }}>No adjustment — inflation only</div>}
+                      {!ev && !row.gkReason && <div style={{ color: "var(--text-faint)", marginTop: 4 }}>No Adjustment — Inflation Only</div>}
                     </div>
                   );
                 }}
               />
-              <Area yAxisId="spend" type="monotone" dataKey="Ceiling (real)" stroke="none" fill="var(--tint-green-07)" />
-              <Line yAxisId="spend" type="monotone" dataKey="Floor (real)" stroke="var(--chart-6)" strokeWidth={1.2} strokeDasharray="4 3" dot={false} />
-              <Line yAxisId="spend" type="monotone" dataKey="Ceiling (real)" stroke="var(--positive)" strokeWidth={1.2} strokeDasharray="4 3" dot={false} />
-              <Line yAxisId="spend" type="monotone" dataKey="Prior spend (real)" stroke="var(--text-faint)" strokeWidth={1.2} strokeDasharray="2 3" dot={false} />
-              <Line yAxisId="port" type="monotone" dataKey="Portfolio (real)" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 3" dot={false} />
-              <Line yAxisId="spend" type="monotone" dataKey="Actual spend (real)" stroke="var(--accent-teal)" strokeWidth={2.4}
+              <Area yAxisId="spend" type="monotone" dataKey="Ceiling (Real)" stroke="none" fill="var(--tint-green-07)" />
+              <Line yAxisId="spend" type="monotone" dataKey="Floor (Real)" stroke="var(--chart-6)" strokeWidth={1.2} strokeDasharray="4 3" dot={false} />
+              <Line yAxisId="spend" type="monotone" dataKey="Ceiling (Real)" stroke="var(--positive)" strokeWidth={1.2} strokeDasharray="4 3" dot={false} />
+              <Line yAxisId="spend" type="monotone" dataKey="Prior Spend (Real)" stroke="var(--text-faint)" strokeWidth={1.2} strokeDasharray="2 3" dot={false} />
+              <Line yAxisId="port" type="monotone" dataKey="Portfolio (Real)" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 3" dot={false} />
+              <Line yAxisId="spend" type="monotone" dataKey="Actual Spend (Real)" stroke="var(--accent-teal)" strokeWidth={2.4}
                     dot={(props) => {
                       const ev = gkChartData[props.index]?.gkEvent;
                       if (!ev) return <g key={`d${props.index}`} />;
@@ -6014,14 +6014,14 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
             </ComposedChart>
           </ResponsiveContainer>
           <div className="leg">
-            <div className="li"><div className="ll" style={{ background: "var(--accent-teal)" }} />Actual spending</div>
-            <div className="li"><div className="ll" style={{ background: "var(--text-faint)" }} />Prior year's spending</div>
+            <div className="li"><div className="ll" style={{ background: "var(--accent-teal)" }} />Actual Spending</div>
+            <div className="li"><div className="ll" style={{ background: "var(--text-faint)" }} />Prior Year's Spending</div>
             <div className="li"><div className="ll" style={{ background: "var(--chart-6)" }} />Floor</div>
             <div className="li"><div className="ll" style={{ background: "var(--positive)" }} />Ceiling</div>
-            <div className="li"><div className="ll" style={{ background: "var(--chart-2)" }} />Portfolio (right axis)</div>
+            <div className="li"><div className="ll" style={{ background: "var(--chart-2)" }} />Portfolio (Right Axis)</div>
             <div className="li"><span style={{ color: "var(--chart-1)", fontSize: "var(--fs-label)" }}>▼</span> Cut</div>
             <div className="li"><span style={{ color: "var(--positive)", fontSize: "var(--fs-label)" }}>▲</span> Raise</div>
-            <div className="li"><span style={{ color: "var(--chart-6)", fontSize: "var(--fs-label)" }}>◆</span> Band bound (your floor/ceiling setting)</div>
+            <div className="li"><span style={{ color: "var(--chart-6)", fontSize: "var(--fs-label)" }}>◆</span> Band Bound (Your Floor/Ceiling Setting)</div>
           </div>
         </>
       )}
@@ -6045,7 +6045,7 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
                   return (
                     <tr key={r.age}>
                       <td style={{ textAlign: "left" }}>{r.age}</td><td>{r.yr}</td>
-                      <td style={{ color: c, fontWeight: 700 }}>{isConstrained ? `◆ ${r.gkReason === "floor-bind" ? "Floor bound" : "Ceiling bound"}` : isCut ? "▼ Cut" : isRaise ? "▲ Raise" : "Held"}</td>
+                      <td style={{ color: c, fontWeight: 700 }}>{isConstrained ? `◆ ${r.gkReason === "floor-bind" ? "Floor Bound" : "Ceiling Bound"}` : isCut ? "▼ Cut" : isRaise ? "▲ Raise" : "Held"}</td>
                       <td>{money(r.priorReal)}</td>
                       <td>{money(r.actualReal)}</td>
                       <td style={{ color: delta < 0 ? "var(--chart-1)" : delta > 0 ? "var(--positive)" : "var(--text-muted)" }}>{delta > 0 ? "+" : ""}{money(delta)}</td>
@@ -6055,7 +6055,7 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
                 })}
               </tbody>
             </table>
-            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 8 }}>All figures in {retirementYear} dollars. Change is relative to the prior year's spending.</div>
+            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 8 }}>All Figures In {retirementYear} dollars. Change is relative to the prior year's spending.</div>
           </div>
         )
       )}
@@ -6065,13 +6065,13 @@ function GuardrailsView({ p, inf, withdrawalStrategy, mc, topRule = true }) {
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
               {[
-                ["Scenarios with a cut", pctS(g.cutRate), "var(--chart-1)", `${Math.round(g.cutRate * g.paths).toLocaleString()} of ${g.paths.toLocaleString()} paths cut spending at least once`],
-                ["Scenarios with a raise", pctS(g.raiseRate), "var(--positive)", `${Math.round(g.raiseRate * g.paths).toLocaleString()} of ${g.paths.toLocaleString()} paths raised spending`],
-                ["Avg cuts per scenario", g.avgCutsPerPath.toFixed(1), "var(--accent-gold)", "Averaged over every simulated path"],
-                ["Spending range seen", `${money(g.spendMinReal)}–${money(g.spendMaxReal)}`, "var(--chart-2)", `${perMonth(g.spendMinReal)}–${perMonth(g.spendMaxReal)}/mo · ${retirementYear} dollars`],
+                ["Scenarios With A Cut", pctS(g.cutRate), "var(--chart-1)", `${Math.round(g.cutRate * g.paths).toLocaleString()} of ${g.paths.toLocaleString()} paths cut spending at least once`],
+                ["Scenarios With A Raise", pctS(g.raiseRate), "var(--positive)", `${Math.round(g.raiseRate * g.paths).toLocaleString()} of ${g.paths.toLocaleString()} paths raised spending`],
+                ["Avg Cuts Per Scenario", g.avgCutsPerPath.toFixed(1), "var(--accent-gold)", "Averaged over every simulated path"],
+                ["Spending Range Seen", `${money(g.spendMinReal)}–${money(g.spendMaxReal)}`, "var(--chart-2)", `${perMonth(g.spendMinReal)}–${perMonth(g.spendMaxReal)}/mo · ${retirementYear} dollars`],
                 //#C0606
                 ...(g.constrainedRate != null ? [[
-                  "Scenarios where the band bound",
+                  "Scenarios Where The Band Bound",
                   pctS(g.constrainedRate),
                   "var(--chart-6)",
                   `${Math.round((g.ceilingBinds || 0) + (g.floorBinds || 0)).toLocaleString()} bind-years (${(g.ceilingBinds || 0).toLocaleString()} ceiling · ${(g.floorBinds || 0).toLocaleString()} floor) across ${g.paths.toLocaleString()} paths — driven by your floor/ceiling settings, not by markets`,
@@ -6113,8 +6113,8 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
     "Portfolio End": s.portfolioEnd,
     Spending: s.spending,
     //#C0607
-    "Prior spend": s.spEntering,
-    "Post-guardrail": s.spAfterGK ?? s.spending,
+    "Prior Spend": s.spEntering,
+    "Post-Guardrail": s.spAfterGK ?? s.spending,
     Floor: s.gkFloor,
     Ceiling: s.gkCeiling,
     gkEvent: s.gkEvent,
@@ -6135,7 +6135,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
   return (
     <>
       <div className="chart-card">
-        <div className="ct">Steady-return schedule · {strategyLabel}</div>
+        <div className="ct">Steady-Return Schedule · {strategyLabel}</div>
         <div className="ct-sub">
           One fixed path, no market swings: median historical returns every year
           ({expectedReturn(p.preRetireEq ?? 91).toFixed(2)}% before age {resolveGlidepathSwitchAge(p)} / {expectedReturn(p.postRetireEq ?? 70).toFixed(2)}% after) · Inflation {inf}%
@@ -6146,7 +6146,7 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
             border: "1px solid rgba(251,191,36,0.22)", borderRadius: 6, padding: "8px 10px",
             marginBottom: 10, lineHeight: 1.5,
           }}>
-            <strong style={{ color: "var(--accent-gold)" }}>Simplified schedule.</strong> This "{strategyLabel}" view uses
+            <strong style={{ color: "var(--accent-gold)" }}>Simplified Schedule.</strong> This "{strategyLabel}" view uses
             one blended growth rate for your whole portfolio, not the real per-account draws the
             Sourcing section above uses — and it never models a Roth conversion (Roth Conv. always
             reads $0 here). Its Fed/State Tax figures ARE borrowed from the Sourcing section's real
@@ -6180,19 +6180,19 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
             <YAxis stroke="var(--card-border)" tick={{ fill: "var(--text-muted)", fontSize: "var(--fs-small)" }} tickFormatter={(v) => fmtDollar(v)} width={MONEY_AXIS_WIDTH} />
             <Tooltip content={<Tip />} />
             <Bar dataKey="Spending" fill="var(--accent-gold)" name="Spending" />
-            <Bar dataKey="Total Withdrawal" fill="var(--chart-1)" name="Total Withdrawal (inc. tax)" />
+            <Bar dataKey="Total Withdrawal" fill="var(--chart-1)" name="Total Withdrawal (Inc. Tax)" />
           </BarChart>
         </ResponsiveContainer>
         <div className="leg">
           <div className="li"><div className="ll" style={{ background: "var(--accent-gold)" }} />Spending</div>
-          <div className="li"><div className="ll" style={{ background: "var(--chart-1)" }} />Total Withdrawal (inc. tax)</div>
+          <div className="li"><div className="ll" style={{ background: "var(--chart-1)" }} />Total Withdrawal (Inc. Tax)</div>
         </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
         {/*#C0614*/}
-        <div className="met"><div className="ml">Portfolio at Retirement</div><div className="mv" style={{ color: "var(--accent-teal)" }}>{fmtDollar(portAtRetire)}</div><div className="ms">Single projection at the expected return — not a median</div></div>
-        <div className="met"><div className="ml">Initial Withdrawal Rate</div><div className="mv" style={{ color: "var(--accent-gold)" }}>{(initWR * 100).toFixed(1)}%</div><div className="ms">Net portfolio draw / portfolio</div></div>
+        <div className="met"><div className="ml">Portfolio At Retirement</div><div className="mv" style={{ color: "var(--accent-teal)" }}>{fmtDollar(portAtRetire)}</div><div className="ms">Single projection at the expected return — not a median</div></div>
+        <div className="met"><div className="ml">Initial Withdrawal Rate</div><div className="mv" style={{ color: "var(--accent-gold)" }}>{(initWR * 100).toFixed(1)}%</div><div className="ms">Net Portfolio Draw / Portfolio</div></div>
         <div className="met"><div className="ml">Final Portfolio (Age {schedule[schedule.length - 1]?.age})</div><div className="mv" style={{ color: schedule[schedule.length - 1]?.portfolioEnd > 0 ? "var(--positive)" : "var(--negative)" }}>{fmtDollar(schedule[schedule.length - 1]?.portfolioEnd || 0)}</div><div className="ms">{schedule[schedule.length - 1]?.portfolioEnd > 0 ? "Survives" : "Exhausted"}</div></div>
       </div>
 
@@ -6249,11 +6249,11 @@ function DeterministicWithdrawalView({ p, inf, withdrawalStrategy, smartRows, mc
                         if (Math.abs(delta) < 500) return null; //#C0616
                         return (
                           <InfoModal
-                            title="Why Portfolio End differs this year"
+                            title="Why Portfolio End Differs This Year"
                             accent="var(--accent-gold)"
                             trigger={
                               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", fontWeight: 400, whiteSpace: "nowrap" }}>
-                                {delta >= 0 ? "+" : "−"}{fmtDollar(Math.abs(delta))} vs Sourcing
+                                {delta >= 0 ? "+" : "−"}{fmtDollar(Math.abs(delta))} Vs Sourcing
                               </div>
                             }
                           >
@@ -6333,7 +6333,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
               )}
               {holdings && (
                 <>
-                  <div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Recommended holdings</div>
+                  <div style={{ color: "var(--text-primary)", fontWeight: 700, marginBottom: 3, fontSize: "var(--fs-small)" }}>Recommended Holdings</div>
                   <div>{holdings}</div>
                 </>
               )}
@@ -6348,7 +6348,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
         </div>
         <div style={{ textAlign: "right", paddingRight: role || holdings ? 16 : 0 }}>
           <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: barClr, fontFamily: "var(--font-mono)" }}>{actual > 0 ? fmtDollar(actual) : "—"}</div>
-          {runway && <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{runway} mo runway</div>}
+          {runway && <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{runway} Mo Runway</div>}
         </div>
       </div>
       {(floor > 0 || target > 0) && (
@@ -6373,7 +6373,7 @@ function BucketCard({ num, color, label, horizon, actual, floor, target, account
         </div>
       )}
       {acctList.length === 0 && (
-        <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-faint)", fontStyle: "italic" }}>No accounts assigned — use B{num} chips in <GoStep step={PROFILE_STEP_SAVINGS}>Plan inputs → Current Savings</GoStep></div>
+        <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-faint)", fontStyle: "italic" }}>No accounts assigned — use B{num} chips in <GoStep step={PROFILE_STEP_SAVINGS}>Plan Inputs → Current Savings</GoStep></div>
       )}
     </div>
   );
@@ -6480,7 +6480,7 @@ function BucketsTab({ params = {}, onAssumptionChange }) {
       if (rem > 0 && rothPool.length > 0) {
         const rothAvail = rothPool.reduce((s, a) => s + (a.balance || 0), 0);
         const amt = Math.min(rem, rothAvail);
-        steps.push({ label: `Emergency — draw from ${acctLabel(rothPool, "Roth accounts")} (B3)`, accounts: rothPool, amount: amt, tax: "Tax-free", note: "Last resort — Roth grows tax-free, avoid if possible" });
+        steps.push({ label: `Emergency — draw from ${acctLabel(rothPool, "Roth accounts")} (B3)`, accounts: rothPool, amount: amt, tax: "Tax-Free", note: "Last resort — Roth grows tax-free, avoid if possible" });
       }
       return steps;
     }
@@ -6511,12 +6511,12 @@ function BucketsTab({ params = {}, onAssumptionChange }) {
       }
       if (rem > 0 && b3Roth.length > 0) {
         const amt = Math.min(rem, b3Roth.reduce((s, a) => s + (a.balance || 0), 0));
-        steps.push({ label: `Sell equity in ${acctLabel(b3Roth, "Roth accounts")} — transfer cash to B2`, accounts: b3Roth, amount: amt, tax: "Tax-free", note: "Sell equity holdings inside Roth; move the cash proceeds to your B2 bond/stable-value account" });
+        steps.push({ label: `Sell equity in ${acctLabel(b3Roth, "Roth accounts")} — transfer cash to B2`, accounts: b3Roth, amount: amt, tax: "Tax-Free", note: "Sell equity holdings inside Roth; move the cash proceeds to your B2 bond/stable-value account" });
       }
       //#C0635
-      return { type: "warning", title: "Bucket 2 below floor — replenish from Bucket 3", needed, steps, marketWarning: true };
+      return { type: "warning", title: "Bucket 2 Below Floor — Replenish From Bucket 3", needed, steps, marketWarning: true };
     }
-    return { type: "ok", title: "All buckets healthy — no action needed" };
+    return { type: "ok", title: "All Buckets Healthy — No Action Needed" };
   }, [b1Actual, b2Actual, b1Floor, b1Target, b2Floor, b2Target, b2Accts, b3Accts, marginalRate, irmaaRisk, hasAccounts, sp]);
 
   //#C0636
@@ -6543,20 +6543,20 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
         {directive.type === "setup" && (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.6 }}>
             To get a directive:<br/>
-            1. Enter your account balances in <GoStep step={PROFILE_STEP_SAVINGS}>Plan inputs → Current Savings</GoStep><br/>
+            1. Enter your account balances in <GoStep step={PROFILE_STEP_SAVINGS}>Plan Inputs → Current Savings</GoStep><br/>
             2. Use the <strong style={{ color: "var(--text-primary)" }}>[B1] [B2] [B3]</strong> buttons to assign each account to a bucket<br/>
-            3. Enter your annual spending in <GoStep step={PROFILE_STEP_SPENDING}>Plan inputs → Spending &amp; Expenses</GoStep>
+            3. Enter your annual spending in <GoStep step={PROFILE_STEP_SPENDING}>Plan Inputs → Spending &amp; Expenses</GoStep>
           </div>
         )}
 
         {directive.marketWarning && (
           <div style={{ background: "var(--tint-amber-08)", border: "1px solid rgba(251,191,36,0.25)", borderRadius: 8, padding: "8px 12px", marginBottom: 10, fontSize: "var(--fs-small)", color: "var(--accent-gold)", lineHeight: 1.5 }}>
-            <strong>Market condition check required:</strong> Only move money from Bucket 3 into Bucket 2 when markets are <em>up or neutral</em>. If stocks are down significantly (&gt;15%), wait — let Bucket 2 cover you until markets recover. Selling growth assets in a downturn defeats the purpose of the bucket strategy.
+            <strong>Market Condition Check Required:</strong> Only move money from Bucket 3 into Bucket 2 when markets are <em>up or neutral</em>. If stocks are down significantly (&gt;15%), wait — let Bucket 2 cover you until markets recover. Selling growth assets in a downturn defeats the purpose of the bucket strategy.
           </div>
         )}
         {directive.b1Empty && (
           <div style={{ background: "rgba(14,165,233,0.08)", border: "1px solid var(--tint-sky-500-25)", borderRadius: 8, padding: "8px 12px", marginBottom: 10, fontSize: "var(--fs-small)", color: "#7dd3fc", lineHeight: 1.6 }}>
-            <strong>No B1 account assigned yet.</strong> Bucket 1 currently holds <strong>$0</strong>. To receive this transfer you need a cash account (HYSA, money market, SGOV) tagged as B1 in <GoStep step={PROFILE_STEP_SAVINGS}>Plan inputs → Current Savings</GoStep>. The steps below show which B2 accounts to sell — the proceeds go into that new B1 account.
+            <strong>No B1 account assigned yet.</strong> Bucket 1 currently holds <strong>$0</strong>. To receive this transfer you need a cash account (HYSA, money market, SGOV) tagged as B1 in <GoStep step={PROFILE_STEP_SAVINGS}>Plan Inputs → Current Savings</GoStep>. The steps below show which B2 accounts to sell — the proceeds go into that new B1 account.
           </div>
         )}
         {directive.steps?.length > 0 && (
@@ -6620,10 +6620,10 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
 
       {/*#C0639*/}
       <div style={{ display: "flex", gap: 16, alignItems: "center", padding: "6px 2px", flexWrap: "wrap" }}>
-        <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Buffer targets:</span>
+        <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Buffer Targets:</span>
         {[
-          { label: "B1 years", key: "b1Years", val: b1Years, min: 1, max: 7, hint: "2–3 recommended" },
-          { label: "B2 years", key: "b2Years", val: b2Years, min: 3, max: 12, hint: "5–10 recommended" },
+          { label: "B1 Years", key: "b1Years", val: b1Years, min: 1, max: 7, hint: "2–3 Recommended" },
+          { label: "B2 Years", key: "b2Years", val: b2Years, min: 3, max: 12, hint: "5–10 Recommended" },
         ].map(({ label, key, val, min, max, hint }) => {
           //#C0640
           const setYears = (n) => (onAssumptionChange ? onAssumptionChange(key, n) : saveBCfg({ [key]: n }));
@@ -6641,7 +6641,7 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
           <span
             style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", cursor: "help" }}
             title={`Net (${fmtDollar(netDraw)}/yr) = spending + mortgage P&I − rental income — what the portfolio actually has to fund.\nGross (${fmtDollar(sp)}/yr) = headline spend, ignoring rental offsets and mortgage.`}
-          >Draw basis:</span>
+          >Draw Basis:</span>
           {[
             { val: "net",   label: `Net ${fmtDollar(netDraw)}/yr` },
             { val: "gross", label: `Gross ${fmtDollar(sp)}/yr` },
@@ -6667,7 +6667,7 @@ const DI_TONE = { critical: "bad", warning: "warn", ok: "ok" };
       <div style={{ display: "flex", gap: 10 }}>
         <BucketCard num={1} color={bucketColor(1)} label="Bucket 1 — Cash" horizon={`0–${b1Years} years · pay bills now`}
           actual={b1Actual} floor={b1Floor} target={b1Target} accounts={b1Accts} monthly={monthly}
-          role={`${b1Years}-year runway at ${fmtDollar(spendBasis)}/yr ${drawMode === "net" ? "net draw" : "gross spend"}. Pays bills now — NEVER dual-purpose.`}
+          role={`${b1Years}-year runway at ${fmtDollar(spendBasis)}/yr ${drawMode === "net" ? "Net Draw" : "Gross Spend"}. Pays bills now — NEVER dual-purpose.`}
           holdings="HYSA · Money market · T-bills · CDs" />
         <BucketCard num={2} color={bucketColor(2)} label="Bucket 2 — Income" horizon={`${b1Years}–${b1Years + b2Years} years · refills B1`}
           actual={b2Actual} floor={b2Floor} target={b2Target} accounts={b2Accts} monthly={monthly}
@@ -6716,7 +6716,7 @@ const PLAN_SHAPE_AXES = [
   { key: "confidence", label: "Confidence", color: "var(--accent)",
     what: "Odds your money outlasts you",
     how: "Monte Carlo success rate across all simulated paths" },
-  { key: "retireBy", label: "Retire by", color: "var(--positive)",
+  { key: "retireBy", label: "Retire By", color: "var(--positive)",
     what: "How early your plan retires you",
     how: "Planned retirement age on an absolute scale (50 scores 100, 75 scores 0 — lower is better)" },
   { key: "spend", label: "Spend", color: "#a3e635",
@@ -6760,7 +6760,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
     return (
       <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: "48px 24px", textAlign: "center" }}>
         <div style={{ fontSize: "var(--fs-display)", marginBottom: 12 }}></div>
-        <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>Start your journey</div>
+        <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 8 }}>Start Your Journey</div>
         <div style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: 460, margin: "0 auto 14px" }}>
           Save your first plan snapshot to start tracking how your plan changes over time.
           The <strong style={{ color: "var(--accent-teal)" }}>Save Snapshot</strong> button in the top toolbar records
@@ -6770,7 +6770,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
           saved a few.
         </div>
         <label style={{ fontSize: "var(--fs-small)", color: "var(--accent)", cursor: "pointer" }}>
-          ⬆ Import progress from a previous export
+          ⬆ Import Progress From A Previous Export
           <input type="file" accept=".json,application/json" onChange={handleImportFile} style={{ display: "none" }} />
         </label>
       </div>
@@ -6803,7 +6803,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
     <div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 12 }}>
         <div className="met">
-          <div className="ml">Latest success rate</div>
+          <div className="ml">Latest Success Rate</div>
           <div className="mv" style={{ color: "var(--accent-teal)" }}>{latest.successRate != null ? `${(latest.successRate * 100).toFixed(1)}%` : "—"}</div>
           <div className="ms">{fmtDate(latest.ts)}</div>
         </div>
@@ -6815,7 +6815,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
           <div className="ms">{fmtDate(first.ts)} → today</div>
         </div>
         <div className="met">
-          <div className="ml">Portfolio change</div>
+          <div className="ml">Portfolio Change</div>
           <div className="mv" style={{ color: portDelta == null ? "var(--text-secondary)" : portDelta >= 0 ? "var(--positive)" : "var(--negative)" }}>
             {portDelta == null ? "—" : `${portDelta >= 0 ? "+" : "−"}${fmtDollar(Math.abs(portDelta))}`}
           </div>
@@ -6825,7 +6825,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
 
       {/*#C0647*/}
       <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: 16, marginBottom: 12 }}>
-        <div className="ct">Plan shape over time</div>
+        <div className="ct">Plan Shape Over Time</div>
         <div style={{
           fontSize: "var(--fs-label)", lineHeight: 1.5, padding: "8px 12px", borderRadius: 8, marginBottom: 10,
           background: shapeStable ? "rgba(56,189,248,0.06)" : "rgba(251,146,60,0.08)",
@@ -6844,7 +6844,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                 <PolarAngleAxis dataKey="axis" tick={{ fill: "var(--text-primary)", fontSize: "var(--fs-small)" }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={{ fill: "var(--text-secondary)", fontSize: "var(--fs-small)" }} tickCount={5} angle={90} />
                 {hasTwo && (
-                  <Radar name={`First snapshot (${fmtDate(first.ts)})`} dataKey="first"
+                  <Radar name={`First Snapshot (${fmtDate(first.ts)})`} dataKey="first"
                     stroke="var(--text-secondary)" fill="var(--text-secondary)" fillOpacity={0.12} strokeWidth={1.5} />
                 )}
                 <Radar name={`Today (${fmtDate(latest.ts)})`} dataKey="today"
@@ -6876,7 +6876,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
 
       {sorted.length >= 2 ? (
         <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: 16, marginBottom: 12 }}>
-          <div className="ct">Plan trend</div>
+          <div className="ct">Plan Trend</div>
           {/*#C0648*/}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <ResponsiveContainer width="100%" height={220}>
@@ -6888,7 +6888,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
                   contentStyle={{ background: "var(--card-bg-raised)", border: "1px solid var(--tint-white-15)", borderRadius: 8, fontSize: "var(--fs-label)" }}
                   formatter={(value, name) => [`${value}%`, name]}
                 />
-                <Line type="monotone" dataKey="successPct" name="Success rate" stroke="var(--accent-teal)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="monotone" dataKey="successPct" name="Success Rate" stroke="var(--accent-teal)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
             <ResponsiveContainer width="100%" height={220}>
@@ -6905,7 +6905,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
             </ResponsiveContainer>
           </div>
           <div className="leg">
-            <div className="li"><div className="ll" style={{ background: "var(--accent-teal)" }} />Success rate</div>
+            <div className="li"><div className="ll" style={{ background: "var(--accent-teal)" }} />Success Rate</div>
             <div className="li"><div className="ll" style={{ background: "#0ea5e9" }} />Portfolio</div>
           </div>
         </div>
@@ -6930,7 +6930,7 @@ function ProgressTab({ checkIns, onDelete, onRename, onImport }) {
             </span>
             <span style={{ color: "var(--text-faint)" }}>·</span>
             <label style={{ color: "var(--accent)", cursor: "pointer" }}>
-              ⬆ Import progress
+              ⬆ Import Progress
               <input type="file" accept=".json,application/json" onChange={handleImportFile} style={{ display: "none" }} />
             </label>
           </div>
@@ -7031,16 +7031,16 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
 
   const scenarios = useMemo(() => [
     {
-      id: "crash", label: "Market crashes early",
+      id: "crash", label: "Market Crashes Early",
       sub: `One-year ${Math.round(severity * 100)}% equity shock right at retirement`,
       run: (N, seed) => runMC(p, endAge, N, seed, true, [severity]),
     },
     {
-      id: "ltc", label: "Long-term care event",
+      id: "ltc", label: "Long-Term Care Event",
       sub: `${LTC_YEARS} years of memory care ≈ ${fmtDollar(LTC_ANNUAL_COST)}/yr`,
       run: (N, seed) => runMC(
         { ...p, carveouts: [...(p.carveouts || []), {
-          id: "_ltc_shock", label: "LTC shock",
+          id: "_ltc_shock", label: "LTC Shock",
           //#C0664
           annual: Math.round(LTC_ANNUAL_COST * LTC_YEARS / Math.max(1, endAge - p.retireAge)),
           endYear: null,
@@ -7048,14 +7048,14 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
         endAge, N, seed, true),
     },
     {
-      id: "live100", label: "Live to 100",
+      id: "live100", label: "Live To 100",
       sub: `${Math.max(0, 100 - endAge)} extra years of withdrawals`,
       run: (N, seed) => runMC(p, 100, N, seed, true),
     },
     {
       id: "survivor",
       //#C0665
-      label: authoredDeath ? `First death ${STRESS_DEATH_SOONER_YEARS} years sooner` : "Spouse passes early",
+      label: authoredDeath ? `First death ${STRESS_DEATH_SOONER_YEARS} years sooner` : "Spouse Passes Early",
       sub: authoredDeath
         ? `Your modelled first death at ${soonerDeathAge} instead of ${p.spouse.deathAge} — same survivor rules, worse timing`
         : p.spouse?.enabled
@@ -7124,18 +7124,18 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
     <div className="chart-card" style={{ marginBottom: 12 }}>
       <button type="button" className="ct" onClick={() => setOpen((v) => !v)} aria-expanded={open}
               style={{ marginBottom: open ? 4 : 0, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", color: "inherit", textAlign: "left" }}>
-        Stress scenarios against your plan <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+        Stress Scenarios Against Your Plan <span aria-hidden="true">{open ? "▾" : "▸"}</span>
       </button>
       {open && (<>
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 12, lineHeight: 1.5 }}>
         Each card re-runs your plan with one thing gone wrong. The big number is how many points the share
         of funded plans falls versus your baseline; <b style={{ color: "var(--text-secondary)" }}>drops to</b> is
-        the share still funded. <b style={{ color: "var(--text-secondary)" }}>Quick check</b> gives every card a fast
-        estimate; <b style={{ color: "var(--text-secondary)" }}>Precise run</b> gives one card the full
+        the share still funded. <b style={{ color: "var(--text-secondary)" }}>Quick Check</b> gives every card a fast
+        estimate; <b style={{ color: "var(--text-secondary)" }}>Precise Run</b> gives one card the full
         {" "}{MC_PATHS_LABEL}-path result.
         {/*#C0673*/}
         <div style={{ marginTop: 6, color: "var(--text-muted)" }}>
-          What the simulation varies: <b style={{ color: "var(--text-secondary)" }}>market returns, inflation,
+          What The Simulation Varies: <b style={{ color: "var(--text-secondary)" }}>market returns, inflation,
           rental reliability and healthcare shocks</b>. Your spending, claim ages, retirement age and
           any modelled death are held at what you entered — so this measures how much
           <em> market</em> risk the plan absorbs, not the overall odds your retirement works out.
@@ -7151,7 +7151,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
         >
           {estRunning
             ? `Running ${STRESS_QUICK_PATHS_LABEL} paths…`
-            : est ? "Re-run quick check" : "Quick check"}
+            : est ? "Re-Run Quick Check" : "Quick Check"}
         </button>
         <span style={{ fontSize: "var(--fs-small)", color: estStale ? "var(--accent-gold)" : "var(--text-faint)" }}>
           {estRunning ? "Testing your plan against each scenario…"
@@ -7171,7 +7171,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
         return (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 10, marginBottom: 12 }}>
             <div className="met" style={{ background: `${withAlpha(col, "0d")}`, border: `1px solid ${withAlpha(col, "33")}` }}>
-              <div className="ml">Widow's penalty</div>
+              <div className="ml">Widow's Penalty</div>
               <div className="mv" style={{ color: col }}>
                 {`${pp > 0 ? "+" : ""}${pp.toFixed(1)}%`}
               </div>
@@ -7180,9 +7180,9 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
               </div>
             </div>
             <div className="met">
-              <div className="ml">What this figure is</div>
+              <div className="ml">What This Figure Is</div>
               <div className="mv" style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                Your own plan, run twice
+                Your Own Plan, Run Twice
               </div>
               <div className="ms">
                 Same {STRESS_QUICK_PATHS_LABEL} market paths and the same random seed both times, so the
@@ -7233,7 +7233,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
               {s.id === "crash" && (
                 <div style={{ marginTop: 9 }}>
                   <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-faint)", marginBottom: 5 }}>
-                    Crash severity
+                    Crash Severity
                   </div>
                   <div style={{ display: "flex", gap: 5 }}>
                     {[-0.10, -0.25, -0.40].map((v) => (
@@ -7254,7 +7254,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
                     style={{ marginTop: 8, width: "100%", padding: "7px 0", minHeight: 32, borderRadius: 6, cursor: "pointer", fontFamily: "inherit",
                       fontSize: "var(--fs-label)", fontWeight: 700, color: SEQ_CRASH, background: crashOpen ? "var(--bg-danger)" : "transparent",
                       border: `1px solid ${SEQ_CRASH}` }}>
-                    {crashOpen ? "Close crash editor" : "Edit the crash: real history or your own years"}
+                    {crashOpen ? "Close Crash Editor" : "Edit The Crash: Real History Or Your Own Years"}
                   </button>
                 </div>
               )}
@@ -7266,7 +7266,7 @@ function StressScenarioGrid({ p, baseRate, fmtPct, onSeqResult }) {
                 </span>
                 <button onClick={() => runFull(s)} disabled={isRunning || !est} className="mbtn" title={est ? undefined : "Run the quick check first"}
                   style={{ fontSize: "var(--fs-small)", padding: "3px 10px", minHeight: 28, opacity: isRunning || !est ? 0.5 : 1 }}>
-                  {isRunning ? "Running…" : measured ? "Re-run" : "Precise run"}
+                  {isRunning ? "Running…" : measured ? "Re-Run" : "Precise Run"}
                 </button>
               </div>
             </div>
@@ -7292,17 +7292,17 @@ function FailedPathPanel({ failures, n }) {
   const [open, setOpen] = useState(false); //#C0678
   const box = { marginTop: 12 };
   if (!failures) {
-    return <div className="chart-card" style={box}><div className="ct">Why plans failed</div>
+    return <div className="chart-card" style={box}><div className="ct">Why Plans Failed</div>
       <div style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>No simulated path ran out of money in this scenario.</div></div>;
   }
   const f = failures[which];
-  const picks = [["worst", "Worst case"], ["typical", "Typical failure"], ["closest", "Closest call"]];
+  const picks = [["worst", "Worst Case"], ["typical", "Typical Failure"], ["closest", "Closest Call"]];
   const WHICH_BLURB = {
     worst: "Worst case: the plan that ran out earliest.",
     typical: "Typical failure: the middle one, half ran out sooner and half later.",
     closest: "Closest call: the plan that ran out latest.",
   };
-  const cols = [["Age", "age", true], ["Stocks", "stock", true], ["Portfolio return", "ret"], ["Inflation", "infl"], ["Spend", "spend"], ["Income", "income"], ["Tax", "tax"], ["Start", "start"], ["End", "end", true]]
+  const cols = [["Age", "age", true], ["Stocks", "stock", true], ["Portfolio Return", "ret"], ["Inflation", "infl"], ["Spend", "spend"], ["Income", "income"], ["Tax", "tax"], ["Start", "start"], ["End", "end", true]]
     .filter((c) => allCols || c[2]);
   const pct = (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}%`);
   const th = { textAlign: "right", padding: "3px 8px", fontWeight: 700, color: "var(--text-faint)", whiteSpace: "nowrap" };
@@ -7311,7 +7311,7 @@ function FailedPathPanel({ failures, n }) {
     <div className="chart-card" style={box}>
       <button type="button" className="ct" onClick={() => setOpen((v) => !v)} aria-expanded={open}
               style={{ marginBottom: 4, background: "transparent", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", color: "inherit", textAlign: "left" }}>
-        Why plans failed <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+        Why Plans Failed <span aria-hidden="true">{open ? "▾" : "▸"}</span>
       </button>
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 8 }}>
         {failures.count.toLocaleString()}{n ? ` of ${n.toLocaleString()}${` (${((failures.count / n) * 100).toFixed(0)}%)`}` : ""} simulated paths ran out of money. Pick one to see what happened each year (nominal dollars).
@@ -7356,7 +7356,7 @@ function FailedPathPanel({ failures, n }) {
       </div>
       <button type="button" onClick={() => setAllCols((v) => !v)} aria-expanded={allCols}
               style={{ marginTop: 8, background: "transparent", border: "none", color: "var(--accent-teal)", fontSize: "var(--fs-label)", cursor: "pointer", fontFamily: "inherit", padding: "4px 0", minHeight: 28 }}>
-        {allCols ? "Show fewer columns ▴" : "Show all columns: returns, spending, income, tax ▾"}
+        {allCols ? "Show Fewer Columns ▴" : "Show All Columns: Returns, Spending, Income, Tax ▾"}
       </button>
       </>)}
     </div>
@@ -7375,7 +7375,7 @@ const SEQ_RETURN_MIN = -90, SEQ_RETURN_MAX = 200;
 const parseSeqText = (t) => t.split(/[\s,;]+/).filter((x) => x !== "").slice(0, SEQ_MAX_CUSTOM_YEARS);
 
 //#C0682
-const SEQ_NAMES = { 1929: "Great Depression", 1966: "Stagflation", 1973: "Oil shock", 2000: "Dot-com bust", 2007: "Financial crisis" };
+const SEQ_NAMES = { 1929: "Great Depression", 1966: "Stagflation", 1973: "Oil Shock", 2000: "Dot-Com Bust", 2007: "Financial Crisis" };
 const SEQ_CRASH = "var(--negative)";
 
 //#C0683
@@ -7436,7 +7436,7 @@ function SequenceBuilder({ p, onResult }) {
     setBusy(true);
     setTimeout(() => {
       const r = runMC(p, endAge, STRESS_PATHS, 99, true, seq, today, true);
-      const when = today ? "starting today" : "at retirement";
+      const when = today ? "starting today" : "At Retirement";
       onResult({
         rate: r.rate, pcts: r.pcts, failures: r.failures ?? null, n: r.N,
         title: hist
@@ -7467,13 +7467,13 @@ function SequenceBuilder({ p, onResult }) {
         returns go back to random history.
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-        <button type="button" style={pill(mode === "history")} aria-pressed={mode === "history"} onClick={() => setMode("history")}>Real history</button>
-        <button type="button" style={pill(mode === "custom")} aria-pressed={mode === "custom"} onClick={() => setMode("custom")}>My own numbers</button>
+        <button type="button" style={pill(mode === "history")} aria-pressed={mode === "history"} onClick={() => setMode("history")}>Real History</button>
+        <button type="button" style={pill(mode === "custom")} aria-pressed={mode === "custom"} onClick={() => setMode("custom")}>My Own Numbers</button>
       </div>
 
       {hist ? (
         <div style={{ marginBottom: 14 }}>
-          <div style={head}>Pick a market</div>
+          <div style={head}>Pick A Market</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 8, marginBottom: 12 }}>
             {SEQ_PICKS.map((y) => {
               const on = startYear === y;
@@ -7489,19 +7489,19 @@ function SequenceBuilder({ p, onResult }) {
             })}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
-            <label style={lab} htmlFor="seq-start">Or any start year</label>
+            <label style={lab} htmlFor="seq-start">Or Any Start Year</label>
             <select id="seq-start" value={startYear} onChange={(e) => setStartYear(Number(e.target.value))} style={SEQ_INPUT_STYLE} aria-label="Start year">
               {Array.from({ length: SAMPLE_END_YEAR - SAMPLE_START_YEAR + 1 }, (_, i) => SAMPLE_START_YEAR + i).map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
             <span style={{ ...lab, marginLeft: 10 }}>For</span>
-            {SEQ_HISTORY_LENGTHS.map((n) => <button key={n} type="button" style={pill(years === n)} aria-pressed={years === n} onClick={() => setYears(n)}>{n} years</button>)}
+            {SEQ_HISTORY_LENGTHS.map((n) => <button key={n} type="button" style={pill(years === n)} aria-pressed={years === n} onClick={() => setYears(n)}>{n} Years</button>)}
           </div>
-          <div style={head}>What your plan will live through</div>
+          <div style={head}>What Your Plan Will Live Through</div>
           <SeqBars big items={histSeq.map((e) => ({ label: String(e.year), r: e.stock }))} />
         </div>
       ) : (
         <div style={{ marginBottom: 14 }}>
-          <div style={head}>Stock return for each year, in %</div>
+          <div style={head}>Stock Return For Each Year, In %</div>
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(custom.length, 5)}, minmax(84px, 1fr))`, gap: 10, maxWidth: 640 }}>
             {custom.map((v, i) => (
               <div key={i}>
@@ -7516,12 +7516,12 @@ function SequenceBuilder({ p, onResult }) {
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
             {custom.length < SEQ_MAX_CUSTOM_YEARS && (
-              <button type="button" style={pill(false)} onClick={() => setCustom((c) => [...c, "0"])}>+ Add year</button>
+              <button type="button" style={pill(false)} onClick={() => setCustom((c) => [...c, "0"])}>+ Add Year</button>
             )}
             {custom.length > 0 && (
-              <button type="button" style={pill(false)} aria-label={`Remove year ${custom.length}`} onClick={() => setCustom((c) => c.slice(0, -1))}>− Remove last</button>
+              <button type="button" style={pill(false)} aria-label={`Remove year ${custom.length}`} onClick={() => setCustom((c) => c.slice(0, -1))}>− Remove Last</button>
             )}
-            <label style={{ ...lab, marginLeft: 10 }} htmlFor="seq-paste">Or paste a list</label>
+            <label style={{ ...lab, marginLeft: 10 }} htmlFor="seq-paste">Or Paste A List</label>
             <input id="seq-paste" type="text" placeholder="-30, -20, -10, 0, 10" autoComplete="off"
                    onChange={(e) => {
                      const t = parseSeqText(e.target.value);
@@ -7539,7 +7539,7 @@ function SequenceBuilder({ p, onResult }) {
           {problem && <div role="alert" style={{ fontSize: "var(--fs-body)", color: "var(--accent-gold)", marginTop: 8 }}>{problem}</div>}
           {valid.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <div style={head}>What your plan will live through</div>
+              <div style={head}>What Your Plan Will Live Through</div>
               <SeqBars big items={valid.map((v, i) => ({ label: `Year ${i + 1}`, r: Number(v) / 100 }))} />
             </div>
           )}
@@ -7548,18 +7548,18 @@ function SequenceBuilder({ p, onResult }) {
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
         <span style={lab}>Starts</span>
-        <button type="button" style={pill(!today)} aria-pressed={!today} onClick={() => setToday(false)}>At retirement</button>
+        <button type="button" style={pill(!today)} aria-pressed={!today} onClick={() => setToday(false)}>At Retirement</button>
         <button type="button" style={pill(today)} aria-pressed={today} onClick={() => setToday(true)}>Today</button>
       </div>
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
         <button type="button" className={canRun ? "mbtn on" : "mbtn"} onClick={run} disabled={!canRun}
                 style={{ fontSize: "var(--fs-body)", padding: "10px 24px", minHeight: 42, fontWeight: 700, opacity: canRun ? 1 : 0.5 }}>
-          {busy ? "Running…" : "Run scenario"}
+          {busy ? "Running…" : "Run Scenario"}
         </button>
         <button type="button" onClick={() => { onResult(null); setStatus(""); }}
                 style={{ background: "transparent", border: "none", color: "var(--text-secondary)", fontSize: "var(--fs-body)", cursor: "pointer", fontFamily: "inherit", padding: "4px 0", minHeight: 32 }}>
-          Clear result
+          Clear Result
         </button>
         <span role="status" style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)" }}>
           {status || (hist ? `${years} years from ${startYear}` : valid.length ? `${valid.length} ${valid.length === 1 ? "year" : "years"} will run` : "")}
@@ -7611,7 +7611,7 @@ function ScenariosTab({
   const { pcts: stressPcts } = stress ?? {};
   const view = seqRun ?? (stress ? {
     rate: stress.rate, pcts: stressPcts,
-    title: "Stress test: 2000–2012 actual S&P sequence at retirement",
+    title: "Stress Test: 2000–2012 Actual S&P Sequence At Retirement",
     chips: SEQ_2000_2012.map((r, i) => ({ label: String(2000 + i), r })),
   } : null);
 
@@ -7624,12 +7624,12 @@ function ScenariosTab({
   }, [initialSubTab]); //#C0690
 
   const SCENARIO_SUBTABS = [
-    ["roth",        "Roth conversions"],
-    ["withdrawals", "Withdrawal plan"],
-    ["stress",      "Stress test"],
+    ["roth",        "Roth Conversions"],
+    ["withdrawals", "Withdrawal Plan"],
+    ["stress",      "Stress Test"],
     ["buckets",     "Buckets"],
     ["income",      "Income"],
-    ["realestate",  "Real estate"],
+    ["realestate",  "Real Estate"],
     ["progress",    "Progress"],
   ];
 
@@ -7661,7 +7661,7 @@ function ScenariosTab({
             }}
           >
             <div className="met">
-              <div className="ml">Stress success</div>
+              <div className="ml">Stress Success</div>
               <div
                 className="mv"
                 style={{ color: view.rate >= 0.85 ? "var(--positive)" : "var(--accent-gold)" }}
@@ -7671,7 +7671,7 @@ function ScenariosTab({
               <div className="ms">{formulaFor("stress-success")}</div>
             </div>
             <div className="met">
-              <div className="ml">Delta vs base</div>
+              <div className="ml">Delta Vs Base</div>
               <div
                 className="mv"
                 style={{
@@ -7706,7 +7706,7 @@ function ScenariosTab({
               fontFamily: "inherit", padding: "4px 0",
             }}
           >
-            {showSeq ? "Hide year-by-year S&P sequence ▴" : "Show year-by-year S&P sequence ▾"}
+            {showSeq ? "Hide Year-by-Year S&P Sequence ▴" : "Show Year-by-Year S&P Sequence ▾"}
           </button>
           {showSeq && (
             <div
@@ -7763,7 +7763,7 @@ function PreRetireReturnField({ value, onChange }) {
   return (
     <div style={{ marginBottom: 10 }}>
       <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>
-        Growth until retirement (%/yr)
+        Growth Until Retirement (%/yr)
         <input type="number" step={0.5} placeholder="historical" value={value ?? ""}
                onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))}
                onFocus={selectAllOnFocus}
@@ -7881,21 +7881,21 @@ function VerdictHeader({ mc, stress, real = false, inf = 0, endAge, currentAge, 
       style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px 16px", padding: "9px 14px", marginBottom: 10, background: "var(--card-bg)", border: "1px solid var(--card-border)", borderLeft: `3px solid ${rateColor(survived)}`, borderRadius: 8 }}
     >
       <div style={fact}>
-        <span style={k}>Withdrawal rate</span>
+        <span style={k}>Withdrawal Rate</span>
         <span style={{ ...v, color: "var(--text-primary)" }}>
           {swr != null ? `${swr}%` : "—"}
         </span>
       </div>
       <div style={sep} />
       <div style={fact}>
-        <span style={k}>Money outlives you</span>
+        <span style={k}>Money Outlives You</span>
         <span style={{ ...v, color: rateColor(outlives ?? survived) }}>
           {outlives != null ? fmtPct(outlives) : "—"}
         </span>
       </div>
       <div style={sep} />
       <div style={fact}>
-        <span style={k}>Worst case at {endAge}</span>
+        <span style={k}>Worst Case At {endAge}</span>
         <span style={{ ...v, color: worst == null ? "var(--text-muted)" : worst > 0 ? "var(--text-primary)" : "var(--negative)" }}>
           {worst == null ? "—" : fmtDollar(worst)}
         </span>
@@ -7903,7 +7903,7 @@ function VerdictHeader({ mc, stress, real = false, inf = 0, endAge, currentAge, 
       </div>
       <div style={sep} />
       <div style={fact}>
-        <span style={k}>Runs out</span>
+        <span style={k}>Runs Out</span>
         <span style={{ ...v, color: exhaust == null ? "var(--positive)" : "var(--text-primary)" }}>
           {exhaust == null ? "Never" : `Age ${exhaust}`}
         </span>
@@ -7912,25 +7912,25 @@ function VerdictHeader({ mc, stress, real = false, inf = 0, endAge, currentAge, 
       {stress && (<>
         <div style={sep} />
         <div style={fact}>
-          <span style={k}>Stress test 2000–12</span>
+          <span style={k}>Stress Test 2000–12</span>
           <span style={{ ...v, color: rateColor(stress.rate) }}>{fmtPct(stress.rate)}</span>
         </div>
       </>)}
       <div style={sep} />
       <div style={fact}>
-        <InfoModal title="Your headline answers" accent={INFO_ACCENT.method}
-          trigger={<span aria-label="What are these numbers?" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, color: INFO_ACCENT.method, fontSize: "var(--fs-small)", fontWeight: 700 }}><InfoIcon size={13} /> What are these?</span>}>
+        <InfoModal title="Your Headline Answers" accent={INFO_ACCENT.method}
+          trigger={<span aria-label="What are these numbers?" style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4, color: INFO_ACCENT.method, fontSize: "var(--fs-small)", fontWeight: 700 }}><InfoIcon size={13} /> What Are These?</span>}>
           <ModalLede>These numbers answer the questions that actually matter, before you open a single tab.</ModalLede>
-          <ModalP><Em color={INFO_ACCENT.money}>Withdrawal rate</Em> — first-year spending net of guaranteed income, divided by the portfolio at retirement, against a {(swrBenchmark * 100).toFixed(0)}% benchmark. It sizes the draw the plan starts from; the success rate on the card above is what says whether that rate holds to age {endAge}.</ModalP>
-          <ModalP><Em color={INFO_ACCENT.positive}>Money outlives you</Em> — the same paths, re-weighted by your odds of actually being alive at each failure age. It is always at least as high as the funded-to-age success rate on the card above, and it answers the actuarial question rather than the worst-case one.</ModalP>
-          <ModalP><Em color={INFO_ACCENT.money}>Worst case</Em> — the 10th-percentile ending balance: 90% of simulated outcomes finished above it. A small worst case beside a high success rate is one bad sequence away from joining the failures.</ModalP>
-          <ModalP><Em color={INFO_ACCENT.risk}>Runs out</Em> — the typical age at which the simulated paths that ran out of money did so (the middle one). It describes only the paths that failed, not your whole plan, so a high success rate can sit beside a young age here. "Never" appears only when no simulated path ran out. When few paths fail, this figure rests on few paths: treat it as indicative.</ModalP>
-          {stress && <ModalP><Em color={INFO_ACCENT.risk}>Stress test</Em> — the share of paths funded to age {endAge} when retirement opens with the actual 2000–2012 S&amp;P 500 sequence. The year-by-year detail is on Analysis → Stress Test.</ModalP>}
+          <ModalP><Em color={INFO_ACCENT.money}>Withdrawal Rate</Em> — first-year spending net of guaranteed income, divided by the portfolio at retirement, against a {(swrBenchmark * 100).toFixed(0)}% benchmark. It sizes the draw the plan starts from; the success rate on the card above is what says whether that rate holds to age {endAge}.</ModalP>
+          <ModalP><Em color={INFO_ACCENT.positive}>Money Outlives You</Em> — the same paths, re-weighted by your odds of actually being alive at each failure age. It is always at least as high as the funded-to-age success rate on the card above, and it answers the actuarial question rather than the worst-case one.</ModalP>
+          <ModalP><Em color={INFO_ACCENT.money}>Worst Case</Em> — the 10th-percentile ending balance: 90% of simulated outcomes finished above it. A small worst case beside a high success rate is one bad sequence away from joining the failures.</ModalP>
+          <ModalP><Em color={INFO_ACCENT.risk}>Runs Out</Em> — the typical age at which the simulated paths that ran out of money did so (the middle one). It describes only the paths that failed, not your whole plan, so a high success rate can sit beside a young age here. "Never" appears only when no simulated path ran out. When few paths fail, this figure rests on few paths: treat it as indicative.</ModalP>
+          {stress && <ModalP><Em color={INFO_ACCENT.risk}>Stress Test</Em> — the share of paths funded to age {endAge} when retirement opens with the actual 2000–2012 S&amp;P 500 sequence. The year-by-year detail is on Analysis → Stress Test.</ModalP>}
           <ModalNote accent={INFO_ACCENT.method}>All of them are read from the one simulation you last ran — nothing here is recomputed. Change an input and the strip goes stale with the rest of the results until you re-run.</ModalNote>
         </InfoModal>
       </div>
       <div style={{ marginLeft: "auto" }}>
-        <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{real ? `Amounts in ${basisYear} dollars` : "Amounts in future dollars"}</span>
+        <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{real ? `Amounts in ${basisYear} dollars` : "Amounts In Future Dollars"}</span>
       </div>
       {pinnedConversions > 0 && (
         <div style={{ flexBasis: "100%", fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
@@ -7976,14 +7976,14 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
       + (every > 0 ? ` · every ${every} yr` : "");
   };
   //#C0704
-  const cfBasis    = (ev) => ev.inflate !== false ? `today's $ · +${params.inf ?? 2.5}%/yr` : "as entered (nominal)";
+  const cfBasis    = (ev) => ev.inflate !== false ? `today's $ · +${params.inf ?? 2.5}%/yr` : "As Entered (Nominal)";
   const cfInflowRows = cfInflows.flatMap((ev) => [
     [cfWhen(ev, "Windfall"), "+" + fmtDollar(Number(ev.amount) || 0)],
     [`↳ into ${BUCKET_LABELS_SHORT[ev.bucket || "taxable"]}`,
-      `${ev.taxable ? "taxed as income" : "not taxed"} · ${cfBasis(ev)}`],
+      `${ev.taxable ? "Taxed As Income" : "Not Taxed"} · ${cfBasis(ev)}`],
   ]);
   const cfOutflowRows = cfOutflows.flatMap((ev) => [
-    [cfWhen(ev, "One-off cost"), "−" + fmtDollar(Number(ev.amount) || 0)],
+    [cfWhen(ev, "One-Off Cost"), "−" + fmtDollar(Number(ev.amount) || 0)],
     [`↳ ${ev.deferrable ? "discretionary" : "committed"}${cfAgeAt(ev.year) < params.retireAge ? (ev.paidFrom === "pay" ? ", from pay" : ", from savings") : ""}`, cfBasis(ev)],
   ]);
 
@@ -8017,14 +8017,14 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
           <Dot tone="warn" />
           <span style={{ flex: 1, minWidth: 0 }}>
             {preMedicare > 0 && longHorizon
-              ? <><strong>Not in this forecast:</strong> {preMedicare} years of health insurance before Medicare, plus 2 long-retirement caveats. The plan looks better than it is.</>
+              ? <><strong>Not In This Forecast:</strong> {preMedicare} years of health insurance before Medicare, plus 2 long-retirement caveats. The plan looks better than it is.</>
               : preMedicare > 0
-              ? <><strong>Not in this forecast:</strong> health insurance for your {preMedicare} years before Medicare. The plan looks better than it is.</>
+              ? <><strong>Not In This Forecast:</strong> health insurance for your {preMedicare} years before Medicare. The plan looks better than it is.</>
               : <><strong>{planHorizon}-year retirement:</strong> the spending curve and the 4% rule are stretched past their evidence.</>}
           </span>
-          <span className="gap-more">What to do ›</span>
+          <span className="gap-more">What To Do ›</span>
         </button>
-        <InfoModal title="What this forecast leaves out" accent="var(--accent-gold)" maxWidth={560} bodyMaxHeight="60vh" open={showGaps} onClose={() => setShowGaps(false)}>
+        <InfoModal title="What This Forecast Leaves Out" accent="var(--accent-gold)" maxWidth={560} bodyMaxHeight="60vh" open={showGaps} onClose={() => setShowGaps(false)}>
           <ModalLede>These are not modelled, and they make the plan look better than it is.</ModalLede>
           {preMedicare > 0 && (<>
             <ModalP>
@@ -8032,13 +8032,13 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
               You have {preMedicare} years to cover before 65. AiRA models catastrophic healthcare
               shocks but not ACA marketplace premiums.
             </ModalP>
-            <ModalNote><strong>What to do:</strong> include those premiums in your annual spending yourself.</ModalNote>
+            <ModalNote><strong>What To Do:</strong> include those premiums in your annual spending yourself.</ModalNote>
             <ModalP>
               <Em color="var(--accent-gold)">Roth conversions before 65.</Em>{" "}
               The Roth conversion planner optimises against tax brackets and IRMAA, and IRMAA does not
               begin until 63. It does not know about ACA premium subsidies, which phase out on income.
             </ModalP>
-            <ModalNote><strong>What to do:</strong> before 65, check the subsidy you would lose before acting on a recommended conversion. It can cost more than the conversion saves in tax.</ModalNote>
+            <ModalNote><strong>What To Do:</strong> before 65, check the subsidy you would lose before acting on a recommended conversion. It can cost more than the conversion saves in tax.</ModalNote>
           </>)}
           {longHorizon && (<>
             <ModalP>
@@ -8048,14 +8048,14 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
               {Math.round(spendingSmileFactor(Math.min(80, params.endAge), effRetireAge) * 100)}% of today's by 80.
               That is well past the data it was fitted on.
             </ModalP>
-            <ModalNote><strong>What to do:</strong> turn off <strong>Reduce spending with age</strong> in the sidebar Options for a flat-real plan. It is a stricter and, over {planHorizon} years, more defensible test.</ModalNote>
+            <ModalNote><strong>What To Do:</strong> turn off <strong>Reduce Spending With Age</strong> in the sidebar Options for a flat-real plan. It is a stricter and, over {planHorizon} years, more defensible test.</ModalNote>
             <ModalP>
               <Em color="var(--accent-gold)">4% is a 30-year rule.</Em>{" "}
               Bengen and Guyton-Klinger were derived for ~30-year retirements. The success rate
               is computed honestly for the rate you chose; it is the rule of thumb, not the simulation,
               that does not transfer.
             </ModalP>
-            <ModalNote><strong>What to do:</strong> over {planHorizon} years the sustainable rate is materially lower, commonly cited near 3.0–3.5%. Compare your withdrawal rate with that.</ModalNote>
+            <ModalNote><strong>What To Do:</strong> over {planHorizon} years the sustainable rate is materially lower, commonly cited near 3.0–3.5%. Compare your withdrawal rate with that.</ModalNote>
           </>)}
           <ModalP>
             What is modelled: retiring at {effRetireAge} is fully simulated across all {planHorizon} years,
@@ -8070,7 +8070,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
       {/*#C0711*/}
       {mc && (
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 18px", padding: "0 2px", fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>
-          <span>Balance at age {params.endAge} · {dollarBasis}</span>
+          <span>Balance At Age {params.endAge} · {dollarBasis}</span>
           {[["10th", "p10", "10th"], ["25th", "p25", "25th"], ["Median", "p50", "Median"], ["75th", "p75", "75th"], ["90th", "p90", "90th"]].map(([l, k, c]) => (
             <span key={k}>{l} <strong style={{ color: c === "75th" ? "var(--positive)" : FAN_COLORS[c], /* chart-5 is a fill, too pale as text */ fontFamily: "var(--font-mono)" }}>{fmtDollar(termAt(k))}</strong></span>
           ))}
@@ -8097,9 +8097,9 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         const ex = explainScore(params, mc, computeInitialWR(params));
         if (!ex.drivers.length) return null;
         const tone = {
-          risk:  { fg: "var(--chart-1)", tag: "Biggest risk" },
-          watch: { fg: "var(--accent-gold)", tag: "Worth knowing" },
-          good:  { fg: "var(--positive)", tag: "Working for you" },
+          risk:  { fg: "var(--chart-1)", tag: "Biggest Risk" },
+          watch: { fg: "var(--accent-gold)", tag: "Worth Knowing" },
+          good:  { fg: "var(--positive)", tag: "Working For You" },
         };
         return (
           <div style={{ background: "var(--card-bg)", border: "1px solid var(--tint-white-08)", borderRadius: 10, padding: "12px 16px" }}>
@@ -8117,7 +8117,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
                   </summary>
                   <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55, paddingBottom: 10 }}>
                     {d.detail}{" "}
-                    <strong style={{ color: t.fg }}>What moves it: </strong><span style={{ color: "var(--text-secondary)" }}>{d.lever}</span>
+                    <strong style={{ color: t.fg }}>What Moves It: </strong><span style={{ color: "var(--text-secondary)" }}>{d.lever}</span>
                   </div>
                 </details>
               );
@@ -8136,8 +8136,8 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
         <SectionHeader label="Simulation Inputs & Assumptions" open={showInputs} onToggle={() => setShowInputs(!showInputs)}
           hint={[
             getStrategyLabel(resolveStrategy(withdrawalStrategy)),
-            params.smile !== false ? "spending declines with age" : "flat spending",
-            params.tax !== false ? "taxes modelled" : "tax OFF",
+            params.smile !== false ? "Spending Declines With Age" : "Flat Spending",
+            params.tax !== false ? "Taxes Modelled" : "Tax OFF",
           ].join(" · ")}
         />
         {showInputs && (
@@ -8145,7 +8145,7 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
             <div style={{ marginBottom: 14 }}>
               <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 10 }}>Accumulation Phase ({accPhase})</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
-                <InputCard title="Starting Balances" rows={[...(params.accounts || []).filter(a => (a.balance || 0) > 0).map(a => [a.name || a.category, fmtDollar(a.balance || 0)]), ["Total liquid", fmtDollar(params.port)]]} />
+                <InputCard title="Starting Balances" rows={[...(params.accounts || []).filter(a => (a.balance || 0) > 0).map(a => [a.name || a.category, fmtDollar(a.balance || 0)]), ["Total Liquid", fmtDollar(params.port)]]} />
                 {/*#C0716*/}
                 <InputCard title="Annual Contributions" rows={(() => {
                   const yrs = Math.max(0, params.retireAge - params.currentAge);
@@ -8156,19 +8156,19 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
                   const yourTotal = (params.contrib || 0) + (params.employerContrib || 0) + (params.rothContrib || 0);
                   const household = yourTotal + hsaY + (params.taxableContrib || 0) + spTotal;
                   return [
-                    ["Your 401(k) + employer + Roth", fmtDollar(yourTotal) + "/yr"],
-                    ...(spTotal > 0 ? [["Spouse 401(k) + employer + Roth", fmtDollar(spTotal) + "/yr"]] : []),
+                    ["Your 401(k) + Employer + Roth", fmtDollar(yourTotal) + "/yr"],
+                    ...(spTotal > 0 ? [["Spouse 401(k) + Employer + Roth", fmtDollar(spTotal) + "/yr"]] : []),
                     ...(hsaY > 0 ? [["HSA", fmtDollar(hsaY) + "/yr"]] : []),
                     ...(params.taxableContrib > 0 ? [["Brokerage", fmtDollar(params.taxableContrib) + "/yr"]] : []),
-                    ["Total savings", fmtDollar(household) + "/yr"],
-                    ["Years contributing", yrs + " yrs"],
+                    ["Total Savings", fmtDollar(household) + "/yr"],
+                    ["Years Contributing", yrs + " yrs"],
                     ...(spTotal > 0 && Number.isFinite(spStop)
-                      ? [["Spouse contributes until", `you are ${Math.round(Math.min(spStop, params.retireAge))}`]]
+                      ? [["Spouse Contributes Until", `you are ${Math.round(Math.min(spStop, params.retireAge))}`]]
                       : []),
-                    ["Projected added", fmtDollar(household * yrs)],
+                    ["Projected Added", fmtDollar(household * yrs)],
                   ];
                 })()} />
-                <InputCard title="Plan Parameters" rows={[["Current age", "Age " + params.currentAge], ["Retire age", "Age " + params.retireAge], ["Years to retirement", Math.max(0, params.retireAge - params.currentAge) + " yrs"], ["Pre-retirement glide", `${params.preRetireEq ?? 91}% equity / ${100 - (params.preRetireEq ?? 91)}% bonds`], ["Post-retirement glide", `${params.postRetireEq ?? 70}% equity / ${100 - (params.postRetireEq ?? 70)}% bonds`]]} />
+                <InputCard title="Plan Parameters" rows={[["Current Age", "Age " + params.currentAge], ["Retire Age", "Age " + params.retireAge], ["Years To Retirement", Math.max(0, params.retireAge - params.currentAge) + " yrs"], ["Pre-Retirement Glide", `${params.preRetireEq ?? 91}% equity / ${100 - (params.preRetireEq ?? 91)}% bonds`], ["Post-Retirement Glide", `${params.postRetireEq ?? 70}% equity / ${100 - (params.postRetireEq ?? 70)}% bonds`]]} />
               </div>
             </div>
             <div style={{ marginBottom: 14 }}>
@@ -8176,15 +8176,15 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
                 {/*#C0717*/}
                 <InputCard title="Living Expenses" rows={[
-                  ["Base annual spend", fmtDollar(params.sp) + "/yr"],
-                  ["Spending model", params.smile !== false ? "Blanchett smile" : "Flat (real)"],
+                  ["Base Annual Spend", fmtDollar(params.sp) + "/yr"],
+                  ["Spending Model", params.smile !== false ? "Blanchett Smile" : "Flat (Real)"],
                   ...(params.smile !== false ? [
                     [`Age ${Math.min(80, params.endAge)}`, `${Math.round(spendingSmileFactor(Math.min(80, params.endAge), params.retireAge) * 100)}% of base (real)`],
                     [`Age ${Math.min(90, params.endAge)}`, `${Math.round(spendingSmileFactor(Math.min(90, params.endAge), params.retireAge) * 100)}% of base (real)`],
                   ] : []),
                 ]} />
-                <InputCard title="Income Offsets" rows={[["Social Security", `$${(params.ssb || 0).toLocaleString()}/yr @ ${params.ssAge || "—"}`], ["SS COLA", `${params.ssCola ?? 2.4}%/yr`], ["Rental income", params.ab > 0 ? `$${(params.ab || 0).toLocaleString()}/yr` : "Not set"], ["SS gap", `Ages ${params.retireAge}–${(params.ssAge || params.retireAge) - 1}: $0`]]} />
-                <InputCard title="Additional Costs" rows={[[`Healthcare (age ${params.hcShockAge ?? 72}+)`, `${params.hcProb ?? 3.5}% shock prob/yr`], ["Shock range", `${fmtDollar(params.hcMin ?? 70000)}–${fmtDollar(params.hcMax ?? 130000)}`], ["Mortgage annual", mortAnnual > 0 ? fmtDollar(mortAnnual) + "/yr" : "Paid off"], ["Mortgage payoff", mortPayoffAge > 0 ? "~" + mortPayoffAge : "—"]]} />
+                <InputCard title="Income Offsets" rows={[["Social Security", `$${(params.ssb || 0).toLocaleString()}/yr @ ${params.ssAge || "—"}`], ["SS COLA", `${params.ssCola ?? 2.4}%/yr`], ["Rental Income", params.ab > 0 ? `$${(params.ab || 0).toLocaleString()}/yr` : "Not Set"], ["SS Gap", `Ages ${params.retireAge}–${(params.ssAge || params.retireAge) - 1}: $0`]]} />
+                <InputCard title="Additional Costs" rows={[[`Healthcare (Age ${params.hcShockAge ?? 72}+)`, `${params.hcProb ?? 3.5}% shock prob/yr`], ["Shock Range", `${fmtDollar(params.hcMin ?? 70000)}–${fmtDollar(params.hcMax ?? 130000)}`], ["Mortgage Annual", mortAnnual > 0 ? fmtDollar(mortAnnual) + "/yr" : "Paid Off"], ["Mortgage Payoff", mortPayoffAge > 0 ? "~" + mortPayoffAge : "—"]]} />
               </div>
             </div>
             {/*#C0718*/}
@@ -8197,20 +8197,20 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
                   {cfInflows.length > 0 && (
                     <InputCard title={`Income & Windfalls (${cfInflows.length})`} rows={[
                       ...cfInflowRows,
-                      ["Total as entered", "+" + fmtDollar(cfInflows.reduce((s, e) => s + (Number(e.amount) || 0), 0))],
+                      ["Total As Entered", "+" + fmtDollar(cfInflows.reduce((s, e) => s + (Number(e.amount) || 0), 0))],
                     ]} />
                   )}
                   {cfOutflows.length > 0 && (
                     <InputCard title={`Planned One-Off Expenses (${cfOutflows.length})`} rows={[
                       ...cfOutflowRows,
-                      ["Total as entered", "−" + fmtDollar(cfOutflows.reduce((s, e) => s + (Number(e.amount) || 0), 0))],
+                      ["Total As Entered", "−" + fmtDollar(cfOutflows.reduce((s, e) => s + (Number(e.amount) || 0), 0))],
                     ]} />
                   )}
-                  <InputCard title="How AiRA models these" rows={[
+                  <InputCard title="How AiRA Models These" rows={[
                     ["Windfalls", "Deposited to the account you chose, then compound"],
-                    ["One-off costs", "Added on top of that year's spend"],
+                    ["One-Off Costs", "Added on top of that year's spend"],
                     ["Timing", "Fires in one year only, accumulation or retirement"],
-                    ["Applied to", `All ${pathsLabel} paths + the year-by-year plan`],
+                    ["Applied To", `All ${pathsLabel} paths + the year-by-year plan`],
                   ]} />
                 </div>
               </div>
@@ -8218,9 +8218,9 @@ function MCTab({ params, mc, running, onRun, checkpoints, onUpdateCheckpoints, o
             <div>
               <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--positive)", marginBottom: 10 }}>MARKET &amp; STATISTICAL MODEL</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
-                <InputCard title="Return Distribution" rows={[["Model", "Historical bootstrap"], ["Equity data", `${SAMPLE_YEARS}yr S&P 500 (${SAMPLE_START_YEAR}–${SAMPLE_END_YEAR})`], [`Pre-retire mix (${params.preRetireEq ?? 91}/${100 - (params.preRetireEq ?? 91)})`, "Equity / Bonds"], [`Post-retire mix (${params.postRetireEq ?? 70}/${100 - (params.postRetireEq ?? 70)})`, "Equity / Bonds"]]} />
-                <InputCard title="Inflation & Guardrails" rows={[["Inflation", "Historical bootstrap"], ["Inflation source", `CPI for the same years (${SAMPLE_START_YEAR}–${SAMPLE_END_YEAR})`], ["GK floor", fmtDollar(params.gkFloor) + "/yr"], ["GK ceiling", fmtDollar(params.gkCeiling) + "/yr"]]} />
-                <InputCard title="Simulation Parameters" rows={[["Simulations", `${pathsLabel} paths`], ["Horizon", `Age ${params.endAge || 90} (your plan age)`], ["Withdrawal", getStrategyLabel(params.withdrawalStrategy || "smart")], ["Rental reliability", `${params.abReliability ?? 80}% per year`]]} />
+                <InputCard title="Return Distribution" rows={[["Model", "Historical Bootstrap"], ["Equity Data", `${SAMPLE_YEARS}yr S&P 500 (${SAMPLE_START_YEAR}–${SAMPLE_END_YEAR})`], [`Pre-Retire Mix (${params.preRetireEq ?? 91}/${100 - (params.preRetireEq ?? 91)})`, "Equity / Bonds"], [`Post-Retire Mix (${params.postRetireEq ?? 70}/${100 - (params.postRetireEq ?? 70)})`, "Equity / Bonds"]]} />
+                <InputCard title="Inflation & Guardrails" rows={[["Inflation", "Historical Bootstrap"], ["Inflation Source", `CPI for the same years (${SAMPLE_START_YEAR}–${SAMPLE_END_YEAR})`], ["GK Floor", fmtDollar(params.gkFloor) + "/yr"], ["GK Ceiling", fmtDollar(params.gkCeiling) + "/yr"]]} />
+                <InputCard title="Simulation Parameters" rows={[["Simulations", `${pathsLabel} paths`], ["Horizon", `Age ${params.endAge || 90} (your plan age)`], ["Withdrawal", getStrategyLabel(params.withdrawalStrategy || "smart")], ["Rental Reliability", `${params.abReliability ?? 80}% per year`]]} />
               </div>
             </div>
           </>
@@ -8259,7 +8259,7 @@ function MortgageTab({ values, onChange }) {
     const maxLen = Math.max(sched.years.length, schedNE.years.length);
     return Array.from({ length: maxLen }, (_, i) => ({
       yr: new Date().getFullYear() + i,
-      "With extra": sched.years[i]?.bal ?? 0,
+      "With Extra": sched.years[i]?.bal ?? 0,
       Original:     schedNE.years[i]?.bal ?? 0,
     }));
   }, [sched, schedNE]);
@@ -8282,7 +8282,7 @@ function MortgageTab({ values, onChange }) {
           {nav && (
             <button type="button" className="cfg-btn" style={{ width:"auto", margin:0, padding:"6px 14px" }}
               onClick={() => nav("assumptions", null, PROFILE_STEP_REAL_ESTATE)}>
-              Edit in Plan inputs →
+              Edit In Plan Inputs →
             </button>
           )}
         </div>
@@ -8296,10 +8296,10 @@ function MortgageTab({ values, onChange }) {
         {/*#C0723*/}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8 }}>
           {[
-            { l:"Total value",    v:totalValue,    c:"var(--text-primary)" },
-            { l:"Total mortgage", v:totalMortgage, c:"var(--text-primary)" },
-            { l:"Total equity",   v:totalEquity,   c:"var(--text-primary)" },
-            { l:"Annual income",  v:totalIncome,   c:"var(--text-primary)" },
+            { l:"Total Value",    v:totalValue,    c:"var(--text-primary)" },
+            { l:"Total Mortgage", v:totalMortgage, c:"var(--text-primary)" },
+            { l:"Total Equity",   v:totalEquity,   c:"var(--text-primary)" },
+            { l:"Annual Income",  v:totalIncome,   c:"var(--text-primary)" },
           ].map(m => (
             <div key={m.l} className="met">
               <div className="ml">{m.l}</div>
@@ -8312,27 +8312,27 @@ function MortgageTab({ values, onChange }) {
 
       {/*#C0724*/}
       <div className="chart-card">
-        <div className="ct">{properties[0]?.label || "Primary Residence"} · Mortgage calculator</div>
+        <div className="ct">{properties[0]?.label || "Primary Residence"} · Mortgage Calculator</div>
 
         <div className="metrics" style={{ marginBottom:12 }}>
           <div className="met">
-            <div className="ml">Current balance</div>
+            <div className="ml">Current Balance</div>
             <div className="mv" style={{ color:"var(--text-primary)", fontSize: "var(--fs-h2)" }}>{fmtDollar(bal)}</div>
           </div>
           <div className="met">
-            <div className="ml">Payoff year</div>
+            <div className="ml">Payoff Year</div>
             <div className="mv" style={{ color:"var(--text-primary)", fontSize: "var(--fs-h2)" }}>{sched.payoffYr}</div>
-            <div className="ms">With ${extra}/mo extra</div>
+            <div className="ms">With ${extra}/mo Extra</div>
           </div>
           <div className="met">
-            <div className="ml">Interest saved</div>
+            <div className="ml">Interest Saved</div>
             <div className="mv" style={{ color:"var(--text-primary)", fontSize: "var(--fs-h2)" }}>{fmtDollar(sched.interestSaved)}</div>
-            <div className="ms">vs no extra</div>
+            <div className="ms">Vs No Extra</div>
           </div>
           <div className="met">
             <div className="ml">Monthly P&amp;I</div>
             <div className="mv" style={{ color:"var(--text-primary)", fontSize: "var(--fs-h2)" }}>{fmtDollar(sched.pmt)}</div>
-            <div className="ms">At {rate}% fixed</div>
+            <div className="ms">At {rate}% Fixed</div>
           </div>
         </div>
 
@@ -8343,7 +8343,7 @@ function MortgageTab({ values, onChange }) {
             <YAxis stroke="var(--card-border)" tick={{ fill:"var(--text-faint)", fontSize: "var(--fs-small)" }}
               tickFormatter={v=>fmtDollar(v)} width={MONEY_AXIS_WIDTH}/>
             <Tooltip content={<Tip/>}/>
-            <Line type="monotone" dataKey="With extra" stroke="var(--positive)" strokeWidth={2.5} dot={false}/>
+            <Line type="monotone" dataKey="With Extra" stroke="var(--positive)" strokeWidth={2.5} dot={false}/>
             <Line type="monotone" dataKey="Original" stroke="var(--text-faint)" strokeWidth={1.5} strokeDasharray="4 3" dot={false}/>
           </LineChart>
         </ResponsiveContainer>
@@ -8351,7 +8351,7 @@ function MortgageTab({ values, onChange }) {
 
       {/*#C0725*/}
       <div className="chart-card">
-        <div className="ct">Amortization — first 10 years{extra > 0 ? " with extra payments" : ""}</div>
+        <div className="ct">Amortization — First 10 Years{extra > 0 ? " With Extra Payments" : ""}</div>
         <table className="nw-table">
           <thead>
             <tr><th>Year</th><th>Principal</th><th>Interest</th><th>Extra</th><th>Balance</th></tr>
@@ -8417,7 +8417,7 @@ function NetWorthTip({ active, payload, label, p }) {
         <div style={{ marginLeft: 14, marginBottom: 2 }}>
           {!atStart && (
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 1 }}>
-              from today's balances of:
+              From Today's Balances Of:
             </div>
           )}
           {groups.map((g) => (
@@ -8535,20 +8535,20 @@ export function NetWorthTab({ p, mc, inf, real }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div className="metrics">
         <div className="met">
-          <div className="ml">Peak portfolio*</div>
+          <div className="ml">Peak Portfolio*</div>
           <div className="mv" style={{ color: "var(--positive)", fontSize: "var(--fs-h2)" }}>
             {fmtDollar(peakPort)}
           </div>
-          <div className="ms">Age {peakAge} · typical outcome</div>
+          <div className="ms">Age {peakAge} · Typical Outcome</div>
         </div>
         {/*#C0738*/}
         <div className="met">
-          <div className="ml">Net worth at age {lastDataAge ?? planAge}</div>
+          <div className="ml">Net Worth At Age {lastDataAge ?? planAge}</div>
           <div className="mv" style={{ color: dataStopsEarly ? "var(--accent-gold)" : "var(--text-primary)", fontSize: "var(--fs-h2)" }}>
             {fmtDollar(finalNW)}
           </div>
           <div className="ms">
-            {showRE ? "Incl." : "Excl."} real estate · {dollarBasisLabel(real, retirementBasisYear(p.currentAge, p.retireAge, CURRENT_YEAR))}
+            {showRE ? "Incl." : "Excl."} Real Estate · {dollarBasisLabel(real, retirementBasisYear(p.currentAge, p.retireAge, CURRENT_YEAR))}
             {dataStopsEarly && (
               <span style={{ color: "var(--accent-gold)" }}> · projection stops here, not {planAge}</span>
             )}
@@ -8562,13 +8562,13 @@ export function NetWorthTab({ p, mc, inf, real }) {
             {mortSched.payoffYr}
           </div>
           <div className="ms">
-            {p.mortExtra > 0 ? "With extra payments" : "Standard payments"}
+            {p.mortExtra > 0 ? "With Extra Payments" : "Standard Payments"}
           </div>
         </div>
         )}
         {reTotal > 0 && (
         <div className="met">
-          <div className="ml">Real estate equity</div>
+          <div className="ml">Real Estate Equity</div>
           <div className="mv" style={{ color: "var(--text-primary)", fontSize: "var(--fs-h2)" }}>
             {fmtDollar(reEquity)}
           </div>
@@ -8583,24 +8583,24 @@ export function NetWorthTab({ p, mc, inf, real }) {
           //#C0742
           const benchRate = p.safeWithdrawalRate ?? 0.04;
           const pctOf     = (r) => (r * 100).toFixed(1).replace(/\.0$/, "");
-          const STRAT = { gk:"Guyton-Klinger guardrails", fixed:"Fixed %", vpw:"VPW", ninety_five_rule:"95% rule", bengen:"Bengen 4% rule", smart:"Smart Waterfall" };
+          const STRAT = { gk:"Guyton-Klinger Guardrails", fixed:"Fixed %", vpw:"VPW", ninety_five_rule:"95% Rule", bengen:"Bengen 4% Rule", smart:"Smart Waterfall" };
 
           let monthly, label, note, hint;
           if (strategy === "fixed") {
             monthly = Math.round(port * rate / 12);
-            label   = "Spending target";
+            label   = "Spending Target";
             note    = `${pctOf(rate)}% of portfolio · per month · after tax`;
             hint    = `Computed: ${pctOf(rate)}% of your ${fmtDollar(port)} portfolio, divided by 12. This is money to spend after tax — the engine withdraws extra to cover the tax bill on top of it.`;
           } else if (p.sp > 0) {
             monthly = Math.round(p.sp / 12);
-            label   = "Your spending target";
+            label   = "Your Spending Target";
             note    = `what you entered · per month · after tax`;
             hint    = `The annual spending target you entered (${fmtDollar(p.sp)}), shown monthly. This is not a figure AiRA computed — the success rate is what tells you whether it holds. ${STRAT[strategy] || strategy} adjusts it year to year during the simulation. Money to spend after tax: the engine withdraws extra to cover the tax bill on top of it.`;
           } else {
             monthly = Math.round(port * benchRate / 12);
-            label   = "Estimated spending target";
+            label   = "Estimated Spending Target";
             note    = `${pctOf(benchRate)}% of portfolio · no target set · after tax`;
-            hint    = `You have not entered a spending target, so this is a placeholder: ${pctOf(benchRate)}% of your ${fmtDollar(port)} portfolio, divided by 12. Enter your real target in Plan inputs → Spending & Expenses. Money to spend after tax.`;
+            hint    = `You have not entered a spending target, so this is a placeholder: ${pctOf(benchRate)}% of your ${fmtDollar(port)} portfolio, divided by 12. Enter your real target in Plan Inputs → Spending & Expenses. Money to spend after tax.`;
           }
 
           return (
@@ -8615,8 +8615,8 @@ export function NetWorthTab({ p, mc, inf, real }) {
       </div>
       {!(p.mortBalance > 0 && reTotal > 0) && (
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: -4 }}>
-          {[!(reTotal > 0) && "No real estate entered", !(p.mortBalance > 0) && "No mortgage modeled"].filter(Boolean).join(" · ")}
-          {" · "}<GoStep step={PROFILE_STEP_REAL_ESTATE}>add in Plan inputs</GoStep>
+          {[!(reTotal > 0) && "No Real Estate Entered", !(p.mortBalance > 0) && "No Mortgage Modeled"].filter(Boolean).join(" · ")}
+          {" · "}<GoStep step={PROFILE_STEP_REAL_ESTATE}>add in Plan Inputs</GoStep>
         </div>
       )}
 
@@ -8631,14 +8631,14 @@ export function NetWorthTab({ p, mc, inf, real }) {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <div>
-              <div className="ct" style={{ margin: 0 }}>{showRE ? "Net worth projection" : "Portfolio projection"}</div>
+              <div className="ct" style={{ margin: 0 }}>{showRE ? "Net Worth Projection" : "Portfolio Projection"}</div>
               <div className="ct-sub" style={{ margin: "2px 0 0" }}>
-                Typical outcome, every 5 years to age {lastDataAge ?? planAge} · {dollarBasisLabel(real, retirementBasisYear(p.currentAge, p.retireAge, CURRENT_YEAR))}{showRE ? "" : " · excludes real estate"}
+                Typical Outcome, Every 5 Years To Age {lastDataAge ?? planAge} · {dollarBasisLabel(real, retirementBasisYear(p.currentAge, p.retireAge, CURRENT_YEAR))}{showRE ? "" : " · Excludes Real Estate"}
               </div>
             </div>
             {/*#C0744*/}
             <InfoDot
-              heading="Reading this chart"
+              heading="Reading This Chart"
               title="Liquid Portfolio = investments (excl. real estate). Mortgage Debt shown as negative (dashed red line). Net Worth = Liquid + Real Estate - Mortgage Debt."
             />
           </div>
@@ -8722,9 +8722,9 @@ export function NetWorthTab({ p, mc, inf, real }) {
         {/*#C0746*/}
         <div className="leg" style={{ marginTop: 8, justifyContent: "center" }}>
           <div className="li"><div className="ll" style={{ background: "#0ea5e9" }} />Liquid Portfolio</div>
-          <div className="li"><div className="ll" style={{ background: "var(--chart-1)", borderTop: "1px dashed var(--chart-1)", height: 2 }} />Mortgage Debt (dashed)</div>
+          <div className="li"><div className="ll" style={{ background: "var(--chart-1)", borderTop: "1px dashed var(--chart-1)", height: 2 }} />Mortgage Debt (Dashed)</div>
           {showRE && <div className="li"><div className="ll" style={{ background: "var(--accent-gold)" }} />Real Estate</div>}
-          <div className="li"><div className="ll" style={{ background: "var(--positive)" }} />{showRE ? "Net Worth" : "Portfolio (ex. RE)"}</div>
+          <div className="li"><div className="ll" style={{ background: "var(--positive)" }} />{showRE ? "Net Worth" : "Portfolio (Ex. RE)"}</div>
         </div>
 
         {/*#C0747*/}
@@ -8977,7 +8977,7 @@ function ActionPlanRow({ card, isSelected, onClick }) {
               border:     `1px solid ${card.aiNote ? "var(--tint-indigo-30)" : "rgba(71,85,105,0.3)"}`,
               borderRadius: 4, padding: "1px 5px", fontSize: "var(--fs-small)", fontWeight: 700,
             }}>
-              {card.aiNote ? "AI insight" : "AI reviewed"}
+              {card.aiNote ? "AI Insight" : "AI Reviewed"}
             </span>
           )}
         </div>
@@ -9171,7 +9171,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
   if (!params || !mc) {
     return (
       <div className="chart-card" style={{ textAlign: "center", padding: "40px 20px" }}>
-        <div style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)", marginBottom: 8 }}>Monte Carlo not run yet</div>
+        <div style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)", marginBottom: 8 }}>Monte Carlo Not Run Yet</div>
         <div style={{ fontSize: "var(--fs-label)", color: "var(--text-muted)" }}>Press ▶ Run Monte Carlo to generate your personalized action plan.</div>
       </div>
     );
@@ -9199,7 +9199,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
   const aiDisabledReason = !profileReady
     ? "Complete your profile and run Monte Carlo first"
     : !hasAiAccess
-    ? "Buy AiRA credits or add your own AI key in Plan inputs → Settings"
+    ? "Buy AiRA credits or add your own AI key in Plan Inputs → Settings"
     : "Run AI analysis on your plan";
 
   const COLORS = {
@@ -9240,7 +9240,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
           )}
           {!loadingAI && !cards && profileReady && !hasAiAccess && !BILLING_ENABLED && (
             <span style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)" }}>
-              Add your own AI key in <GoStep step={PROFILE_STEP_SETTINGS}>Plan inputs → Settings</GoStep> ·{" "}
+              Add your own AI key in <GoStep step={PROFILE_STEP_SETTINGS}>Plan Inputs → Settings</GoStep> ·{" "}
               <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-gold)", textDecoration: "underline" }}>
                 Get one here
               </a>
@@ -9294,7 +9294,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
                       fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
                     }}
                   >
-                    Restore my credits
+                    Restore My Credits
                   </button>
                 </div>
               ) : (
@@ -9354,7 +9354,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
                 Coming Soon
               </div>
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", marginTop: 2 }}>
-                BYOK active · in development
+                BYOK Active · In Development
               </div>
             </div>
           </div>
@@ -9403,10 +9403,10 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
               Retirement Date Solver — Target {fmtDollar(target)}
             </div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 8 }}>
-              Portfolio today: <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</span>
-              &nbsp;·&nbsp;Planned retirement: <span style={{ color: "var(--text-primary)" }}>age {retireAge}</span>
+              Portfolio Today: <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(currentPort)}</span>
+              &nbsp;·&nbsp;Planned Retirement: <span style={{ color: "var(--text-primary)" }}>age {retireAge}</span>
               {/*#C0775*/}
-              &nbsp;·&nbsp;Annual contrib: <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(householdAnnualContribution(params))}</span>
+              &nbsp;·&nbsp;Annual Contrib: <span style={{ color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{fmtDollar(householdAnnualContribution(params))}</span>
             </div>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--fs-label)" }}>
               <thead>
@@ -9414,7 +9414,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
                   <th style={{ textAlign: "left", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Scenario</th>
                   <th style={{ textAlign: "center", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Return</th>
                   <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Hits {fmtDollar(target)}</th>
-                  <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>vs. Plan</th>
+                  <th style={{ textAlign: "right", color: "var(--text-faint)", fontWeight: 700, paddingBottom: 4 }}>Vs. Plan</th>
                 </tr>
               </thead>
               <tbody>
@@ -9429,7 +9429,7 @@ export function ActionPlanTab({ params, mc, assumptions, mortgagePayoffYear, rmd
                         {r.crossoverAge != null ? `Age ${r.crossoverAge}` : "> 80"}
                       </td>
                       <td style={{ textAlign: "right", color, fontFamily: "var(--font-mono)" }}>
-                        {diff == null ? "—" : diff === 0 ? "On target" : diff < 0 ? `${Math.abs(diff)}yr early` : `${diff}yr late`}
+                        {diff == null ? "—" : diff === 0 ? "On Target" : diff < 0 ? `${Math.abs(diff)}yr early` : `${diff}yr late`}
                       </td>
                     </tr>
                   );
@@ -9598,7 +9598,7 @@ function RealEstateStep({ values, onChange }) {
             style={{ padding:"4px 12px", borderRadius:6,
               border:"1px dashed rgba(13,148,136,0.4)", background:"transparent",
               color:"var(--positive)", fontSize: "var(--fs-small)", cursor:"pointer", fontFamily:"inherit" }}>
-            + Add property
+            + Add Property
           </button>
         )}
       </div>
@@ -9624,7 +9624,7 @@ function RealEstateStep({ values, onChange }) {
                   <span style={{ fontSize: "var(--fs-small)", color:"var(--positive)",
                     background:"rgba(13,148,136,0.1)", border:"1px solid rgba(13,148,136,0.3)",
                     borderRadius:8, padding:"2px 7px" }}>
-                    Primary · wired to mortgage calc
+                    Primary · Wired To Mortgage Calc
                   </span>
                 )}
                 {properties.length > 1 && (
@@ -9641,25 +9641,25 @@ function RealEstateStep({ values, onChange }) {
 
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:10 }}>
               <div>
-                <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)", marginBottom:4, textAlign:"right" }}>Gross value</div>
+                <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)", marginBottom:4, textAlign:"right" }}>Gross Value</div>
                 {/*#C0786*/}
                 <DualInput label="" value={prop.value||0} min={0} max={10_000_000} step={5_000}
                   format={v=>`$${Math.round(v).toLocaleString()}`} onChange={v=>updateProp(prop.id,"value",v)}/>
               </div>
               <div>
-                <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)", marginBottom:4, textAlign:"right" }}>Mortgage balance</div>
+                <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)", marginBottom:4, textAlign:"right" }}>Mortgage Balance</div>
                 <DualInput label="" value={prop.mortgage||0} min={0} max={10_000_000} step={1_000}
                   format={v=>`$${Math.round(v).toLocaleString()}`} onChange={v=>updateProp(prop.id,"mortgage",v)}/>
               </div>
               <div>
-                <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)", marginBottom:4, textAlign:"right" }}>Annual income (opt)</div>
+                <div style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)", marginBottom:4, textAlign:"right" }}>Annual Income (Opt)</div>
                 <DualInput label="" value={prop.income||0} min={0} max={200_000} step={1_000}
                   format={v=>`$${Math.round(v).toLocaleString()}/yr`} onChange={v=>updateProp(prop.id,"income",v)}/>
               </div>
             </div>
 
             <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-              <span style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)" }}>Net equity:</span>
+              <span style={{ fontSize: "var(--fs-small)", color:"var(--text-muted)" }}>Net Equity:</span>
               <span style={{ fontSize: "var(--fs-body)", fontWeight:700,
                 fontFamily:"var(--font-mono)",
                 color: equity >= 0 ? "var(--positive)" : "var(--chart-1)" }}>
@@ -9667,7 +9667,7 @@ function RealEstateStep({ values, onChange }) {
               </span>
               {(prop.income||0) > 0 && (
                 <span style={{ fontSize: "var(--fs-small)", color:"#059669" }}>
-                  · {fmtDollar(prop.income)}/yr income
+                  · {fmtDollar(prop.income)}/yr Income
                 </span>
               )}
             </div>
@@ -9688,12 +9688,12 @@ function RealEstateStep({ values, onChange }) {
             onChange={v=>{ onChange("mortBalance",v); updateProp(properties[0]?.id,"mortgage",v); }}/>
           <DualInput label="Rate %" value={values.mortRate??6.5} min={0} max={12} step={0.125}
             format={v=>v.toFixed(3)+"%"} onChange={v=>onChange("mortRate",v)}/>
-          <DualInput label="Original term (yrs)" value={values.mortTerm||30} min={10} max={30} step={1}
+          <DualInput label="Original Term (Yrs)" value={values.mortTerm||30} min={10} max={30} step={1}
             format={v=>v+" yrs"} onChange={v=>onChange("mortTerm",v)}/>
           <DualInput label="Extra/mo" value={values.mortExtra||0} min={0} max={5_000} step={50}
             format={v=>"$"+v.toLocaleString()+"/mo"} onChange={v=>onChange("mortExtra",v)}/>
           <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-            <span style={{ fontSize: "var(--fs-small)", color:"var(--text-secondary)", minWidth:70 }}>Start date</span>
+            <span style={{ fontSize: "var(--fs-small)", color:"var(--text-secondary)", minWidth:70 }}>Start Date</span>
             <MonthYearSelect value={values.mortStart || "2020-01"} onSet={v=>onChange("mortStart",v)}/>
           </div>
         </div>
@@ -9722,7 +9722,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
 
   const handleSave = () => {
     const ok = saveProfileToLocal(values);
-    flashStatus(ok ? "Saved to this browser" : "Save failed (localStorage blocked)");
+    flashStatus(ok ? "Saved To This Browser" : "Save failed (localStorage blocked)");
   };
 
   const handleReload = () => {
@@ -9759,7 +9759,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
       sub: (() => {
         const saving = householdAnnualContribution(values);
         const retInc = totalRetirementIncome(values);
-        if (saving === 0 && retInc === 0) return "Income & contributions";
+        if (saving === 0 && retInc === 0) return "Income & Contributions";
         return `${fmtDollar(saving)}/yr saving · ${fmtDollar(retInc)}/yr in retirement`;
       })(),
     },
@@ -9777,11 +9777,11 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
         const props = values.properties || [];
         const v = props.reduce((a, x) => a + (x.value || 0), 0);
         const m = props.reduce((a, x) => a + (x.mortgage || 0), 0);
-        return v || m ? `${fmtDollar(v)} property · ${fmtDollar(m)} mortgage` : "Home value, mortgage, rental income";
+        return v || m ? `${fmtDollar(v)} property · ${fmtDollar(m)} mortgage` : "Home Value, Mortgage, Rental Income";
       })(),
     },
     { label: "Retirement Plan", icon: "", sub: `Projected Retirement Age ${values.retireAge}` },
-    { label: "Settings", icon: "", sub: "Calculation & app settings", isSettings: true },
+    { label: "Settings", icon: "", sub: "Calculation & App Settings", isSettings: true },
   ];
 
   const PANELS = [
@@ -9892,7 +9892,7 @@ export function ProfileWizard({ values, onChange, onNavigateTab, autosavedAt, ju
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-teal)", display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--positive)", display: "inline-block", boxShadow: "0 0 6px var(--positive)" }} />
-              Auto-save on
+              Auto-Save On
             </div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
               {autosavedAt
@@ -10037,7 +10037,7 @@ function LeverValue({ lever, children }) {
   return (
     <div>
       <div style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>{children}</div>
-      {focusLever && <button type="button" className="sb-edit" style={{ fontSize: "var(--fs-small)" }} onClick={() => focusLever(lever)}>Adjust in sidebar</button>}
+      {focusLever && <button type="button" className="sb-edit" style={{ fontSize: "var(--fs-small)" }} onClick={() => focusLever(lever)}>Adjust In Sidebar</button>}
     </div>
   );
 }
@@ -10102,12 +10102,12 @@ function AccountSplitEditor({ acct, color, onChangeSplits, onClose }) {
       ))}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
         <button onClick={() => onChangeSplits([...splits, { bucket: 2, pct: Math.max(0, remaining) }])}
-          style={{ background: "transparent", border: `1px dashed ${withAlpha(color, "55")}`, borderRadius: 4, color, fontSize: "var(--fs-small)", padding: "2px 8px", cursor: "pointer" }}>+ Add slice</button>
+          style={{ background: "transparent", border: `1px dashed ${withAlpha(color, "55")}`, borderRadius: 4, color, fontSize: "var(--fs-small)", padding: "2px 8px", cursor: "pointer" }}>+ Add Slice</button>
         <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: total === 100 ? "var(--positive)" : "var(--accent-gold)" }}>
-          {total === 100 ? "100% assigned" : `${total}% assigned · ${remaining > 0 ? remaining + "% left" : Math.abs(remaining) + "% over"}`}
+          {total === 100 ? "100% Assigned" : `${total}% assigned · ${remaining > 0 ? remaining + "% left" : Math.abs(remaining) + "% over"}`}
         </span>
         <button onClick={() => { onChangeSplits([]); onClose(); }}
-          style={{ marginLeft: "auto", background: "transparent", border: "none", color: "var(--text-muted)", fontSize: "var(--fs-small)", cursor: "pointer", textDecoration: "underline" }}>↩ use one bucket</button>
+          style={{ marginLeft: "auto", background: "transparent", border: "none", color: "var(--text-muted)", fontSize: "var(--fs-small)", cursor: "pointer", textDecoration: "underline" }}>↩ Use One Bucket</button>
       </div>
     </div>
   );
@@ -10273,22 +10273,22 @@ function SavingsPanel({ values, onChange }) {
                   onClick={() => setShowTaxAssumptions(v => !v)}
                   style={{ background: "transparent", border: "none", color: cat.color, fontSize: "var(--fs-small)", fontWeight: 700, cursor: "pointer", padding: 0 }}
                 >
-                  {showTaxAssumptions ? "▾" : "▸"} Tax assumptions
+                  {showTaxAssumptions ? "▾" : "▸"} Tax Assumptions
                 </button>
                 {showTaxAssumptions && (
                   <div style={{ marginTop: 8 }}>
                     <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 6 }}>
                       Applies to your combined Taxable balance ({fmtDollar(catSum("taxable"))}) — not any single account above.
                     </div>
-                    <ARow label="Taxable cost basis" desc="Percent of your taxable brokerage balance that is cost basis (from your brokerage statement). The rest is unrealized gain — selling realizes it as LTCG income, taxed at 0/15/20% federal (plus state, plus NIIT above the MAGI threshold) and counted toward Social Security's provisional income and Medicare IRMAA.">
+                    <ARow label="Taxable Cost Basis" desc="Percent of your taxable brokerage balance that is cost basis (from your brokerage statement). The rest is unrealized gain — selling realizes it as LTCG income, taxed at 0/15/20% federal (plus state, plus NIIT above the MAGI threshold) and counted toward Social Security's provisional income and Medicare IRMAA.">
                       <ANumInput value={values.taxableBasisPct ?? 70} onSet={(v) => onChange("taxableBasisPct", v)} min={0} max={100} step={5} suffix="%" />
                     </ARow>
                     {/*#C0807*/}
-                    <ARow label="Taxable annual yield" desc="Percent of your taxable brokerage balance assumed to be interest/dividend yield, taxed every year even if reinvested — the rest of its growth stays deferred until you sell, same as above. 0% (off) leaves your plan unchanged; a diversified stock+bond account is often 1.5–3%.">
+                    <ARow label="Taxable Annual Yield" desc="Percent of your taxable brokerage balance assumed to be interest/dividend yield, taxed every year even if reinvested — the rest of its growth stays deferred until you sell, same as above. 0% (off) leaves your plan unchanged; a diversified stock+bond account is often 1.5–3%.">
                       <ANumInput value={values.taxableYieldPct ?? 0} onSet={(v) => onChange("taxableYieldPct", v)} min={0} max={10} step={0.5} suffix="%" />
                     </ARow>
                     {(values.taxableYieldPct ?? 0) > 0 && (
-                      <ARow label="— % of that yield taxed as ordinary income" desc="The rest of the yield above is taxed at qualified-dividend/LTCG rates instead. Interest (bonds, cash) is ordinary; qualified stock dividends get the lower rate — this is one blended split across your whole taxable balance, not per security.">
+                      <ARow label="— % Of That Yield Taxed As Ordinary Income" desc="The rest of the yield above is taxed at qualified-dividend/LTCG rates instead. Interest (bonds, cash) is ordinary; qualified stock dividends get the lower rate — this is one blended split across your whole taxable balance, not per security.">
                         <ANumInput value={values.taxableYieldOrdinaryPct ?? 50} onSet={(v) => onChange("taxableYieldOrdinaryPct", v)} min={0} max={100} step={5} suffix="%" />
                       </ARow>
                     )}
@@ -10302,7 +10302,7 @@ function SavingsPanel({ values, onChange }) {
       </ACard>
 
       <ACard title="Early-Retirement Target" accent="var(--positive)" desc="Your goal number, and how the accounts above track against it.">
-        <WFieldRow label="Target Portfolio for Early Retirement" helper={`Goal: ${fmtDollar(GOAL)}`}>
+        <WFieldRow label="Target Portfolio For Early Retirement" helper={`Goal: ${fmtDollar(GOAL)}`}>
           <ANumInput value={values.earlyRetireTarget || 0} onSet={(v) => onChange("earlyRetireTarget", v)} min={0} max={MAX_MONEY_INPUT} step={50_000} />
         </WFieldRow>
         <div style={{ marginTop: 10 }}>
@@ -10360,18 +10360,18 @@ function AboutYouPanel({ values, onChange }) {
           />
         </ARow>
         <ARow
-          label="Date of Birth"
+          label="Date Of Birth"
           desc={`Current age: ${derivedAge} · Used to derive D-Day (Day of Retirement) and accumulation years`}
         >
           <ADateInput value={values.dob} max={new Date().toISOString().slice(0, 10)} onSet={(v) => onChange("dob", v)} />
         </ARow>
         <ARow
-          label="State of Residence at Retirement"
+          label="State Of Residence At Retirement"
           desc="State where RMD taxes will be applied. Use the Two Household toggle for out-of-country scenarios."
         >
           <AStateSelect value={values.stateOfResidence} onSet={(v) => onChange("stateOfResidence", v)} />
         </ARow>
-        <ARow label="Employer Start Date (Countdown to D-Day)" desc="Used for D-Day (Day of Retirement) progress bar (when you started your last job) and counting days until D-Day">
+        <ARow label="Employer Start Date (Countdown To D-Day)" desc="Used for D-Day (Day of Retirement) progress bar (when you started your last job) and counting days until D-Day">
           <ADateInput value={values.employerStartDate} onSet={(v) => onChange("employerStartDate", v)} />
         </ARow>
         <ARow label="Current Wages (Per Year)" desc="Household gross wages, W-2 Box 1. Only the College tab uses this, for each year until you retire that has no income in Tax Room. It does not change your forecast.">
@@ -10384,11 +10384,11 @@ function AboutYouPanel({ values, onChange }) {
             style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
             <option value="mfj">Married Filing Jointly (MFJ)</option>
-            <option value="single">Single (unmarried)</option>
+            <option value="single">Single (Unmarried)</option>
           </select>
         </ARow>
         {/*#C0810*/}
-        <ARow label="Include a spouse or partner" desc="Model two people instead of one. Turns on your spouse's own Social Security (their benefit, their claim age, survivor benefits) and lets their retirement contributions stop on their own retirement date. Off leaves your plan exactly as it is today.">
+        <ARow label="Include A Spouse Or Partner" desc="Model two people instead of one. Turns on your spouse's own Social Security (their benefit, their claim age, survivor benefits) and lets their retirement contributions stop on their own retirement date. Off leaves your plan exactly as it is today.">
           <label style={{ display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: "var(--fs-label)", color: "var(--text-secondary)" }}>
             <input
               type="checkbox"
@@ -10398,7 +10398,7 @@ function AboutYouPanel({ values, onChange }) {
               }
               style={{ width: 15, height: 15, accentColor: "var(--accent-teal)", cursor: "pointer" }}
             />
-            {values.spouse?.enabled ? "Included" : "Not included"}
+            {values.spouse?.enabled ? "Included" : "Not Included"}
           </label>
         </ARow>
       </ACard>
@@ -10415,7 +10415,7 @@ function AboutYouPanel({ values, onChange }) {
             onChange={(e) => onChange("sex", e.target.value)}
             style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
-            <option value="blended">Blended (avg)</option>
+            <option value="blended">Blended (Avg)</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
@@ -10424,9 +10424,9 @@ function AboutYouPanel({ values, onChange }) {
 
       <ACard title="Plan Horizon At A Glance" accent="var(--accent-teal)" desc="Derived from your birthday and the two ages above — nothing to edit here.">
         {[
-          { label: "Years to retirement", val: yearsToRetire, color: "var(--accent-teal)" },
-          { label: "Years in retirement", val: yearsInRetire, color: "var(--accent-purple)" },
-          { label: "Total horizon", val: `${totalHorizon} yrs`, color: "var(--text-primary)" },
+          { label: "Years To Retirement", val: yearsToRetire, color: "var(--accent-teal)" },
+          { label: "Years In Retirement", val: yearsInRetire, color: "var(--accent-purple)" },
+          { label: "Total Horizon", val: `${totalHorizon} yrs`, color: "var(--text-primary)" },
         ].map((m) => (
           <div key={m.label}>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>{m.label}</div>
@@ -10464,7 +10464,7 @@ function AStateSelect({ value, onSet }) {
       {Object.entries(STATE_BRACKETS).map(([state, entry]) => {
         const br = entry?.mfj ?? entry?.single;
         const top = br ? br[br.length - 1].rate : 0;
-        const label = top === 0 ? "no tax" : `${(top * 100).toFixed(2).replace(/\.?0+$/, "")}%`;
+        const label = top === 0 ? "No Tax" : `${(top * 100).toFixed(2).replace(/\.?0+$/, "")}%`;
         return <option key={state} value={state}>{state} ({label})</option>;
       })}
     </select>
@@ -10631,7 +10631,7 @@ function AssumptionsPanel({ values, onChange }) {
           FAFSA / CSS College-Aid Protection — enter a year to cap Roth conversions during your child's college aid window. Leave blank to disable.
         </div>
         <div style={{ display: "flex", gap: 16, marginLeft: 4 }}>
-          <ARow label="FAFSA cap through year" desc="Cap conversions at 12% bracket through this year (FAFSA uses 2-yr prior income). Leave blank to skip.">
+          <ARow label="FAFSA Cap Through Year" desc="Cap conversions at 12% bracket through this year (FAFSA uses 2-yr prior income). Leave blank to skip.">
             <input
               type="number"
               value={values.fafsaEndYear || ""}
@@ -10642,7 +10642,7 @@ function AssumptionsPanel({ values, onChange }) {
                 onFocus={selectAllOnFocus}
               />
           </ARow>
-          <ARow label="CSS Profile cap through year" desc="Cap conversions at 22% bracket through this year (CSS Profile period). Leave blank to skip.">
+          <ARow label="CSS Profile Cap Through Year" desc="Cap conversions at 22% bracket through this year (CSS Profile period). Leave blank to skip.">
             <input
               type="number"
               value={values.cssEndYear || ""}
@@ -10655,15 +10655,15 @@ function AssumptionsPanel({ values, onChange }) {
           </ARow>
         </div>
         {/*#C0840*/}
-        <ARow label="Tax funding source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable and cash buckets, never your HSA — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
+        <ARow label="Tax Funding Source" desc="Who pays the tax on each conversion. 'From taxable' debits your real taxable and cash buckets, never your HSA — the honest default for most people. 'From the conversion' withholds the tax out of the amount transferred, so less lands in the Roth. 'Outside cash' is kept only so older saved profiles still load — it now behaves exactly like 'From taxable'.">
           <select
             value={values.taxFunding || "from_taxable"}
             onChange={(e) => onChange("taxFunding", e.target.value)}
             style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
-            <option value="from_taxable">From taxable / cash bucket (recommended)</option>
-            <option value="from_conv">From the conversion (withhold)</option>
-            <option value="outside_cash">Outside cash (legacy — same as From taxable)</option>
+            <option value="from_taxable">From Taxable / Cash Bucket (Recommended)</option>
+            <option value="from_conv">From The Conversion (Withhold)</option>
+            <option value="outside_cash">Outside Cash (Legacy — Same As From Taxable)</option>
           </select>
         </ARow>
         {(values.taxFunding === "outside_cash") && (
@@ -10678,7 +10678,7 @@ function AssumptionsPanel({ values, onChange }) {
             <div style={{ marginTop: 6, color: "#fcd9b6" }}>
               Conversion tax is now drawn from your real balances — taxable first, then cash, then
               pre-tax only if those run out — so the plan can genuinely run short paying it. Switch to
-              <strong> From taxable</strong> when convenient; the numbers will not change.
+              <strong> From Taxable</strong> when convenient; the numbers will not change.
             </div>
           </div>
         )}
@@ -10694,19 +10694,19 @@ function AssumptionsPanel({ values, onChange }) {
         <ARow label="Home / RE Annual Growth" desc="Annual appreciation rate applied to real estate values in the Net Worth projection.">
           <ANumInput value={values.reGrowthRate} onSet={(v) => onChange("reGrowthRate", v)} min={0} max={10} step={0.5} suffix="%" />
         </ARow>
-        <ARow label="Housing type" desc="Own = mortgage P&amp;I drawn from portfolio until payoff. Rent = inflation-adjusted annual rent. None = housing already in core spend.">
+        <ARow label="Housing Type" desc="Own = mortgage P&amp;I drawn from portfolio until payoff. Rent = inflation-adjusted annual rent. None = housing already in core spend.">
           <select
             value={values.housingType || "own"}
             onChange={(e) => onChange("housingType", e.target.value)}
             style={{ background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 8px", fontSize: "var(--fs-label)", cursor: "pointer" }}
           >
-            <option value="own">Own (mortgage)</option>
+            <option value="own">Own (Mortgage)</option>
             <option value="rent">Rent</option>
-            <option value="none">None / already in spend</option>
+            <option value="none">None / Already In Spend</option>
           </select>
         </ARow>
         {(values.housingType || "own") === "rent" && (
-          <ARow label="Annual rent" desc="Today's dollars — inflated each year in simulation">
+          <ARow label="Annual Rent" desc="Today's dollars — inflated each year in simulation">
             {/*#C0838*/}
             <ANumInput value={values.annualRent} onSet={(v) => onChange("annualRent", v)} min={0} max={MAX_MONEY_INPUT} step={500} />
           </ARow>
@@ -10748,7 +10748,7 @@ function AssumptionsPanel({ values, onChange }) {
                 min={2025}
                 max={2080}
                 step={1}
-                placeholder="End yr"
+                placeholder="End Yr"
                 onChange={(e) => {
                   const updated = [...(values.carveouts || [])];
                   updated[idx] = { ...c, endYear: Number(e.target.value) };
@@ -10767,7 +10767,7 @@ function AssumptionsPanel({ values, onChange }) {
           <button
             onClick={() => onChange("carveouts", [...(values.carveouts || []), { id: Date.now().toString(), label: "", annual: 0, endYear: new Date().getFullYear() + 5 }])}
             style={{ fontSize: "var(--fs-small)", background: "var(--tint-sky-500-10)", border: "1px solid var(--tint-sky-500-25)", color: "var(--accent)", borderRadius: 6, padding: "5px 12px", cursor: "pointer" }}
-          >+ Add obligation</button>
+          >+ Add Obligation</button>
         </div>
       </ACard>
 
@@ -10791,7 +10791,7 @@ function AssumptionsPanel({ values, onChange }) {
         >
           Monte Carlo Model Parameters
         </div>
-        <ARow label="Target Portfolio Value for Early Retirement" desc="This is your retirement goal. This is the number that answers, What number do I need to retire? What is my retirement $$$ where no matter what, I RETIRE!!.">
+        <ARow label="Target Portfolio Value For Early Retirement" desc="This is your retirement goal. This is the number that answers, What number do I need to retire? What is my retirement $$$ where no matter what, I RETIRE!!.">
           <ANumInput value={values.earlyRetireTarget} onSet={(v) => onChange("earlyRetireTarget", v)} min={0} max={MAX_MONEY_INPUT} step={50000} />
         </ARow>
         <ARow label="Reassess Portfolio Target" desc="Portfolio value at which to start seriously planning exit. This number is a number where, if you hit this, would reconsider your target goal? This is a number that is a secondary decision. If you hit this, would you be ok with this goal if something caused a change in your plan,">
@@ -10810,16 +10810,16 @@ function AssumptionsPanel({ values, onChange }) {
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>
           In each simulation year after the shock age, there is a random probability of a large one-time healthcare cost.
         </div>
-        <ARow label="Shock start age" desc="Age after which annual healthcare shocks can occur (default 72)">
+        <ARow label="Shock Start Age" desc="Age after which annual healthcare shocks can occur (default 72)">
           <ANumInput value={values.hcShockAge} onSet={(v) => onChange("hcShockAge", v)} min={60} max={85} step={1} />
         </ARow>
-        <ARow label="Annual shock probability" desc="Chance of a shock in any given year (default 3.5%)">
+        <ARow label="Annual Shock Probability" desc="Chance of a shock in any given year (default 3.5%)">
           <ANumInput value={values.hcProb} onSet={(v) => onChange("hcProb", v)} min={0} max={20} step={0.5} suffix="%" />
         </ARow>
-        <ARow label="Shock cost — minimum" desc="Low end of randomized healthcare shock cost (default $70,000)">
+        <ARow label="Shock Cost — Minimum" desc="Low end of randomized healthcare shock cost (default $70,000)">
           <ANumInput value={values.hcMin} onSet={(v) => onChange("hcMin", v)} min={0} max={MAX_MONEY_INPUT} step={5000} />
         </ARow>
-        <ARow label="Shock cost — maximum" desc="High end of randomized healthcare shock cost (default $130,000)">
+        <ARow label="Shock Cost — Maximum" desc="High end of randomized healthcare shock cost (default $130,000)">
           <ANumInput value={values.hcMax} onSet={(v) => onChange("hcMax", v)} min={0} max={MAX_MONEY_INPUT} step={5000} />
         </ARow>
       </ACard>
@@ -10915,7 +10915,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
       {/*#C0852*/}
       <ACard title="Annual Contributions" desc="Still working? Enter your annual retirement-account contributions — leave at 0 if you're already retired.">
         <div style={{ fontSize: "var(--fs-small)", color: "var(--accent-gold)", marginBottom: 10, lineHeight: 1.4 }}>Employer Contribution and Brokerage/After-Tax Savings aren't capped by the tool — the IRS doesn't set a hard per-field limit on either, but real-world amounts are still bounded by your actual plan and income. 401(k), HSA, and Roth IRA below stay capped at their real legal limits.</div>
-        <WFieldRow label="401(k) / 403(b) / 457(b) — pre-tax only" helper="Your PRE-TAX employee deferral. Roth 401(k)/403(b) money does NOT belong here — this field is taxed as ordinary income on withdrawal and drives your future RMDs. Put Roth deferrals in the Roth line below until a dedicated Roth 401(k) field exists (REQUIREMENTS §22.1).">
+        <WFieldRow label="401(k) / 403(b) / 457(b) — Pre-Tax Only" helper="Your PRE-TAX employee deferral. Roth 401(k)/403(b) money does NOT belong here — this field is taxed as ordinary income on withdrawal and drives your future RMDs. Put Roth deferrals in the Roth line below until a dedicated Roth 401(k) field exists (REQUIREMENTS §22.1).">
           <ANumInput value={annual401k} onSet={(v) => onChange("contrib", v)} min={0} max={250_000} step={500} suffix="/yr" />
         </WFieldRow>
         <WFieldRow label="HSA Monthly Contribution" helper="Family limit $8,550 + $1,000 catch‑up (2026).">
@@ -10946,7 +10946,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               }}
               disabled={!onNavigateStep}
             >
-              Add a spouse in About You →
+              Add A Spouse In About You →
             </button>
           </div>
         )}
@@ -10955,7 +10955,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
         {spouseOn && (
           <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--tint-white-08)" }}>
             <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--accent-purple)", marginBottom: 4 }}>
-              Your spouse
+              Your Spouse
             </div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>
               Only the contributions tied to <em>their</em> job go here — they stop when your spouse stops
@@ -10964,7 +10964,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               Medicare enrolment rather than at retirement.
             </div>
             {/*#C0856*/}
-            <WFieldRow label="Their retirement age" helper="Their OWN age when they stop working — not yours. This is the field that changes your projection: it decides how many more years their contributions keep landing. Leave blank to use your retirement age.">
+            <WFieldRow label="Their Retirement Age" helper="Their OWN age when they stop working — not yours. This is the field that changes your projection: it decides how many more years their contributions keep landing. Leave blank to use your retirement age.">
               <input
                 type="number"
                 value={sp.retireAge ?? ""}
@@ -10975,13 +10975,13 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                 onFocus={selectAllOnFocus}
               />
             </WFieldRow>
-            <WFieldRow label="Their 401(k) / 403(b) / 457(b) — pre-tax only" helper="Their PRE-TAX employee deferral, entered separately from yours so it can stop on their date.">
+            <WFieldRow label="Their 401(k) / 403(b) / 457(b) — Pre-Tax Only" helper="Their PRE-TAX employee deferral, entered separately from yours so it can stop on their date.">
               <ANumInput value={sp401k} onSet={(v) => setSpouse({ contrib: v })} min={0} max={250_000} step={500} suffix="/yr" />
             </WFieldRow>
-            <WFieldRow label="Their employer contribution ($/yr)" helper="Their match + profit sharing. Follows the same job, so it stops on the same date.">
+            <WFieldRow label="Their Employer Contribution ($/yr)" helper="Their match + profit sharing. Follows the same job, so it stops on the same date.">
               <ANumInput value={spEmp} onSet={(v) => setSpouse({ employerContrib: v })} min={0} max={999_000_000_000} step={500} suffix="/yr" />
             </WFieldRow>
-            <WFieldRow label="Their Roth IRA contribution" helper="Direct or backdoor. Separate from yours because the annual limit and the catch-up age are per person.">
+            <WFieldRow label="Their Roth IRA Contribution" helper="Direct or backdoor. Separate from yours because the annual limit and the catch-up age are per person.">
               <ANumInput value={spRoth} onSet={(v) => setSpouse({ rothContrib: v })} min={0} max={250_000} step={500} suffix="/yr" />
             </WFieldRow>
 
@@ -11007,10 +11007,10 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
 
         {/*#C0857*/}
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--tint-white-08)" }}>
-          <span style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)" }}>Total annual savings <span style={{ color: "var(--text-faint)" }}>
+          <span style={{ fontSize: "var(--fs-label)", color: "var(--text-secondary)" }}>Total Annual Savings <span style={{ color: "var(--text-faint)" }}>
             {spouseTotal > 0
               ? `(you ${fmtDollar(annual401k + employerContrib + rothContrib)} + spouse ${fmtDollar(spouseTotal)} + HSA ${fmtDollar(hsaAnnual)} + brokerage ${fmtDollar(taxableContrib)})`
-              : "(incl. employer, HSA, Roth & brokerage)"}
+              : "(Incl. Employer, HSA, Roth & Brokerage)"}
           </span></span>
           <span style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "var(--font-mono)" }}>{fmtDollar(totalSavings)}<span style={{ fontSize: "var(--fs-label)", fontWeight: 400, color: "var(--text-muted)" }}>/yr</span></span>
         </div>
@@ -11050,7 +11050,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               }}
               disabled={!onNavigateStep}
             >
-              Add a spouse in About You →
+              Add A Spouse In About You →
             </button>
           </div>
         )}
@@ -11072,7 +11072,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
             <>
               {/*#C0865*/}
               <WFieldRow
-                label="Spouse's date of birth"
+                label="Spouse's Date Of Birth"
                 helper="Their own age drives when their benefit starts, when they reach Medicare at 65, and their own RMD age. Leave blank to assume they are the same age as you."
               >
                 <SpouseDobField value={sp.dob || ""} onSet={(dob) => setSpouse({ dob })} />
@@ -11099,16 +11099,16 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                   </>
                 )}
               </div>
-              <WFieldRow label="Spouse's benefit" helper="What SSA estimates your spouse will receive at the age they plan to claim, in today's dollars. (Per Month)">
+              <WFieldRow label="Spouse's Benefit" helper="What SSA estimates your spouse will receive at the age they plan to claim, in today's dollars. (Per Month)">
                 <ANumInput value={Math.round((sp.ssb || 0) / 12)} onSet={(v) => setSpouse({ ssb: Math.round(v * 12) })} min={0} max={10_000} step={50} suffix="/mo" />
               </WFieldRow>
-              <WFieldRow label="Spouse's SS start age" helper="Their own age when they claim — can differ from yours, since each of you claims independently.">
+              <WFieldRow label="Spouse's SS Start Age" helper="Their own age when they claim — can differ from yours, since each of you claims independently.">
                 <ANumInput value={sp.ssAge || 67} onSet={(v) => setSpouse({ ssAge: v })} min={AGE_LIMITS.ss.min} max={AGE_LIMITS.ss.max} step={1} suffix=" yrs" />
               </WFieldRow>
-              <WFieldRow label="Your benefit at full retirement age" helper="From your SSA statement — the amount at FRA, not at the age you plan to claim. Used only for the spousal top-up. (Per Month)">
+              <WFieldRow label="Your Benefit At Full Retirement Age" helper="From your SSA statement — the amount at FRA, not at the age you plan to claim. Used only for the spousal top-up. (Per Month)">
                 <ANumInput value={Math.round(primaryPia / 12)} onSet={(v) => onChange("ssPia", Math.round(v * 12))} min={0} max={10_000} step={50} suffix="/mo" />
               </WFieldRow>
-              <WFieldRow label="Spouse's benefit at full retirement age" helper="Same, for your spouse. Enter it even if they never worked — a $0 here still earns the spousal top-up. (Per Month)">
+              <WFieldRow label="Spouse's Benefit At Full Retirement Age" helper="Same, for your spouse. Enter it even if they never worked — a $0 here still earns the spousal top-up. (Per Month)">
                 <ANumInput value={Math.round(spousePia / 12)} onSet={(v) => setSpouse({ ssPia: Math.round(v * 12) })} min={0} max={10_000} step={50} suffix="/mo" />
               </WFieldRow>
 
@@ -11121,7 +11121,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                 }}>
                   {topUp > 0 ? (
                     <>
-                      <strong>Spousal top-up: {fmtDollar(Math.round(topUp / 12))}/mo</strong> — your spouse's own
+                      <strong>Spousal Top-Up: {fmtDollar(Math.round(topUp / 12))}/mo</strong> — your spouse's own
                       benefit is below half of the higher earner's full-retirement amount, so Social Security
                       tops it up to that level. Already included in your plan.
                     </>
@@ -11135,11 +11135,11 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
               {/*#C0867*/}
               {/*#C0868*/}
               <WFieldRow
-                label="Who passes first"
+                label="Who Passes First"
                 helper="The higher earner is often the older partner, so this is frequently the more realistic case — and it changes far more than the benefit: the plan then has to fund the survivor's whole life, not yours."
               >
                 <div style={{ display: "flex", gap: 6 }}>
-                  {[["spouse", "My spouse"], ["primary", "Me"]].map(([val, lbl]) => (
+                  {[["spouse", "My Spouse"], ["primary", "Me"]].map(([val, lbl]) => (
                     <button
                       key={val}
                       type="button"
@@ -11155,14 +11155,14 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                 </div>
               </WFieldRow>
               <WFieldRow
-                label={(sp.firstToDie === "primary") ? "Model my death at my age" : "Model the first death at spouse's age"}
+                label={(sp.firstToDie === "primary") ? "Model My Death At My Age" : "Model The First Death At Spouse's Age"}
                 helper="Optional. Leave blank to skip. This is the hardest thing for a couple to plan for and the easiest to underestimate — the tax increase is usually larger than the benefit lost."
               >
                 <ANumInput
                   value={sp.deathAge ?? 0}
                   onSet={(v) => setSpouse({ deathAge: v > 0 ? v : null })}
                   min={0} max={AGE_LIMITS.end.max} step={1}
-                  suffix={sp.deathAge ? " yrs" : ""}
+                  suffix={sp.deathAge ? " Yrs" : ""}
                 />
               </WFieldRow>
               {sp.deathAge > 0 ? (() => {
@@ -11192,18 +11192,18 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                   <>
                     {/*#C0871*/}
                     <WFieldRow
-                      label="Survivor claims the survivor benefit at age"
+                      label="Survivor Claims The Survivor Benefit At Age"
                       helper={`Survivor benefits can start at 60 — earlier than the 62 floor on your own benefit — and they are a SEPARATE benefit, so this age is independent of your own claim age. Blank = claim as soon as eligible (${survClaim}).`}
                     >
                       <ANumInput
                         value={sp.survivorClaimAge ?? 0}
                         onSet={(v) => setSpouse({ survivorClaimAge: v > 0 ? v : null })}
                         min={0} max={AGE_LIMITS.ss.max} step={1}
-                        suffix={sp.survivorClaimAge ? " yrs" : ""}
+                        suffix={sp.survivorClaimAge ? " Yrs" : ""}
                       />
                     </WFieldRow>
                     <WFieldRow
-                      label="Survivor benefit SSA quotes at that age"
+                      label="Survivor Benefit SSA Quotes At That Age"
                       helper="Optional. If SSA has given you a figure, enter it and AiRA uses it as-is. Leave blank and AiRA derives it from the deceased's benefit, reduced for claiming before survivor full retirement age. (Per Month)"
                     >
                       <ANumInput
@@ -11263,8 +11263,8 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                         </li>
                       </ul>
                       <div style={{ marginTop: 8, paddingTop: 7, borderTop: "1px solid var(--tint-orange-25)", color: "#fcd9b6" }}>
-                        <strong>See what it costs:</strong> the <em>Stress Test</em> tab shows a
-                        <strong> Widow&apos;s penalty</strong> card — your plan run twice, with and without this
+                        <strong>See What It Costs:</strong> the <em>Stress Test</em> tab shows a
+                        <strong> Widow&apos;S Penalty</strong> card — your plan run twice, with and without this
                         death, on the same market paths — so the change in success rate is attributable to
                         the death alone.
                       </div>
@@ -11283,7 +11283,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
                   background: "rgba(148,163,184,0.07)", border: "1px solid rgba(148,163,184,0.2)", color: "var(--text-secondary)",
                 }}>
                   No first death modelled — the plan assumes you both live to the end of it and file jointly
-                  throughout. The <em>Spouse passes early</em> scenario on the Stress Test tab is a one-off
+                  throughout. The <em>Spouse Passes Early</em> scenario on the Stress Test tab is a one-off
                   version of the same question.
                 </div>
               )}
@@ -11338,13 +11338,13 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
             growthMode: "pct", growthRate: 0, growthAmount: 0, growthCapYears: null, taxable: true,
           }])}
           style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
-        >+ Add pension</button>
+        >+ Add Pension</button>
       </ACard>
 
       {/*#C0872*/}
       <ACard title="Rental Income" accent="#295ff1" collapsible defaultOpen={false}>
         <WFieldRow
-          label="Rental Net Income (annual)"
+          label="Rental Net Income (Annual)"
           helper={(values.properties || []).some((pr) => Number(pr.income) > 0)
             ? "Ignored — a property below has its own income set, which takes precedence."
             : "Net rental / Airbnb income. Drives the “Rental/Passive” bar in the Income & Expenses chart."}
@@ -11357,7 +11357,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
         <WFieldRow label="Rental Reliability" helper="Probability rental income is received each year (default 80%).">
           <ANumInput value={values.abReliability || 80} onSet={(v) => onChange("abReliability", v)} min={0} max={100} step={5} suffix="%" />
         </WFieldRow>
-         <WFieldRow label="Rental Income Ends (year)" helper="Year when rental income is expected to end.">
+         <WFieldRow label="Rental Income Ends (Year)" helper="Year when rental income is expected to end.">
           <input type="number" value={values.abEndYear || ''} min={2026} max={2100} step={1} onChange={(e) => onChange("abEndYear", Number(e.target.value))} style={{ background:"var(--bg-base)", border:"1px solid var(--card-border)", color:"var(--text-primary)",
             borderRadius:6, padding:"6px 8px", fontSize: "var(--fs-label)", fontFamily:"var(--font-mono)",
             width:80, textAlign:"right" }}
@@ -11387,7 +11387,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
           style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
           onMouseEnter={e => e.currentTarget.style.background = "var(--tint-sky-500-18)"}
           onMouseLeave={e => e.currentTarget.style.background = "var(--tint-sky-500-10)"}
-        >+ Add another income source</button>
+        >+ Add Another Income Source</button>
       </ACard>
 
       {/*#C0876*/}
@@ -11416,7 +11416,7 @@ function ContribPanel({ values, onChange, onNavigateStep }) {
             bucket: "taxable", taxable: false, inflate: false,
           }])}
           style={{ background: "var(--tint-sky-500-10)", border: "1px dashed var(--tint-sky-500-45)", borderRadius: 6, color: "var(--accent)", fontSize: "var(--fs-label)", fontWeight: 700, padding: "6px 12px", cursor: "pointer", marginTop: 8 }}
-        >+ Add a windfall</button>
+        >+ Add A Windfall</button>
       </ACard>
 
     </div>
@@ -11488,7 +11488,7 @@ function PensionEntry({ type, onTypeChange, onRemove, children }) {
 }
 
 /*#C0879*/
-function LumpPensionFields({ ev, upd, placeholder = "Cash balance pension", taxHint = "(uncheck for a direct rollover)" }) {
+function LumpPensionFields({ ev, upd, placeholder = "Cash Balance Pension", taxHint = "(uncheck for a direct rollover)" }) {
   const cell = { background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "5px 8px", fontSize: "var(--fs-label)", fontFamily: "var(--font-mono)", width: "100%" };
   const lbl  = { fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 3, display: "block" };
   return (
@@ -11506,16 +11506,16 @@ function LumpPensionFields({ ev, upd, placeholder = "Cash balance pension", taxH
           onChange={(e) => upd({ year: Number(e.target.value) })} style={{ ...cell, textAlign: "right" }}
                 onFocus={selectAllOnFocus}
               /></label>
-      <label><span style={lbl}>Deposit into</span>
+      <label><span style={lbl}>Deposit Into</span>
         <select value={ev.bucket || "cash"} onChange={(e) => upd({ bucket: e.target.value })} style={{ ...cell, cursor: "pointer" }}>
-          <option value="pretax">Pre-tax (IRA rollover)</option>
+          <option value="pretax">Pre-Tax (IRA Rollover)</option>
           <option value="cash">Cash</option>
-          <option value="taxable">Taxable brokerage</option>
+          <option value="taxable">Taxable Brokerage</option>
           <option value="roth">Roth</option>
         </select></label>
       <label style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 6, fontSize: "var(--fs-small)", color: "var(--text-secondary)", cursor: "pointer" }}>
         <input type="checkbox" checked={!!ev.taxable} onChange={(e) => upd({ taxable: e.target.checked })} />
-        Taxable as ordinary income in {ev.year}
+        Taxable As Ordinary Income In {ev.year}
         <span style={{ color: "var(--text-faint)" }}>{taxHint}</span>
       </label>
     </div>
@@ -11558,7 +11558,7 @@ function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
           ref={nameRef}
           type="text"
           value={inc.name}
-          placeholder="Income source name"
+          placeholder="Income Source Name"
           onChange={(e) => upd({ name: e.target.value })}
           onKeyDown={(e) => { if (e.key === "Enter") e.target.blur(); }}
           style={{
@@ -11601,7 +11601,7 @@ function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
             <ANumInput value={inc.annual || 0} onSet={(v) => upd({ annual: v })} min={0} max={MAX_MONEY_INPUT} step={1000} suffix="/yr" />
           </div>
           <div>
-            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Start yr</div>
+            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Start Yr</div>
             <input type="number" value={inc.startYear || ""} min={2025} max={2100}
               onChange={(e) => upd({ startYear: e.target.value ? Number(e.target.value) : null })}
               style={{ width: "100%", background: "var(--bg-base)", border: "1px solid var(--card-border)", color: "var(--text-primary)", borderRadius: 6, padding: "4px 6px", fontSize: "var(--fs-small)", fontFamily: "var(--font-mono)", textAlign: "right" }}
@@ -11609,7 +11609,7 @@ function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
               />
           </div>
           <div>
-            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>End yr</div>
+            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>End Yr</div>
             <input type="number" value={inc.endYear || ""} min={2025} max={2100}
               onChange={(e) => upd({ endYear: e.target.value ? Number(e.target.value) : null })}
               placeholder="∞"
@@ -11618,7 +11618,7 @@ function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
               />
           </div>
           <div>
-            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 3 }}>Grows by</div>
+            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 3 }}>Grows By</div>
             {/*#C0881*/}
             <div style={{ display: "flex", border: "1px solid var(--card-border)", borderRadius: 5, overflow: "hidden", marginBottom: 4 }}>
               {[["pct", "% /yr"], ["fixed", "$ /yr"]].map(([m, lbl]) => {
@@ -11642,7 +11642,7 @@ function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
               : <ANumInput value={inc.growthRate || 0} onSet={(v) => upd({ growthRate: v })} min={0} max={20} step={0.5} suffix="%" />}
           </div>
           <div>
-            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Cap yrs</div>
+            <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 2 }}>Cap Yrs</div>
             <input type="number" value={inc.growthCapYears || ""} min={1} max={50}
               onChange={(e) => upd({ growthCapYears: e.target.value ? Number(e.target.value) : null })}
               placeholder="∞"
@@ -11660,7 +11660,7 @@ function OtherIncomeCard({ inc, plan, autoFocus, onChange, onRemove }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
           <label style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Whose Income
             <select value={inc.owner || ""} onChange={(e) => upd({ owner: e.target.value || null })} style={survivorSelect}>
-              <option value="">Not Set (Counts as Mine)</option>
+              <option value="">Not Set (Counts As Mine)</option>
               <option value="primary">Mine</option>
               <option value="spouse">My Spouse's</option>
             </select>
@@ -11756,11 +11756,11 @@ function ExpenseImport({ values, onChange }) {
       <button type="button" className="cfg-btn" disabled={!budgetReady} data-testid="budget-apply"
         style={{ width: "auto", margin: "8px 0 0", padding: "6px 14px", opacity: budgetReady ? 1 : 0.5 }}
         onClick={() => applyCsv(budgetLinesToCsv(budgetLines), "the budget you typed")}>
-        Use this budget as my US spending
+        Use This Budget As My US Spending
       </button>
     )}
     <div style={{ marginTop: 14, padding: "12px 14px", background: "rgba(168,85,247,0.06)", border: "1px solid rgba(168,85,247,0.25)", borderRadius: 8 }}>
-      <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "#c4b5fd", marginBottom: 4 }}>Import detailed expenses (CSV)</div>
+      <div style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "#c4b5fd", marginBottom: 4 }}>Import Detailed Expenses (CSV)</div>
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.5, marginBottom: 8 }}>
         Replace the typed spend above with a line-item budget. <strong style={{ color: "var(--text-secondary)" }}>Exclude</strong> mortgage/rent,
         debt, medical, long-term care, and income tax — those are modeled separately (Expense Model, carveouts, tax engine).
@@ -11779,15 +11779,15 @@ function ExpenseImport({ values, onChange }) {
         <button
           onClick={() => fileRef.current && fileRef.current.click()}
           style={{ fontSize: "var(--fs-label)", background: "rgba(168,85,247,0.15)", border: "1px solid rgba(168,85,247,0.4)", color: "#d8b4fe", borderRadius: 6, padding: "6px 14px", cursor: "pointer", fontWeight: 700 }}
-        >⬆ Choose CSV file</button>
+        >⬆ Choose CSV File</button>
         <button
           onClick={() => downloadCsv("AiRA_budget_template_one_year.csv", SINGLE_YEAR_TEMPLATE)}
           style={{ fontSize: "var(--fs-small)", background: "transparent", border: "1px solid #334155", color: "var(--text-secondary)", borderRadius: 6, padding: "6px 10px", cursor: "pointer" }}
-        >↓ One-year template</button>
+        >↓ One-Year Template</button>
         <button
           onClick={() => downloadCsv("AiRA_budget_template_multi_year.csv", MULTI_YEAR_TEMPLATE)}
           style={{ fontSize: "var(--fs-small)", background: "transparent", border: "1px solid #334155", color: "var(--text-secondary)", borderRadius: 6, padding: "6px 10px", cursor: "pointer" }}
-        >↓ Multi-year template</button>
+        >↓ Multi-Year Template</button>
       </div>
 
       {error && (
@@ -11801,7 +11801,7 @@ function ExpenseImport({ values, onChange }) {
           <div style={{ lineHeight: 1.5 }}>
             {meta.mode === "multi" ? (
               <>
-                <strong style={{ color: "var(--accent-teal)" }}>Multi-year budget loaded</strong> — {meta.years} years
+                <strong style={{ color: "var(--accent-teal)" }}>Multi-Year Budget Loaded</strong> — {meta.years} years
                 ({meta.firstYear}–{meta.lastYear}) from <em>{meta.fileName}</em>.
                 <div style={{ color: "var(--accent-gold)", fontSize: "var(--fs-small)", marginTop: 2 }}>
                   This overrides the withdrawal-strategy spend rule. After the last year, the final amount inflates forward.
@@ -11809,7 +11809,7 @@ function ExpenseImport({ values, onChange }) {
               </>
             ) : (
               <>
-                <strong style={{ color: "var(--accent-teal)" }}>One-year budget loaded</strong> — {fmtDollar(meta.total)}/yr
+                <strong style={{ color: "var(--accent-teal)" }}>One-Year Budget Loaded</strong> — {fmtDollar(meta.total)}/yr
                 from {meta.lineCount} line item(s) in <em>{meta.fileName}</em>.
                 {meta.essentialTotal != null && (
                   <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)", marginTop: 2 }}>
@@ -11864,10 +11864,10 @@ function ExpensesPanel({ values, onChange }) {
                 : <>Leave your mortgage payment out of this number: AiRA adds it on top, from <GoStep step={PROFILE_STEP_REAL_ESTATE}>Real Estate &amp; Debt</GoStep>, until the loan is paid off.</>)}
           </div>
         </div>
-        <WFieldRow label="US Spending (annual)" helper="Domestic household spending in today's dollars, after tax. Subject to state income tax when residing in-state.">
+        <WFieldRow label="US Spending (Annual)" helper="Domestic household spending in today's dollars, after tax. Subject to state income tax when residing in-state.">
           <LeverValue lever="sp">{fmtDollar(values.sp || 0)}/yr</LeverValue>
         </WFieldRow>
-        <WFieldRow label="Out-of-Country Spending (annual)" helper="Spending that occurs abroad in today's dollars, after tax. Always drawn from the portfolio but never subject to US state tax.">
+        <WFieldRow label="Out-of-Country Spending (Annual)" helper="Spending that occurs abroad in today's dollars, after tax. Always drawn from the portfolio but never subject to US state tax.">
           <ANumInput value={values.spOutOfCountry != null ? values.spOutOfCountry : (values.spSpendOutofState || 0)} onSet={(v) => onChange("spOutOfCountry", v)} min={0} max={MAX_MONEY_INPUT} step={1000} suffix="/yr" />
         </WFieldRow>
         <div style={{ marginTop: 10, padding: "8px 12px", background: "var(--tint-sky-06)", border: "1px solid var(--tint-sky-20)", borderRadius: 8, fontSize: "var(--fs-label)", color: "var(--text-secondary)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -11878,15 +11878,15 @@ function ExpensesPanel({ values, onChange }) {
         <div style={{ marginTop: 8, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.5 }}>
           {values.smile !== false ? (
             <>
-              <span style={{ color: "var(--accent-purple)" }}>Spending curve is ON</span> — this target is re-scaled
+              <span style={{ color: "var(--accent-purple)" }}>Spending Curve Is ON</span> — this target is re-scaled
               per year (down through the active years, up again in late retirement), so year-by-year
               spending will not equal the figure above. The Withdrawal Plan table shows the exact
-              percentage each year. Turn it off under <strong style={{ color: "var(--text-secondary)" }}>Options → Spending curve</strong> in the sidebar.
+              percentage each year. Turn it off under <strong style={{ color: "var(--text-secondary)" }}>Options → Spending Curve</strong> in the sidebar.
             </>
           ) : (
             <>
-              <span style={{ color: "var(--text-muted)" }}>Spending curve is OFF</span> — this target stays flat
-              in real terms for every year of the plan. Enable it under <strong style={{ color: "var(--text-secondary)" }}>Options → Spending curve</strong> in the sidebar.
+              <span style={{ color: "var(--text-muted)" }}>Spending Curve Is OFF</span> — this target stays flat
+              in real terms for every year of the plan. Enable it under <strong style={{ color: "var(--text-secondary)" }}>Options → Spending Curve</strong> in the sidebar.
             </>
           )}
         </div>
@@ -11959,11 +11959,11 @@ function ExpensesPanel({ values, onChange }) {
               {/*#C0893*/}
               <label style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: "var(--fs-small)", color: "var(--text-secondary)", cursor: "pointer" }}>
                 <input type="checkbox" checked={!!ev.deferrable} onChange={(e) => upd({ deferrable: e.target.checked })} />
-                I could delay this in a bad market <span style={{ color: "var(--text-faint)" }}>(guardrails may trim it)</span>
+                I Could Delay This In A Bad Market <span style={{ color: "var(--text-faint)" }}>(guardrails may trim it)</span>
               </label>
               {Number(ev.year) < retireYear && (
                 <label style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 4, fontSize: "var(--fs-small)", color: "var(--text-secondary)" }}>
-                  Before you retire, paid from
+                  Before You Retire, Paid From
                   <select value={ev.paidFrom === "pay" ? "pay" : "savings"} onChange={(e) => upd({ paidFrom: e.target.value })} style={cell}>
                     <option value="savings">My Savings</option>
                     <option value="pay">My Pay</option>
@@ -11979,7 +11979,7 @@ function ExpensesPanel({ values, onChange }) {
             { id: Date.now().toString(), label: "", amount: 0, year: new Date().getFullYear() + 5, recurEveryYears: 0, recurUntilYear: null, deferrable: false, direction: "out" },
           ])}
           style={{ fontSize: "var(--fs-small)", background: "var(--tint-orange-10)", border: "1px solid var(--tint-orange-25)", color: "var(--accent-gold)", borderRadius: 6, padding: "5px 12px", cursor: "pointer", marginTop: 4 }}
-        >+ Add planned expense</button>
+        >+ Add Planned Expense</button>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginTop: 8, lineHeight: 1.5 }}>
           Leave <strong style={{ color: "var(--text-muted)" }}>Every</strong> blank for a one-time cost. Set it to 7 for a car
           every seven years, and use <strong style={{ color: "var(--text-muted)" }}>Until</strong> to stop it (e.g. when you'd stop driving).
@@ -12078,7 +12078,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ background: "rgba(14,165,233,0.08)", border: "1px solid var(--tint-sky-500-25)", borderRadius: 8, padding: "10px 14px", fontSize: "var(--fs-label)", color: "#7dd3fc" }}>
-        <strong>State tax:</strong> {activeScenario} · Sidebar toggle → "Non-resident (no state tax)"
+        <strong>State Tax:</strong> {activeScenario} · Sidebar toggle → "Non-resident (no state tax)"
       </div>
 
       <ACard title="Withdrawal Strategy" accent="var(--accent-purple)">
@@ -12107,7 +12107,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             }}
             disabled={!onNavigateTab}
           >
-            Change this on the Withdrawal Plan tab →
+            Change This On The Withdrawal Plan Tab →
           </button>
         </div>
       </ACard>
@@ -12116,8 +12116,8 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
       <ACard title="Spending" accent="var(--accent-teal)">
         <div style={{ padding: "10px 12px", background: "var(--tint-sky-06)", border: "1px solid var(--tint-sky-20)", borderRadius: 8, fontSize: "var(--fs-label)", color: "var(--text-secondary)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
           <span>
-            Combined annual spending <span style={{ color: "var(--accent-gold)" }}>(after tax)</span>{values.spImportMeta ? (
-              <> · <strong style={{ color: "#c4b5fd" }}>{values.spImportMeta.mode === "multi" ? "multi-year budget active" : "budget-driven"}</strong></>
+            Combined Annual Spending <span style={{ color: "var(--accent-gold)" }}>(After Tax)</span>{values.spImportMeta ? (
+              <> · <strong style={{ color: "#c4b5fd" }}>{values.spImportMeta.mode === "multi" ? "Multi-Year Budget Active" : "budget-driven"}</strong></>
             ) : null}
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -12133,7 +12133,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
               }}
               disabled={!onNavigateStep}
             >
-              Edit in Spending &amp; Expenses →
+              Edit In Spending &amp; Expenses →
             </button>
           </span>
         </div>
@@ -12154,7 +12154,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             }}
             disabled={!onNavigateStep}
           >
-            Edit in Money In →
+            Edit In Money In →
           </button>
         </div>
       </ACard>
@@ -12174,7 +12174,7 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             }}
             disabled={!onNavigateStep}
           >
-            Edit in Money In →
+            Edit In Money In →
           </button>
         </div>
       </ACard>
@@ -12190,9 +12190,9 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
                 : <>Floor = {floorPct}% of core spend · Ceiling = {ceilingPct}% of core spend</>}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 20, justifyContent: "center" }}>
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Floor</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-gold)", fontFamily: "var(--font-mono)" }}>{guardFromImport ? fmtDollar(floor) : `${floorPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "essentials / yr" : `${fmtDollar(floor)} / yr`}</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Floor</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-gold)", fontFamily: "var(--font-mono)" }}>{guardFromImport ? fmtDollar(floor) : `${floorPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "Essentials / Yr" : `${fmtDollar(floor)} / yr`}</div></div>
               <div style={{ width: 1, height: 30, background: "var(--tint-white-10)" }} />
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Ceiling</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{guardFromImport ? fmtDollar(ceiling) : `${ceilingPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "full budget / yr" : `${fmtDollar(ceiling)} / yr`}</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 4 }}>Ceiling</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{guardFromImport ? fmtDollar(ceiling) : `${ceilingPct}%`}</div><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>{guardFromImport ? "Full Budget / Yr" : `${fmtDollar(ceiling)} / yr`}</div></div>
             </div>
             {/*#C0905*/}
             <div style={{ marginTop: 14, padding: "10px 14px", background: "var(--tint-teal-600-06)", border: "1px solid rgba(13,148,136,0.2)", borderRadius: 8, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55 }}>
@@ -12200,13 +12200,13 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
               Spending Guardrails, alongside the rest of the simulation settings. The values in force are shown above.
             </div>
             <div style={{ marginTop: 16, padding: "12px 14px", background: "rgba(14,165,233,0.06)", border: "1px solid var(--tint-sky-500-18)", borderRadius: 8, fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.55 }}>
-              <div style={{ fontWeight: 700, color: "#7dd3fc", marginBottom: 6 }}>Guyton‑Klinger — the 5 rules</div>
+              <div style={{ fontWeight: 700, color: "#7dd3fc", marginBottom: 6 }}>Guyton‑Klinger — The 5 Rules</div>
               <div style={{ marginLeft: 8, marginBottom: 6 }}>
-                <strong>1. Initial draw.</strong> Derived from your spending ÷ portfolio at retirement. Safe range is 5–5.5%.<br/>
+                <strong>1. Initial Draw.</strong> Derived from your spending ÷ portfolio at retirement. Safe range is 5–5.5%.<br/>
                 <strong>2. Capital Preservation.</strong> If WR rises 20% above initial → cut spending 10%.<br/>
                 <strong>3. Prosperity.</strong> If WR falls 20% below initial → raise spending 10%.<br/>
-                <strong>4. Inflation rule.</strong> Adjust spending by CPI only after positive-return years, capped at 6%.<br/>
-                <strong>5. Longevity rule.</strong> Skip the −10% cut when ≤15 years remain to your end-age.
+                <strong>4. Inflation Rule.</strong> Adjust spending by CPI only after positive-return years, capped at 6%.<br/>
+                <strong>5. Longevity Rule.</strong> Skip the −10% cut when ≤15 years remain to your end-age.
               </div>
               <div style={{ marginBottom: 4 }}>The <strong style={{ color: "var(--accent-gold)" }}>Floor</strong> and <strong style={{ color: "var(--positive)" }}>Ceiling</strong> sliders above are a safety belt on top of the 5 rules — spending can drift within those bands but never past them.</div>
               <div style={{ fontStyle: "italic", color: "var(--text-muted)" }}>Defaults: 65 / 135. Tighten (e.g. 80 / 120) to keep spending closer to plan; widen (e.g. 55 / 150) to allow larger swings.</div>
@@ -12231,9 +12231,9 @@ function RetirementPanel({ values, onChange, onNavigateStep, onNavigateTab }) {
             <div style={{ fontSize: "var(--fs-body)", color: "var(--text-primary)", marginBottom: 12 }}>Variable Percentage Withdrawal</div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 16 }}>Each year, the portfolio is amortized over the years remaining to your plan-to age — so the plan is designed to spend down to roughly zero, not to leave an estate.</div>
             <div style={{ display: "flex", alignItems: "center", gap: 20, justifyContent: "center" }}>
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Assumed real return</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-gold)", fontFamily: "var(--font-mono)" }}>{(((values.vpwRealReturn ?? 0.0376)) * 100).toFixed(2)}%</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Assumed Real Return</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--accent-gold)", fontFamily: "var(--font-mono)" }}>{(((values.vpwRealReturn ?? 0.0376)) * 100).toFixed(2)}%</div></div>
               <div style={{ width: 1, height: 30, background: "var(--tint-white-10)" }} />
-              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Amortized to age</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{values.vpwEndAge ?? values.endAge ?? 100}</div></div>
+              <div style={{ textAlign: "center" }}><div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>Amortized To Age</div><div style={{ fontSize: "var(--fs-display)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{values.vpwEndAge ?? values.endAge ?? 100}</div></div>
             </div>
           </>
         )}
@@ -12461,13 +12461,13 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
 
   //#C0925
   const rows = [
-    { key: "age", label: "Current age", val: curAge, set: setCurAge,
+    { key: "age", label: "Current Age", val: curAge, set: setCurAge,
       min: AGE_LIMITS.current.min, max: AGE_LIMITS.current.max, money: false, fmt: (v) => v },
-    { key: "savings", label: "What you've saved so far", val: savings, set: setSavings,
+    { key: "savings", label: "What You've Saved So Far", val: savings, set: setSavings,
       ...LANDING_LIMITS.savings, money: true, fmt: fmtDollar },
-    { key: "contrib", label: "Adding each year", val: contribL, set: setContribL,
+    { key: "contrib", label: "Adding Each Year", val: contribL, set: setContribL,
       ...LANDING_LIMITS.contrib, money: true, fmt: fmtDollar },
-    { key: "spend", label: "Spending in retirement", val: spend, set: setSpend,
+    { key: "spend", label: "Spending In Retirement", val: spend, set: setSpend,
       ...LANDING_LIMITS.spend, money: true, fmt: (v) => fmtDollar(v) + "/yr" },
   ];
 
@@ -12578,7 +12578,7 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
             </div>
 
             <div style={{ marginTop: 18 }}>
-              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 6, fontWeight: 700 }}>Median portfolio path</div>
+              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 6, fontWeight: 700 }}>Median Portfolio Path</div>
               <canvas ref={canvasRef} style={{ width: "100%", height: 120, display: "block" }} />
             </div>
 
@@ -12727,7 +12727,7 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
           </LpReveal>
 
           <p className="lp-p" style={{ marginTop: 16 }}>
-            <a href="/pricing" style={{ color: "var(--accent)", fontWeight: 700 }}>What each paid part does, in one page</a>
+            <a href="/pricing" style={{ color: "var(--accent)", fontWeight: 700 }}>What Each Paid Part Does, In One Page</a>
           </p>
           <p className="lp-p" style={{ marginTop: 8 }}>
             <a href="/compare" style={{ color: "var(--accent)", fontWeight: 700 }}>Free: typical net worth by age, for couples and singles</a>
@@ -13358,7 +13358,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
     ["scenarios", "Analysis"],
     ["ask", "Ask Your Plan"],
     ["actionplan", "Action Plan"],
-    ["assumptions", "Plan inputs"],
+    ["assumptions", "Plan Inputs"],
   ];
 
   const needsMC = ["montecarlo", "networth"];
@@ -13653,7 +13653,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   }}
                 >
                   <div style={{ fontSize: "var(--fs-label)", color: "var(--text-primary)", fontWeight: 700, marginBottom: 10 }}>
-                    How's AiRA working for you?
+                    How's AiRA Working For You?
                   </div>
                   <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
                     {[
@@ -13706,8 +13706,8 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   {/*#C1024*/}
                   <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                     {[
-                      { val: feedbackName, set: setFeedbackName, placeholder: "Name (optional)" },
-                      { val: feedbackEmail, set: setFeedbackEmail, placeholder: "Email (optional)" },
+                      { val: feedbackName, set: setFeedbackName, placeholder: "Name (Optional)" },
+                      { val: feedbackEmail, set: setFeedbackEmail, placeholder: "Email (Optional)" },
                     ].map(({ val, set, placeholder }) => (
                       <input
                         key={placeholder}
@@ -13753,7 +13753,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         fontFamily: "'DM Sans',sans-serif",
                       }}
                     >
-                      Open email
+                      Open Email
                     </button>
                   </div>
                 </div>
@@ -13767,7 +13767,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               className="coffee-btn"
               title="Support the app — buy me a coffee"
             >
-              Buy me a coffee
+              Buy Me A Coffee
             </a>
           </div>
           {/*#C1026*/}
@@ -13780,18 +13780,18 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             {/*#C1027*/}
             <button type="button" className="cfg-btn cfg-launch" onClick={() => openPlanInputs()}
               aria-current={activeTab === "assumptions" ? "page" : undefined}>
-              {activeTab === "assumptions" ? "Editing plan inputs" : `${profileSavedBefore ? "Adjust values" : "Configure your plan"} →`}
+              {activeTab === "assumptions" ? "Editing Plan Inputs" : `${profileSavedBefore ? "Adjust Values" : "Configure Your Plan"} →`}
             </button>
 
             <div className="sb-card">
               <div className="sb-title" {...twisty(sbCoreOpen, () => setSbCoreOpen(v => !v))}
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}>
-                <span>{sbCoreOpen ? "▾" : "▸"} Plan basics</span>
+                <span>{sbCoreOpen ? "▾" : "▸"} Plan Basics</span>
               </div>
               {sbCoreOpen && (<>
               <Slider
                 dataLever="retireAge"
-                label="Retire age"
+                label="Retire Age"
                 value={retAge}
                 min={AGE_LIMITS.retire.min}
                 max={AGE_LIMITS.retire.max}
@@ -13802,7 +13802,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               />
               <Slider
                 dataLever="endAge"
-                label="Plan to age"
+                label="Plan To Age"
                 value={endAge}
                 min={AGE_LIMITS.end.min}
                 max={AGE_LIMITS.end.max}
@@ -13813,7 +13813,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               />
               <Slider
                 dataLever="sp"
-                label="US annual spend"
+                label="US Annual Spend"
                 value={sp}
                 min={0}
                 max={300000}
@@ -13841,7 +13841,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               <Slider
                 key={`ssAge-${assumptions.ssAge}`}
                 dataLever="ssAge"
-                label="SS claim age"
+                label="SS Claim Age"
                 value={assumptions.ssAge}
                 min={AGE_LIMITS.ss.min}
                 max={AGE_LIMITS.ss.max}
@@ -13904,7 +13904,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 }}
               >
                 <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Liquid Portfolio{" "}
-                  <button type="button" className="sb-edit" onClick={() => openPlanInputs(PROFILE_STEP_SAVINGS)} aria-label="Edit accounts and balances">Edit accounts</button>
+                  <button type="button" className="sb-edit" onClick={() => openPlanInputs(PROFILE_STEP_SAVINGS)} aria-label="Edit accounts and balances">Edit Accounts</button>
                 </span>
                 <span style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--accent-teal)", fontFamily: "var(--font-mono)", letterSpacing: "-0.5px" }}>
                   {fmtDollar(port)}
@@ -13918,7 +13918,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 if (propValue === 0) return null;
                 return (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 6 }}>
-                    <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Net Worth <span style={{ color: "var(--text-faint)" }}>(+RE equity)</span></span>
+                    <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>Net Worth <span style={{ color: "var(--text-faint)" }}>(+RE Equity)</span></span>
                     <span style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--accent-purple)", fontFamily: "var(--font-mono)" }}>
                       {fmtDollar(netWorth)}
                     </span>
@@ -13927,7 +13927,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               })()}
               <AllocationDonut accounts={assumptions.accounts} onEdit={() => openPlanInputs(PROFILE_STEP_SAVINGS)} />
               <div style={{ textAlign: "right", marginTop: 4 }}>
-                <button type="button" className="sb-edit" onClick={() => openPlanInputs(PROFILE_STEP_SAVINGS)} aria-label="Edit account split">Edit split</button>
+                <button type="button" className="sb-edit" onClick={() => openPlanInputs(PROFILE_STEP_SAVINGS)} aria-label="Edit Account Split">Edit Split</button>
               </div>
               {yearEndInfo.show && (
                 <YearEndStrip room={yearEndInfo.room} days={yearEndInfo.days} year={yearEndInfo.year} />
@@ -13954,7 +13954,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 accent="var(--accent-teal)"
                 trigger={
                   <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", letterSpacing: "0.04em", textDecoration: "underline dotted", textUnderlineOffset: 3 }}>
-                    Engine &amp; assumptions · v{APP_VERSION}
+                    Engine &amp; Assumptions · v{APP_VERSION}
                   </span>
                 }
               >
@@ -13976,10 +13976,10 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     })()}
                   </div>
                   <div>
-                    <span style={{ color: "#059669" }}>Rental:</span> {assumptions.abReliability || 80}% reliability per year
+                    <span style={{ color: "#059669" }}>Rental:</span> {assumptions.abReliability || 80}% Reliability Per Year
                   </div>
                   <div>
-                    <span style={{ color: "var(--chart-1)" }}>Healthcare:</span> {assumptions.hcProb || 3.5}% shock risk age {assumptions.hcShockAge || 72}+
+                    <span style={{ color: "var(--chart-1)" }}>Healthcare:</span> {assumptions.hcProb || 3.5}% Shock Risk Age {assumptions.hcShockAge || 72}+
                   </div>
                   {/*#C1029*/}
                   {(() => {
@@ -13990,7 +13990,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     const outs = evs.filter((e) => e.direction !== "in");
                     return (
                       <div>
-                        <span style={{ color: "var(--accent-gold)" }}>One-off events:</span>{" "}
+                        <span style={{ color: "var(--accent-gold)" }}>One-Off Events:</span>{" "}
                         {ins.length > 0 && `${ins.length} in +${fmtDollar(sum(ins))}`}
                         {ins.length > 0 && outs.length > 0 && " · "}
                         {outs.length > 0 && `${outs.length} out −${fmtDollar(sum(outs))}`}
@@ -14016,23 +14016,23 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             <div className="sb-card">
               <div className="sb-title" {...twisty(sbMacroOpen, () => setSbMacroOpen(v => !v))}
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}>
-                <span>{sbMacroOpen ? "▾" : "▸"} Market assumptions</span>
+                <span>{sbMacroOpen ? "▾" : "▸"} Market Assumptions</span>
               </div>
               {sbMacroOpen && (<>
               {/*#C1030*/}
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "7px 10px", fontSize: "var(--fs-label)", marginBottom: 12 }}>
                 <span style={{ color: "var(--text-muted)" }}>Inflation (CPI)</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{Number(inf).toFixed(1)}%/yr</span>
-                <span style={{ color: "var(--text-muted)" }}>Equity glide</span>
+                <span style={{ color: "var(--text-muted)" }}>Equity Glide</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
                   {assumptions.preRetireEq ?? 91}% → {assumptions.postRetireEq ?? 70}%
                   <span style={{ color: "var(--text-faint)" }}> @{assumptions.glidepathSwitchAge ?? assumptions.retireAge ?? "—"}</span>
                 </span>
-                <span style={{ color: "var(--text-muted)" }}>SS COLA / yr</span>
+                <span style={{ color: "var(--text-muted)" }}>SS COLA / Yr</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{Number(assumptions.ssCola ?? 2.4).toFixed(1)}%</span>
-                <span style={{ color: "var(--text-muted)" }}>Cash return</span>
+                <span style={{ color: "var(--text-muted)" }}>Cash Return</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{Number(assumptions.cashRealReturn ?? 3.0).toFixed(1)}%</span>
-                <span style={{ color: "var(--text-muted)" }}>Expected return</span>
+                <span style={{ color: "var(--text-muted)" }}>Expected Return</span>
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>
                   {expectedReturn(assumptions.preRetireEq ?? 91).toFixed(1)}% → {expectedReturn(assumptions.postRetireEq ?? 70).toFixed(1)}%
                 </span>
@@ -14050,7 +14050,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               {/*#C1031*/}
               <Toggle
                 val={smile} onChange={setSmile}
-                label="Reduce spending with age"
+                label="Reduce Spending With Age"
                 hint={
                   "ON (default): your spending target is re-scaled each year to follow the "
                   + "Blanchett retirement-spending curve — real spending drifts down through the "
@@ -14068,28 +14068,28 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               />
 
               <Toggle
-                val={tax} onChange={setTax} label="Model taxes" infoAccent={INFO_ACCENT.tax}
+                val={tax} onChange={setTax} label="Model Taxes" infoAccent={INFO_ACCENT.tax}
                 hint={<>
-                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>What it does:</strong> When ON, every year's withdrawal is grossed up by a full tax calculation so the <em>after-tax</em> amount you keep matches your spending target. Without it, the engine would draw exactly your spend number and silently underfund you by whatever taxes are owed.</p>
-                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>What's modeled each year:</strong> federal brackets with the standard deduction, the Social Security tax torpedo (provisional-income inclusion), IRMAA Medicare surcharges, and your state's brackets (skipped when Non-resident is on). Tax rises naturally over retirement as Social Security starts and RMDs force pre-tax draws.</p>
+                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>What It Does:</strong> When ON, every year's withdrawal is grossed up by a full tax calculation so the <em>after-tax</em> amount you keep matches your spending target. Without it, the engine would draw exactly your spend number and silently underfund you by whatever taxes are owed.</p>
+                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>What's Modeled Each Year:</strong> federal brackets with the standard deduction, the Social Security tax torpedo (provisional-income inclusion), IRMAA Medicare surcharges, and your state's brackets (skipped when Non-resident is on). Tax rises naturally over retirement as Social Security starts and RMDs force pre-tax draws.</p>
                     <p style={{ margin:"0 0 10px" }}>Single filers owe more than MFJ at the same income because of halved brackets and standard deduction.</p>
-                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>ON (default):</strong> Full tax model applied. The same calculation drives the Monte Carlo, the Stress Test, and the year-by-year table — no pivot reads differently.</p>
+                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>ON (Default):</strong> Full tax model applied. The same calculation drives the Monte Carlo, the Stress Test, and the year-by-year table — no pivot reads differently.</p>
                     <p style={{ margin:0 }}><strong style={{ color:"var(--text-primary)" }}>OFF:</strong> Pure pre-tax view — <em>all</em> tax (federal, state, IRMAA, Roth-conversion cost) is zeroed everywhere. Useful for sanity-checking portfolio dynamics without tax noise, but it overstates how long your money lasts.</p>
                 </>}
               />
               <Toggle
-                val={real} onChange={setReal} label="Show in today's dollars"
+                val={real} onChange={setReal} label="Show In Today's Dollars"
                 hint={"OFF = future dollars: the actual balance you'd see on a statement that year, inflation included. $3M at 85 sounds like a lot, but decades of inflation are baked into it.\n\nON = today's dollars: the same money re-expressed in what it would buy right now, so you can judge it against prices you know.\n\n(Economists call these 'nominal' and 'real' — same thing, plainer name.)\n\nOne limit: the chart starts at your retirement year, so 'today' means retirement-year purchasing power. Inflation between now and retirement is not removed. If you are already retired, that is the same as today."}
               />
               <Toggle
                 val={!!assumptions.twoHousehold} onChange={(v) => updateAssumption("twoHousehold", v)}
-                label="Skip state tax (non-resident)" infoAccent={INFO_ACCENT.tax}
+                label="Skip State Tax (Non-Resident)" infoAccent={INFO_ACCENT.tax}
                 hint={<>
-                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>What it does:</strong> Removes state income tax from every year of the simulation. Use this if you (or you and your spouse) qualify as a non-resident of your listed state for the year.</p>
-                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>OFF (default):</strong> State tax applies to all taxable income. Use this if you're a resident of your listed state.</p>
+                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>What It Does:</strong> Removes state income tax from every year of the simulation. Use this if you (or you and your spouse) qualify as a non-resident of your listed state for the year.</p>
+                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>OFF (Default):</strong> State tax applies to all taxable income. Use this if you're a resident of your listed state.</p>
                     <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>ON:</strong> State tax zeroed out. Use this if you've broken residency (e.g. spending most of the year abroad and meeting your state's non-residency rules).</p>
-                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>Spending is independent:</strong> Total portfolio draw = US Spending + Out-of-Country Spending regardless of this toggle. The toggle only changes whether the US-domestic portion is state-taxed. Check your state's non-residency rules before turning this on — every state defines it differently (number of days, place of work, family location, etc.).</p>
-                    <p style={{ margin:0 }}><strong style={{ color:"var(--text-primary)" }}>Set it up:</strong> Set <em>US annual spend</em> in the sidebar for your at-home budget, and <em>Out-of-Country Spending</em> in Plan inputs → Spending &amp; Expenses for your travel/abroad budget. If Out-of-Country Spending is left at $0, it falls back to your US spending.</p>
+                    <p style={{ margin:"0 0 10px" }}><strong style={{ color:"var(--text-primary)" }}>Spending Is Independent:</strong> Total portfolio draw = US Spending + Out-of-Country Spending regardless of this toggle. The toggle only changes whether the US-domestic portion is state-taxed. Check your state's non-residency rules before turning this on — every state defines it differently (number of days, place of work, family location, etc.).</p>
+                    <p style={{ margin:0 }}><strong style={{ color:"var(--text-primary)" }}>Set It Up:</strong> Set <em>US Annual Spend</em> in the sidebar for your at-home budget, and <em>Out-of-Country Spending</em> in Plan Inputs → Spending &amp; Expenses for your travel/abroad budget. If Out-of-Country Spending is left at $0, it falls back to your US spending.</p>
                 </>}
               />
               </>)}
@@ -14103,11 +14103,11 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                 background: stale ? "var(--accent-gold)" : undefined,
               }}
             >
-              {running ? `Running ${Math.round(Number(params?.mcPaths) || MC_PATHS).toLocaleString()} paths...` : stale ? "Inputs changed — Re-run" : "▶ Run Monte Carlo"}
+              {running ? `Running ${Math.round(Number(params?.mcPaths) || MC_PATHS).toLocaleString()} paths...` : stale ? "Inputs Changed — Re-Run" : "▶ Run Monte Carlo"}
             </button>
             {lastRunAt && !running && (
               <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", textAlign: "center", marginTop: 5 }}>
-                Last run {fmtLastRun(lastRunAt)}
+                Last Run {fmtLastRun(lastRunAt)}
               </div>
             )}
           </div>
@@ -14135,7 +14135,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
               const sep = <span style={{ color: "var(--text-faint)" }}>·</span>;
               if (!mc && noAccountMoney) return (
                 <div className="met">
-                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>Add Your Accounts to See Your Result</div>
+                  <div style={{ fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--text-primary)", marginBottom: 6 }}>Add Your Accounts To See Your Result</div>
                   <div style={{ fontSize: "var(--fs-body)", color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 12 }}>
                     This plan has no account balances yet, so there is nothing to simulate. Enter what you hold in each account, then press Run Monte Carlo.
                   </div>
@@ -14151,7 +14151,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         {mc ? fmtPct(mc.rate) : "—"}
                       </div>
                       <div style={{ fontSize: "var(--fs-h2)", color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 5 }}>
-                        Success to Age {endAge}
+                        Success To Age {endAge}
                         {/*#C1034*/}
                         <SimMethodModal
                           params={params}
@@ -14176,7 +14176,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                           accent={heroColor}
                           trigger={
                             <span style={{ color: "var(--accent-teal)", fontSize: "var(--fs-body)", fontFamily: "inherit", padding: "4px 6px", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                              What does this mean? ▾
+                              What Does This Mean? ▾
                             </span>
                           }
                         >
@@ -14187,7 +14187,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                             return (
                               <div style={{ marginBottom: 16 }}>
                                 <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 8 }}>
-                                  If 26 people had your exact plan — age {endAge} horizon
+                                  If 26 people had your exact plan — age {endAge} Horizon
                                 </div>
                                 <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginBottom: 8 }}>
                                   {Array.from({ length: 26 }, (_, i) => (
@@ -14218,7 +14218,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                           {/*#C1037*/}
                           {analogue && (
                             <div style={{ borderTop: "1px solid var(--tint-white-08)", paddingTop: 12 }}>
-                              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 6 }}>Put another way</div>
+                              <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginBottom: 6 }}>Put Another Way</div>
                               <RotatingAnalogue rate={mc.rate} endAge={endAge} />
                             </div>
                           )}
@@ -14235,13 +14235,13 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     {sep}
                     {/*#C1040*/}
                     <span title="Your spending target — the figure you entered, shown monthly. This is money to spend AFTER tax: the engine withdraws enough extra from the portfolio to cover the tax bill on top of this amount, so taxes are not taken out of it. Covered by Social Security, rental and other income first, then your portfolio draw. The success rate on the left is what tells you whether this target holds.">
-                      <strong style={{ color: "var(--accent)" }}>${(Math.round(params.sp / 12)).toLocaleString()}/mo</strong> your spend target <span style={{ fontSize: "var(--fs-label)", opacity: 0.75 }}>(after tax)</span>
+                      <strong style={{ color: "var(--accent)" }}>${(Math.round(params.sp / 12)).toLocaleString()}/mo</strong> your spend target <span style={{ fontSize: "var(--fs-label)", opacity: 0.75 }}>(After Tax)</span>
                     </span>
                   </div>
                   {/*#C1041*/}
                   {analogue && (
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3, marginTop: 10 }}>
-                      <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-muted)" }}>Current life phase</span>
+                      <span style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--text-muted)" }}>Current Life Phase</span>
                       <SectorBadge age={currentAge} />
                     </div>
                   )}
@@ -14334,7 +14334,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                         <SimMethodModal
                           params={params}
                           withdrawalStrategy={assumptions.withdrawalStrategy}
-                          trigger={<span aria-label="How this simulation works" style={{ color: "var(--chart-2)", cursor: "pointer", fontSize: "var(--fs-small)", fontWeight: 700, whiteSpace: "nowrap", borderBottom: "1px dashed rgba(96,165,250,0.45)", display: "inline-flex", alignItems: "center", gap: 4 }}><InfoIcon size={12} /> How this works</span>}
+                          trigger={<span aria-label="How this simulation works" style={{ color: "var(--chart-2)", cursor: "pointer", fontSize: "var(--fs-small)", fontWeight: 700, whiteSpace: "nowrap", borderBottom: "1px dashed rgba(96,165,250,0.45)", display: "inline-flex", alignItems: "center", gap: 4 }}><InfoIcon size={12} /> How This Works</span>}
                         />
                         <MCAdvancedSettings p={params} onAssumptionChange={updateAssumption} />
                       </div>
@@ -14410,7 +14410,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     </>
                     ) : (
                       <div className="chart-card">
-                        <div className="ct">Guardrails — how your spending flexes over time</div>
+                        <div className="ct">Guardrails — How Your Spending Flexes Over Time</div>
                         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.55, marginBottom: 4 }}>
                           Your withdrawal strategy raises or cuts spending as markets move, keeping the plan funded.
                           The dashed bands are your spending floor and ceiling; ▲/▼ mark the years an adjustment fired.
@@ -14511,10 +14511,10 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                     }}
                   />
                   <div className="sb-card" style={{ marginTop: 16 }}>
-                    <div className="sb-title">Start over</div>
+                    <div className="sb-title">Start Over</div>
                     {!confirmStartOver ? (
                       <button type="button" className="sb-edit" style={{ fontSize: "var(--fs-label)" }} onClick={() => setConfirmStartOver(true)}>
-                        Reset to the quick-start screen…
+                        Reset To The Quick-Start Screen…
                       </button>
                     ) : (
                       <div role="alertdialog" aria-label="Confirm start over" style={{ fontSize: "var(--fs-label)", lineHeight: 1.6 }}>
@@ -14523,7 +14523,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                           <button type="button" className="cfg-btn" style={{ margin: 0 }} onClick={() => setConfirmStartOver(false)}>Cancel</button>
                           <button type="button" className="cfg-btn" style={{ margin: 0, background: "var(--chart-1)" }}
                             onClick={() => { skipAutosave.current = true; resetLocalProfile(); window.location.reload(); }}>
-                            Delete and start over
+                            Delete And Start Over
                           </button>
                         </div>
                       </div>
@@ -14550,7 +14550,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
                   padding: "2px 0",
                 }}
               >
-                Terms of Service &amp; Disclaimer
+                Terms Of Service &amp; Disclaimer
               </button>
             </div>
           </main>
@@ -14616,7 +14616,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
-              <h2 style={{ margin: 0, fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--card-border)" }}>Terms of Service</h2>
+              <h2 style={{ margin: 0, fontSize: "var(--fs-h1)", fontWeight: 700, color: "var(--card-border)" }}>Terms Of Service</h2>
               <button
                 onClick={() => setShowTerms(false)}
                 style={{
@@ -14629,7 +14629,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             <p style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 0 }}>Last updated: February 22, 2026</p>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>1. Agreement to Terms</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>1. Agreement To Terms</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 By accessing and using the AiRA Financial Freedom application, you accept and agree to be bound by the terms and
                 provision of this agreement. If you do not agree to abide by the above, please do not use this service.
@@ -14637,7 +14637,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>2. Disclaimer of Warranties</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>2. Disclaimer Of Warranties</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 The AiRA Financial Freedom application is provided on an "AS IS" and "AS AVAILABLE" basis. AiRA Financial Freedom nor its Developers, make any
                 representations or warranties of any kind, express or implied, as to the operation of the application or the
@@ -14648,7 +14648,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>3. Limitation of Liability</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>3. Limitation Of Liability</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 In no event shall the AiRA  Financial Freedom application, its directors, employees, agents, or suppliers be liable for any damages
                 (including, without limitation, lost profits, savings, or data; business interruption; or any other special,
@@ -14670,7 +14670,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>5. Accuracy of Information</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>5. Accuracy Of Information</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 While we strive to ensure the accuracy of calculations, the AiRA Financial Freedom application makes no guarantee regarding the accuracy
                 or completeness of the results. Market conditions, interest rates, inflation, and other factors may vary from
@@ -14688,7 +14688,7 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
             </section>
 
             <section style={{ marginBottom: 18 }}>
-              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>7. Modifications to Terms</h3>
+              <h3 style={{ fontSize: "var(--fs-body)", fontWeight: 700, color: "var(--card-border)", marginBottom: 6 }}>7. Modifications To Terms</h3>
               <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.6, margin: 0 }}>
                 The AiRA Financial Freedom application reserves the right to modify these terms and conditions at any time. Your continued use of the
                 application following the posting of revised terms means that you accept and agree to the changes.

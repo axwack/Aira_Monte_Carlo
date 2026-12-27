@@ -8,7 +8,7 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
   const money = (v) => fmtDollar(Math.round(Number(v) || 0));
   const monthly = (v) => fmtDollar(Math.round((Number(v) || 0) / 12));
   const mfj = filingStatusAt(p, r.age) !== "single";
-  const stateLabel = p?.twoHousehold ? "Non-resident (no state tax)" : (p?.stateOfResidence || "NJ");
+  const stateLabel = p?.twoHousehold ? "Non-Resident (No State Tax)" : (p?.stateOfResidence || "NJ");
 
   const totInc   = Number(r.totInc) || 0;          // ordinary income (excludes LTCG)
   const magi     = Number(r.magi) || 0;            // totInc + realized gain
@@ -49,14 +49,14 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
   // dollars this year is dropped, so a 2031 RMD-free year doesn't render a
   // column of zeros.
   const sources = [
-    r.rmd > 0 && { label: "Pre-Tax — RMD (forced)", amt: r.rmd, treat: "Ordinary income — required by law" },
-    r.fromPretax > 0 && { label: "Pre-Tax — discretionary draw", amt: r.fromPretax, treat: "Ordinary income" },
-    r.fromTaxable > 0 && { label: "Taxable brokerage", amt: r.fromTaxable, treat: gain > 0 ? `Capital gains on ${money(gain)} of realized gain` : "Cost basis only — no gain realized" },
-    r.fromRoth > 0 && { label: "Roth / tax-free", amt: r.fromRoth, treat: "Tax-free — no bracket, SS or IRMAA impact" },
+    r.rmd > 0 && { label: "Pre-Tax — RMD (Forced)", amt: r.rmd, treat: "Ordinary income — required by law" },
+    r.fromPretax > 0 && { label: "Pre-Tax — Discretionary Draw", amt: r.fromPretax, treat: "Ordinary income" },
+    r.fromTaxable > 0 && { label: "Taxable Brokerage", amt: r.fromTaxable, treat: gain > 0 ? `Capital gains on ${money(gain)} of realized gain` : "Cost basis only — no gain realized" },
+    r.fromRoth > 0 && { label: "Roth / Tax-Free", amt: r.fromRoth, treat: "Tax-free — no bracket, SS or IRMAA impact" },
     r.ss > 0 && { label: "Social Security", amt: r.ss, treat: ssPct > 0 ? `${ssPct}% taxable (${money(r.taxSS)} included)` : "Not taxable this year" },
-    r.annuityRental > 0 && { label: "Annuity / rental income", amt: r.annuityRental, treat: "Ordinary income" },
-    r.otherIncome > 0 && { label: "Other income", amt: r.otherIncome, treat: "As entered" },
-    r.conversionAmount > 0 && { label: "Roth conversion (above)", amt: r.conversionAmount, treat: `Ordinary income — adds ${money(r.conversionTax)} to this year's tax` },
+    r.annuityRental > 0 && { label: "Annuity / Rental Income", amt: r.annuityRental, treat: "Ordinary income" },
+    r.otherIncome > 0 && { label: "Other Income", amt: r.otherIncome, treat: "As entered" },
+    r.conversionAmount > 0 && { label: "Roth Conversion (Above)", amt: r.conversionAmount, treat: `Ordinary income — adds ${money(r.conversionTax)} to this year's tax` },
   ].filter(Boolean);
 
   // Federal bracket fill — walk taxable income across THIS year's own indexed
@@ -90,18 +90,18 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
       {/* Header — who, which rules, and the one number that matters */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>
-          Age {r.age} · {mfj ? "Married filing jointly" : "Single"} · {stateLabel}
+          Age {r.age} · {mfj ? "Married Filing Jointly" : "Single"} · {stateLabel}
           {dollarBasis ? ` · ${dollarBasis}` : ""}
         </div>
         <div style={{ border: "1px solid var(--positive)", borderRadius: 8, padding: "6px 12px", textAlign: "right", background: "rgba(16,185,129,0.07)" }}>
           <div style={{ fontSize: "var(--fs-h2)", fontWeight: 700, color: "var(--positive)", fontFamily: "var(--font-mono)" }}>{money(afterTax)}</div>
-          <div style={{ fontSize: "var(--fs-small)", color: "var(--positive)" }}>After tax</div>
+          <div style={{ fontSize: "var(--fs-small)", color: "var(--positive)" }}>After Tax</div>
         </div>
       </div>
 
       {/* 1. Portfolio balances — end-of-year, per bucket, from the row */}
       <div style={section}>
-        <div style={secHead}>Portfolio Balances (end of {r.yr})</div>
+        <div style={secHead}>Portfolio Balances (End Of {r.yr})</div>
         <div style={{ display: "flex", gap: 6 }}>
           <div style={balCell}><div style={balLbl}>Pre-Tax</div><div style={balVal}>{money(r.pretaxEnd)}</div></div>
           <div style={{ ...balCell, borderLeft: "1px solid var(--tint-white-07)" }}><div style={balLbl}>Roth</div><div style={{ ...balVal, color: "var(--accent-purple)" }}>{money(r.rothEnd)}</div></div>
@@ -126,10 +126,10 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
               </tr>
             ))}
             <tr>
-              <td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>Total gross income</td>
+              <td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>Total Gross Income</td>
               <td style={{ ...tdR, fontWeight: 700, borderTop: "1px solid var(--tint-white-12)" }}>{money(grossIncome)}</td>
               <td style={{ ...tdR, color: "var(--text-muted)", borderTop: "1px solid var(--tint-white-12)" }}>{monthly(grossIncome)}</td>
-              <td style={{ ...tdL, fontSize: "var(--fs-small)", color: "var(--text-faint)", borderTop: "1px solid var(--tint-white-12)" }}>Received this year{r.conversionAmount > 0 ? " (excl. Roth conversion transfer)" : ""}</td>
+              <td style={{ ...tdL, fontSize: "var(--fs-small)", color: "var(--text-faint)", borderTop: "1px solid var(--tint-white-12)" }}>Received This Year{r.conversionAmount > 0 ? " (Excl. Roth Conversion Transfer)" : ""}</td>
             </tr>
           </tbody>
         </table>
@@ -141,15 +141,15 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
         <table style={tbl}>
           <tbody>
             <tr><td style={tdL}>Ordinary income (pre-tax draws + RMD + taxable SS + rental/other)</td><td style={tdR}>{money(totInc)}</td></tr>
-            <tr><td style={tdL}>+ Realized long-term capital gains</td><td style={tdR}>{money(gain)}</td></tr>
+            <tr><td style={tdL}>+ Realized Long-Term Capital Gains</td><td style={tdR}>{money(gain)}</td></tr>
             <tr>
-              <td style={{ ...tdL, fontWeight: 700, color: "#86efac", borderTop: "1px solid rgba(134,239,172,0.3)" }}>= MAGI (AGI before deductions)</td>
+              <td style={{ ...tdL, fontWeight: 700, color: "#86efac", borderTop: "1px solid rgba(134,239,172,0.3)" }}>= MAGI (AGI Before Deductions)</td>
               <td style={{ ...tdR, fontWeight: 700, color: "#86efac", borderTop: "1px solid rgba(134,239,172,0.3)" }}>{money(magi)}</td>
             </tr>
             {r.stdDedYr != null && (
-              <tr><td style={tdL}>− Deductions applied in {r.yr} (standard + senior bonus)</td><td style={tdR}>−{money(r.stdDedYr)}</td></tr>
+              <tr><td style={tdL}>− Deductions Applied In {r.yr} (Standard + Senior Bonus)</td><td style={tdR}>−{money(r.stdDedYr)}</td></tr>
             )}
-            <tr><td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>= Taxable income</td><td style={{ ...tdR, fontWeight: 700, borderTop: "1px solid var(--tint-white-12)" }}>{money(r.taxableIncome)}</td></tr>
+            <tr><td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>= Taxable Income</td><td style={{ ...tdR, fontWeight: 700, borderTop: "1px solid var(--tint-white-12)" }}>{money(r.taxableIncome)}</td></tr>
           </tbody>
         </table>
         <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.6, marginTop: 8 }}>
@@ -164,26 +164,26 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
         <div style={secHead}>Tax Calculation</div>
         <table style={tbl}>
           <tbody>
-            <tr><td style={tdL}>Federal tax on ordinary income</td><td style={tdR}>{money(fedOrdinary)}</td></tr>
-            <tr><td style={tdL}>Federal long-term capital gains tax{ltcgTax === 0 && gain > 0 ? " (0% bracket — gain fits under the threshold)" : ""}</td><td style={tdR}>{money(ltcgTax)}</td></tr>
-            <tr><td style={tdL}>Net investment income tax (NIIT 3.8%)</td><td style={tdR}>{money(niit)}</td></tr>
-            <tr><td style={tdL}>State tax ({p?.twoHousehold ? "not applied — non-resident" : (p?.stateOfResidence || "NJ")}{p?.stateOfResidence === "NJ" && (Number(r.taxSS) || 0) > 0 && !p?.twoHousehold ? " — SS exempt" : ""})</td><td style={tdR}>{money(stateTax)}</td></tr>
+            <tr><td style={tdL}>Federal Tax On Ordinary Income</td><td style={tdR}>{money(fedOrdinary)}</td></tr>
+            <tr><td style={tdL}>Federal Long-Term Capital Gains Tax{ltcgTax === 0 && gain > 0 ? " (0% bracket — gain fits under the threshold)" : ""}</td><td style={tdR}>{money(ltcgTax)}</td></tr>
+            <tr><td style={tdL}>Net Investment Income Tax (NIIT 3.8%)</td><td style={tdR}>{money(niit)}</td></tr>
+            <tr><td style={tdL}>State Tax ({p?.twoHousehold ? "Not Applied — Non-Resident" : (p?.stateOfResidence || "NJ")}{p?.stateOfResidence === "NJ" && (Number(r.taxSS) || 0) > 0 && !p?.twoHousehold ? " — SS Exempt" : ""})</td><td style={tdR}>{money(stateTax)}</td></tr>
             <tr>
-              <td style={tdL}>Medicare IRMAA surcharge <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>(from {r.yr - 2} MAGI — 2-yr lookback)</span></td>
+              <td style={tdL}>Medicare IRMAA Surcharge <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>(from {r.yr - 2} MAGI — 2-yr lookback)</span></td>
               <td style={tdR}>{money(irmaa)}</td>
             </tr>
             {penalty > 0 && (
               <tr><td style={{ ...tdL, color: "#f87171" }}>Early-withdrawal penalty (IRC §72(t), 10%) — a separate additional tax</td><td style={{ ...tdR, color: "#f87171" }}>{money(penalty)}</td></tr>
             )}
             <tr>
-              <td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>= Total tax{r.earlyPenalty > 0 ? " (incl. penalty)" : ""}</td>
+              <td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>= Total Tax{r.earlyPenalty > 0 ? " (Incl. Penalty)" : ""}</td>
               <td style={{ ...tdR, fontWeight: 700, borderTop: "1px solid var(--tint-white-12)" }}>{money(totalLoaded)}</td>
             </tr>
             <tr>
-              <td style={{ ...tdL, color: "var(--text-muted)" }}>Effective rate on {money(magi)} of income <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>(federal + state, excl. IRMAA &amp; penalty)</span></td>
+              <td style={{ ...tdL, color: "var(--text-muted)" }}>Effective Rate On {money(magi)} Of Income <span style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)" }}>(federal + state, excl. IRMAA &amp; penalty)</span></td>
               <td style={{ ...tdR, color: "var(--text-muted)" }}>{((Number(r.effectiveRate) || 0) * 100).toFixed(1)}%</td>
             </tr>
-            <tr><td style={{ ...tdL, fontWeight: 700, color: "var(--positive)" }}>= After tax</td><td style={{ ...tdR, fontWeight: 700, color: "var(--positive)" }}>{money(afterTax)}</td></tr>
+            <tr><td style={{ ...tdL, fontWeight: 700, color: "var(--positive)" }}>= After Tax</td><td style={{ ...tdR, fontWeight: 700, color: "var(--positive)" }}>{money(afterTax)}</td></tr>
           </tbody>
         </table>
       </div>
@@ -203,9 +203,9 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
               </div>
             ))}
           </div>
-          <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>Your taxable income: {money(ti)}</div>
+          <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", marginBottom: 12 }}>Your Taxable Income: {money(ti)}</div>
           <table style={tbl}>
-            <thead><tr><th style={{ ...thC, textAlign: "left" }}>Tax Rate</th><th style={{ ...thC, textAlign: "left" }}>Income Range ({r.yr} $)</th><th style={thC}>Amount in Bracket</th><th style={thC}>Tax</th></tr></thead>
+            <thead><tr><th style={{ ...thC, textAlign: "left" }}>Tax Rate</th><th style={{ ...thC, textAlign: "left" }}>Income Range ({r.yr} $)</th><th style={thC}>Amount In Bracket</th><th style={thC}>Tax</th></tr></thead>
             <tbody>
               {bracketFill.map((f) => (
                 <tr key={f.rate}>
@@ -217,7 +217,7 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
               ))}
               <tr>
                 <td style={{ ...tdL, fontWeight: 700, color: "var(--text-primary)", borderTop: "1px solid var(--tint-white-12)" }}>Total</td>
-                <td style={{ ...tdL, color: "var(--text-muted)", borderTop: "1px solid var(--tint-white-12)" }}>{bracketFill.length} bracket{bracketFill.length === 1 ? "" : "s"} filled</td>
+                <td style={{ ...tdL, color: "var(--text-muted)", borderTop: "1px solid var(--tint-white-12)" }}>{bracketFill.length} Bracket{bracketFill.length === 1 ? "" : "s"} Filled</td>
                 <td style={{ ...tdR, fontWeight: 700, borderTop: "1px solid var(--tint-white-12)" }}>{money(ti)}</td>
                 <td style={{ ...tdR, fontWeight: 700, borderTop: "1px solid var(--tint-white-12)" }}>{money(fedOrdinary)}</td>
               </tr>
@@ -227,8 +227,8 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
             <div style={{ fontSize: "var(--fs-small)", fontWeight: 700, color: "var(--accent-purple)", marginBottom: 6 }}>◇ Key Insights</div>
             <div style={{ fontSize: "var(--fs-small)", color: "var(--text-secondary)", lineHeight: 1.8 }}>
               Marginal tax rate (top bracket reached): <strong style={{ color: "var(--text-primary)" }}>{marginalPct}%</strong><br />
-              Effective rate on taxable income: <strong style={{ color: "var(--text-primary)" }}>{effOnTaxable.toFixed(1)}%</strong>
-              {deduction > 0 && (<><br />Tax saved from deductions: <strong style={{ color: "var(--positive)" }}>~{money(Math.round(deduction * (Number(r.marginalBracket) || 0)))}</strong> <span style={{ color: "var(--text-faint)" }}>({money(deduction)} deduction × {marginalPct}% marginal)</span></>)}
+              Effective Rate On Taxable Income: <strong style={{ color: "var(--text-primary)" }}>{effOnTaxable.toFixed(1)}%</strong>
+              {deduction > 0 && (<><br />Tax Saved From Deductions: <strong style={{ color: "var(--positive)" }}>~{money(Math.round(deduction * (Number(r.marginalBracket) || 0)))}</strong> <span style={{ color: "var(--text-faint)" }}>({money(deduction)} deduction × {marginalPct}% marginal)</span></>)}
             </div>
           </div>
         </div>
@@ -261,7 +261,7 @@ export function TaxDetailsModal({ r, p, dollarBasis, open, onClose }) {
       {/* Disclosures — every total above shows what it was built from */}
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.65, borderTop: "1px solid var(--tint-white-08)", paddingTop: 10 }}>
         <div style={{ marginBottom: 6 }}>
-          <strong style={{ color: "var(--text-secondary)" }}>What's inside these numbers.</strong>{" "}
+          <strong style={{ color: "var(--text-secondary)" }}>What's Inside These Numbers.</strong>{" "}
           {Number(r.ss) > 0
             ? `Social Security is ${ssPct}% taxable this year (${money(r.taxSS)} of ${money(r.ss)})${r.landmines?.ssTorpedo ? " — the SS torpedo is active, meaning provisional income crossed the threshold where 85% becomes taxable" : ""}. `
             : "Social Security is not being taxed this year. "}

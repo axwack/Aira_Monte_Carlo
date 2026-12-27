@@ -47,7 +47,7 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
         {onConfigure && (
           <button type="button" onClick={onConfigure}
             style={{ marginTop: 8, padding: "5px 9px", borderRadius: 6, cursor: "pointer", border: "1px solid var(--accent-teal)", background: "transparent", color: "var(--accent-teal)", fontSize: "var(--fs-small)", fontWeight: 700 }}>
-            Add date of birth →
+            Add Date Of Birth →
           </button>
         )}
       </div>
@@ -69,7 +69,7 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
         )}
         {d.totalDays != null && (
           <div style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 2 }}>
-            {d.totalDays.toLocaleString()} days total
+            {d.totalDays.toLocaleString()} Days Total
           </div>
         )}
         {d.approx && (
@@ -85,8 +85,8 @@ export default function CountdownCard({ dob, retireAge, dobIsEstimate, employerS
             <div className="progress-fill" style={{ width: `${pct.toFixed(1)}%` }} />
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--fs-small)", color: "var(--text-muted)", marginTop: 3 }}>
-            <span>Career since {parseCalendarDate(employerStartDate).getFullYear()}</span>
-            <span style={{ color: "var(--accent-teal)", fontWeight: 700 }}>{pct.toFixed(1)}% done</span>
+            <span>Career Since {parseCalendarDate(employerStartDate).getFullYear()}</span>
+            <span style={{ color: "var(--accent-teal)", fontWeight: 700 }}>{pct.toFixed(1)}% Done</span>
           </div>
         </>
       )}

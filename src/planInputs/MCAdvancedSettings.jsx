@@ -71,7 +71,7 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
       <div style={sec}>
         <div style={secHead}>Simulations</div>
         <div style={row}>
-          <span style={lbl}>Simulated paths per run</span>
+          <span style={lbl}>Simulated Paths Per Run</span>
           <ANumInput value={pathCount} onSet={(v) => set("mcPaths", Math.max(MC_PATH_MIN, Math.min(MC_PATH_MAX, Math.round(v))))}
                      min={MC_PATH_MIN} max={MC_PATH_MAX} step={500} />
         </div>
@@ -102,19 +102,19 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
         </div>
         <div style={{ borderTop: "1px solid var(--tint-white-08)", paddingTop: 10 }}>
           <div style={{ ...kv, fontWeight: 700, color: "var(--text-secondary)" }}>
-            <span>{isDefaultRange ? "Sampling full history" : "Sampling a narrowed window"}</span>
+            <span>{isDefaultRange ? "Sampling Full History" : "Sampling A Narrowed Window"}</span>
             <span style={{ fontFamily: "var(--font-mono)" }}>{stat.years} · {stat.n} yrs</span>
           </div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average equity year</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.eq * 100).toFixed(2)}%</span></div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average bond year</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.bond * 100).toFixed(2)}%</span></div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average inflation</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.infl * 100).toFixed(2)}%</span></div>
-          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Worst equity year in window</span><span style={{ fontFamily: "var(--font-mono)", color: "#f87171" }}>{(stat.worst * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average Equity Year</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.eq * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average Bond Year</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.bond * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Average Inflation</span><span style={{ fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{(stat.infl * 100).toFixed(2)}%</span></div>
+          <div style={kv}><span style={{ color: "var(--text-muted)" }}>Worst Equity Year In Window</span><span style={{ fontFamily: "var(--font-mono)", color: "#f87171" }}>{(stat.worst * 100).toFixed(2)}%</span></div>
         </div>
         {!isDefaultRange && (
           <button type="button" onClick={() => { set("mcRangeStart", SAMPLE_START_YEAR); set("mcRangeEnd", SAMPLE_END_YEAR); }}
             style={{ marginTop: 10, padding: "4px 10px", fontSize: "var(--fs-small)", borderRadius: 6, cursor: "pointer",
               border: "1px solid var(--card-border)", background: "transparent", color: "var(--accent-teal)", fontWeight: 700 }}>
-            Reset to full history ({SAMPLE_START_YEAR}–{SAMPLE_END_YEAR})
+            Reset To Full History ({SAMPLE_START_YEAR}–{SAMPLE_END_YEAR})
           </button>
         )}
       </div>
@@ -136,26 +136,26 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
           Grows spending, tax brackets and dated expenses in the Withdrawal Plan, and converts results to
           today's dollars. Monte Carlo spending follows the inflation of the historical years each path draws.
           Social Security uses its own rate, below.{" "}
-          <a href="https://www.bls.gov/news.release/cpi.nr0.htm" target="_blank" rel="noopener noreferrer" style={link}>Latest CPI release (BLS)</a>
+          <a href="https://www.bls.gov/news.release/cpi.nr0.htm" target="_blank" rel="noopener noreferrer" style={link}>Latest CPI Release (BLS)</a>
         </div>
         <div style={row}>
-          <span style={lbl}>Cash return</span>
+          <span style={lbl}>Cash Return</span>
           <ANumInput value={p.cashRealReturn ?? 3.0} onSet={(v) => set("cashRealReturn", v)} min={0} max={8} step={0.1} suffix="%" />
         </div>
         <div style={help}>
           What the cash bucket earns (HYSA, SGOV, money market) — in the Monte Carlo and the Withdrawal Plan alike.
         </div>
         <div style={row}>
-          <span style={lbl}>SS COLA / yr</span>
+          <span style={lbl}>SS COLA / Yr</span>
           <ANumInput value={p.ssCola ?? 2.4} onSet={(v) => set("ssCola", v)} min={0} max={6} step={0.1} suffix="%" />
         </div>
         <div style={help}>
           Annual Social Security cost-of-living adjustment. Applies from your claim age, not from retirement.{" "}
-          <a href="https://www.ssa.gov/OACT/COLA/colaseries.html" target="_blank" rel="noopener noreferrer" style={link}>COLA history by year (SSA)</a>
+          <a href="https://www.ssa.gov/OACT/COLA/colaseries.html" target="_blank" rel="noopener noreferrer" style={link}>COLA History By Year (SSA)</a>
         </div>
         <div style={{ borderTop: "1px solid var(--tint-white-08)", paddingTop: 10, marginTop: 4 }}>
           <div style={{ ...row, marginBottom: 6 }}>
-            <span style={lbl}>Equity glide</span>
+            <span style={lbl}>Equity Glide</span>
             <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <ANumInput value={p.preRetireEq ?? 91} onSet={(v) => set("preRetireEq", v)} min={50} max={100} step={1} suffix="%" />
               <span style={{ color: "var(--text-muted)", fontSize: "var(--fs-label)" }}>→</span>
@@ -163,7 +163,7 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
             </span>
           </div>
           <div style={row}>
-            <span style={{ ...lbl, fontWeight: 400, color: "var(--text-muted)" }}>Switch to the second mix at age</span>
+            <span style={{ ...lbl, fontWeight: 400, color: "var(--text-muted)" }}>Switch To The Second Mix At Age</span>
             <input
               type="number"
               value={p.glidepathSwitchAge ?? ""}
@@ -180,7 +180,7 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
             sequence-of-returns dial: raising it lifts the median outcome but widens the downside, so the success
             rate can fall even as the median rises. Both set the average return AND the volatility. Blank switch age
             = shift at retirement (age {p.retireAge}).
-            {" "}Blended expected returns: {expectedReturn(p.preRetireEq ?? 91).toFixed(1)}% before, {expectedReturn(p.postRetireEq ?? 70).toFixed(1)}% after.
+            {" "}Blended Expected Returns: {expectedReturn(p.preRetireEq ?? 91).toFixed(1)}% before, {expectedReturn(p.postRetireEq ?? 70).toFixed(1)}% after.
           </div>
         </div>
       </div>
@@ -189,11 +189,11 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
       <div style={sec}>
         <div style={secHead}>Spending Guardrails</div>
         <div style={row}>
-          <span style={lbl}>Floor — % of core spend</span>
+          <span style={lbl}>Floor — % Of Core Spend</span>
           <ANumInput value={p.gkFloorPct ?? GK_FLOOR_DEFAULT_PCT} onSet={(v) => set("gkFloorPct", v)} min={50} max={95} step={5} suffix="%" />
         </div>
         <div style={row}>
-          <span style={lbl}>Ceiling — % of core spend</span>
+          <span style={lbl}>Ceiling — % Of Core Spend</span>
           <ANumInput value={p.gkCeilingPct ?? GK_CEILING_DEFAULT_PCT} onSet={(v) => set("gkCeilingPct", v)} min={105} max={200} step={5} suffix="%" />
         </div>
         <div style={help}>
@@ -204,9 +204,9 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
         {/* Read-only: the published method, cited from the engine's own constants
             so the sentence cannot drift from the arithmetic. */}
         <div style={{ borderTop: "1px solid var(--tint-white-08)", paddingTop: 10, fontSize: "var(--fs-small)", color: "var(--text-muted)", lineHeight: 1.6 }}>
-          <div style={{ fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>Guyton-Klinger rules in force (fixed by the method)</div>
-          <div>Withdrawal rate {Math.round(GK_BAND_PCT * 100)}% above the initial rate → cut spending {Math.round(GK_ADJUST_PCT * 100)}%.</div>
-          <div>Withdrawal rate {Math.round(GK_BAND_PCT * 100)}% below the initial rate → raise spending {Math.round(GK_ADJUST_PCT * 100)}%.</div>
+          <div style={{ fontWeight: 700, color: "var(--text-secondary)", marginBottom: 4 }}>Guyton-Klinger Rules In Force (Fixed By The Method)</div>
+          <div>Withdrawal Rate {Math.round(GK_BAND_PCT * 100)}% above the initial rate → cut spending {Math.round(GK_ADJUST_PCT * 100)}%.</div>
+          <div>Withdrawal Rate {Math.round(GK_BAND_PCT * 100)}% below the initial rate → raise spending {Math.round(GK_ADJUST_PCT * 100)}%.</div>
           <div>No cut when {GK_LONGEVITY_YEARS} years or fewer remain to your plan age.</div>
           <div>Inflation pass-through applied only after a positive-return year, capped at {Math.round(GK_INFLATION_CAP * 100)}%/yr.</div>
         </div>
@@ -215,7 +215,7 @@ export function MCAdvancedSettings({ p, onAssumptionChange }) {
       {/* What the run costs, stated plainly — the honest version of the
           reference design's "29 yr plan / 127 simulations" badge. */}
       <div style={{ fontSize: "var(--fs-small)", color: "var(--text-faint)", lineHeight: 1.6 }}>
-        Plan horizon {Math.max(0, (p.endAge || 0) - effectiveRetireAge(p.retireAge, p.currentAge))} yrs ·
+        Plan Horizon {Math.max(0, (p.endAge || 0) - effectiveRetireAge(p.retireAge, p.currentAge))} yrs ·
         {" "}{pathCount.toLocaleString()} paths × {stat.n}-year sampling window ({stat.years}) ·
         both applied on the next run.
       </div>

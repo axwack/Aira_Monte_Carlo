@@ -100,7 +100,7 @@ test("the key states the thresholds from the constants (no retyped percentages)"
   const r = open();
   expect(r.text).toContain(`${Math.round(MC_BAND_LOW_RISK * 100)}%+`);
   expect(r.text).toContain(`${Math.round(MC_BAND_MODERATE * 100)}%+`);
-  expect(r.text).toContain(`below ${Math.round(MC_BAND_ELEVATED * 100)}%`);
+  expect(r.text).toContain(`Below ${Math.round(MC_BAND_ELEVATED * 100)}%`);
   r.cleanup();
 });
 

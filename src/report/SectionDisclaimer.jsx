@@ -20,7 +20,7 @@ export function SectionDisclaimer({ children, summary }) {
     >
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
         <span style={{ minWidth: 0 }}>
-          <strong style={{ color: "var(--accent-gold)" }}>Not financial advice.</strong>{" "}
+          <strong style={{ color: "var(--accent-gold)" }}>Not Financial Advice.</strong>{" "}
           {summary || "Hypothetical model projections, not predictions. Consult a licensed professional before acting."}
         </span>
         <button
@@ -33,7 +33,7 @@ export function SectionDisclaimer({ children, summary }) {
             whiteSpace: "nowrap", textDecoration: "underline", textUnderlineOffset: 2,
           }}
         >
-          {open ? "Hide full disclosure ▴" : "Full disclosure ▾"}
+          {open ? "Hide Full Disclosure ▴" : "Full Disclosure ▾"}
         </button>
       </div>
       {open && (

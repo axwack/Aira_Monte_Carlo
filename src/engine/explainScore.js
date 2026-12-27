@@ -85,7 +85,7 @@ export function explainScore(p = {}, mc = null, initWR = null) {
   // ── 1. Withdrawal rate — the primary determinant of survival ──────────────
   drivers.push({
     id: "withdrawal_rate",
-    label: "Withdrawal rate at retirement",
+    label: "Withdrawal Rate At Retirement",
     value: `${(wr * 100).toFixed(1)}%`,
     detail: initialDraw > 0
       ? `Year one draws ${money(initialDraw)} from the portfolio — ${(wr * 100).toFixed(1)}% of a projected ${money(wrPort)} at retirement. Below about 3.5% is historically durable over a long retirement; above 4.5% depends on good markets.`
@@ -112,7 +112,7 @@ export function explainScore(p = {}, mc = null, initWR = null) {
   if (rate < 0.995 && mc.medianExhaustAge != null) {
     drivers.push({
       id: "depletion",
-      label: "When money runs out in the scenarios that fail",
+      label: "When Money Runs Out In The Scenarios That Fail",
       value: `Age ${mc.medianExhaustAge}`,
       detail: `${pct1(1 - rate)} of scenarios run short. In the typical failure the portfolio is exhausted at ${mc.medianExhaustAge}, leaving ${Math.max(0, endAge - mc.medianExhaustAge)} years funded by income alone.`,
       lever: `A spending cut only in the bad scenarios — the guardrail approach — recovers most of this without changing your plan today.`,
@@ -125,7 +125,7 @@ export function explainScore(p = {}, mc = null, initWR = null) {
     const penaltyYears = Math.ceil(59.5 - retireAge);
     drivers.push({
       id: "early_penalty",
-      label: "Retiring before 59½ with mostly pre-tax savings",
+      label: "Retiring Before 59½ With Mostly Pre-Tax Savings",
       value: `${penaltyYears} yr${penaltyYears === 1 ? "" : "s"} · ${pct(pretaxShare)} pre-tax`,
       detail: `${pct(pretaxShare)} of your savings sits in pre-tax accounts, and withdrawals before 59½ normally owe a 10% additional tax on top of income tax for about ${penaltyYears} year${penaltyYears === 1 ? "" : "s"}.`,
       lever: p.ruleOf55
@@ -139,7 +139,7 @@ export function explainScore(p = {}, mc = null, initWR = null) {
   if (pretaxShare > 0.7 && pretaxBal > 500_000) {
     drivers.push({
       id: "rmd_bomb",
-      label: "Forced withdrawals later (RMDs)",
+      label: "Forced Withdrawals Later (RMDs)",
       value: `${pct(pretaxShare)} pre-tax`,
       detail: `A large pre-tax balance becomes forced taxable income once required distributions begin, which can push you into higher brackets, raise Medicare premiums two years later, and increase the taxable share of Social Security — all at once, and not at your choosing.`,
       lever: "Roth conversions during your lowest-income years reduce this. Compare options on ending wealth, not on tax saved — the lowest-tax choice is often not the richest one.",
@@ -153,7 +153,7 @@ export function explainScore(p = {}, mc = null, initWR = null) {
   if ((mc.bracketOverrideRate ?? 0) > 0.02) {
     drivers.push({
       id: "bracket_yielded",
-      label: "Your tax-bracket target could not always be honoured",
+      label: "Your Tax-Bracket Target Could Not Always Be Honoured",
       value: pct(mc.bracketOverrideRate),
       detail: `In ${pct(mc.bracketOverrideRate)} of scenarios, funding your spending required drawing past your chosen bracket target. Spending is funded first — a higher tax bill is better than an unfunded year — but it means the target is not reachable every year.`,
       lever: "A higher target, or more money in taxable/Roth accounts to draw from, removes the conflict.",
@@ -163,7 +163,7 @@ export function explainScore(p = {}, mc = null, initWR = null) {
   if ((mc.rothReserveBrokenRate ?? 0) > 0.02) {
     drivers.push({
       id: "reserve_broken",
-      label: "Your Roth emergency reserve had to be used",
+      label: "Your Roth Emergency Reserve Had To Be Used",
       value: pct(mc.rothReserveBrokenRate),
       detail: `In ${pct(mc.rothReserveBrokenRate)} of scenarios every other account was exhausted and the reserve was tapped to keep spending funded. It is used strictly last.`,
       lever: "A smaller reserve, lower spending, or more taxable savings all reduce how often this happens.",

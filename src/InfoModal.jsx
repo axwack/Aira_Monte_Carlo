@@ -11,7 +11,7 @@ export const withAlpha = (color, hexAlpha) => {
   return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 };
 
-export function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWidth = 480, bodyMaxHeight = null, open: controlledOpen, onClose, closeLabel = "Got it" }) {
+export function InfoModal({ title, children, accent = "var(--chart-2)", trigger, maxWidth = 480, bodyMaxHeight = null, open: controlledOpen, onClose, closeLabel = "Got It" }) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolledOpen;

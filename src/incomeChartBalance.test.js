@@ -9,7 +9,7 @@ import { INCOME_LABELS } from "./engine/incomeLabels";
 // 72(t) penalty, inflows and surplus income deposited back.
 const Y = new Date().getFullYear();
 const INCOME = ["Social Security", "Annuity/Rental", "Pension/Other", INCOME_LABELS.savingsDrawdown, "One-Off Income", "Roth Conversion"];
-const EXPENSE = ["General/Living", "Mortgage/Housing", "Medical", "Long-Term Care", "Other Expenses", "Income Tax", "Capital Gains Tax", "Moved to Roth", "Saved to Accounts"];
+const EXPENSE = ["General/Living", "Mortgage/Housing", "Medical", "Long-Term Care", "Other Expenses", "Income Tax", "Capital Gains Tax", "Moved To Roth", "Saved To Accounts"];
 
 const plan = (o) => ({
   currentAge: 58, retireAge: 60, dob: `${Y - 58}-06-01`, endAge: 90, inf: 2.5,

@@ -82,9 +82,9 @@ export function retirementBasisYear(currentAge, retireAge, currentYear) {
  * what the basis is rather than inventing a date for it.
  */
 export const dollarBasisLabel = (useReal, basisYear) => {
-  if (!useReal) return "Future dollars";
+  if (!useReal) return "Future Dollars";
   const year = numericOrNaN(basisYear);
-  return isPlausibleYear(year) ? `${Math.round(year)} dollars` : "Retirement-year dollars";
+  return isPlausibleYear(year) ? `${Math.round(year)} dollars` : "Retirement-Year Dollars";
 };
 
 export function deflate(data, inf, useReal) {

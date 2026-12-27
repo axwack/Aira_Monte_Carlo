@@ -141,7 +141,7 @@ test("renders an RMD year without crashing and shows the forced distribution", (
   const r = rows.find((x) => x.landmines.rmdActive) || rows[rows.length - 1];
   expect(r.landmines.rmdActive).toBe(true);
   const text = renderToText(<TaxDetailsModal r={r} p={P} open onClose={() => {}} />);
-  expect(text).toMatch(/Pre-Tax — RMD \(forced\)/);
+  expect(text).toMatch(/Pre-Tax — RMD \(Forced\)/);
 });
 
 test("renders the final (depletion-adjacent) year without crashing", () => {

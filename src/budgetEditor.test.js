@@ -14,7 +14,7 @@ test("editor adds a line and reports its controlled value", () => {
   const el = document.createElement("div");
   const root = createRoot(el);
   act(() => root.render(<Host />));
-  act(() => Array.from(el.querySelectorAll("button")).find((b) => b.textContent.includes("Add budget line")).click());
+  act(() => Array.from(el.querySelectorAll("button")).find((b) => b.textContent.includes("Add Budget Line")).click());
   expect(values.at(-1)).toHaveLength(1);
   expect(el.querySelector('[data-testid="budget-line-0"]')).not.toBeNull();
   expect(Array.from(el.querySelectorAll('[aria-label="Budget frequency 1"] option')).map((o) => o.textContent))

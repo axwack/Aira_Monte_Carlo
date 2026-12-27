@@ -25,7 +25,7 @@ const P = {
   properties: [], mortBalance: 0, mortExtra: 0,
 };
 
-describe("Runs out wording", () => {
+describe("Runs-out wording", () => {
   const hdr = (mc) => text(<VerdictHeader mc={mc} inf={2.5} endAge={92} currentAge={60} retireAge={60} swr="3.5" swrBenchmark={0.04} real={false} />);
   test("tooltip no longer claims 'Never' means fewer than half failed, and 'thin' is gone", () => {
     const t = hdr(runMC(P, 92, 200, 7, true));
@@ -37,18 +37,18 @@ describe("Runs out wording", () => {
 describe("Net Worth mortgage-free card", () => {
   const mc = runMC(P, 92, 200, 7, true);
   const card = (p) => text(<NetWorthTab p={p} mc={mc} inf={2.5} real={false} />);
-  test("no mortgage -> says so, no 'With extra payments'", () => {
+  test("no mortgage -> says so, no 'With Extra Payments'", () => {
     const t = card(P);
-    expect(t).toContain("No mortgage modeled");
-    expect(t).not.toContain("With extra payments");
+    expect(t).toContain("No Mortgage Modeled");
+    expect(t).not.toContain("With Extra Payments");
   });
   test("mortgage without extra payments -> standard payments", () => {
     const t = card({ ...P, mortBalance: 200_000, mortRate: 5, mortStart: "2020-01", mortTerm: 30, mortExtra: 0 });
-    expect(t).toContain("Standard payments");
-    expect(t).not.toContain("With extra payments");
+    expect(t).toContain("Standard Payments");
+    expect(t).not.toContain("With Extra Payments");
   });
-  test("mortgage with extra payments -> with extra payments", () => {
+  test("mortgage with extra payments -> With Extra Payments", () => {
     const t = card({ ...P, mortBalance: 200_000, mortRate: 5, mortStart: "2020-01", mortTerm: 30, mortExtra: 500 });
-    expect(t).toContain("With extra payments");
+    expect(t).toContain("With Extra Payments");
   });
 });

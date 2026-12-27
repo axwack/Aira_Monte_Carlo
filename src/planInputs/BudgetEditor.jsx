@@ -70,7 +70,7 @@ export default function BudgetEditor({ value = [], onChange }) {
         );
       })}
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <button type="button" onClick={() => set([...lines, { ...EMPTY_LINE }])}>+ Add budget line</button>
+        <button type="button" onClick={() => set([...lines, { ...EMPTY_LINE }])}>+ Add Budget Line</button>
         {lines.length > 0 && <span style={{ fontSize: "var(--fs-small)", color: "var(--text-muted)" }}>{lines.length} line{lines.length === 1 ? "" : "s"} · export-compatible CSV</span>}
       </div>
     </section>

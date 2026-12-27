@@ -106,10 +106,10 @@ describe("Lifetime tax verdict", () => {
 
   test("shows the two numbers that say why the order matters", () => {
     const out = html(base);
-    expect(out).toContain("Roth left at the end, this order");
+    expect(out).toContain("Roth Left At The End, This Order");
     expect(out).toContain("$300,000");
     expect(out).toContain("$280,000");
-    expect(out).toContain("Years on the Medicare surcharge");
+    expect(out).toContain("Years On The Medicare Surcharge");
   });
 });
 
@@ -128,7 +128,7 @@ describeReport("PrintReport", () => {
     );
     expect(html).toMatch(/Retirement Plan Report/);
     expect(html).toMatch(/Assumptions/);
-    expect(html).toMatch(/Success rate to plan age|Will the Money Last/);
+    expect(html).toMatch(/Success Rate To Plan Age|Will The Money Last/);
   });
 
   test("formats a known dollar amount with commas", () => {
@@ -232,7 +232,7 @@ describeReport("PrintReport", () => {
     // sections to sell the unlock, so bare-text matching would hit the teaser's
     // own labels. Only a real rendered section emits the <h2>.
     const PAID_HEADINGS = [
-      /<h2>Will the Money Last\?/,
+      /<h2>Will The Money Last\?/,
       /<h2>Stress Test/,
       /<h2>Withdrawal Schedule/,
       /<h2>Lifetime Tax Summary/,
@@ -261,7 +261,7 @@ describeReport("PrintReport", () => {
       // the preview read as a real document rather than an error state.
       expect(html).toMatch(/Retirement Plan Report/);
       expect(html).toMatch(/Assumptions/);
-      expect(html).toMatch(/Included in the full report/);
+      expect(html).toMatch(/Included In The Full Report/);
       expect(html).toMatch(/Disclaimer/);
     });
 
@@ -271,7 +271,7 @@ describeReport("PrintReport", () => {
       );
       for (const heading of PAID_HEADINGS) expect(html).toMatch(heading);
       expect(html).toMatch(/<h2>Roth Conversion Plan/);
-      expect(html).not.toMatch(/Included in the full report/);
+      expect(html).not.toMatch(/Included In The Full Report/);
     });
 
     test("locked=true still renders the Close button", () => {

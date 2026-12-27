@@ -27,12 +27,12 @@ describe("dollarBasisLabel", () => {
   });
 
   test("nominal basis says future dollars, with or without a year", () => {
-    expect(dollarBasisLabel(false, 2041)).toBe("Future dollars");
-    expect(dollarBasisLabel(false)).toBe("Future dollars");
+    expect(dollarBasisLabel(false, 2041)).toBe("Future Dollars");
+    expect(dollarBasisLabel(false)).toBe("Future Dollars");
   });
 
   test("with no usable year it stays honest rather than inventing a date", () => {
-    ["Retirement-year dollars", "Retirement-year dollars", "Retirement-year dollars"].forEach((expected, i) => {
+    ["Retirement-Year Dollars", "Retirement-Year Dollars", "Retirement-Year Dollars"].forEach((expected, i) => {
       expect(dollarBasisLabel(true, [undefined, null, "nope"][i])).toBe(expected);
     });
   });
@@ -47,9 +47,9 @@ describe("dollarBasisLabel", () => {
   test("an AGE is not a year — it must never print \"50 dollars\"", () => {
     // Two call sites pass pcts[0].age today. Until they pass a year the label
     // has to stay honest rather than render an age as a date.
-    expect(dollarBasisLabel(true, 50)).toBe("Retirement-year dollars");
-    expect(dollarBasisLabel(true, 65)).toBe("Retirement-year dollars");
-    expect(dollarBasisLabel(true, 999999)).toBe("Retirement-year dollars");
+    expect(dollarBasisLabel(true, 50)).toBe("Retirement-Year Dollars");
+    expect(dollarBasisLabel(true, 65)).toBe("Retirement-Year Dollars");
+    expect(dollarBasisLabel(true, 999999)).toBe("Retirement-Year Dollars");
   });
 });
 

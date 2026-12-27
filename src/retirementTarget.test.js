@@ -62,5 +62,5 @@ describe("describeCountdown", () => {
     expect(describeCountdown({ precision: "day", date: new Date(2026, 10, 2) }, at(2026, 10, 1)).detail).toBe("1 month, 1 day");
     expect(describeCountdown({ precision: "day", date: new Date(2020, 0, 1) }, at(2026, 10, 1)).detail).toBe("Target date reached");
   });
-  test("no target prompts for dob", () => expect(describeCountdown(null).heading).toMatch(/date of birth/));
+  test("no target prompts for dob", () => expect(describeCountdown(null).heading).toMatch(/Date Of Birth/));
 });

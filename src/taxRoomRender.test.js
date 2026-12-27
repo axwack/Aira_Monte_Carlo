@@ -48,7 +48,7 @@ test("Tax Room renders, stops at the income limit, and shows the FAFSA aid cost"
   expect(container.textContent).toMatch(/up to \$[\d,]+ less need-based aid/);
   act(() => { [...container.querySelectorAll("button")].find((b) => b.textContent === "How The Student Aid Index Works").click(); });
   expect(document.body.textContent).toContain("SAI Is Not Aid");
-  act(() => { [...document.body.querySelectorAll("button")].find((b) => b.textContent.includes("Back to Plan")).click(); });
+  act(() => { [...document.body.querySelectorAll("button")].find((b) => b.textContent.includes("Back To Plan")).click(); });
   // FAFSA assets default to the profile's cash + taxable accounts (none here: only pre-tax).
   expect(row("Parents' Cash + Investments").value).toBe("0");
   expect(container.textContent).toContain("From your profile's cash and taxable accounts");

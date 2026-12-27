@@ -92,10 +92,10 @@ export const METRIC_CARDS = [
 
   // ── Conversion comparison (Without vs With) ──────────────────────────────
   // `nw` is r.totalPort — all four buckets, not just the two the chart above stacks.
-  { id: "cmp-savings-without", label: "Savings at Age {endAge} — Without", kind: "point-in-time", at: "endAge",
+  { id: "cmp-savings-without", label: "Savings At Age {endAge} — Without", kind: "point-in-time", at: "endAge",
     source: "cur.rows[last].nw = totalPort",
     formula: "Cash + taxable + pre-tax + Roth at your planning age, with no conversions" },
-  { id: "cmp-savings-with", label: "Savings at Age {endAge} — With Conversions", kind: "point-in-time", at: "endAge",
+  { id: "cmp-savings-with", label: "Savings At Age {endAge} — With Conversions", kind: "point-in-time", at: "endAge",
     source: "opt.rows[last].nw = totalPort",
     formula: "Same four buckets at the same age, running the conversion plan" },
   { id: "cmp-rmd-without", label: "Lifetime RMDs — Without", kind: "computed",
@@ -109,10 +109,10 @@ export const METRIC_CARDS = [
   { id: "wd-lifetime-tax", label: "Your Plan's Lifetime Tax", kind: "computed",
     source: "summary.lifetimeTaxSmart",
     formula: "Federal + state + IRMAA for every year of the plan, added up" },
-  { id: "wd-tax-savings", label: "Tax Savings vs No Plan", kind: "computed",
+  { id: "wd-tax-savings", label: "Tax Savings Vs No Plan", kind: "computed",
     source: "summary.taxSavings",
     formula: "Lifetime tax drawing pre-tax first with no guardrails − lifetime tax on this plan" },
-  { id: "wd-roth-end", label: "Roth at Age {endAge}", kind: "point-in-time", at: "endAge",
+  { id: "wd-roth-end", label: "Roth At Age {endAge}", kind: "point-in-time", at: "endAge",
     source: "summary.finalRothSmart",
     formula: "Roth balance left at your planning age" },
   { id: "wd-irmaa-years", label: "IRMAA Years Triggered", kind: "count",
@@ -129,7 +129,7 @@ export const METRIC_CARDS = [
   // tax_reactive baseline that was measured to be zero.
 
   // ── Deterministic withdrawal view ────────────────────────────────────────
-  { id: "det-port-retire", label: "Portfolio at Retirement", kind: "computed",
+  { id: "det-port-retire", label: "Portfolio At Retirement", kind: "computed",
     source: "accumulateToRetirement(p).total",
     formula: "Today's balances grown at the expected return until your retirement age — ONE projection, not a median" },
   { id: "det-init-wr", label: "Initial Withdrawal Rate", kind: "computed",
@@ -140,29 +140,29 @@ export const METRIC_CARDS = [
     formula: "Balance at the end of the last year in the schedule" },
 
   // ── Progress / check-ins ─────────────────────────────────────────────────
-  { id: "prog-latest", label: "Latest success rate", kind: "point-in-time", at: "latest snapshot date",
+  { id: "prog-latest", label: "Latest Success Rate", kind: "point-in-time", at: "latest snapshot date",
     source: "latest.successRate (stored check-in)",
     formula: "The success rate saved at your most recent plan snapshot — a stored value, not recomputed now" },
   { id: "prog-since-first", label: "Since First Snapshot", kind: "computed",
     source: "ratePP (latest − first)",
     formula: "Latest success rate − the rate at your first snapshot, in percentage points" },
-  { id: "prog-port-change", label: "Portfolio change", kind: "computed",
+  { id: "prog-port-change", label: "Portfolio Change", kind: "computed",
     source: "portDelta (latest − first)",
     formula: "Portfolio at the latest snapshot − portfolio at the first" },
 
   // ── Stress test ──────────────────────────────────────────────────────────
-  { id: "stress-success", label: "Stress success", kind: "computed",
+  { id: "stress-success", label: "Stress Success", kind: "computed",
     source: "stress.rate",
     formula: "Share of simulated paths still funded with this scenario applied" },
-  { id: "stress-delta", label: "Delta vs base", kind: "computed",
+  { id: "stress-delta", label: "Delta Vs Base", kind: "computed",
     source: "stress.rate − mc.rate",
     formula: "Scenario success rate − your baseline success rate, in percentage points" },
 
   // ── Widow's-penalty delta ─────────────────────────────────────────────────
-  { id: "widow-penalty", label: "Widow's penalty", kind: "computed",
+  { id: "widow-penalty", label: "Widow's Penalty", kind: "computed",
     source: "(est.base − est.noDeath) × 100, same seed/N",
     formula: "Success rate WITH the modelled death − success rate without it, on identical market paths and the same random seed" },
-  { id: "widow-explainer", label: "What this figure is", kind: "computed",
+  { id: "widow-explainer", label: "What This Figure Is", kind: "computed",
     source: "static explanatory prose, not a figure",
     formula: "Not a figure — prose explaining the two runs above" },
 
@@ -172,13 +172,13 @@ export const METRIC_CARDS = [
     formula: "Per-bucket totals taken from the bucket allocation you set" },
 
   // ── Mortgage calculator ──────────────────────────────────────────────────
-  { id: "mort-balance", label: "Current balance", kind: "echoed",
+  { id: "mort-balance", label: "Current Balance", kind: "echoed",
     source: "bal (mortgage inputs)",
     formula: "The mortgage balance you entered — played back, not calculated" },
-  { id: "mort-payoff", label: "Payoff year", kind: "point-in-time", at: "payoff year",
+  { id: "mort-payoff", label: "Payoff Year", kind: "point-in-time", at: "payoff year",
     source: "sched.payoffYr",
     formula: "The year the amortisation schedule reaches a zero balance, including extra payments" },
-  { id: "mort-interest-saved", label: "Interest saved", kind: "computed",
+  { id: "mort-interest-saved", label: "Interest Saved", kind: "computed",
     source: "sched.interestSaved",
     formula: "Total interest with no extra payments − total interest with yours" },
   { id: "mort-pi", label: "Monthly P&I", kind: "computed",
@@ -186,22 +186,22 @@ export const METRIC_CARDS = [
     formula: "Standard amortisation payment from your balance, rate and remaining term" },
 
   // ── Net worth tab ────────────────────────────────────────────────────────
-  { id: "nw-peak-liquid", label: "Peak portfolio*", kind: "point-in-time", at: "peakAge",
+  { id: "nw-peak-liquid", label: "Peak Portfolio*", kind: "point-in-time", at: "peakAge",
     source: "max(mc.pcts[].p50)",
     formula: "The highest median (50th percentile) portfolio value across the whole simulation horizon" },
-  { id: "nw-at-plan-age", label: "Net worth at age {planAge}", kind: "point-in-time", at: "p.endAge",
+  { id: "nw-at-plan-age", label: "Net Worth At Age {planAge}", kind: "point-in-time", at: "p.endAge",
     source: "finalNW",
     formula: "Portfolio + real-estate equity at your planning age, if real estate is included" },
-  { id: "nw-mortgage-free", label: "Mortgage-free", kind: "point-in-time", at: "payoff year",
+  { id: "nw-mortgage-free", label: "Mortgage-Free", kind: "point-in-time", at: "payoff year",
     source: "mortSched.payoffYr",
     formula: "Same payoff year as the mortgage schedule, shown here for the net-worth timeline" },
-  { id: "nw-re-equity", label: "Real estate equity", kind: "computed",
+  { id: "nw-re-equity", label: "Real Estate Equity", kind: "computed",
     source: "reEquity",
     formula: "Appreciated property value − remaining mortgage balance. NOT part of the liquid total." },
 
   // ── Spending-target card (three branches, one card) ──────────────────────
   // The middle branch is the one that shipped mislabelled twice: it just echoes p.sp / 12.
-  { id: "spend-target", label: "{label} — spending target (3 branches)", kind: "echoed", factory: true,
+  { id: "spend-target", label: "{label} — Spending Target (3 Branches)", kind: "echoed", factory: true,
     source: "fixed: port×rate/12 (computed) · target set: p.sp/12 (ECHOED) · no target: port×benchRate/12 (computed)",
     formula: "Your annual spending target ÷ 12 when you have set one (played back, not computed); otherwise a % of the portfolio ÷ 12" },
 ];

@@ -49,12 +49,12 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 /** Human text for the sidebar: { heading, detail, approx }. */
 export function describeCountdown(target, now = new Date()) {
   const r = formatRemaining(target, now);
-  if (!r) return { heading: "Add your date of birth", detail: "", approx: false };
+  if (!r) return { heading: "Add Your Date Of Birth", detail: "", approx: false };
   if (target.precision === "year") {
     const approxYears = Math.max(0, Math.round(r.totalDays / 365.25));
     return {
       heading: `Retirement year: ${target.year}`,
-      detail: r.past ? "Target year reached" : `≈ ${plural(approxYears, "year")} away (estimate)`,
+      detail: r.past ? "Target Year Reached" : `≈ ${plural(approxYears, "year")} away (estimate)`,
       approx: true,
     };
   }
