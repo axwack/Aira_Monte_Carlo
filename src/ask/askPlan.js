@@ -20,7 +20,7 @@ const target = num("Success rate wanted, in percent. Leave out unless the user n
 
 /** Gemini function declarations. The bounds are enforced again in checkRequest. */
 export const TOOLS = [
-  { name: "change_plan", description: "Re-run the plan with one or more changes and compare it with today. Use for any what-if.",
+  { name: "change_plan", description: "Re-run the plan with one or more changes and compare it with today. Use for any what-if, and whenever the user names the age they want to retire, such as \"could I stop working at 58?\".",
     parameters: { type: "object", properties: {
       retireAge: num("New retirement age", 30, 85),
       yearlySpending: num("New total yearly spending in retirement, in today's dollars", 1000, 5000000),
@@ -34,7 +34,7 @@ export const TOOLS = [
     } } },
   { name: "highest_spending", description: "Find the most the user could spend each year and still reach a success rate.",
     parameters: { type: "object", properties: { successPercent: target, retireAge: num("Retirement age to test, if the user names one", 30, 85) } } },
-  { name: "earliest_retirement", description: "Find the earliest age the user could retire and still reach a success rate.",
+  { name: "earliest_retirement", description: "Find the earliest age the user could retire and still reach a success rate. Only when the user has NOT named a retirement age; if they name one, use change_plan with retireAge.",
     parameters: { type: "object", properties: { successPercent: target } } },
   { name: "stress_test", description: "Run one bad event: a market crash at retirement, a long-term care event, or living to 100.",
     parameters: { type: "object", properties: { event: { type: "string", enum: ["crash", "long_term_care", "live_to_100"] } }, required: ["event"] } },
