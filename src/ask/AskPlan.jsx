@@ -70,7 +70,8 @@ export default function AskPlan({ params, env, aiKey }) {
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { kept = turns; if (turns.length) end.current?.scrollIntoView?.({ block: "nearest" }); }, [turns]);
 
-  const add = (turn) => { kept = [...(hasKey ? kept : kept.filter((t) => t.question !== turn.question)), { id: `${Date.now()}-${kept.length}`, plan: params, ...turn }]; if (alive.current) setTurns(kept); };
+  // A failed question is not an answer: the next result, good or bad, takes its place.
+  const add = (turn) => { kept = [...kept.filter((t) => !t.failed && (hasKey || t.question !== turn.question)), { id: `${Date.now()}-${kept.length}`, plan: params, ...turn }]; if (alive.current) setTurns(kept); };
 
   const ask = async (question, preset) => {
     if (!question || busy) return;
@@ -79,7 +80,7 @@ export default function AskPlan({ params, env, aiKey }) {
       let pick = preset;
       if (!pick) {
         setBusy("Reading your question…");
-        pick = await chooseRun(aiKey, question, params, turns);
+        pick = await chooseRun(aiKey, question, params, turns.filter((t) => !t.failed));
       }
       if (pick.name === "ask_user") return add({ question, answer: String(pick.args?.question || "Could you say a bit more?").slice(0, 300) });
       if (pick.name === "cannot_calculate") return add({ question, answer: declined(pick.args?.topic), taxRoom: pick.args?.topic === "roth_conversion" });
@@ -96,7 +97,7 @@ export default function AskPlan({ params, env, aiKey }) {
       add({ question, answer: words || result.say, byAi: !!words, result, repeat: !!again });
     } catch (e) {
       console.error("[ask]", e);
-      add({ question, answer: `That didn't work. ${e.message || ""}` });
+      add({ question, answer: `That didn't work. ${e.message || ""}`, failed: true });
     } finally { if (alive.current) setBusy(""); }
   };
 

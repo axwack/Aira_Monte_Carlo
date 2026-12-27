@@ -187,14 +187,29 @@ test("the screen: no key shows the starters and a link; an own key opens the box
   expect(global.fetch).not.toHaveBeenCalled();
 
   await show({ geminiApiKey: `sk-${"a1".repeat(16)}` });
-  for (let i = 0; i < 6; i++) {               // the old limit was five
-    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(host.querySelector("input"), `Crash ${i}?`); host.querySelector("input").dispatchEvent(new Event("input", { bubbles: true })); });
+  const type = async (text) => {
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(host.querySelector("input"), text); host.querySelector("input").dispatchEvent(new Event("input", { bubbles: true })); });
     await act(async () => { host.querySelector("form").requestSubmit(); await wait(); });
-  }
+  };
+  for (let i = 0; i < 6; i++) await type(`Crash ${i}?`);               // the old limit was five
   expect(host.textContent).toContain("Crash 5?");
   expect(host.textContent).toContain("Stocks fall 40%");
   expect(host.querySelector("input")).not.toBeNull();
   expect(host.textContent).not.toMatch(/preview|Free Answers|Ask Your Plan Pass|\$29|counted/i);
+
+  // A failed question stays only until the next result, and the AI never hears about it.
+  const works = global.fetch, asked = () => [...host.querySelectorAll("details.ask-turn h4")].map((h) => h.textContent).slice(-2);
+  global.fetch = jest.fn(async () => ({ ok: false, status: 402, json: async () => ({ error: { message: "Provider returned error" } }) }));
+  await type("Broken one?");
+  expect(host.textContent).toContain("That didn't work.");
+  await type("Broken two?");
+  expect(asked()).toEqual(["Crash 5?", "Broken two?"]);
+  works.mockClear(); global.fetch = works;
+  await type("Works now?");
+  expect(asked()).toEqual(["Crash 5?", "Works now?"]);
+  expect(host.textContent).not.toContain("That didn't work.");
+  expect(works.mock.calls.length).toBeGreaterThan(0);
+  expect(JSON.stringify(works.mock.calls)).not.toContain("Broken");
   await act(async () => root.unmount());
   global.fetch = realFetch;
   expect(CANNOT).toMatch(/won't guess/);
