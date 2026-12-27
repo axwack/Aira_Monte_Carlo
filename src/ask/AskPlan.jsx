@@ -101,6 +101,19 @@ export default function AskPlan({ params, env, aiKey }) {
     } finally { if (alive.current) setBusy(""); }
   };
 
+  const starters = (
+    <ul className="ask-list" aria-label="Questions to try" style={{ marginTop: turns.length ? 6 : 20 }}>
+      {STARTERS.map((s) => (
+        <li key={s.q}>
+          <button type="button" className="ask-q" disabled={!!busy} onClick={() => ask(s.q, s)}>
+            {s.q}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <section className="chart-card ask" aria-labelledby="ask-title">
       <style>{CSS}</style>
@@ -115,18 +128,10 @@ export default function AskPlan({ params, env, aiKey }) {
         <div ref={end} />
       </div>
 
-      {(turns.length === 0 || !hasKey) && (
-        <ul className="ask-list" aria-label="Questions to try" style={{ marginTop: turns.length ? 0 : 20 }}>
-          {STARTERS.map((s) => (
-            <li key={s.q}>
-              <button type="button" className="ask-q" disabled={!!busy} onClick={() => ask(s.q, s)}>
-                {s.q}
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* The key closes the list again once an answer arrives. */}
+      {hasKey && turns.length > 0
+        ? <details key={turns[turns.length - 1].id} className="ask-more"><summary className="ask-link">Questions To Try</summary>{starters}</details>
+        : starters}
       {hasKey && <form className="ask-form" onSubmit={(e) => { e.preventDefault(); ask(q.trim()); }}>
         <input type="text" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} aria-label="Ask a question about your plan" placeholder="What if I retire at 60 and spend 10% less?" />
         <button type="submit" className="mbtn on" disabled={!!busy || !q.trim()}>Ask</button>

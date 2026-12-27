@@ -197,6 +197,10 @@ test("the screen: no key shows the starters and a link; an own key opens the box
   expect(host.querySelector("input")).not.toBeNull();
   expect(host.textContent).not.toMatch(/preview|Free Answers|Ask Your Plan Pass|\$29|counted/i);
 
+  // The free questions stay within reach after the first answer, folded so they don't push it away.
+  const more = host.querySelector("details.ask-more");
+  expect([more.open, more.querySelectorAll(".ask-q").length]).toEqual([false, 5]);
+
   // A failed question stays only until the next result, and the AI never hears about it.
   const works = global.fetch, asked = () => [...host.querySelectorAll("details.ask-turn h4")].map((h) => h.textContent).slice(-2);
   global.fetch = jest.fn(async () => ({ ok: false, status: 402, json: async () => ({ error: { message: "Provider returned error" } }) }));
