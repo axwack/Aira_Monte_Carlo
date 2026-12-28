@@ -21,6 +21,7 @@
  */
 
 import { json, handleOptions, mintCustomerJWT, stripeGet } from "../_shared/jwt.js";
+import { notRefunded } from "../_shared/customers.js";
 
 const RATE_LIMIT_MAX   = 10;   // max requests per IP per window
 const RATE_LIMIT_SECS  = 60;   // rolling window in seconds
@@ -238,7 +239,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       const customerId = explicitId || await resolveCustomerId(env.DB, email);
       try {
         const existing = await env.DB.prepare(
-          "SELECT id FROM credit_transactions WHERE customer_id = ? AND type = 'report_purchase' LIMIT 1"
+          `SELECT id FROM credit_transactions AS buy WHERE customer_id = ? AND type = 'report_purchase' AND ${notRefunded("refund")} LIMIT 1`
         ).bind(customerId).first();
         if (existing?.id) {
           return json({ ok: true, customerId, alreadyGranted: true, transactionId: existing.id });

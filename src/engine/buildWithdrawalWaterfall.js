@@ -813,31 +813,6 @@ export function buildWithdrawalWaterfall(params = {}) {
     const spAtRetire = baseSp * iF0;
     let sp = spAtRetire, lastRet = postGr;
     const totalPort0 = pretax + roth + taxable + cash;
-    // Baseline initWR = net portfolio need at retirement / portfolio — the
-    // same quantity (income-offset gross spend, plus housing/carveouts) the
-    // yearly loop's `netNeed` computes, evaluated at the retirement year. ab0
-    // includes propIncome to match this engine's own `annuity` term below
-    // (Step 1) — otherwise the baseline and the tracked ratio would drift
-    // apart even within this one engine.
-    const ss0  = computeHouseholdSS(params, retireAge);
-    // Same basis as the yearly `annuity` term: ab + propIncome summed, grown
-    // at abGrowth. At the retirement year the growth factor is exactly 1.0
-    // (age === retireAge), so no factor is applied here. propIncome is no
-    // longer inflated by iF0 separately — that separate CPI track was half of
-    // an old rental-income bug (see the Step 1 comment below for the rest).
-    const ab0  = (ab > 0 ? ab : 0) + (propIncome || 0);
-    const { total: otherInc0 } = computeOtherIncome(otherIncomes, retireYear, params);
-    let housing0 = 0;
-    if (housingType === "own") {
-      housing0 = mortByYear.get(retireYear) || 0;
-    } else if (housingType === "rent") {
-      housing0 = Math.round((annualRent || 0) * iF0);
-    }
-    const carveout0 = carveouts.reduce((sum, c) => {
-      return sum + (retireYear <= (c.endYear || 9999) ? Math.round((c.annual || 0) * iF0) : 0);
-    }, 0);
-    const initNeed0 = Math.max(0, spAtRetire - ss0 - ab0 - otherInc0) + housing0 + carveout0;
-    const initWR = totalPort0 > 0 ? initNeed0 / totalPort0 : 0.04;
     let cTax = 0;
 
     // When the primary dies first and a younger spouse survives, the money
@@ -1039,7 +1014,7 @@ export function buildWithdrawalWaterfall(params = {}) {
         const jointDivisor = (useJointRmdTable && mfjAt(age))
           ? jointRmdDivisor(age, spouseAgeAt(params, age))
           : null;
-        const divisor = jointDivisor ?? RMD_DIV[age] ?? 15.0;
+        const divisor = jointDivisor ?? RMD_DIV[perPersonAgeAt(age)] ?? 15.0;
         rmd = Math.round(pretax / divisor);
         pretax -= rmd;
       }

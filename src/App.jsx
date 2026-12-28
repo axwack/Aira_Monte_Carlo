@@ -67,11 +67,12 @@ import {
   computeHouseholdSS,
   stateIncomeTax,
   TAX_BASE_YEAR,
+  FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE,
   LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,
   getSeniorBonusDeduction, OBBBA_SENIOR_LAST_YEAR,
 } from "./engine/buildRothExplorer.js";
-import { buildWithdrawalWaterfall, accumulateToRetirement, resolveDrawOrder, effectiveRetireAge, gkReferenceWR, migrateOrderingMode } from "./engine/buildWithdrawalWaterfall.js";
+import { buildWithdrawalWaterfall, stdDed, accumulateToRetirement, resolveDrawOrder, effectiveRetireAge, gkReferenceWR, migrateOrderingMode } from "./engine/buildWithdrawalWaterfall.js";
 import { expectedReturn, SP500, BONDS, INFL } from "./engine/expectedReturn.js";
 import { resolveGlidepathSwitchAge, glidepathEquityWeight, glidepathEqPct } from "./engine/glidepath.js";
 import { jobContributionsForYear, householdAnnualContribution, totalRetirementIncome } from "./engine/contributions.js";
@@ -774,12 +775,7 @@ function calcYearTax(
 
 /*#C0147*/
 function getStandardDeduction(age, filingStatus, inflFactor, spouseAge = null) {
-  const mfj = filingStatus !== "single";
-  let sd = mfj ? 32_200 : 16_100;          //#C0148
-  //#C0149
-  const seniors = personsAtLeastAge(age, spouseAge, mfj, 65);
-  sd += seniors * 1_650;
-  return Math.round(sd * inflFactor);
+  return stdDed(age, filingStatus !== "single", inflFactor, spouseAge);
 }
 
 /*#C0150*/
@@ -796,11 +792,9 @@ export function irmaaTargetRoom(filingStatus, inflFactor, magiSoFar) {
 
 /*#C0154*/
 function getBracketCeiling(target, filingStatus, inflFactor) {
-  const mfj = filingStatus !== "single";
-  const ceilings = mfj
-    ? { "10": 24_800, "12": 100_800, "22": 211_400, "24": 403_550, "32": 512_450, "35": 768_700, "37": Infinity }
-    : { "10": 12_400, "12":  50_400, "22": 105_700, "24": 201_800, "32": 256_225, "35": 640_600, "37": Infinity };
-  const base = ceilings[target] ?? ceilings["22"];
+  const brackets = filingStatus !== "single" ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE;
+  const topOf = (rate) => brackets.find((b) => String(Math.round(b.rate * 100)) === String(rate))?.hi;
+  const base = topOf(target) ?? topOf("22");
   return base === Infinity ? Infinity : Math.round(base * inflFactor);
 }
 
@@ -825,6 +819,12 @@ export function historicalSequence(startYear, years = 13) {
   return Array.from({ length: years }, (_, k) => i0 + k)
     .filter((i) => i >= 0 && i < SP500.length)
     .map((i) => ({ year: SAMPLE_START_YEAR + i, stock: SP500[i], bond: BONDS[i], infl: INFL[i] }));
+}
+
+// Age of the person whose taxes and RMDs these are. After the primary dies first, that is
+// the surviving spouse, not the primary's clock the engines walk. Same rule as the waterfall.
+function taxpayerAgeAt(p, age) {
+  return age > spouseDeathOnPrimaryClock(p) ? survivorAgeOnPrimaryClock(p, age) : age;
 }
 
 //#C0158
@@ -871,6 +871,10 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
   const rmdStartAge = (typeof p.rmdStartAge === "number" && p.rmdStartAge > 0)
     ? p.rmdStartAge
     : getRmdStartAge({ dob: p.dob, birthYear: p.birthYear, currentAge: p.currentAge });
+  // A surviving spouse treats the inherited IRA as their own, so their birth year decides.
+  const survivorRmdStartAge = survivorIsPrimary(p) ? rmdStartAge
+    : getRmdStartAge({ dob: p.spouse?.dob, birthYear: p.spouse?.birthYear, currentAge: p.spouse?.currentAge });
+  const firstDeathAge = spouseDeathOnPrimaryClock(p);
 
   //#C0171
   const taxInfl = (p.inf ?? 2.5) / 100;
@@ -1144,11 +1148,12 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         (ss + effectiveAb + otherIncTotal) - (spSmiled + housingCost + carveoutCost + eventCost + hcShock));
 
       //#C0224
+      const taxAge = taxpayerAgeAt(p, age);
       let rmd = 0;
-      if (age >= rmdStartAge && pretax > 0) {
+      if (taxAge >= (age > firstDeathAge ? survivorRmdStartAge : rmdStartAge) && pretax > 0) {
         //#C0225
         const jointDiv = useJointTableAt(age) ? jointRmdDivisor(age, spouseAgeAt(p, age)) : null;
-        const divisor = jointDiv ?? (UNIFORM_TABLE[age] || 15.0);
+        const divisor = jointDiv ?? (UNIFORM_TABLE[taxAge] || 15.0);
         rmd = Math.round(pretax / divisor);
       }
       //#C0226
@@ -1163,7 +1168,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       const irmaaOnMC    = !!p.irmaaGuard && age >= 63;
       if (bracketSetMC || irmaaOnMC) {
         const inflFactorMC = Math.pow(1 + taxInfl, Math.max(0, yr - TAX_BASE_YEAR));
-        const sdMC = getStandardDeduction(age, filingStatus, inflFactorMC, spouseAgeAt(p, age));
+        const sdMC = getStandardDeduction(taxAge, filingStatus, inflFactorMC, spouseAgeAt(p, age));
         //#C0230
         const ordinaryFloorMC = Math.round(ss * 0.85) + rmd + (effectiveAb + otherIncTaxable) + ordinaryYieldMC;
         //#C0231
@@ -1178,7 +1183,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         //#C0233
         const roomBeforeBonusMC = Math.max(0, ceilingForBonusMC - (ordinaryFloorMC - sdMC));
         const seniorBonusMC = getSeniorBonusDeduction(
-          age, filingStatus, ordinaryFloorMC + roomBeforeBonusMC, yr, spouseAgeAt(p, age)
+          taxAge, filingStatus, ordinaryFloorMC + roomBeforeBonusMC, yr, spouseAgeAt(p, age)
         );
         const taxableSoFarMC = ordinaryFloorMC - (sdMC + seniorBonusMC);
         //#C0234
@@ -1249,7 +1254,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
         //#C0242
         const gPass = realizedGainFromDraw(fromTaxable, taxable, taxableBasis);
         taxResult = calcYearTax(
-          age, yr, fromPretax + fromHsa, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, 0,
+          taxAge, yr, fromPretax + fromHsa, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, 0,
           p.twoHousehold || false, taxInfl, filingStatus, p.stateOfResidence || "NJ", gPass + qualifiedYieldMC, magiLookbackMC,
           spouseAgeAt(p, age)
         );
@@ -1313,7 +1318,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
           let convAmt = Math.min(room, pretax);
           //#C0253
           const withConvFor = (amt) => calcYearTax(
-            age, yr, fromPretax, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, amt,
+            taxAge, yr, fromPretax, ss, effectiveAb + otherIncTaxable + ordinaryYieldMC, rmd, amt,
             p.twoHousehold || false, taxInfl, filingStatus, p.stateOfResidence || "NJ", realizedGainMC + qualifiedYieldMC, magiLookbackMC,
             spouseAgeAt(p, age)
           );
@@ -1490,7 +1495,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
       totalWithdrawal: r.totalWithdrawal,
       portfolioEnd: r.totalPort,
     }));
-    const initWR = portAtRetire > 0 ? Math.max(0, p.sp * Math.pow(1 + (p.inf ?? 2.5) / 100, Math.max(0, effectiveRetireAge(p.retireAge, p.currentAge) - p.currentAge)) - (schedule[0]?.ss || 0) - (schedule[0]?.Rental || 0) - (schedule[0]?.OtherIncome || 0)) / portAtRetire : 0.04;
+    const initWR = portAtRetire > 0 ? Math.max(0, p.sp * Math.pow(1 + (p.inf ?? 2.5) / 100, Math.max(0, effectiveRetireAge(p.retireAge, p.currentAge) - p.currentAge)) - (schedule[0]?.ss || 0) - (schedule[0]?.Rental || 0) - (schedule[0]?.OtherIncome || 0) + (schedule[0]?.housingCost || 0) + (schedule[0]?.carveoutCost || 0)) / portAtRetire : 0.04;
     return { schedule, portAtRetire: Math.round(portAtRetire), initWR };
   }
 
@@ -1549,7 +1554,7 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
   const carveout0 = (p.carveouts || []).reduce((sum, c) => {
     return sum + (calYear0 <= (c.endYear || 9999) ? Math.round((c.annual || 0) * toRetire) : 0);
   }, 0);
-  const initNeed0 = Math.max(0, spAtRetire - ss0 - ab0 - otherInc0) + housing0 + carveout0;
+  const initNeed0 = Math.max(0, spAtRetire + housing0 + carveout0 - ss0 - ab0 - otherInc0);
   const initWR = portAtRetire > 0 ? initNeed0 / portAtRetire : 0.04;
   //#C0290
   const smartTaxByAge = new Map();
@@ -1684,14 +1689,14 @@ function simulateDeterministicWithStrategy(p, inf, strategyArg) {
     //#C0313
     const spSmiledDet = sp * spendingSmileFactor(age, retAgeDet, p.smile !== false);
     //#C0314
-    const need = Math.max(0, spSmiledDet - ss - ab - otherIncTotal) + housingCost + carveoutCost + eventCostDet;
+    const need = Math.max(0, spSmiledDet + housingCost + carveoutCost + eventCostDet - ss - ab - otherIncTotal);
     //#C0315
     const incomeSurplusDet = Math.max(0,
       (ss + ab + otherIncTotal) - (spSmiledDet + housingCost + carveoutCost + eventCostDet));
 
     //#C0316
     const wfTax = taxByAge.get(age);
-    const taxResult = wfTax ?? calcYearTax(age, yr, need, ss, ab, 0, 0, p.twoHousehold || false, inflY, filingStatusAt(p, age), p.stateOfResidence || "NJ", 0, null, spouseAgeAt(p, age));
+    const taxResult = wfTax ?? calcYearTax(taxpayerAgeAt(p, age), yr, need, ss, ab, 0, 0, p.twoHousehold || false, inflY, filingStatusAt(p, age), p.stateOfResidence || "NJ", 0, null, spouseAgeAt(p, age));
     //#C0317
     const totalTax = taxEnabled ? taxResult.totalTax : 0;
     //#C0318
@@ -1777,27 +1782,6 @@ function waterfallForActiveStrategy(p) {
   if (!det?.spByYear?.length) return buildWithdrawalWaterfall(p); //#C0330
   return buildWithdrawalWaterfall({ ...p, spSchedule: det.spByYear });
 }
-
-//#C0331
-const FED_BRACKETS_2026_MFJ = [
-  { lo: 0,       hi: 24800,  rate: 0.10 },
-  { lo: 24800,   hi: 100800, rate: 0.12 },
-  { lo: 100800,  hi: 211400, rate: 0.22 },
-  { lo: 211400,  hi: 403550, rate: 0.24 },
-  { lo: 403550,  hi: 512450, rate: 0.32 },
-  { lo: 512450,  hi: 768700, rate: 0.35 },
-  { lo: 768700,  hi: Infinity, rate: 0.37 },
-];
-//#C0332
-const FED_BRACKETS_2026_SINGLE = [
-  { lo: 0,      hi: 12400,  rate: 0.10 },
-  { lo: 12400,  hi: 50400,  rate: 0.12 },
-  { lo: 50400,  hi: 105700, rate: 0.22 },
-  { lo: 105700, hi: 201800, rate: 0.24 },
-  { lo: 201800, hi: 256225, rate: 0.32 },
-  { lo: 256225, hi: 640600, rate: 0.35 },
-  { lo: 640600, hi: Infinity, rate: 0.37 },
-];
 
 //#C0333
 const RMD_DIV = {
@@ -11999,7 +11983,6 @@ export function DrawRateSummary({ wr, port, retireAge }) {
   const verdict = inSafeBand ? "Within the 5–5.5% safe band."
     : steadyWRpct > 5.5 ? "Above the 5–5.5% safe band. Consider lower spending or a later retirement."
     : "Below the 5–5.5% safe band. You have room to spend more or retire earlier.";
-  const incomeCoversSpending = ssAtRetire + rentalAtRetire + otherIncAtRetire > baseSpend;
   const pct = (r) => `${(r * 100).toFixed(1)}%`;
   const row = (label, value, total) => (
     <div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "4px 0",
@@ -12022,7 +12005,7 @@ export function DrawRateSummary({ wr, port, retireAge }) {
       <div style={{ color: "var(--text-muted)" }}>
         {fmtDollar(steadyDraw)} a year from a projected {fmtDollar(projectedPort)} at age {retireAge}, in today's dollars.
       </div>
-      {oneOffAtRetire > 0 && (
+      {initWRpct > steadyWRpct && (
         <div style={{ color: "var(--text-muted)" }}>
           One-off expenses of {fmtDollar(oneOffAtRetire)} raise it to {initWRpct.toFixed(1)}% in the first year only.
         </div>
@@ -12035,9 +12018,9 @@ export function DrawRateSummary({ wr, port, retireAge }) {
             {signed("Social Security", "−", ssAtRetire)}
             {signed("Rental Income", "−", rentalAtRetire)}
             {signed("Other Income", "−", otherIncAtRetire)}
-            {incomeCoversSpending && <div style={note}>Income covers all spending, so the lines above count as $0.</div>}
             {signed("Housing", "+", housingAtRetire)}
             {signed("Carve-Outs", "+", carveoutAtRetire)}
+            {steadyDraw === 0 && <div style={note}>Income covers every cost, so nothing comes from savings.</div>}
             {row("Yearly Portfolio Draw", fmtDollar(steadyDraw), true)}
           </div>
           <div>

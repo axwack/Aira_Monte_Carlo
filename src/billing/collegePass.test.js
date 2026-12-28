@@ -65,21 +65,20 @@ describe("webhook", () => {
   });
 
   test("refunding a College Pass revokes it and leaves the credit balance alone", async () => {
-    stripeReturns({ data: [{ metadata: { packId: "college" } }] });
+    stripeReturns({ data: [{ id: "cs_1", metadata: { packId: "college" } }] });
     const db = fakeDb();
     const refund = { id: "evt_r1", type: "charge.refunded", data: { object: { customer: "cus_1", payment_intent: "pi_1", amount_refunded: 2900 }, previous_attributes: { amount_refunded: 0 } } };
     const res = await webhook({ request: signed(refund), env: { STRIPE_WEBHOOK_SECRET: WH, STRIPE_SECRET_KEY: "sk", DB: db } });
     expect(res.status).toBe(200);
-    expect(db.log.some((s) => s.args.includes("college_revoke"))).toBe(true);
+    expect(db.log.find((s) => s.sql.includes("INSERT INTO credit_transactions")).args).toEqual(["cus_1", "college_revoke", "cs_1"]);
     expect(db.log.some((s) => s.sql.includes("UPDATE customers") && s.sql.includes("credits - ?"))).toBe(false);
   });
 });
 
 describe("/api/access College Pass", () => {
-  const db = (bought, { revoked = false, status = "active" } = {}) => fakeDb({
+  const db = (bought, { status = "active" } = {}) => fakeDb({
     "SELECT status FROM customers": { status },
     "type = 'college_purchase'": bought == null ? null : { created_at: bought },
-    "type = 'college_revoke'": revoked ? { id: 3 } : null,
   });
 
   test("open for 365 days from purchase, closed after", async () => {
@@ -88,8 +87,7 @@ describe("/api/access College Pass", () => {
     expect((await collegePass(db(null), "cus_1", NOW)).ok).toBe(false);
   });
 
-  test("a refund after the purchase, or a chargeback, closes it", async () => {
-    expect((await collegePass(db(NOW - DAY, { revoked: true }), "cus_1", NOW)).ok).toBe(false);
+  test("a chargeback closes it (refunds: billingFlow.test.js, on a real database)", async () => {
     expect((await collegePass(db(NOW - DAY, { status: "disputed" }), "cus_1", NOW)).ok).toBe(false);
   });
 

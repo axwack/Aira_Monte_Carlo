@@ -50,3 +50,15 @@ export async function emailIfFree(db, customerId, email) {
   ).bind(email, customerId).first();
   return taken ? null : email;
 }
+
+/**
+ * SQL that is true when the purchase row aliased `buy` was not refunded. A refund row
+ * names the checkout session it refunds. Rows written before 2026-12-28 hold a Stripe
+ * event id instead; those end every purchase made before them.
+ */
+export const notRefunded = (revokeType) => `NOT EXISTS (
+  SELECT 1 FROM credit_transactions AS r
+  WHERE r.customer_id = buy.customer_id AND r.type = '${revokeType}' AND r.amount = 0
+    AND (r.stripe_session_id = buy.stripe_session_id
+      OR (r.id > buy.id AND COALESCE(r.stripe_session_id, '') NOT LIKE 'cs_%'))
+)`;

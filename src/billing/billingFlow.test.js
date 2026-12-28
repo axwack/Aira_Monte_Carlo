@@ -12,6 +12,7 @@ import { onRequestPost as checkout } from "../../functions/api/checkout.js";
 import { onRequestPost as admin } from "../../functions/api/admin.js";
 import { onRequestPost as analyze } from "../../functions/api/analyze.js";
 import { onRequestGet as reportStatus } from "../../functions/api/report-unlock.js";
+import { collegePass, PASS_DAYS } from "../../functions/api/access.js";
 import { mintCustomerJWT } from "../../functions/_shared/jwt.js";
 
 if (typeof global.TextEncoder === "undefined") global.TextEncoder = NodeTextEncoder;
@@ -158,4 +159,56 @@ test("an AI call is handed to waitUntil, so a closed tab still settles its credi
   const waitUntil = jest.fn();
   await analyze({ env: {}, waitUntil, request: post({ type: "chat", values: {} }) });
   expect(waitUntil).toHaveBeenCalledTimes(1);
+});
+
+// A refund used to end every earlier purchase of that product, so a buyer who paid twice by
+// accident and got one refund lost the one they still paid for (audit, 2026-12-28).
+describe.each([
+  ["report", "refund", async () => (await report("cus_A")).unlocked],
+  ["college", "college_revoke", async () => (await collegePass(env.DB, "cus_A")).ok],
+])("a refund ends only the purchase it paid for: %s", (pack, revokeType, isOpen) => {
+  const db = (sql, ...args) => env.DB.raw.prepare(sql).run(...args);
+  beforeEach(async () => {
+    await buy("cs_1", "cus_A", "a@x.com", pack);
+    await buy("cs_2", "cus_A", "a@x.com", pack);
+  });
+
+  test.each([["cs_1", "cs_2"], ["cs_2", "cs_1"]])("refund %s: open until %s is refunded too", async (first, second) => {
+    await refund(first, "cus_A", 900);
+    expect(await isOpen()).toBe(true);
+    await refund(second, "cus_A", 900);
+    expect(await isOpen()).toBe(false);
+  });
+
+  test("two partial refunds of one purchase leave the other open", async () => {
+    await refund("cs_1", "cus_A", 300);
+    db("DELETE FROM webhook_events");   // a second refund event for the same charge
+    await refund("cs_1", "cus_A", 900);
+    expect(await isOpen()).toBe(true);
+  });
+
+  test("refund rows written before this rule still end the purchases before them, not later ones", async () => {
+    db("INSERT INTO credit_transactions (customer_id, type, amount, stripe_session_id) VALUES ('cus_A', ?, 0, 'evt_old')", revokeType);
+    expect(await isOpen()).toBe(false);
+    await buy("cs_3", "cus_A", "a@x.com", pack);
+    expect(await isOpen()).toBe(true);
+  });
+});
+
+test("refunding a renewed College Pass falls back to the older pass and its own end date", async () => {
+  const bought = Math.floor(Date.now() / 1000) - 300 * 86400;
+  await buy("cs_1", "cus_A", "a@x.com", "college");
+  env.DB.raw.prepare("UPDATE credit_transactions SET created_at = ?").run(bought);
+  await buy("cs_2", "cus_A", "a@x.com", "college");
+  await refund("cs_2", "cus_A", 2900);
+  expect(await collegePass(env.DB, "cus_A")).toEqual({ ok: true, exp: bought + PASS_DAYS * 86400 });
+});
+
+test("support can grant the report again after a refund, but not twice", async () => {
+  await buy("cs_1", "cus_A", "a@x.com", "report");
+  await refund("cs_1", "cus_A", 900);
+  const grant = async () => (await admin({ env, request: post({ action: "grant-report", customerId: "cus_A" }, { Authorization: "Bearer adm" }) })).json();
+  expect(await grant()).toMatchObject({ ok: true, granted: true });
+  expect((await report("cus_A")).unlocked).toBe(true);
+  expect(await grant()).toMatchObject({ alreadyGranted: true });
 });

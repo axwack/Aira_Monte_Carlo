@@ -261,7 +261,7 @@ describe("per-person age-65 amounts", () => {
     });
 
     test("a single filer ignores any spouse age passed in", () => {
-      expect(getStandardDeduction(70, "single", 1, 40)).toBe(16_100 + PER_HEAD);
+      expect(getStandardDeduction(70, "single", 1, 40)).toBe(16_100 + 2_050);   // unmarried rate
     });
   });
 

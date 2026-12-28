@@ -46,8 +46,10 @@ export function computeInitialWR(p) {
   //#C0046
   const oneOffAtRetire = computeCashFlowEvents(p.cashFlowEvents, retireCalYear, inflRate * 100, CURRENT_YEAR).total
     / toToday;
-  const steadyDraw = Math.max(0, baseSpend - ssAtRetire - rentalAtRetire - otherIncAtRetire) + housingAtRetire + carveoutAtRetire;
-  const initDrawEst = steadyDraw + oneOffAtRetire;
+  // Income pays every cost, housing and carve-outs included, before savings do; as in the engines.
+  const netCost = baseSpend + housingAtRetire + carveoutAtRetire - ssAtRetire - rentalAtRetire - otherIncAtRetire;
+  const steadyDraw = Math.max(0, netCost);
+  const initDrawEst = Math.max(0, netCost + oneOffAtRetire);
   const pctOf = (draw) => projectedPort > 0 ? (draw / projectedPort) * 100 : 0;
   const initWRpct = pctOf(initDrawEst);
   const steadyWRpct = pctOf(steadyDraw);

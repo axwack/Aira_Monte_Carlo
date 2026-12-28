@@ -195,8 +195,8 @@ describe("calcYearTax — federal tax, state tax, IRMAA", () => {
     expect(r.taxableIncome).toBe(0);
   });
 
-  test("single filer age 65+ extra $1,650 deduction → $17,750 total", () => {
-    const r = taxFL(65, 17_750, { filing: "single" });
+  test("single filer age 65+ extra $2,050 deduction → $18,150 total", () => {
+    const r = taxFL(65, 18_150, { filing: "single" });
     expect(r.taxableIncome).toBe(0);
   });
 
@@ -1068,8 +1068,8 @@ describe("Single filer tax accuracy — regression for filing-status bug", () =>
     expect(r.fedTax).toBe(0);
   });
 
-  test("Single 65+: std deduction = $17,750 ($16,100 + $1,650) — income at deduction = $0 tax", () => {
-    const r = tax26(65, 17_750, "single");
+  test("Single 65+: std deduction = $18,150 ($16,100 + $2,050) — income at deduction = $0 tax", () => {
+    const r = tax26(65, 18_150, "single");
     expect(r.taxableIncome).toBe(0);
     expect(r.fedTax).toBe(0);
   });
@@ -1168,15 +1168,15 @@ describe("Net income = gross withdrawal − total taxes", () => {
 
   // IRC §86: $30K draw + $24K SS → provisional = 30000 + 12000 = 42000 (single, above $34K)
   // taxableSS = min(0.85 × (42000 − 34000) + min(0.5 × 9000, 12000), 20400) = 6800 + 4500 = 11300
-  // totalIncome = 41,300; single 65+ std ded = 17,750
+  // totalIncome = 41,300; single 65+ std ded = 18,150
   // OBBBA senior bonus: MAGI 41,300 is below the 75,000 single phase-out start,
-  // so the full 6,000 applies → total deduction 23,750
-  // taxable = 41,300 − 23,750 = 17,550
-  // fedTax = 12,400 × 10% + (17,550 − 12,400) × 12% = 1,240 + 618 = 1,858
+  // so the full 6,000 applies → total deduction 24,150
+  // taxable = 41,300 − 24,150 = 17,150
+  // fedTax = 12,400 × 10% + (17,150 − 12,400) × 12% = 1,240 + 570 = 1,810
   test("Single, age 68, FL: SS taxed per provisional-income tiers, correct taxableIncome", () => {
     const r = calcYearTax(68, 2026, 30_000, 24_000, 0, 0, 0, false, 0.025, "single", "FL");
-    expect(r.taxableIncome).toBe(17_550);
-    expect(r.fedTax).toBeCloseTo(1_858, 0);
+    expect(r.taxableIncome).toBe(17_150);
+    expect(r.fedTax).toBeCloseTo(1_810, 0);
   });
 
   test("totalTax === fedTax + stateTax + irmaa for single filer", () => {
@@ -1383,14 +1383,14 @@ describe("Full scenario: single filer, age 65, FL, $500K IRA, $40K GK spend", ()
   });
 
   // Age 65, single 65+, $40K, FL:
-  //   std ded = 17,750; OBBBA senior bonus = full 6,000 (MAGI 40,000 < 75,000
-  //   single phase-out start) → total deduction 23,750
-  //   taxable = 40,000 − 23,750 = 16,250
-  //   10%×12,400=1,240 + 12%×3,850=462 → fedTax = 1,702
-  test("Year-1 federal tax: single 65+, $40K, FL → fedTax ≈ $1,702", () => {
+  //   std ded = 18,150; OBBBA senior bonus = full 6,000 (MAGI 40,000 < 75,000
+  //   single phase-out start) → total deduction 24,150
+  //   taxable = 40,000 − 24,150 = 15,850
+  //   10%×12,400=1,240 + 12%×3,450=414 → fedTax = 1,654
+  test("Year-1 federal tax: single 65+, $40K, FL → fedTax ≈ $1,654", () => {
     const r = calcYearTax(65, 2026, 40_000, 0, 0, 0, 0, false, 0.025, "single", "FL");
-    expect(r.taxableIncome).toBe(16_250);
-    expect(r.fedTax).toBeCloseTo(1_702, 0);
+    expect(r.taxableIncome).toBe(15_850);
+    expect(r.fedTax).toBeCloseTo(1_654, 0);
     expect(r.stateTax).toBe(0);
   });
 
@@ -1739,9 +1739,9 @@ describe("getStandardDeduction / getIrmaaCeiling / getBracketCeiling helpers", (
   test("std deduction MFJ both-65+ = $35,500 (base + 2×$1,650)", () => {
     expect(getStandardDeduction(65, "mfj", 1)).toBe(35_500);
   });
-  test("std deduction Single base = $16,100; 65+ = $17,750", () => {
+  test("std deduction Single base = $16,100; 65+ = $18,150", () => {
     expect(getStandardDeduction(60, "single", 1)).toBe(16_100);
-    expect(getStandardDeduction(65, "single", 1)).toBe(17_750);
+    expect(getStandardDeduction(65, "single", 1)).toBe(18_150);
   });
   test("std deduction scales by inflation factor", () => {
     expect(getStandardDeduction(60, "mfj", 1.025)).toBe(Math.round(32_200 * 1.025));
@@ -2275,11 +2275,11 @@ describe("mortality-weighted success rate (money outlives you)", () => {
 describe("OBBBA senior bonus deduction", () => {
   test("below the phase-out: single 65+ gets the full per-person amount", () => {
     // MAGI = 50,000 < 75,000 → no phase-out.
-    // std ded (single 65+, 2026) = 16,100 + 1,650 = 17,750; bonus = 6,000
-    // taxable = 50,000 − 17,750 − 6,000 = 26,250
+    // std ded (single 65+, 2026) = 16,100 + 2,050 = 18,150; bonus = 6,000
+    // taxable = 50,000 − 18,150 − 6,000 = 25,850
     const r = calcYearTax(66, 2026, 50_000, 0, 0, 0, 0, false, 0.025, "single", "FL");
     expect(r.seniorBonus).toBe(6_000);
-    expect(r.taxableIncome).toBe(26_250);
+    expect(r.taxableIncome).toBe(25_850);
   });
 
   test("MFJ both 65+ gets 2x the per-person amount", () => {
@@ -2348,10 +2348,10 @@ describe("OBBBA senior bonus deduction", () => {
   test("stacks additively on top of the standard deduction, not merged into it", () => {
     // getStandardDeduction must be unchanged by OBBBA — it is a separate line so an
     // itemizer model stays possible later (OBBBA is available to itemizers too).
-    expect(getStandardDeduction(70, "single", 1)).toBe(17_750);
+    expect(getStandardDeduction(70, "single", 1)).toBe(18_150);
     expect(getStandardDeduction(70, "mfj", 1)).toBe(35_500);
     const r = calcYearTax(70, 2026, 50_000, 0, 0, 0, 0, false, 0.025, "single", "FL");
-    expect(r.stdDeduction).toBe(17_750);
+    expect(r.stdDeduction).toBe(18_150);
     expect(r.taxableIncome).toBe(50_000 - r.stdDeduction - r.seniorBonus);
   });
 });

@@ -99,6 +99,6 @@ describe("steady rate vs year-one rate", () => {
   test("zero lines are left out, and income above spending is explained", () => {
     const plain = text(base);
     expect(plain).not.toMatch(/Rental Income|Housing|Carve-Outs|One-off|count as \$0/);
-    expect(text({ ...base, propIncome: 300_000 })).toMatch(/Income covers all spending.*Yearly Portfolio Draw \$0/);
+    expect(text({ ...base, propIncome: 300_000 })).toMatch(/Income covers every cost.*Yearly Portfolio Draw \$0/);
   });
 });

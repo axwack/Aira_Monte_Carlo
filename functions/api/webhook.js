@@ -241,7 +241,8 @@ async function handleChargeRefunded(event, env) {
   }
 
   // A refunded product (report, College Pass) ends that product; it never touches
-  // the credit balance. Any refund amount revokes (each is a single item). Looked up
+  // the credit balance. Any refund amount revokes (each is a single item).
+  // The row carries the refunded checkout's session id, so other purchases stay open. Looked up
   // per refund, because the charge does not carry the checkout's packId.
   if (charge?.payment_intent) {
     let sessions;
@@ -251,10 +252,11 @@ async function handleChargeRefunded(event, env) {
       console.error("[webhook] charge.refunded: session lookup failed:", e.message);
       return json({ error: "Stripe lookup failed" }, 500);   // Stripe retries
     }
+    const sessionId = sessions?.data?.[0]?.id;
     const packId = sessions?.data?.[0]?.metadata?.packId;
     const revokeType = PRODUCT_REVOKE_TYPE[packId];
     if (revokeType) {
-      if (await alreadyProcessed(env, event.id, revokeType)) {
+      if (await alreadyProcessed(env, sessionId, revokeType)) {
         return json({ received: true, note: `duplicate ${packId} refund event` });
       }
       try {
@@ -263,7 +265,7 @@ async function handleChargeRefunded(event, env) {
           env.DB.prepare(`
             INSERT INTO credit_transactions (customer_id, type, amount, stripe_session_id)
             VALUES (?, ?, 0, ?)
-          `).bind(customerId, revokeType, event.id),
+          `).bind(customerId, revokeType, sessionId),
         ]);
       } catch (e) {
         console.error(`[webhook] ${packId} revoke failed:`, e.message);
