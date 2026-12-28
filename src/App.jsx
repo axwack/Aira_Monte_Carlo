@@ -59,39 +59,35 @@ The "spending smiles," guardrails, or projections provided by Aira may not be su
 consult your fiduciary, CPA or tax accountant. 
 
  * ============================================================ */
-import React, { useState, useEffect, useRef, useCallback, useMemo, memo, useContext, createContext } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo, useContext, createContext } from "react";
 import ReactDOM from "react-dom";
 import { ABOUT_ME, ABOUT_THANKS, ABOUT_PRODUCT, ABOUT_FEATURES } from "./about.js";
 import {
   taxableSocialSecurity,
   computeHouseholdSS,
   stateIncomeTax,
-  TAX_BASE_YEAR,
+  TAX_BASE_YEAR, fedTaxYear,
   FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE,
-  LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,
-  getSeniorBonusDeduction, OBBBA_SENIOR_LAST_YEAR,
+  getSeniorBonusDeduction,
+  RMD_DIV, progTax, idxB, irmaaCost, getRmdStartAge, getStateBrackets,
 } from "./engine/buildRothExplorer.js";
-import { buildWithdrawalWaterfall, stdDed, accumulateToRetirement, resolveDrawOrder, effectiveRetireAge, gkReferenceWR, migrateOrderingMode } from "./engine/buildWithdrawalWaterfall.js";
+import { buildWithdrawalWaterfall, stdDed, bracketCeiling, irmaaTier1Ceiling, accumulateToRetirement, resolveDrawOrder, effectiveRetireAge, gkReferenceWR, migrateOrderingMode } from "./engine/buildWithdrawalWaterfall.js";
 import { expectedReturn, SP500, BONDS, INFL } from "./engine/expectedReturn.js";
 import { resolveGlidepathSwitchAge, glidepathEquityWeight, glidepathEqPct } from "./engine/glidepath.js";
 import { jobContributionsForYear, householdAnnualContribution, totalRetirementIncome } from "./engine/contributions.js";
 import { explainScore } from "./engine/explainScore.js";
 import { computeInitialWR } from "./engine/initialWR.js";
-import { buildConversionPlan, buildConversionLadder, buildWaterfallComparison } from "./engine/rothConversionPlan.js";
 import { mortgageSchedule, mortgageAnnualPayments, computeOtherIncome, computeCashFlowEvents, spendingSmileFactor, healthcareShockDraw, expectedHealthcareShock } from "./engine/expenses.js";
 import { scheduleSpendForYear, parseExpenseCsv, resolveSpendGuardrails, SINGLE_YEAR_TEMPLATE, MULTI_YEAR_TEMPLATE } from "./engine/expenseImport.js";
 import { evaluateRules as evaluateRulesEngine } from "./engine/rulesEngine.js";
 import { fundConversion } from "./engine/conversionFunding.js";
 import { hsaNonMedicalPenalty, earlyWithdrawalPenalty, detectEmployerPlan, ruleOf55SeparationQualifies, EARLY_PENALTY_AGE } from "./engine/earlyWithdrawal.js";
 import { isYearEndWindow, daysLeftInTaxYear, yearEndTaxRoom } from "./engine/yearEnd.js";
-import { maxConversionUnder } from "./forecast/maxConversionUnder.js";
-import { saiIncreaseFromConversion, SAI_2027_28 } from "./forecast/fafsaSai.js";
 import CountdownCard from "./CountdownCard";
 import { resolveImportedCheckpoints } from "./importCheckpoints";
 import SectionHeader, { SECTION_TITLE_STYLE } from "./SectionHeader";
 import { parseNumericEntry } from "./parseNumericEntry";
-import CollegeAidPanel, { PaidBadge } from "./forecast/CollegeAidPanel";
 import { CollegeAnalysisBody } from "./forecast/CollegeReport";
 import { buildCollegeAnalysis } from "./forecast/collegeAid";
 import DateField from "./DateField";
@@ -111,7 +107,7 @@ import { INCOME_LABELS } from "./engine/incomeLabels";
 import { bucketColor } from "./engine/bucketColors";
 import { retirementTarget, formatRemaining } from "./engine/retirementTarget";
 import { needsSurvivorChoice, missingSurvivorChoice, spouseDiesOnDayOne } from "./survivorChoice.js";
-import { ageFromDob, parseCalendarDate, personAgeNow, spouseAgeOffset, spouseAgeAt, personsAtLeastAge, filesJointlyAt, filingStatusAt, spouseDeathOnPrimaryClock, planEndAgeOnPrimaryClock, survivorAgeOnPrimaryClock, survivorIsPrimary, firstToDie, contribStopOnPrimaryClock } from "./engine/ages.js";
+import { ageFromDob, parseCalendarDate, personAgeNow, spouseAgeOffset, spouseAgeAt, personsAtLeastAge, filesJointlyAt, filingStatusAt, spouseDeathOnPrimaryClock, planEndAgeOnPrimaryClock, survivorAgeOnPrimaryClock, survivorIsPrimary, contribStopOnPrimaryClock } from "./engine/ages.js";
 import { survivorFra, survivorReductionFactor, survivorBasis, resolveSurvivorClaimAge } from "./engine/survivorBenefit.js";
 import { STRATEGY_LABELS, resolveStrategy, migrateWithdrawalStrategy, migrationNotice } from "./engine/withdrawalStrategies.js";
 import { _defaultBucket, accountBucketPieces, expandAccountBuckets, clampBucket, bucketFractionsByCategory, bucketBalancesForRow, computeBucket1Runway } from "./engine/buckets.js";
@@ -122,17 +118,16 @@ import { formulaFor } from "./provenance.js";
 import { track } from "./analytics.js";
 import { solveRetirementDate, GEMINI_MODELS, DEFAULT_GEMINI_MODEL, AiUsageBadge, BILLING_ENABLED /*#C0002*/ } from "./ai/ai-analysis.js";
 import { PROVIDERS, providerOf, modelFor } from "./ai/providers.js";
-import { CreditBalanceBadge, CreditPackModal, RecoveryLinkModal, RestoreAccessModal, useStripeReturn, useRestoreReturn, useCreditBalance, useReportUnlocked, useReportCapability , getStoredJWT, MIN_CREDITS_TO_RUN, LOW_BALANCE_WARN_AT, getStoredRecoveryLink } from "./billing/credits.js";
+import { CreditPackModal, RecoveryLinkModal, RestoreAccessModal, useStripeReturn, useRestoreReturn, useCreditBalance, useReportUnlocked, useReportCapability , getStoredJWT, MIN_CREDITS_TO_RUN, LOW_BALANCE_WARN_AT, getStoredRecoveryLink } from "./billing/credits.js";
 import { AdminPanel, useOwnerVerified } from "./billing/admin-panel.js";
 import { useCollegeAccess } from "./billing/featureAccess.js";
 import PrintReport from "./report/PrintReport.jsx";
 import CompareCard, { CompareBanner } from "./compare/CompareCard.jsx";
 import CompareSection from "./compare/CompareSection.jsx";
 import { AGE_LIMITS } from './data/ageLimits.js';
-import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,ReferenceDot,Legend,RadarChart,PolarGrid,PolarAngleAxis,PolarRadiusAxis,Radar,PieChart,Pie,Cell,} from "recharts";
+import { ComposedChart,Area,BarChart,Bar,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,ReferenceDot,Legend,RadarChart,PolarGrid,PolarAngleAxis,PolarRadiusAxis,Radar,} from "recharts";
 import { jointRmdDivisor } from './data/jointRmdTable.js';
 import { STATE_BRACKETS } from './data/stateBrackets.js';
-import { irmaaTableFor } from './data/irmaa2027.js';
 import { RothLadder } from "./forecast/RothLadder";
 import { WF_SEGMENTS } from "./report/withdrawalTableSegments";
 import { SectionDisclaimer } from "./report/SectionDisclaimer";
@@ -281,12 +276,6 @@ const SEQ_2000_2012 = [
   0.151, 0.021, 0.16,
 ];
 
-
-function getStateBrackets(state, isMFJ) {
-  const entry = STATE_BRACKETS[state];
-  if (!entry) return null; //#C0047
-  return isMFJ ? entry.mfj : entry.single;
-}
 
 export { computeInitialWR };
 
@@ -617,15 +606,6 @@ function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function normalDraw(mean, vol, rand) {
-  const u = Math.max(rand(), 1e-10);
-  return (
-    mean + vol * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand())
-  );
-}
-function clip(v, lo, hi) {
-  return Math.max(lo, Math.min(hi, v));
-}
 function bootstrapDraw(arr, rand) {
   return arr[Math.floor(rand() * arr.length)];
 }
@@ -707,13 +687,15 @@ function calcYearTax(
   //#C0131
   const taxableSS = taxableSocialSecurity(ssIncome, otherIncome + ltcgAmount, isMFJ);
   const totalIncome = taxableSS + otherIncome; //#C0132
-  const inflationFactor = Math.pow(1 + inflationRate, Math.max(0, yr - TAX_BASE_YEAR));
+  const inflationFactor = Math.pow(1 + inflationRate, Math.max(0, yr - TAX_BASE_YEAR));   // state brackets only
+  const fedYear = fedTaxYear(yr, inflationRate);
+  const fed = isMFJ ? fedYear.mfj : fedYear.single;
 
   //#C0133
   const magi = totalIncome + ltcgAmount;
 
   //#C0134
-  const stdDeduction = getStandardDeduction(age, filingStatus, inflationFactor, spouseAge);
+  const stdDeduction = getStandardDeduction(age, filingStatus, fedYear, spouseAge);
   //#C0135
   const seniorBonus = getSeniorBonusDeduction(age, filingStatus, magi, yr, spouseAge);
   const totalDeduction = stdDeduction + seniorBonus;
@@ -722,12 +704,11 @@ function calcYearTax(
   const gainTaxable = Math.max(0, totalIncome + ltcgAmount - totalDeduction) - taxableIncome;
 
   //#C0137
-  const rawBrackets = isMFJ ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE;
-  const fedBrackets = idxB(rawBrackets, inflationFactor);
+  const fedBrackets = idxB(fed.brackets, fedYear.f);
   const fedTaxOrdinary = progTax(taxableIncome, fedBrackets);
 
   //#C0138
-  const ltcgBrackets = idxB(isMFJ ? LTCG_BRACKETS_2026_MFJ : LTCG_BRACKETS_2026_SINGLE, inflationFactor);
+  const ltcgBrackets = idxB(fed.ltcg, fedYear.f);
   const ltcgTax = Math.round(
     progTax(taxableIncome + gainTaxable, ltcgBrackets) - progTax(taxableIncome, ltcgBrackets)
   );
@@ -774,28 +755,23 @@ function calcYearTax(
 }
 
 /*#C0147*/
-function getStandardDeduction(age, filingStatus, inflFactor, spouseAge = null) {
-  return stdDed(age, filingStatus !== "single", inflFactor, spouseAge);
+function getStandardDeduction(age, filingStatus, fedYear, spouseAge = null) {
+  return stdDed(age, filingStatus !== "single", fedYear, spouseAge);
 }
 
 /*#C0150*/
-function getIrmaaCeiling(tier, filingStatus, inflFactor) {
-  const mfj = filingStatus !== "single";
-  const base = mfj ? 218_000 : 109_000;    //#C0151
-  return Math.round(base * inflFactor);
+function getIrmaaCeiling(tier, filingStatus, fedYear) {
+  return irmaaTier1Ceiling(filingStatus !== "single", fedYear);
 }
 
 /*#C0152*/
-export function irmaaTargetRoom(filingStatus, inflFactor, magiSoFar) {
-  return Math.max(0, getIrmaaCeiling(1, filingStatus, inflFactor) - magiSoFar);
+export function irmaaTargetRoom(filingStatus, fedYear, magiSoFar) {
+  return Math.max(0, getIrmaaCeiling(1, filingStatus, fedYear) - magiSoFar);
 }
 
 /*#C0154*/
-function getBracketCeiling(target, filingStatus, inflFactor) {
-  const brackets = filingStatus !== "single" ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE;
-  const topOf = (rate) => brackets.find((b) => String(Math.round(b.rate * 100)) === String(rate))?.hi;
-  const base = topOf(target) ?? topOf("22");
-  return base === Infinity ? Infinity : Math.round(base * inflFactor);
+function getBracketCeiling(target, filingStatus, fedYear) {
+  return bracketCeiling(target, filingStatus !== "single", fedYear);
 }
 
 //#C0155
@@ -1167,19 +1143,19 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
       const bracketSetMC = !!(p.withdrawalBracketTarget && p.withdrawalBracketTarget !== "off");
       const irmaaOnMC    = !!p.irmaaGuard && age >= 63;
       if (bracketSetMC || irmaaOnMC) {
-        const inflFactorMC = Math.pow(1 + taxInfl, Math.max(0, yr - TAX_BASE_YEAR));
-        const sdMC = getStandardDeduction(taxAge, filingStatus, inflFactorMC, spouseAgeAt(p, age));
+        const fedYearMC = fedTaxYear(yr, taxInfl);
+        const sdMC = getStandardDeduction(taxAge, filingStatus, fedYearMC, spouseAgeAt(p, age));
         //#C0230
         const ordinaryFloorMC = Math.round(ss * 0.85) + rmd + (effectiveAb + otherIncTaxable) + ordinaryYieldMC;
         //#C0231
         const irmaaTargetMC = p.withdrawalBracketTarget === "irmaa";
         const ceilingMC = bracketSetMC && !irmaaTargetMC
-          ? getBracketCeiling(p.withdrawalBracketTarget, filingStatus, inflFactorMC)
+          ? getBracketCeiling(p.withdrawalBracketTarget, filingStatus, fedYearMC)
           : Infinity;
         //#C0232
         const ceilingForBonusMC = Number.isFinite(ceilingMC)
           ? ceilingMC
-          : Math.max(0, getIrmaaCeiling(1, filingStatus, inflFactorMC) - sdMC);
+          : Math.max(0, getIrmaaCeiling(1, filingStatus, fedYearMC) - sdMC);
         //#C0233
         const roomBeforeBonusMC = Math.max(0, ceilingForBonusMC - (ordinaryFloorMC - sdMC));
         const seniorBonusMC = getSeniorBonusDeduction(
@@ -1192,7 +1168,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
           : Infinity;
         //#C0235
         if (irmaaOnMC || irmaaTargetMC) {
-          bracketRoomMC = Math.min(bracketRoomMC, irmaaTargetRoom(filingStatus, inflFactorMC, ordinaryFloorMC));
+          bracketRoomMC = Math.min(bracketRoomMC, irmaaTargetRoom(filingStatus, fedYearMC, ordinaryFloorMC));
         }
       }
 
@@ -1305,13 +1281,13 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
 
       //#C0251
       if (p.rothConversionTarget && p.rothConversionTarget !== "off" && pretax > 1000) {
-        const inflFactor = Math.pow(1 + taxInfl, Math.max(0, yr - TAX_BASE_YEAR));
+        const fedYear = fedTaxYear(yr, taxInfl);
         //#C0252
-        const irmaaRoomMC = irmaaTargetRoom(filingStatus, inflFactor, taxResult.magi || 0);
+        const irmaaRoomMC = irmaaTargetRoom(filingStatus, fedYear, taxResult.magi || 0);
         const room = p.rothConversionTarget === "irmaa"
           ? irmaaRoomMC
           : Math.min(
-              Math.max(0, getBracketCeiling(p.rothConversionTarget, filingStatus, inflFactor) - (taxResult.taxableIncome || 0)),
+              Math.max(0, getBracketCeiling(p.rothConversionTarget, filingStatus, fedYear) - (taxResult.taxableIncome || 0)),
               irmaaOnMC ? irmaaRoomMC : Infinity,
             );
         if (room > 500) {
@@ -1324,7 +1300,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
           );
           //#C0254
           if (p.rothConversionTarget === "irmaa" || irmaaOnMC) {
-            convAmt = maxConversionUnderCap({ magiAtConv: (a) => withConvFor(a).magi, convAmt, capMagi: getIrmaaCeiling(1, filingStatus, inflFactor) });
+            convAmt = maxConversionUnderCap({ magiAtConv: (a) => withConvFor(a).magi, convAmt, capMagi: getIrmaaCeiling(1, filingStatus, fedYear) });
           }
           //#C0255
           const withholdConvMC = p.taxFunding === "from_conv" || p.taxFunding === "from_conversion";
@@ -1344,6 +1320,7 @@ function runMC(p, endAge, N = MC_PATHS, seed = 42, useGK = true, seqOverride = n
               //#C0257
               const owed = convTax - fromIra;
               const fromTaxConv = Math.min(owed, taxable);
+              if (taxable > 0) taxableBasis *= 1 - fromTaxConv / taxable;   // sold shares take their basis along
               taxable -= fromTaxConv;
               cash     = Math.max(0, cash - Math.min(owed - fromTaxConv, cashForConvMC));
               roth    += converted;
@@ -1782,97 +1759,6 @@ function waterfallForActiveStrategy(p) {
   if (!det?.spByYear?.length) return buildWithdrawalWaterfall(p); //#C0330
   return buildWithdrawalWaterfall({ ...p, spSchedule: det.spByYear });
 }
-
-//#C0333
-const RMD_DIV = {
-  72: 27.4,
-  73: 26.5,
-  74: 25.5,
-  75: 24.6,
-  76: 23.7,
-  77: 22.9,
-  78: 22.0,
-  79: 21.1,
-  80: 20.2,
-  81: 19.4,
-  82: 18.5,
-  83: 17.7,
-  84: 16.8,
-  85: 16.0,
-  86: 15.2,
-  87: 14.4,
-  88: 13.7,
-  89: 12.9,
-  90: 12.2,
-  91: 11.5,
-  92: 10.8,
-  93: 10.1,
-  94: 9.5,
-  95: 8.9,
-  96: 8.4,
-  97: 7.8,
-  98: 7.3,
-  99: 6.8,
-  100: 6.4,
-  101: 6.0,
-  102: 5.6,
-  103: 5.2,
-  104: 4.9,
-  105: 4.6,
-};
-
-function progTax(ti, br) {
-  let t = 0;
-  for (const b of br) {
-    if (ti <= b.lo) break;
-    t += Math.max(0, Math.min(ti, b.hi) - b.lo) * b.rate;
-  }
-  return t;
-}
-function idxB(br, f) {
-  return br.map((b) => ({
-    lo: Math.round(b.lo * f),
-    hi: b.hi === Infinity ? Infinity : Math.round(b.hi * f),
-    rate: b.rate,
-  }));
-}
-/*#C0334*/
-function irmaaCost(magi, yr, infR = 0.025, isMFJ = true, beneficiaries = null) {
-  //#C0335
-  const { rows: T, baseYear } = irmaaTableFor(yr);
-  const f = Math.pow(1 + (isNaN(infR) ? 0.025 : infR), yr - baseYear);
-  //#C0336
-  const n = beneficiaries != null ? Math.max(0, beneficiaries) : (isMFJ ? 2 : 1);
-  if (n === 0) return 0;
-  for (let i = T.length - 1; i >= 0; i--) {
-    //#C0337
-    const thresh = isMFJ ? T[i].m
-      : (i === T.length - 1 ? 500_000 : T[i].m / 2);
-    const cost = (T[i].f / 2) * n;
-    //#C0338
-    if (i === T.length - 1 ? magi >= thresh * f : magi > thresh * f) return Math.round(cost * f);
-  }
-  return 0;
-}
-
-const ROTH_BASE_YEAR = new Date().getFullYear();
-
-/*#C0339*/
-function getRmdStartAge({ dob, birthYear, currentAge } = {}) {
-  let by = null;
-  if (typeof birthYear === "number" && birthYear > 0) by = birthYear;
-  else if (typeof dob === "string" && dob.length >= 4) {
-    const y = parseInt(dob.slice(0, 4), 10);
-    if (!isNaN(y)) by = y;
-  } else if (typeof currentAge === "number" && currentAge > 0) {
-    by = ROTH_BASE_YEAR - currentAge;
-  }
-  if (by === null) return 73; //#C0340
-  if (by >= 1960) return 75;
-  if (by >= 1951) return 73;
-  return 72;
-}
-
 
 // Icons
 /**
@@ -3109,39 +2995,6 @@ function Toggle({ val, onChange, label, accent = "var(--positive)", hint, infoTi
 }
 
 //#C0383
-
-//#C0384
-function CollapsibleAboutCard({ entry, defaultOpen = false, open: controlled, onToggle }) {
-  const [selfOpen, setSelfOpen] = React.useState(defaultOpen);
-  const open = controlled ?? selfOpen;
-  const ref = React.useRef(null);
-  //#C0385
-  React.useEffect(() => { if (controlled) ref.current?.scrollIntoView?.({ block: "nearest" }); }, [controlled]);
-  return (
-    <div ref={ref} style={{ background:"var(--card-bg)",
-      border:"1px solid var(--tint-white-07)", borderRadius:10, overflow:"hidden" }}>
-      <button
-        type="button"
-        onClick={onToggle || (() => setSelfOpen(o => !o))}
-        style={{ width:"100%", display:"flex", alignItems:"center",
-          justifyContent:"space-between", gap:8, padding:"13px 15px",
-          background:"transparent", border:"none", cursor:"pointer",
-          fontSize: "var(--fs-body)", fontWeight:700, color:"var(--text-primary)", textAlign:"left",
-          fontFamily:"inherit" }}
-        aria-expanded={open}
-      >
-        <span>{entry.icon} {entry.title}</span>
-        <span style={{ color:"var(--text-muted)", fontSize: "var(--fs-small)", lineHeight:1,
-          display:"inline-block", transition:"transform 0.15s",
-          transform: open ? "rotate(90deg)" : "rotate(0deg)" }}>▶</span>
-      </button>
-      {open && (
-        <div className="help-body" style={{ padding:"0 15px 13px" }}
-          dangerouslySetInnerHTML={{ __html: entry.body }} />
-      )}
-    </div>
-  );
-}
 
 /* Theme selector: the dark default, or the brand v2 palette. The choice is
    stored in localStorage.aira_theme, which the inline bootstrap in
@@ -4585,7 +4438,8 @@ function collegeDeps(params) {
         ? { source: "Plan Wages", wages: params.currentWages } : null;
     },
     bracketTopFor: (yr, rate) => {
-      const fB = idxB(mfj ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE, Math.pow(1 + (params?.inf ?? 2.5) / 100, Math.max(0, yr - TAX_BASE_YEAR)));
+      const fedYear = fedTaxYear(yr, (params?.inf ?? 2.5) / 100);
+      const fB = idxB((mfj ? fedYear.mfj : fedYear.single).brackets, fedYear.f);
       return fB.find((b) => b.rate === rate)?.hi ?? 0;
     },
     taxFor: (yr, inc, conv) => {
@@ -5497,7 +5351,7 @@ function WaterfallPlanView({ p, result }) {
                   emoji=""
                   label="Tax Landmines"
                   color="var(--chart-1)"
-                  detail="Hidden tax traps that quietly increase your bill. SS Torpedo — too much income makes 85% of Social Security taxable. IRMAA — income above ~$218,000 MFJ triggers Medicare premium surcharges. RMD — forced pretax distributions create mandatory taxable income you cannot defer. Hover each row icon for year-specific details."
+                  detail={`Hidden tax traps that quietly increase your bill. SS Torpedo — too much income makes 85% of Social Security taxable. IRMAA — income above ${fmtDollar(getIrmaaCeiling(1, "mfj", fedTaxYear(CURRENT_YEAR)))} MFJ triggers Medicare premium surcharges. RMD — forced pretax distributions create mandatory taxable income you cannot defer. Hover each row icon for year-specific details.`}
                 />
                 {" "}Landmines
               </th>
@@ -5801,7 +5655,7 @@ This is the DRAW, not your spending — income covers the rest. Guardrail band i
                         emoji=""
                         label="IRMAA Surcharge"
                         color="var(--chart-3)"
-                        detail={`This year's ${fmtDollar(r.irmaa)} surcharge is based on your ${r.yr - 2} income (IRMAA uses a 2-year lookback — the current Tier-1 threshold ~$218,000 MFJ was checked against that year's MAGI, not this year's). Income this year affects premiums in ${r.yr + 2}. Enable IRMAA Guard in Plan Inputs → Settings → Withdrawal Order to cap pretax draws before this threshold.`}
+                        detail={`This year's ${fmtDollar(r.irmaa)} surcharge is based on your ${r.yr - 2} income (IRMAA uses a 2-year lookback — the current Tier-1 threshold, ${fmtDollar(getIrmaaCeiling(1, "mfj", fedTaxYear(CURRENT_YEAR)))} MFJ, was checked against that year's MAGI, not this year's). Income this year affects premiums in ${r.yr + 2}. Enable IRMAA Guard in Plan Inputs → Settings → Withdrawal Order to cap pretax draws before this threshold.`}
                       />
                     );
                   })()}
@@ -10361,7 +10215,7 @@ function AboutYouPanel({ values, onChange }) {
         <ARow label="Current Wages (Per Year)" desc="Household gross wages, W-2 Box 1. Only the College tab uses this, for each year until you retire that has no income in Tax Room. It does not change your forecast.">
           <ANumInput value={values.currentWages ?? values.employment?.w2Salary ?? 0} onSet={(v) => onChange("currentWages", v)} min={0} max={MAX_MONEY_INPUT} step={1000} suffix="/yr" />
         </ARow>
-        <ARow label="Federal Filing Status" desc="Your marital status for federal taxes only — unrelated to the Solo Mode state-tax toggle. MFJ (married): $32,200 std deduction, wider brackets. Single (unmarried): $16,100 deduction, narrower brackets.">
+        <ARow label="Federal Filing Status" desc={`Your marital status for federal taxes only — unrelated to the Solo Mode state-tax toggle. MFJ (married): ${fmtDollar(getStandardDeduction(60, "mfj", fedTaxYear(CURRENT_YEAR)))} std deduction, wider brackets. Single (unmarried): ${fmtDollar(getStandardDeduction(60, "single", fedTaxYear(CURRENT_YEAR)))} deduction, narrower brackets.`}>
           <select
             value={values.filingStatus || "mfj"}
             onChange={(e) => onChange("filingStatus", e.target.value)}
@@ -12487,8 +12341,8 @@ function RetirementLanding({ onEnter, savedPlan = false, onContinue }) {
     { n: "3", t: "Read One Number", d: "See the share of simulated futures where your money lasts. Change an input and watch the number move." },
   ];
   const checks = [
-    { t: "2026 Tax Rules", d: "Federal tax brackets and standard deductions use the 2026 IRS figures." },
-    { t: "Medicare Premium Surcharges", d: "Income-based surcharges (called IRMAA) use the 2026 Medicare (CMS) figures." },
+    { t: "2026 And 2027 Tax Rules", d: "Federal tax brackets and standard deductions use the published 2026 and 2027 IRS figures." },
+    { t: "Medicare Premium Surcharges", d: "Income-based surcharges (called IRMAA) use the published 2026 and 2027 Medicare (CMS) figures." },
     { t: "Required Withdrawals", d: "The rules for when you must start taking money out of retirement accounts (RMDs)." },
     { t: "Market Stress Tests", d: "Replay past market crashes against your plan to see how it holds up." },
   ];
@@ -14744,4 +14598,4 @@ const mortgagePayoffYear = mortgageSched.payoffYr;
 }
 
 export { RothLadder, runMC, runStress, mortgageSchedule, calcYearTax, getRmdStartAge, guytonKlingerWithdrawal, progTax, irmaaCost, simulateDeterministicWithStrategy, waterfallForActiveStrategy, getStandardDeduction, getIrmaaCeiling, getBracketCeiling, loadCheckIns, saveCheckIns, ProgressTab, planShapeScores, mergeCheckIns, ageFromDob, AGE_LIMITS, InfoIcon, InfoDot, mcMedianAtAge, selectPortfolioAtAge, deflate, ANumInput, parseNumericEntry, TaxDetailsModal, resolveSampleRange, MCAdvancedSettings, GK_BAND_PCT, GK_ADJUST_PCT, GK_LONGEVITY_YEARS, DeterministicWithdrawalView, SimMethodModal, MCBandTable, bandLabel, MCOverviewCards, VerdictHeader, NetWorthTip, PillTab, SequenceBuilder, FailedPathPanel, OtherIncomeCard, convertPension, StressScenarioGrid };
-export { fmtDollar, collegeDeps, CURRENT_YEAR, TAX_BASE_YEAR, FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, getStateBrackets, InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH };
+export { fmtDollar, collegeDeps, CURRENT_YEAR, fedTaxYear, FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, getStateBrackets, InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH };

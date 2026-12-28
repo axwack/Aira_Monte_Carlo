@@ -668,44 +668,6 @@ export function useStripeReturn() {
   return status;
 }
 
-// ─── UI — Credit Balance Badge ────────────────────────────────────────────────────
-
-export function CreditBalanceBadge({ style, onBuyClick }) {
-  const balance = useCreditBalance();
-  const low     = balance < 500;
-
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, ...style }}>
-      <span style={{ fontSize: 11, color: low ? "#f87171" : "#64748b" }}>
-        {balance.toLocaleString()} Credits{low ? " — low" : ""}
-      </span>
-      {onBuyClick && (
-        <button
-          onClick={onBuyClick}
-          style={{
-            background:   low
-              ? "linear-gradient(135deg, #991b1b, #ef4444)"
-              : "linear-gradient(135deg, #7c3aed, #a78bfa)",
-            border:       "none",
-            color:        "white",
-            borderRadius: 8,
-            padding:      "7px 16px",
-            fontSize:     13,
-            fontWeight:   600,
-            cursor:       "pointer",
-            boxShadow:    "0 2px 8px rgba(124,58,237,0.3)",
-            display:      "flex",
-            alignItems:   "center",
-            gap:          5,
-          }}
-        >
-          {low ? "⚠ Buy Credits" : "💳 Buy Credits"}
-        </button>
-      )}
-    </div>
-  );
-}
-
 // ─── UI — Credit Pack Modal ─────────────────────────────────────────────────────
 
 /**

@@ -8,8 +8,8 @@
  * It had not. Two things he could not see from the screen:
  *   1. $105,700 is a TAXABLE-income threshold; the standard deduction comes off
  *      the gross first.
- *   2. It is the 2026 figure. The engine indexes brackets forward at 2.5%/yr, as
- *      the IRS does, so the 2032 ceiling is $122,580.
+ *   2. It is the 2026 figure. The engine indexes brackets forward, as the IRS does,
+ *      so the 2032 ceiling was $122,580 ($123,465 since the published 2027 table).
  * His own reported federal tax of $20,835 reconciles exactly to a taxable income
  * of $122,580 taxed entirely within 22% — the plan was correct to the dollar.
  *
@@ -64,11 +64,11 @@ describe('conversion rows carry the ceiling they were sized to', () => {
   });
 
   test('the ceiling is indexed forward, not the nominal 2026 figure', () => {
-    // 22% single tops out at $105,700 in 2026 and rises 2.5%/yr from there.
+    // 22% single tops out at $105,700 in 2026, $109,125 in 2027 (Rev. Proc. 2026-35), then rises 2.5%/yr.
     const byYear = new Map(converting.map((r) => [r.yr, r]));
     for (const [yr, r] of byYear) {
       if (r.convCapReason !== 'bracket') continue;   // IRMAA-capped rows use a different ceiling
-      const expected = Math.round(105_700 * Math.pow(1.025, yr - 2026));
+      const expected = yr <= 2026 ? 105_700 : Math.round(109_125 * Math.pow(1.025, yr - 2027));
       expect(r.bracketTopYr).toBe(expected);
     }
     // And it must actually MOVE across the plan — a constant would mean the
@@ -86,14 +86,15 @@ describe('conversion rows carry the ceiling they were sized to', () => {
     }
   });
 
-  test("jsalley's row: 2032 ceiling is $122,580, not $105,700", () => {
+  test("jsalley's row: 2032 ceiling is $123,465, not $105,700", () => {
     const r = rowsFor().find((x) => x.yr === 2032 && x.conversionAmount > 0);
     expect(r).toBeDefined();
-    expect(r.bracketTopYr).toBe(122_580);
-    expect(r.taxableIncome).toBe(122_580);        // exactly on the line
+    // 109,125 x 1.025^5 = 123,465; plus the deduction, 16,600 x 1.025^5 = 18,781, is 142,246 gross.
+    expect(r.bracketTopYr).toBe(123_465);
+    expect(r.taxableIncome).toBe(123_465);        // exactly on the line
     expect(r.marginalBracket).toBeCloseTo(0.22, 5);
     // The gross figure he compared against the published table:
-    expect(Math.round(r.totInc)).toBe(141_251);
+    expect(Math.round(r.totInc)).toBe(142_246);
   });
 
   test('no bracket target ⇒ no conversion and nothing to disclose', () => {

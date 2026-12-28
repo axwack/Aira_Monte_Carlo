@@ -16,7 +16,7 @@ import { plainText, helpContext, HELP_CHAT_RULES } from "../helpChat.js";
 import { ASK_MODEL, choosePayload, explainPayload, readChoice } from "../ask/askPlan.js";
 import { initialWRpct } from "../engine/initialWR.js";
 import { PROVIDERS, providerOf, modelFor, callOpenAI, openRouterModels } from "./providers.js";
-import { hasEnoughCredits, deductCredits, MIN_CREDITS_TO_RUN, getStoredJWT, fetchCreditBalance, syncCreditBalance } from "../billing/credits.js";
+import { getStoredJWT, fetchCreditBalance, syncCreditBalance } from "../billing/credits.js";
 /**
  * Shared persona for every Gemini call.
  *
@@ -280,6 +280,7 @@ function isModelGoneError(status, err) {
 // Remembers a model that answered 404 this session, so every subsequent call
 // skips it instead of paying the round-trip and failing again.
 const _deadModels = new Set();
+const _noThinkingBudget = new Set();   // models that answered HTTP 400 to thinkingBudget: 0
 
 async function callGemini(apiKey, payload, model = DEFAULT_GEMINI_MODEL, fnLabel = "unknown") {
   // callGemini is the BYOK path only — the billing/proxy path uses callViaProxy.
@@ -309,11 +310,14 @@ async function callGemini(apiKey, payload, model = DEFAULT_GEMINI_MODEL, fnLabel
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    let res = await post(payload);
     // gemini-flash-lite-latest answers HTTP 400 to thinkingBudget:0 (found 2026-11-12).
-    if (res.status === 400 && payload.generationConfig?.thinkingConfig) {
-      const { thinkingConfig, ...generationConfig } = payload.generationConfig;
-      res = await post({ ...payload, generationConfig });
+    // Ask each model once, then leave the setting out for the rest of the visit.
+    const plain = { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: undefined } };
+    const hasBudget = !!payload.generationConfig?.thinkingConfig;
+    let res = await post(_noThinkingBudget.has(id) ? plain : payload);
+    if (res.status === 400 && hasBudget && !_noThinkingBudget.has(id)) {
+      res = await post(plain);
+      if (res.ok) _noThinkingBudget.add(id);
     }
     if (res.ok) {
       const data = await res.json();
@@ -1372,6 +1376,7 @@ function ChatSection({ values, mcResults }) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
           disabled={loading}
+          maxLength={2000}
           placeholder="Ask a question…"
           style={{
             flex: 1,

@@ -52,25 +52,24 @@ const RAW_TOKENS_PER_CREDIT = 1_000;  // must match src/billing/credits.js
 // free spend. Typical Gemini health/narrative call uses ~30-60 credits; 50 here
 // caps the worst-case parallel overdraft to ~1 free call's value.
 const MIN_CREDITS_GUARD  = 50;
+// Largest request sent to Gemini, in characters. Keeps one call under about
+// MIN_CREDITS_GUARD credits, so a caller cannot spend more than was reserved.
+const MAX_PROMPT_CHARS   = 40_000;
 
 // ─── Gemini helpers ───────────────────────────────────────────────────────────
 
 // usageBucket is a per-request array; callGemini pushes usageMetadata into it.
 // This avoids module-level state and is concurrent-request safe.
 async function callGemini(apiKey, model, payload, usageBucket) {
+  const prompt = JSON.stringify(payload);
+  if (prompt.length > MAX_PROMPT_CHARS) throw new Error("This request is too long. Please shorten it and try again.");
   const url = `${GEMINI_BASE}/${model}:generateContent?key=${apiKey}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
+    body: prompt,
   });
   if (!res.ok) {
-    // gemini-flash-lite-latest answers HTTP 400 to thinkingBudget:0 (found 2026-11-12).
-    // Retry once without it; a 400 is not billed, so a failed first try costs nothing.
-    if (res.status === 400 && payload.generationConfig?.thinkingConfig) {
-      const { thinkingConfig, ...generationConfig } = payload.generationConfig;
-      return callGemini(apiKey, model, { ...payload, generationConfig }, usageBucket);
-    }
     const err = await res.text();
     throw new Error(`Gemini ${res.status}: ${err}`);
   }
@@ -85,7 +84,8 @@ function geminiFnCall(apiKey, model, maxTokens, systemText, userText, fnDecl, us
     contents: [{ role: "user", parts: [{ text: userText }] }],
     tools: [{ functionDeclarations: [fnDecl] }],
     toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: [fnDecl.name] } },
-    generationConfig: { maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } },
+    // No thinkingBudget: 0 here: gemini-flash-lite-latest answers it with HTTP 400 (found 2026-11-12).
+    generationConfig: { maxOutputTokens: maxTokens },
   }, usageBucket);
 }
 
@@ -301,12 +301,15 @@ async function handleWithdrawal(apiKey, values, mcResults, usageBucket) {
 }
 
 async function handleChat(apiKey, values, mcResults, question, history, usageBucket) {
+  const q = String(question || "").slice(0, 2000);
+  if (!q.trim()) throw new Error("Missing question");
+  // The last four exchanges: the caller's credits pay for every token resent.
   const contents = [
-    ...(history || []).map(m => ({
+    ...(Array.isArray(history) ? history : []).slice(-8).map(m => ({
       role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
+      parts: [{ text: String(m.content || "").slice(0, 3000) }],
     })),
-    { role: "user", parts: [{ text: question }] },
+    { role: "user", parts: [{ text: q }] },
   ];
   const res = await callGemini(apiKey, MODEL_STANDARD, {
     systemInstruction: { parts: [{ text: `${AIRA_PERSONA} Answer questions about this plan. Be concise and honest about uncertainty. No legal advice.\n\nPLAN:\n${ctxNarrative(values, mcResults)}` }] },
@@ -391,10 +394,7 @@ async function handleTimeSensitive(apiKey, values, mcResults, usageBucket) {
   const res = await callGemini(apiKey, MODEL_STANDARD, {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     tools:    [{ google_search: {} }],
-    generationConfig: {
-      maxOutputTokens: 4096,
-      thinkingConfig:  { thinkingBudget: 0 },
-    },
+    generationConfig: { maxOutputTokens: 4096 },
   }, usageBucket);
 
   const text = res.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";

@@ -29,12 +29,10 @@ import {
   computeHouseholdSS,
   stateIncomeTax,
   TAX_BASE_YEAR,
+  fedTaxYear,
+  asFedYear,
   getStateBrackets,
   getRmdStartAge,
-  FED_BRACKETS_2026_MFJ,
-  FED_BRACKETS_2026_SINGLE,
-  LTCG_BRACKETS_2026_MFJ,
-  LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ,
   NIIT_THRESHOLD_SINGLE,
   NIIT_RATE,
@@ -59,46 +57,39 @@ import { preRetirementCost, drawFromSavings } from "../preRetirementCosts.js";
 
 const BASE_YEAR = new Date().getFullYear();
 
-// 2026 MFJ standard deduction base + age-65 bonus
-const STD_DED_MFJ    = 32_200;
-const STD_DED_SINGLE = 16_100;
-const AGE_BONUS_MFJ    = 3_300;          // two filers over 65
-const AGE_BONUS_SINGLE = 1_650;          // per filer, married
-const AGE_BONUS_UNMARRIED = 2_050;       // Rev. Proc. 2025-32 §.14(3): unmarried, not a surviving spouse
-
-// 2026 IRMAA Tier-1 MAGI ceiling, inflation-adjusted in engine
-const IRMAA_TIER1_2026_MFJ    = 218_000;
-const IRMAA_TIER1_2026_SINGLE = 109_000;
-
 // Guyton-Klinger CPI pass-through cap (original GK paper). Must match
 // App.jsx's GK_INFLATION_CAP exactly — kept as a separate named constant here
 // since this engine does not import from App.jsx.
 const GK_INFLATION_CAP = 0.06;
 
-// Bracket ceilings as taxable income (post std-deduction), 2026, inflation-indexed
-const BRACKET_CEILINGS_MFJ    = { "10": 24_800, "12": 100_800, "22": 211_400, "24": 403_550, "32": 512_450, "35": 768_700, "37": Infinity, "irmaa": 218_000 };
-const BRACKET_CEILINGS_SINGLE = { "10": 12_400, "12": 50_400,  "22": 105_700, "24": 201_775, "32": 256_225, "35": 640_600, "37": Infinity, "irmaa": 109_000 };
-
 /**
  * `spouseAge` (null when unknown) gives the age-65 add-on per filer, matching
- * App.jsx's getStandardDeduction. AGE_BONUS_MFJ is two people's add-on, and it
- * used to get granted in full the moment the primary turned 65 — so a couple
+ * App.jsx's getStandardDeduction. The two-person add-on
+ * used to be granted in full the moment the primary turned 65 — so a couple
  * with a 10-year gap got handed the younger spouse's $1,650 a decade early.
  * null reproduces that old behavior exactly, for profiles with no spouse
  * birthdate.
  */
-export function stdDed(age, isMFJ, inflFactor, spouseAge = null) {
-  const base    = isMFJ ? STD_DED_MFJ : STD_DED_SINGLE;
-  const perHead = isMFJ ? AGE_BONUS_SINGLE : AGE_BONUS_UNMARRIED;
-  const seniors = personsAtLeastAge(age, spouseAge, isMFJ, 65);
-  return Math.round((base + seniors * perHead) * inflFactor);
+export function stdDed(age, isMFJ, fedYear, spouseAge = null) {
+  const fy = asFedYear(fedYear);
+  const t = isMFJ ? fy.mfj : fy.single;
+  return Math.round((t.std + personsAtLeastAge(age, spouseAge, isMFJ, 65) * t.aged) * fy.f);
 }
 
-function bracketCeiling(target, isMFJ, inflFactor) {
+/** MAGI at which the first Medicare surcharge tier starts. */
+export function irmaaTier1Ceiling(isMFJ, fedYear) {
+  const fy = asFedYear(fedYear);
+  return Math.round((isMFJ ? fy.irmaaTier1 : fy.irmaaTier1 / 2) * fy.f);
+}
+
+/** Top of a bracket in taxable income ("irmaa" is a MAGI limit). An unknown target means 22%. */
+export function bracketCeiling(target, isMFJ, fedYear) {
   if (!target || target === "off") return Infinity;
-  const tbl = isMFJ ? BRACKET_CEILINGS_MFJ : BRACKET_CEILINGS_SINGLE;
-  const base = tbl[target] ?? tbl["22"];
-  return base === Infinity ? Infinity : Math.round(base * inflFactor);
+  if (target === "irmaa") return irmaaTier1Ceiling(isMFJ, fedYear);
+  const fy = asFedYear(fedYear);
+  const { brackets } = isMFJ ? fy.mfj : fy.single;
+  const topOf = (rate) => brackets.find((b) => String(Math.round(b.rate * 100)) === String(rate))?.hi;
+  return Math.round((topOf(target) ?? topOf("22")) * fy.f);
 }
 
 /**
@@ -588,7 +579,6 @@ export function buildWithdrawalWaterfall(params = {}) {
   /** True once the primary is filing as a survivor (the year after the death). */
   const isSurvivorAt = (a) => a > survivorFrom;
 
-  const fedBaseAt  = (a) => (mfjAt(a) ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE);
   const stateBrAt  = (a) => (twoHousehold ? null : getStateBrackets(stateOfResidence, mfjAt(a)));
 
   // ── ACA marketplace premiums before Medicare ──────────────────────────────
@@ -702,8 +692,10 @@ export function buildWithdrawalWaterfall(params = {}) {
   // (e.g. the first two retirement years fall back to this — pre-retirement
   // wage income isn't modeled, so there's nothing real to look back on yet).
   function yearTax(age, yr, fromPretax, ssGross, annuityTaxable, rmd, inflFactor, otherTaxable = 0, ltcg = 0, magiLookback = null) {
-    const iF  = inflFactor;
-    const fB  = idxB(fedBaseAt(age), iF);
+    const iF  = inflFactor;   // state brackets only
+    const fy  = fedTaxYear(yr, infR);
+    const fed = mfjAt(age) ? fy.mfj : fy.single;
+    const fB  = idxB(fed.brackets, fy.f);
     // IRC §86 provisional-income tiers (0% / 50% / 85% of SS taxable). Realized
     // gains count toward provisional income (they're part of MAGI) even though
     // they aren't part of ordinary otherOrdInc/totInc below.
@@ -715,7 +707,7 @@ export function buildWithdrawalWaterfall(params = {}) {
     // because the OBBBA senior bonus's phase-out is MAGI-keyed, and a
     // deduction should never be able to net itself out of MAGI.
     const magi = totInc + ltcg;
-    const sd  = stdDed(perPersonAgeAt(age), mfjAt(age), iF, spAgeAt(age));
+    const sd  = stdDed(perPersonAgeAt(age), mfjAt(age), fy, spAgeAt(age));
     // OBBBA senior bonus (2025-2028 only, $0 from 2029) — separate, additive,
     // not inflation-indexed. Reduces taxable income only, never `magi` above.
     const seniorBonus = getSeniorBonusDeduction(perPersonAgeAt(age), mfjAt(age) ? "mfj" : "single", magi, yr, spAgeAt(age));
@@ -727,7 +719,7 @@ export function buildWithdrawalWaterfall(params = {}) {
     const fedOrdinary = progTax(txInc, fB);
 
     // LTCG bracket walk over the stacked interval [txInc, txInc + gainTxInc).
-    const ltcgBr = idxB(mfjAt(age) ? LTCG_BRACKETS_2026_MFJ : LTCG_BRACKETS_2026_SINGLE, iF);
+    const ltcgBr = idxB(fed.ltcg, fy.f);
     const ltcgTax = Math.round(progTax(txInc + gainTxInc, ltcgBr) - progTax(txInc, ltcgBr));
 
     // NIIT (IRC §1411): 3.8% of the lesser of net investment income (LTCG here)
@@ -824,6 +816,7 @@ export function buildWithdrawalWaterfall(params = {}) {
       const yr  = retireYear + (age - retireAge);
       const iF  = Math.pow(1 + infR, yr - BASE_YEAR);
       const taxF = Math.pow(1 + infR, Math.max(0, yr - TAX_BASE_YEAR));
+      const fedYr = fedTaxYear(yr, infR);
       const adjFloor   = Math.round(gkFloor   * iF);
       const adjCeiling = Math.round(gkCeiling * iF);
       // Per-year growth rate — mirrors runMC's portReturn glidepath switch
@@ -1153,15 +1146,15 @@ export function buildWithdrawalWaterfall(params = {}) {
           const bracketSet = !!(withdrawalBracketTarget && withdrawalBracketTarget !== "off");
           const irmaaOn    = !!irmaaGuard && age >= 63;
           if (isSmart && (bracketSet || irmaaOn)) {
-            const sd      = stdDed(perPersonAgeAt(age), mfjAt(age), taxF, spAgeAt(age));
+            const sd      = stdDed(perPersonAgeAt(age), mfjAt(age), fedYr, spAgeAt(age));
             // 85% SS inclusion here is a deliberate worst-case estimate: the pretax draw
             // being sized below itself raises provisional income, so assuming max inclusion
             // keeps the bracket cap conservative (never overshoots the target ceiling).
             const ordFloor = Math.round(ss * 0.85) + rmd + annuity + otherIncTaxable;
             // Infinity when only the IRMAA guard is active: the min() below
             // then makes the IRMAA tier the sole binding ceiling.
-            let ceiling = bracketSet ? bracketCeiling(withdrawalBracketTarget, mfjAt(age), taxF) : Infinity;
-            const irmaaTier1 = mfjAt(age) ? IRMAA_TIER1_2026_MFJ : IRMAA_TIER1_2026_SINGLE;
+            let ceiling = bracketSet ? bracketCeiling(withdrawalBracketTarget, mfjAt(age), fedYr) : Infinity;
+            const irmaaTier1 = irmaaTier1Ceiling(mfjAt(age), fedYr);
             // The OBBBA senior bonus shelters ordinary income exactly as the
             // standard deduction does, so it belongs in this room calc too.
             // Its phase-out is MAGI-keyed, and MAGI rises with the very draw
@@ -1174,7 +1167,7 @@ export function buildWithdrawalWaterfall(params = {}) {
             // can bind, so we use it as the proxy.
             const ceilingForBonus = Number.isFinite(ceiling)
               ? ceiling
-              : Math.max(0, Math.round(irmaaTier1 * taxF) - sd);
+              : Math.max(0, irmaaTier1 - sd);
             // NOT Math.max(0, ordFloor - sd)/Math.max(0, ordFloor - ded) — a
             // deduction unused by other-ordinary-income (the "Golden Window":
             // early retirement, no SS/RMD/rental yet, ordFloor can be $0)
@@ -1201,7 +1194,7 @@ export function buildWithdrawalWaterfall(params = {}) {
               // this does not reduce true MAGI. It has to be the same `ded`
               // used for taxSoFar above for that cancellation to hold — don't
               // "fix" one without the other.
-              const irmaaCap = Math.round(irmaaTier1 * taxF) - ded;
+              const irmaaCap = irmaaTier1 - ded;
               if (irmaaCap < ceiling) {
                 ceiling = irmaaCap;
                 pretaxCapReason = "irmaa_ceil";
@@ -1379,8 +1372,8 @@ export function buildWithdrawalWaterfall(params = {}) {
           convAmt = Math.min(Math.max(0, override), pretaxAfterDraw);
           convCapReason = "manual";
         } else if (rothConversionTarget && rothConversionTarget !== "off" && pretaxAfterDraw > 1000) {
-          const sdConv = stdDed(perPersonAgeAt(age), mfjAt(age), taxF, spAgeAt(age));
-          let ceilingConv = bracketCeiling(rothConversionTarget, mfjAt(age), taxF);
+          const sdConv = stdDed(perPersonAgeAt(age), mfjAt(age), fedYr, spAgeAt(age));
+          let ceilingConv = bracketCeiling(rothConversionTarget, mfjAt(age), fedYr);
           convCapReason = "bracket";
           // OBBBA senior bonus, estimated at the high end of plausible MAGI
           // (pre-conversion MAGI + the room before the bonus) so the phase-out is
@@ -1419,14 +1412,14 @@ export function buildWithdrawalWaterfall(params = {}) {
           // Picking "irmaa" as the target states the intent, so it binds there even
           // with the guard off or under the age gate.
           if (rothConversionTarget === "irmaa" || (irmaaGuard && age >= 63)) {
-            const irmaaTier1 = mfjAt(age) ? IRMAA_TIER1_2026_MFJ : IRMAA_TIER1_2026_SINGLE;
+            const irmaaTier1 = irmaaTier1Ceiling(mfjAt(age), fedYr);
             // Subtracts BOTH LTCG sources that feed MAGI but not taxNoConv.totInc:
             // realizedGain (from a taxable draw) and taxableQualYield (the
             // taxable-yield-drag feature's qualified-dividend/LTCG-rate slice,
             // added Sep 2026). Omitting the latter let a conversion sized here
             // push true MAGI past the IRMAA tier even with the guard on, once
             // taxableYieldPct > 0 — dormant at that field's default of 0.
-            irmaaCapMagi = Math.round(irmaaTier1 * taxF);
+            irmaaCapMagi = irmaaTier1;
             const irmaaCapConv = irmaaCapMagi - realizedGain - taxableQualYield - dedConv;
             if (irmaaCapConv < ceilingConv) {
               ceilingConv = irmaaCapConv;

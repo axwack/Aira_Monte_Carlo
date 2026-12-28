@@ -212,3 +212,60 @@ test("support can grant the report again after a refund, but not twice", async (
   expect((await report("cus_A")).unlocked).toBe(true);
   expect(await grant()).toMatchObject({ alreadyGranted: true });
 });
+
+test("a buyer who returns before the webhook still gets a working recovery link", async () => {
+  sessions.early = { id: "early", customer: "cus_E", payment_status: "paid", metadata: { packId: "starter" } };
+  nonceFor("early");
+  const body = await (await claim("early")).json();
+  expect(body.restoreUrl).toMatch(/\?restore=[0-9a-f]{64}$/);
+  await buy("early", "cus_E", "e@x.com", "starter");   // the webhook arrives late and still credits in full
+  expect(credits("cus_E")).toBe(5000);
+});
+
+describe("paid AI calls", () => {
+  let prompts;
+  const ask = async (body) => {
+    await buy("c", "cus_A", "a@x.com", "starter");
+    prompts = [];
+    global.fetch = jest.fn(async (url, init) => {
+      prompts.push(JSON.parse(init.body));
+      const data = { candidates: [{ content: { parts: [{ text: "ok", functionCall: { args: { score: 80, summary: "ok" } } }] } }], usageMetadata: { totalTokenCount: 1000 } };
+      return { ok: true, status: 200, json: async () => data };
+    });
+    const jwt = await mintCustomerJWT("cus_A", env.JWT_SECRET);
+    return analyze({ env, request: post({ values: { accounts: [] }, ...body }, { Authorization: `Bearer ${jwt}` }) });
+  };
+
+  test("chat sends at most 2,000 characters of question and the last four exchanges", async () => {
+    const history = Array.from({ length: 40 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: `${i} `.padEnd(9000, "x") }));
+    expect((await ask({ type: "chat", question: "q".repeat(50_000), history })).status).toBe(200);
+    const texts = prompts[0].contents.map((c) => c.parts[0].text);
+    expect(texts).toHaveLength(9);
+    expect(texts[0]).toMatch(/^32 /);
+    expect(Math.max(...texts.map((t) => t.length))).toBe(3000);
+    expect(texts[8]).toHaveLength(2000);
+  });
+
+  test("an oversized plan is refused before Gemini is called, and costs nothing", async () => {
+    const res = await ask({ type: "narrative", values: { accounts: [{ name: "n".repeat(100_000), category: "roth", balance: 1 }] } });
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toMatch(/too long/);
+    expect(prompts).toHaveLength(0);
+    expect(credits("cus_A")).toBe(5000);
+  });
+
+  test.each(["actionplan", "health", "narrative", "roth", "withdrawal", "chat", "timesensitive"])(
+    "a very large plan is not refused by the size limit: %s", async (type) => {
+      const accounts = Array.from({ length: 40 }, (_, i) => ({ name: `Account ${i} `.padEnd(60, "n"), category: "taxable", balance: 1_234_567 }));
+      const cards = Array.from({ length: 40 }, (_, i) => ({ id: `card-${i}`, priority: "red", category: "Tax", action: "a".repeat(200) }));
+      const history = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: "x".repeat(3000) }));
+      await ask({ type, values: { accounts, currentAge: 60, retireAge: 65, endAge: 95, sp: 90_000 }, cards, history, question: "q".repeat(2000) });
+      expect(prompts.length).toBeGreaterThan(0);
+    });
+
+  test("a structured call reaches Gemini once, without the setting it rejects", async () => {
+    await ask({ type: "health" });
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0].generationConfig).toEqual({ maxOutputTokens: 512 });
+  });
+});

@@ -14,8 +14,8 @@ import { expandAccountBuckets } from "../engine/buckets.js";
 import { formulaFor } from "../provenance.js";
 import { useCollegeAccess } from "../billing/featureAccess.js";
 import {
-  fmtDollar, getStandardDeduction, getIrmaaCeiling, PillTab, INFO_ACCENT, collegeDeps, CURRENT_YEAR, TAX_BASE_YEAR,
-  FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE, idxB, calcYearTax, getStateBrackets,
+  fmtDollar, getStandardDeduction, getIrmaaCeiling, PillTab, INFO_ACCENT, collegeDeps, CURRENT_YEAR, fedTaxYear,
+  idxB, calcYearTax, getStateBrackets,
   InfoModal, ModalP, Em, ModalNote, ThInfo, Tip, selectAllOnFocus, MONEY_AXIS_WIDTH,
 } from "../App";
 
@@ -370,7 +370,7 @@ const modeDescs = {
             [
               //#C0499
               "Std Deduction (Under 65)",
-              fmtDollar(getStandardDeduction(64, filingStatus, 1)) +
+              fmtDollar(getStandardDeduction(64, filingStatus, fedTaxYear(CURRENT_YEAR, 0))) +
                 " (indexed " + params.inf + "%/yr; higher from 65)",
               "var(--text-secondary)",
             ],
@@ -663,9 +663,8 @@ const modeDescs = {
       {view === "thisyear" && (() => {
         const isMFJ   = (params?.filingStatus || "mfj") !== "single";
         const infRate = (params?.inf ?? 2.5) / 100;
-        const f       = Math.pow(1 + infRate, Math.max(0, cyYear - TAX_BASE_YEAR));
-        const fedBase = isMFJ ? FED_BRACKETS_2026_MFJ : FED_BRACKETS_2026_SINGLE;
-        const fB      = idxB(fedBase, f);
+        const fedYear = fedTaxYear(cyYear, infRate);
+        const fB      = idxB((isMFJ ? fedYear.mfj : fedYear.single).brackets, fedYear.f);
         const b12t    = fB.find(b => b.rate === 0.12)?.hi ?? 0;
         const b22t    = fB.find(b => b.rate === 0.22)?.hi ?? 0;
         const b24t    = fB.find(b => b.rate === 0.24)?.hi ?? 0;
@@ -733,7 +732,7 @@ const modeDescs = {
         if (cyIncomeCap > 0) limits.push(["income", `your ${fmtN(cyIncomeCap)} income (AGI) limit`, maxConversionUnder((a) => outcome(a).magi, cyIncomeCap, recRoom)]);
         //#C0509
         if ((rothMode === "irmaa_safe" || params?.irmaaGuard) && cyAge >= 63) {
-          const irmaaLine = getIrmaaCeiling(1, cyFiling, f);
+          const irmaaLine = getIrmaaCeiling(1, cyFiling, fedYear);
           limits.push(["irmaa", `the IRMAA line (${fmtN(irmaaLine)} MAGI, sets ${cyYear + 2} Medicare premiums)`, maxConversionUnder((a) => outcome(a).magi, irmaaLine, recRoom)]);
         }
         const [bindKey, bindLabel, recConv] = limits.reduce((m, l) => (l[2] < m[2] ? l : m));

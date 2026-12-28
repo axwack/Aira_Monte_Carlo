@@ -18,6 +18,8 @@
  * reminder.
  */
 
+import { fedTaxYear } from "./buildRothExplorer.js";
+
 /** Month index for December in JS Date (0-based). */
 const DECEMBER = 11;
 
@@ -44,8 +46,8 @@ export function daysLeftInTaxYear(now = new Date()) {
  * @param {Array}  rows            buildWithdrawalWaterfall smart rows
  * @param {object} o
  * @param {number} o.year          calendar year to look up
- * @param {function} o.bracketCeiling  (target, filingStatus, inflFactor) => number
- * @param {function} o.irmaaCeiling    (tier, filingStatus, inflFactor) => number
+ * @param {function} o.bracketCeiling  (target, filingStatus, fedYear) => number
+ * @param {function} o.irmaaCeiling    (tier, filingStatus, fedYear) => number
  * @param {string} o.filingStatus
  * @param {string} o.target        bracket target, e.g. "12" | "22" | "24"
  * @returns {{ hasData: boolean, reason?: string, bracketRoom?: number, ... }}
@@ -63,11 +65,10 @@ export function yearEndTaxRoom(rows, { year, bracketCeiling, irmaaCeiling, filin
       reason: "no projected row for this year — AiRA does not model wage income, so it cannot see your current bracket while you are still working",
     };
   }
-  // Current year, so no inflation indexing needed — the published 2026
-  // thresholds are this year's thresholds.
-  const INFL_FACTOR_NOW = 1;
-  const bracketTop = bracketCeiling(target, filingStatus, INFL_FACTOR_NOW);
-  const irmaaTop   = irmaaCeiling(1, filingStatus, INFL_FACTOR_NOW);
+  // This year's own published thresholds; no inflation needed until the tables run out.
+  const fedYear = fedTaxYear(year);
+  const bracketTop = bracketCeiling(target, filingStatus, fedYear);
+  const irmaaTop   = irmaaCeiling(1, filingStatus, fedYear);
 
   const taxableIncome = row.taxableIncome || 0;
   const magi = row.magi || 0;

@@ -36,7 +36,7 @@
 
   <h2>The Suite</h2>
   <div class="f">Test files:  145
-Tests:       1857
+Tests:       1887
 Result:      all passing</div>
   <p>Run it with <code>npm test</code>. Every test runs in a browser-like environment against the same engine files the planner uses, so a test passing means that exact code path passed.</p>
 
@@ -46,7 +46,7 @@ Result:      all passing</div>
     <tr><th>What</th><th>Checked Against</th></tr>
     <tr><td>Taxable Social Security</td><td>IRS Publication 915 provisional income tiers</td></tr>
     <tr><td>Required withdrawal divisors</td><td>IRS Publication 590-B, Uniform and Table II</td></tr>
-    <tr><td>Medicare surcharge tiers</td><td>CMS 2026 Part B and Part D premium fact sheet</td></tr>
+    <tr><td>Medicare surcharge tiers</td><td>CMS 2026 and 2027 Part B and Part D premium fact sheets</td></tr>
     <tr><td>Start ages</td><td>SECURE 2.0 Act, ages 73 and 75 by birth year</td></tr>
     <tr><td>State brackets</td><td>Each state's own 2026 table</td></tr>
     <tr><td>Social Security claiming</td><td>SSA reduction and delayed credit rules</td></tr>
@@ -65,7 +65,7 @@ Result:      all passing</div>
   <ul>
     <li><b>No independent tax model comparison.</b> We have not run the same households through a second, separately built tax engine and published the differences. This is the largest gap in our evidence.</li>
     <li><b>No credentialed review.</b> No tax professional has audited the engine.</li>
-    <li><b>One tax year at a time.</b> The tables are 2026. Later years rely on the indexing rules, which are tested, not on published future tables that do not exist yet.</li>
+    <li><b>One tax year at a time.</b> Federal tables are the published 2026 and 2027 ones. Later years rely on the indexing rules, which are tested, not on future tables that do not exist yet.</li>
     <li><b>No test of the market model against reality.</b> The simulation is tested for internal consistency, not for whether real markets behave like the sample.</li>
   </ul>
 

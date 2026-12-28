@@ -71,6 +71,44 @@ const LTCG_BRACKETS_2026_SINGLE = [
   { lo: 545_500, hi: Infinity, rate: 0.20 },
 ];
 
+/** Bracket rows from their tops, lowest rate first; the last rate has no top. */
+const rowsFrom = (rates, tops) => rates.map((rate, i) => ({ lo: i ? tops[i - 1] : 0, hi: tops[i] ?? Infinity, rate }));
+const ORDINARY_RATES = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
+const GAIN_RATES = [0, 0.15, 0.20];
+
+// Published federal figures by tax year. `aged` is the age-65 add-on per person.
+// 2026: IRS Rev. Proc. 2025-32. 2027: IRS Rev. Proc. 2026-35 (sections 4.01, 4.03, 4.14).
+const FED_TABLES = {
+  2026: {
+    mfj:    { brackets: FED_BRACKETS_2026_MFJ,    ltcg: LTCG_BRACKETS_2026_MFJ,    std: 32_200, aged: 1_650 },
+    single: { brackets: FED_BRACKETS_2026_SINGLE, ltcg: LTCG_BRACKETS_2026_SINGLE, std: 16_100, aged: 2_050 },
+  },
+  2027: {
+    mfj: {
+      brackets: rowsFrom(ORDINARY_RATES, [25_600, 104_050, 218_250, 416_650, 529_100, 793_650]),
+      ltcg: rowsFrom(GAIN_RATES, [102_100, 633_600]), std: 33_200, aged: 1_700,
+    },
+    single: {
+      brackets: rowsFrom(ORDINARY_RATES, [12_800, 52_025, 109_125, 208_325, 264_550, 661_375]),
+      ltcg: rowsFrom(GAIN_RATES, [51_050, 563_200]), std: 16_600, aged: 2_100,
+    },
+  },
+};
+
+/**
+ * The federal tables for tax year `yr` and `f`, the factor that raises them to it: 1 in a
+ * published year, then the plan's inflation from 2027. Every federal figure in either engine
+ * comes from here. State brackets are still 2026 tables, indexed from TAX_BASE_YEAR.
+ */
+function fedTaxYear(yr, infR = 0.025) {
+  const baseYear = yr >= 2027 ? 2027 : 2026;
+  const f = Math.pow(1 + (isNaN(infR) ? 0.025 : infR), Math.max(0, yr - baseYear));
+  return { ...FED_TABLES[baseYear], irmaaTier1: irmaaTableFor(yr).rows[0].m, f };
+}
+
+/** A bare number means the 2026 tables raised by that factor. */
+const asFedYear = (x) => (typeof x === "number" ? { ...fedTaxYear(2026), f: x } : x);
+
 // Net Investment Income Tax (IRC §1411) — 3.8% surtax on the lesser of net
 // investment income (LTCG here) or the excess of MAGI over the threshold.
 // Thresholds are statutory and Congress has never indexed them for inflation
@@ -199,8 +237,6 @@ function idxB(br, f) {
  * (65+) this year. Thresholds are per tax return so they follow filing
  * status; the surcharge is per beneficiary, so an age-gapped couple pays one
  * surcharge against the MFJ threshold until the younger reaches 65.
- *
- * App.jsx keeps its own copy until request #19.
  */
 function irmaaCost(magi, yr, infR = 0.025, isMFJ = true, beneficiaries = null) {
   // A blank inflation field arrives as NaN; use the 2.5% default rather than propagate it.
@@ -216,7 +252,8 @@ function irmaaCost(magi, yr, infR = 0.025, isMFJ = true, beneficiaries = null) {
     const thresh = isMFJ ? T[i].m
       : (i === T.length - 1 ? 500_000 : T[i].m / 2);
     const cost = (T[i].f / 2) * n;
-    if (magi >= thresh * f) return Math.round(cost * f);
+    // CMS: tiers 1-4 start above the limit ("greater than"); the top tier starts at it.
+    if (i === T.length - 1 ? magi >= thresh * f : magi > thresh * f) return Math.round(cost * f);
   }
   return 0;
 }
@@ -501,7 +538,7 @@ function getRmdStartAge({ dob, birthYear, currentAge } = {}) {
 }
 
 export {
-  TAX_BASE_YEAR, progTax, idxB, irmaaCost, taxableSocialSecurity, computeHouseholdSS, survivorHouseholdSS, getStateBrackets, stateIncomeTax, getRmdStartAge,
+  fedTaxYear, asFedYear, TAX_BASE_YEAR, progTax, idxB, irmaaCost, taxableSocialSecurity, computeHouseholdSS, survivorHouseholdSS, getStateBrackets, stateIncomeTax, getRmdStartAge,
   FED_BRACKETS_2026_MFJ, FED_BRACKETS_2026_SINGLE,
   LTCG_BRACKETS_2026_MFJ, LTCG_BRACKETS_2026_SINGLE,
   NIIT_THRESHOLD_MFJ, NIIT_THRESHOLD_SINGLE, NIIT_RATE,

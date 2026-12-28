@@ -174,10 +174,14 @@ export async function onRequestPost({ request, env }) {
       const bytes = crypto.getRandomValues(new Uint8Array(32));
       const rToken = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
       const ttl = 90 * 24 * 3600;
-      await env.DB.prepare(`
-        INSERT INTO restore_tokens (token, customer_id, note, expires_at, max_uses)
-        VALUES (?, ?, ?, unixepoch() + ?, ?)
-      `).bind(rToken, customerId, `self-serve @ checkout ${sessionId}`, ttl, 10).run();
+      await env.DB.batch([
+        // The buyer can get here before the webhook has made their row, which the token refers to.
+        env.DB.prepare("INSERT OR IGNORE INTO customers (stripe_customer_id) VALUES (?)").bind(customerId),
+        env.DB.prepare(`
+          INSERT INTO restore_tokens (token, customer_id, note, expires_at, max_uses)
+          VALUES (?, ?, ?, unixepoch() + ?, ?)
+        `).bind(rToken, customerId, `self-serve @ checkout ${sessionId}`, ttl, 10),
+      ]);
       restoreUrl = `${_origin}/?restore=${rToken}`;
       restoreExpiresAt = new Date(Date.now() + ttl * 1000).toISOString();
     } catch (e) {

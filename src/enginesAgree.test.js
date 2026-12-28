@@ -16,10 +16,11 @@ const base = {
 };
 
 describe("2026 tax figures come from the engine", () => {
-  test("App.jsx uses the engine's bracket tables, not a copy", () => {
-    expect(App.FED_BRACKETS_2026_MFJ).toBe(engine.FED_BRACKETS_2026_MFJ);
-    expect(App.FED_BRACKETS_2026_SINGLE).toBe(engine.FED_BRACKETS_2026_SINGLE);
-  });
+  test.each(["FED_BRACKETS_2026_MFJ", "FED_BRACKETS_2026_SINGLE", "progTax", "idxB", "irmaaCost", "getRmdStartAge", "getStateBrackets"])(
+    "App.jsx uses the engine's %s, not a copy", (name) => {
+      expect(engine[name]).toBeDefined();
+      expect(App[name]).toBe(engine[name]);
+    });
 
   test("bracket ceilings are the tops of those tables", () => {
     for (const [status, table] of [["mfj", engine.FED_BRACKETS_2026_MFJ], ["single", engine.FED_BRACKETS_2026_SINGLE]]) {
@@ -91,4 +92,19 @@ describe("after the primary dies first, taxes and RMDs follow the survivor's age
     expect(b[73]).toBe(2_000_000);
     expect(b[74]).toBeLessThan(2_000_000);
   });
+});
+
+test("brokerage sold to pay conversion tax takes its share of the basis along", () => {
+  // Half the brokerage account is gain. With flat returns and no inflation it must stay half, so every
+  // year sells, converts and owes the same. A basis left too high makes each year's tax smaller.
+  const p = {
+    ...base, currentAge: 50, retireAge: 50, endAge: 56, inf: 0, sp: 100_000, ssb: 0, ssPia: 0, gkFloor: 0, gkCeiling: 0,
+    withdrawalStrategy: "bengen", cashRealReturn: 0, taxableYieldPct: 0, taxableBasisPct: 50,
+    rothConversionTarget: "24", port: 7_000_000,
+    accounts: [{ id: "a", name: "IRA", category: "pretax", balance: 5_000_000 }, { id: "b", name: "Brokerage", category: "taxable", balance: 2_000_000 }],
+  };
+  const flat = Array.from({ length: 10 }, () => ({ stock: 0, bond: 0, infl: 0 }));
+  const b = App.runMC(p, 56, 5, 42, false, flat).pcts.map((r) => r.p50);
+  expect(b[2] - b[3]).toBeGreaterThan(100_000);
+  expect(Math.abs((b[2] - b[3]) - (b[4] - b[5]))).toBeLessThan(5);
 });

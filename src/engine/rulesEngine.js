@@ -26,6 +26,7 @@ import { filesJointlyAt, spouseAgeAt } from "./ages.js";
 // Table II (joint) divisors come from the shared src/data table, keyed by BOTH
 // ages and gated on the IRS ">10 years younger" rule inside jointRmdDivisor.
 import { jointRmdDivisor } from "../data/jointRmdTable.js";
+import { irmaaTableFor } from "../data/irmaa2027.js";
 import { selectPortfolioAtAge } from "./mcSelectors.js";
 
 // ─── Shared helpers ────────────────────────────────────────────────────────────
@@ -454,8 +455,11 @@ export const RULES = [
       (params.retireAge ?? params.currentAge) - params.currentAge <= 5 &&
       params.currentAge >= 55,
     action: "Enable IRMAA guard in Withdrawal Order settings",
-    reason: ({ params }) =>
-      `$${Math.round(preTaxTotal(params)).toLocaleString()} pretax — unguarded withdrawals may cross Medicare IRMAA Tier 1 ($218,000 MFJ), adding $2,297–$13,872/yr in surcharges (Part B + D)`,
+    reason: ({ params }) => {
+      const { rows } = irmaaTableFor(new Date().getFullYear());
+      const usd = (n) => `$${Math.round(n).toLocaleString()}`;
+      return `${usd(preTaxTotal(params))} pretax — unguarded withdrawals may cross Medicare IRMAA Tier 1 (${usd(rows[0].m)} MFJ), adding ${usd(rows[0].f)}–${usd(rows[rows.length - 1].f)}/yr in surcharges (Part B + D)`;
+    },
     deadline: "Before age 63",
   },
   {
