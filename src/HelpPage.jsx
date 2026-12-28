@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom";
+import { retrieveHelpEntries } from "./helpChat.js";
 
 // Full-page Help hub. Content stays in ABOUT_FEATURES (src/about.js); this is
 // presentation only. Design: contents-page, type and hairlines carry the
@@ -143,7 +144,9 @@ export default function HelpPage({ entries, onClose, initialId = null }) {
   const q = query.trim().toLowerCase();
   // Title 3, keyword 2, group 1, body 1: title matches sort first.
   const score = (e) => (e.title.toLowerCase().includes(q) ? 3 : 0) + ((e.keywords || []).join(" ").toLowerCase().includes(q) ? 2 : 0) + (e.tab.toLowerCase().includes(q) ? 1 : 0) + (e.text.includes(q) ? 1 : 0);
-  const shown = q ? items.map((e) => [score(e), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).map(([, e]) => e)
+  const exact = q ? items.map((e) => [score(e), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).map(([, e]) => e) : [];
+  // A typed question rarely appears word for word, so fall back to the topics that best match its words.
+  const shown = q ? (exact.length ? exact : retrieveHelpEntries(q, items, 6))
     : tab === "All" ? items : items.filter((e) => e.tab === tab);
   const start = items.filter((e) => e.tab === "Getting Started").slice(0, 3);
   const open = items.find((e) => e.id === openId);
