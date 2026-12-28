@@ -73,7 +73,7 @@ const BASE_MC = {
 
 const BASE_STRESS = { rate: 0.74, N: 2000 };
 
-describe("Lifetime tax verdict", () => {
+describeReport("Lifetime tax verdict", () => {
   // The report used to print `saves an estimated ${taxSavings}` with taxSavings
   // = naive - smart, so an order that cost MORE rendered as "saves -$1,303".
   const base = {
@@ -305,4 +305,12 @@ describeReport("PrintReport", () => {
       expect(hasAt).toBeGreaterThan(hideAt);
     });
   });
+});
+
+test("git tracks only the placeholder, never the real paid report", () => {
+  // The real file was committed to this public repo on 2026-10-12. This reads what git holds, not the file on disk.
+  const { spawnSync } = require("child_process");
+  const git = spawnSync("git", ["show", ":src/report/PrintReport.jsx"], { encoding: "utf8" });
+  if (git.status !== 0) return;   // a download without git has nothing to check
+  expect(git.stdout.includes("export const IS_PLACEHOLDER = true")).toBe(true);
 });

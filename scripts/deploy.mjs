@@ -4,7 +4,7 @@
  *
  * WHY THIS EXISTS
  * ---------------
- * `src/report/PrintReport.jsx` is committed to git as a 68-line PUBLIC STUB that
+ * `src/report/PrintReport.jsx` is committed to git as a short PUBLIC STUB that
  * renders "Report module not included". The real 651-line implementation lives on
  * local disk only, hidden from git by `git update-index --skip-worktree`, and
  * reaches production solely because `wrangler pages deploy` builds from disk
@@ -60,7 +60,7 @@ catch { die("PrintReport.jsx is missing", `Expected ${SRC}. Copy it from red-dra
 
 if (src.includes(STUB_MARKER)) {
   die("this machine has the STUB, not the real report", `
-${SRC} is the 68-line public placeholder that git tracks.
+${SRC} is the short public placeholder that git tracks.
 Deploying it would replace the working report in production with a
 "Report module not included" dialog — and nothing else would look wrong.
 
